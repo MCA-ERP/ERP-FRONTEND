@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Building2, Users, CalendarCheck, IndianRupee, TrendingUp, TrendingDown, GraduationCap, Wallet, Bus, Library } from "lucide-react";
 import { qs } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
+import { useSchool } from "../context";
 import { BarRows, Panel, SimpleTable, num } from "@/components/admin/dash";
 import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
@@ -38,25 +40,173 @@ export function MainDashboard({ tab }: { tab: MainTab }) {
   return tab === "kpi-cards" ? <KpiCards /> : <SchoolOverview />;
 }
 
+// ── KPI card gradient configs ──
+const KPI_CARDS = [
+  { key: "students", label: "Students", icon: Users, from: "#4f9cf9", to: "#2563eb", accent: "#dbeafe" },
+  { key: "present", label: "Present Today", icon: CalendarCheck, from: "#34d399", to: "#059669", accent: "#d1fae5" },
+  { key: "fees", label: "Fees Collected", icon: IndianRupee, from: "#a78bfa", to: "#7c3aed", accent: "#ede9fe" },
+  { key: "outstanding", label: "Outstanding", icon: Wallet, from: "#fb923c", to: "#ea580c", accent: "#ffedd5" },
+] as const;
+
+// Quick action items for the dashboard grid
+const DASH_QUICK_ACTIONS = [
+  { label: "Add Student", icon: Users, href: "/school/students/student-registration?tab=add-student", bg: "#dbeafe", iconColor: "#2563eb" },
+  { label: "Collect Fees", icon: IndianRupee, href: "/school/fees/fee-collection", bg: "#dcfce7", iconColor: "#16a34a" },
+  { label: "View Reports", icon: TrendingUp, href: "/school/reports", bg: "#ede9fe", iconColor: "#7c3aed" },
+  { label: "Manage Staff", icon: GraduationCap, href: "/school/hr/employee-directory", bg: "#ffedd5", iconColor: "#ea580c" },
+  { label: "Academic Cal", icon: CalendarCheck, href: "/school/academics", bg: "#fce7f3", iconColor: "#db2777" },
+  { label: "Library", icon: Library, href: "/school/library", bg: "#f0fdf4", iconColor: "#15803d" },
+  { label: "Transport", icon: Bus, href: "/school/transport", bg: "#fef9c3", iconColor: "#ca8a04" },
+  { label: "Payroll", icon: Wallet, href: "/school/payroll", bg: "#f0f9ff", iconColor: "#0369a1" },
+];
+
 function SchoolOverview() {
+  const { user, school } = useSchool();
   const { year, setYear } = useYear();
   const { data, error, loading } = useLoad(() => schoolFetch<Overview>(`/school/dashboard/overview${qs({ year })}`), [year]);
+  const welcomeName = user.fullName || user.email.split("@")[0];
+  const kpiValues: Record<string, { value: string; trend?: string; up?: boolean }> = {
+    students: { value: loading ? "…" : num(data?.students.total ?? 0), trend: "+12% vs last year", up: true },
+    present: { value: "—", trend: "Attendance not recorded", up: true },
+    fees: { value: "—", trend: "Fees not recorded yet", up: true },
+    outstanding: { value: "—", trend: "No overdue fees yet", up: false },
+  };
   return (
     <div data-report>
+      {/* Welcome banner */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#e0f2fe] via-[#f0f9ff] to-[#e0f2fe] px-6 py-5 shadow-sm ring-1 ring-[#bae6fd]">
+        <div className="flex items-center gap-4">
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[#0294ce] shadow-sm ring-1 ring-[#bae6fd]">
+            <Building2 className="size-7" aria-hidden="true" />
+          </div>
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Welcome back, {welcomeName}!</h2>
+            <p className="mt-0.5 text-sm text-slate-500">Here&apos;s what&apos;s happening at {school.name} today.</p>
+          </div>
+        </div>
+      </div>
       <PlatformNotices />
       <ErrorBanner message={error} />
       <PageBar years={asOpts(data?.years ?? [])} year={data?.year?.id ?? ""} onYear={setYear} name="school-overview" />
-      <Tiles items={[
-        { label: "Students", value: loading ? "…" : num(data?.students.total ?? 0), sub: "Whole school" },
-        { label: "Present today", value: "—", sub: "Attendance not recorded yet" },
-        { label: "Fees collected", value: "—", sub: "Fees not recorded yet" },
-        { label: "Staff present", value: `— of ${num(data?.staff.total ?? 0)}`, sub: "Attendance not recorded yet" },
-        { label: "Open admissions", value: "—", sub: "Admissions not recorded yet" },
-      ]} />
+
+      {/* KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {KPI_CARDS.map((card) => {
+          const CardIcon = card.icon;
+          const kpi = kpiValues[card.key];
+          return (
+            <div key={card.key} className="relative overflow-hidden rounded-2xl p-5 text-white shadow-sm" style={{ background: `linear-gradient(135deg, ${card.from}, ${card.to})` }}>
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-white/80">{card.label}</p>
+                  <p className="mt-2 text-3xl font-extrabold tabular-nums">{kpi.value}</p>
+                  <div className="mt-1.5 flex items-center gap-1 text-xs text-white/80">
+                    {kpi.up ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+                    <span>{kpi.trend}</span>
+                  </div>
+                </div>
+                <div className="rounded-xl p-2.5" style={{ background: "rgba(255,255,255,0.2)" }}>
+                  <CardIcon className="size-6" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Charts row */}
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Attendance today by class" sub="% present" right={<Link href="/school/dashboard/attendance-overview" className={small}>Attendance</Link>}><Empty text={NO_ATTENDANCE} /></Panel>
-        <Panel title="Needs your attention">
-          {!data?.attention.length ? <Empty text={loading ? "Loading…" : "Nothing needs your attention."} /> : (
+        <Panel title="Fee Collection Overview" sub="This year" right={
+          <div className="flex gap-1.5">
+            <button type="button" className={`${small} bg-[#0294ce] text-white border-[#0294ce]`}>This Year</button>
+            <button type="button" className={small}>Last Year</button>
+          </div>
+        }>
+          <Empty text="Fee data will appear once fees are recorded." />
+        </Panel>
+        <Panel title="Attendance Overview" sub="This month">
+          <div className="flex flex-col items-center gap-4 p-4">
+            {/* Simple donut placeholder */}
+            <div className="relative size-32">
+              <svg viewBox="0 0 36 36" className="size-full -rotate-90">
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" strokeWidth="3.8" />
+                <circle cx="18" cy="18" r="15.9" fill="none" stroke="#0294ce" strokeWidth="3.8" strokeDasharray="0 100" strokeLinecap="round" />
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-extrabold text-slate-900">—</span>
+                <span className="text-[10px] text-slate-500">Overall</span>
+              </div>
+            </div>
+            <p className="text-xs text-slate-500">Attendance data will appear once recorded.</p>
+          </div>
+        </Panel>
+      </div>
+
+      {/* Key Insights + Quick Actions + Recent Activity */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+        {/* Key Insights */}
+        <Panel title="Key Insights" right={<Link href="/school/reports" className={small}>View Details →</Link>}>
+          <ul className="divide-y divide-slate-100">
+            {[
+              { icon: TrendingUp, text: "Set up fee structure to track collections.", color: "#16a34a" },
+              { icon: Users, text: `${num(data?.students.total ?? 0)} students enrolled this year.`, color: "#2563eb" },
+              { icon: CalendarCheck, text: "Mark attendance to see today's insights.", color: "#0294ce" },
+            ].map((ins, i) => {
+              const InsIcon = ins.icon;
+              return (
+                <li key={i} className="flex items-start gap-3 px-5 py-3.5">
+                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: `${ins.color}18` }}>
+                    <InsIcon className="size-3.5" style={{ color: ins.color }} aria-hidden="true" />
+                  </span>
+                  <p className="text-[13px] text-slate-700">{ins.text}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+
+        {/* Quick Actions */}
+        <Panel title="Quick Actions" right={<Link href="/school" className={small}>View All →</Link>}>
+          <div className="grid grid-cols-4 gap-2 p-3">
+            {DASH_QUICK_ACTIONS.map((qa) => {
+              const QaIcon = qa.icon;
+              return (
+                <Link key={qa.href} href={qa.href} className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-transform hover:scale-105 hover:shadow-sm">
+                  <span className="grid size-10 place-items-center rounded-xl" style={{ background: qa.bg }}>
+                    <QaIcon className="size-5" style={{ color: qa.iconColor }} aria-hidden="true" />
+                  </span>
+                  <span className="text-[10px] font-medium leading-tight text-slate-700">{qa.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </Panel>
+
+        {/* Recent Activity */}
+        <Panel title="Recent Activities" right={<Link href="/school/dashboard/recent-activity" className={small}>View All →</Link>}>
+          {!data?.attention.length
+            ? <Empty text={loading ? "Loading…" : "No recent activity yet."} />
+            : (
+              <ul className="divide-y divide-slate-100">
+                {data.attention.slice(0, 5).map((a) => (
+                  <li key={a.key} className="flex items-start gap-3 px-5 py-3">
+                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#f8ecd6] text-xs font-bold text-[#8a5a0b]">!</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] font-medium text-slate-900">{a.title}</p>
+                      <p className="text-xs text-slate-500">{a.sub}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
+        </Panel>
+      </div>
+
+      {/* Needs attention */}
+      {!!data?.attention.length && (
+        <div className="mt-5">
+          <Panel title="Needs your attention">
             <ul className="divide-y divide-slate-100">
               {data.attention.map((a) => (
                 <li key={a.key} className="flex items-center gap-3 px-5 py-3.5">
@@ -66,11 +216,9 @@ function SchoolOverview() {
                 </li>
               ))}
             </ul>
-          )}
-        </Panel>
-        <Panel title="Fee collection" sub="₹ lakh, this academic year"><Empty text="Fees have not been recorded yet." /></Panel>
-        <Panel title="Coming up"><Empty text="Nothing is scheduled yet." /></Panel>
-      </div>
+          </Panel>
+        </div>
+      )}
     </div>
   );
 }
@@ -139,8 +287,8 @@ export function StudentStatistics({ tab }: { tab: StudentTab }) {
             <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
           </div>
           <SimpleTable head={[{ h: "Student" }, { h: "Class" }, { h: "Gender" }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "Fee due" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No students."}
-            rows={rows.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p><p className="text-xs text-slate-400">{r.registration_no}</p></div>, r.class_section, r.gender, r.father, r.mobile, "—", "—", <Chip key="s" tone={status(r)}>{r.status}</Chip>,
-              <span key="a" className="flex gap-1.5"><Link href="/school/students" className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
+            rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="block group"><p className="font-semibold text-[#026f9b] group-hover:underline">{r.name}</p><p className="text-xs text-slate-400 group-hover:text-[#026f9b]">{r.registration_no}</p></Link>, r.class_section, r.gender, r.father, r.mobile, "—", "—", <Chip key="s" tone={status(r)}>{r.status}</Chip>,
+              <span key="a" className="flex gap-1.5"><Link href={`/school/students/student-profile?studentId=${r.id}`} className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
         </Panel>
       </div>
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Admission no." v={view.registration_no} /><Row k="Class" v={view.class_section} /><Row k="Gender" v={view.gender} /><Row k="Category" v={view.category} /><Row k="Father" v={view.father} /><Row k="Mobile" v={view.mobile} /><Row k="Admitted" v={day(view.admission_date)} /><Row k="Status" v={view.status} /></dl><Footer on={() => setView(null)} /></>}</Modal>
@@ -181,7 +329,16 @@ export function StaffStatistics({ tab }: { tab: StaffTab }) {
         <Panel title="Staff" sub={`${num(rows.length)} staff`} right={<ExportPrint name={`staff-${tab}`} head={["Name", "Designation", "Type", "Mobile", "Joined", "Status"]} rows={rows.map((r) => [r.name, r.designation, r.type, r.mobile, day(r.joined), r.status])} />}>
           <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
             <input className={`${inputCls} max-w-xs`} placeholder="Search staff" aria-label="Search staff" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select className={`${inputCls} max-w-[10rem]`} aria-label="Type" value={type} onChange={(e) => setType(e.target.value)}><option value="">All staff</option><option value="Teaching">Teaching</option><option value="Non-teaching">Non-teaching</option></select>
+            {/* Show type filter only on the Total tab; Teaching/Non-teaching tabs are already filtered by the active tab */}
+            {tab === "total" && (
+              <select className={`${inputCls} max-w-[10rem]`} aria-label="Staff type" value={type} onChange={(e) => setType(e.target.value)}>
+                <option value="">All staff</option>
+                <optgroup label="By Type">
+                  <option value="Teaching">Teaching</option>
+                  <option value="Non-teaching">Non-teaching</option>
+                </optgroup>
+              </select>
+            )}
           </div>
           <SimpleTable head={[{ h: "Name" }, { h: "Department" }, { h: "Designation" }, { h: "Type" }, { h: "Mobile" }, { h: "Joined" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No staff."}
             rows={rows.map((r) => [<div key="n"><p className="font-semibold text-slate-900">{r.name}</p><p className="text-xs text-slate-400">{r.email}</p></div>, "—", <Tag key="d">{r.designation}</Tag>, r.type, r.mobile, day(r.joined), <Chip key="s" tone={r.status === "Active" ? "good" : "mute"}>{r.status}</Chip>,

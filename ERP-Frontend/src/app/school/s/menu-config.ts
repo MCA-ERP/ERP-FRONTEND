@@ -18,6 +18,11 @@ export const GROUP: Record<string, string> = { dashboard: "Overview", profile: "
 
 /** The red button at the top right of a page: it opens another tab of the same submenu. */
 export const PAGE_CTA: Record<string, { label: string; tab: string; print?: boolean; href?: string; event?: string }> = {
+  "dashboard/main-dashboard/school-overview": { label: "+ Add student", tab: "", href: "/school/students/student-registration" },
+  "dashboard/student-statistics/total": { label: "+ Add student", tab: "", href: "/school/students/student-registration" },
+  "dashboard/student-statistics/active": { label: "+ Add student", tab: "", href: "/school/students/student-registration" },
+  "dashboard/student-statistics/inactive": { label: "+ Add student", tab: "", href: "/school/students/student-registration" },
+  "dashboard/student-statistics/new-admissions": { label: "+ Add student", tab: "", href: "/school/students/student-registration" },
   "front-office/complaint-register/complaint-list": { label: "+ New Complaint", tab: "new-complaint" },
   "front-office/front-office-reports/enquiry-report": { label: "Download report", tab: "", print: true },
   "front-office/front-office-reports/visitor-report": { label: "Download report", tab: "", print: true },

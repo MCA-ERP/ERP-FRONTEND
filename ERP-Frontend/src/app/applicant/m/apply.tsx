@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -74,7 +75,7 @@ export function EligibilityCheck({ setTab }: { setTab: (t: string) => void }) {
           </Panel>
           {prog && (
             <div className="mt-5"><Panel title={`2. Check eligibility · ${prog.name}`}>
-              <div className="space-y-3 p-5"><Field label="Date of birth"><input type="date" className={`${inputCls} max-w-xs`} value={dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => { setDob(e.target.value); setOut(null); }} /></Field><p className="text-[12.5px] text-slate-600">Rules: {prog.rule} · assessment: {prog.assessment}.</p>
+              <div className="space-y-3 p-5"><Field label="Date of birth"><WheelDatePicker className={`${inputCls} max-w-xs`} value={dob} max={new Date().toISOString().slice(0, 10)} onChange={(e) => { setDob(e.target.value); setOut(null); }} /></Field><p className="text-[12.5px] text-slate-600">Rules: {prog.rule} · assessment: {prog.assessment}.</p>
                 {out && <Note tone={out.state === "Eligible" ? "green" : out.state === "Not eligible" ? "amber" : "blue"}><b>{out.state}.</b> {out.message}</Note>}</div>
               <div className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">{out && out.state !== "Not eligible" && <button type="button" className={whiteBtn} onClick={start}>Start application</button>}<button type="button" className={brandBtn} disabled={!dob || act.busy} onClick={() => void check()}>Check eligibility</button></div>
             </Panel></div>

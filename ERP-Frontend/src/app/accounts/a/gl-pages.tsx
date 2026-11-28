@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -70,7 +71,7 @@ export function Journal() {
       <Modal open={adding} title="New journal entry" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-[12px] text-slate-700">Date<input type="date" className={`${inputCls} mt-1`} required max={new Date().toLocaleDateString("en-CA")} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
+            <label className="text-[12px] text-slate-700">Date<WheelDatePicker className={`${inputCls} mt-1`} required max={new Date().toLocaleDateString("en-CA")} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
             <label className="text-[12px] text-slate-700">Amount (₹)<input type="number" min={1} className={`${inputCls} mt-1`} required value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></label>
             <label className="text-[12px] text-slate-700">Debit<select className={`${inputCls} mt-1`} value={f.debit} onChange={(e) => setF({ ...f, debit: e.target.value })}>{opts}</select></label>
             <label className="text-[12px] text-slate-700">Credit<select className={`${inputCls} mt-1`} value={f.credit} onChange={(e) => setF({ ...f, credit: e.target.value })}>{opts}</select></label>

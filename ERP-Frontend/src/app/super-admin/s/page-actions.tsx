@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { armPrint, downloadCsv } from "@/components/admin/csv";
 import { useState } from "react";
@@ -51,9 +52,9 @@ export function PageActions({ target, name }: { target: RefObject<HTMLElement | 
           </label>
           {ctl.range.preset === "custom" ? (
             <span className="flex items-center gap-1.5 text-[12.5px]">
-              <input type="date" aria-label="From" value={ctl.custom.from} max={ctl.custom.to} onChange={(e) => e.target.value && ctl.setCustom({ ...ctl.custom, from: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1" />
+              <WheelDatePicker aria-label="From" value={ctl.custom.from} max={ctl.custom.to} onChange={(e) => e.target.value && ctl.setCustom({ ...ctl.custom, from: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1" />
               to
-              <input type="date" aria-label="To" value={ctl.custom.to} min={ctl.custom.from} onChange={(e) => e.target.value && ctl.setCustom({ ...ctl.custom, to: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1" />
+              <WheelDatePicker aria-label="To" value={ctl.custom.to} min={ctl.custom.from} onChange={(e) => e.target.value && ctl.setCustom({ ...ctl.custom, to: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1" />
             </span>
           ) : (
             <span className="text-[12.5px] text-slate-600">{ctl.range.label}</span>

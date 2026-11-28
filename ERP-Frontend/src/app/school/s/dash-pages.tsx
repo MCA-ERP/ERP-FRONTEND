@@ -2,16 +2,19 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Building2, Users, CalendarCheck, IndianRupee, TrendingUp, TrendingDown, GraduationCap, Wallet, Bus, Library } from "lucide-react";
+import { Building2, Users, CalendarCheck, IndianRupee, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { qs } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { useSchool } from "../context";
 import { BarRows, Panel, SimpleTable, num } from "@/components/admin/dash";
 import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
+import { iconForRoute, useQuickActions } from "@/components/admin/quick-actions";
 import { ErrorBanner, Modal, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 import { PageBar, type YearOpt } from "./page-bar";
 import { PlatformNotices } from "./notices";
+import { useAvailableSchoolActions } from "./quick";
 
 export const small = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -48,21 +51,12 @@ const KPI_CARDS = [
   { key: "outstanding", label: "Outstanding", icon: Wallet, from: "#fb923c", to: "#ea580c", accent: "#ffedd5" },
 ] as const;
 
-// Quick action items for the dashboard grid
-const DASH_QUICK_ACTIONS = [
-  { label: "Add Student", icon: Users, href: "/school/students/student-registration?tab=add-student", bg: "#dbeafe", iconColor: "#2563eb" },
-  { label: "Collect Fees", icon: IndianRupee, href: "/school/fees/fee-collection", bg: "#dcfce7", iconColor: "#16a34a" },
-  { label: "View Reports", icon: TrendingUp, href: "/school/reports", bg: "#ede9fe", iconColor: "#7c3aed" },
-  { label: "Manage Staff", icon: GraduationCap, href: "/school/hr/employee-directory", bg: "#ffedd5", iconColor: "#ea580c" },
-  { label: "Academic Cal", icon: CalendarCheck, href: "/school/academics", bg: "#fce7f3", iconColor: "#db2777" },
-  { label: "Library", icon: Library, href: "/school/library", bg: "#f0fdf4", iconColor: "#15803d" },
-  { label: "Transport", icon: Bus, href: "/school/transport", bg: "#fef9c3", iconColor: "#ca8a04" },
-  { label: "Payroll", icon: Wallet, href: "/school/payroll", bg: "#f0f9ff", iconColor: "#0369a1" },
-];
-
 function SchoolOverview() {
   const { user, school } = useSchool();
   const { year, setYear } = useYear();
+  const [showAllActions, setShowAllActions] = useState(false);
+  const availableActions = useAvailableSchoolActions();
+  const { topActions, recent, onActionClick } = useQuickActions("school", availableActions, 8);
   const { data, error, loading } = useLoad(() => schoolFetch<Overview>(`/school/dashboard/overview${qs({ year })}`), [year]);
   const welcomeName = user.fullName || user.email.split("@")[0];
   const todayStr = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -147,7 +141,7 @@ function SchoolOverview() {
       {/* Key Insights + Quick Actions + Recent Activity */}
       <div className="mt-5 grid gap-5 lg:grid-cols-3">
         {/* Key Insights */}
-        <Panel title="Key Insights" right={<Link href="/school/reports" className={small}>View Details →</Link>}>
+        <Panel title="Key Insights" right={<Link href="/school/reports/student-reports" className={small}>View Details →</Link>}>
           <ul className="divide-y divide-slate-100">
             {[
               { icon: TrendingUp, text: "Set up fee structure to track collections.", color: "#16a34a" },
@@ -167,20 +161,40 @@ function SchoolOverview() {
           </ul>
         </Panel>
 
-        {/* Quick Actions */}
-        <Panel title="Quick Actions" right={<Link href="/school" className={small}>View All →</Link>}>
+        {/* Quick Actions + Recent Pages */}
+        <Panel title="Quick Actions" right={<button type="button" onClick={() => setShowAllActions(true)} className={small}>View All →</button>}>
           <div className="grid grid-cols-4 gap-2 p-3">
-            {DASH_QUICK_ACTIONS.map((qa) => {
-              const QaIcon = qa.icon;
+            {topActions.map((qa) => {
+              const { Icon, bg, color } = iconForRoute(qa.href, qa.label);
               return (
-                <Link key={qa.href} href={qa.href} className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-transform hover:scale-105 hover:shadow-sm">
-                  <span className="grid size-10 place-items-center rounded-xl" style={{ background: qa.bg }}>
-                    <QaIcon className="size-5" style={{ color: qa.iconColor }} aria-hidden="true" />
+                <Link key={qa.href} href={qa.href} onClick={() => onActionClick(qa)} className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-transform hover:scale-105 hover:shadow-sm">
+                  <span className="grid size-10 place-items-center rounded-xl" style={{ background: bg }}>
+                    <Icon className="size-5" style={{ color }} aria-hidden="true" />
                   </span>
-                  <span className="text-[10px] font-medium leading-tight text-slate-700">{qa.label}</span>
+                  <span className="text-[10.5px] font-medium leading-tight text-slate-700">{qa.label}</span>
                 </Link>
               );
             })}
+          </div>
+          <div className="border-t border-slate-100 px-4 py-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recent pages</p>
+            {recent.length ? (
+              <div className="flex flex-wrap gap-1.5">
+                {recent.map((r) => {
+                  const { Icon, bg, color } = iconForRoute(r.href, r.label);
+                  return (
+                    <Link key={r.href} href={r.href} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-slate-700 hover:border-[#41afda] hover:bg-[#f3f9fd]">
+                      <span className="grid size-4 place-items-center rounded-full" style={{ background: bg }}>
+                        <Icon className="size-2.5" style={{ color }} aria-hidden="true" />
+                      </span>
+                      {r.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">Pages you open will show here.</p>
+            )}
           </div>
         </Panel>
 
@@ -204,6 +218,32 @@ function SchoolOverview() {
           }
         </Panel>
       </div>
+
+      {/* All Quick Actions modal */}
+      <Modal open={showAllActions} title="All Quick Actions" onClose={() => setShowAllActions(false)}>
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+          {availableActions.map((qa) => {
+            const { Icon, bg, color } = iconForRoute(qa.href, qa.label);
+            return (
+              <Link
+                key={qa.href}
+                href={qa.href}
+                onClick={() => {
+                  onActionClick(qa);
+                  setShowAllActions(false);
+                }}
+                className="flex flex-col items-center gap-2 rounded-xl border border-slate-100 p-3 text-center transition hover:border-[#41afda] hover:bg-[#f3f9fd]"
+              >
+                <span className="grid size-10 place-items-center rounded-xl" style={{ background: bg }}>
+                  <Icon className="size-5" style={{ color }} aria-hidden="true" />
+                </span>
+                <span className="text-xs font-medium text-slate-800">{qa.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <Footer on={() => setShowAllActions(false)} />
+      </Modal>
 
       {/* Needs attention */}
       {!!data?.attention.length && (
@@ -388,8 +428,7 @@ export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
           {/* Date picker for the Today view */}
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <label className="text-sm font-medium text-slate-700">Date</label>
-            <input
-              type="date"
+            <WheelDatePicker
               value={attendDate}
               onChange={(e) => setAttendDate(e.target.value)}
               className={`${inputCls} max-w-[12rem]`}
@@ -418,8 +457,7 @@ export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
               {allSections.map((s) => <option key={s.section} value={s.section}>{s.section}</option>)}
             </select>
             {/* Date filter for class-wise */}
-            <input
-              type="date"
+            <WheelDatePicker
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               className={`${inputCls} max-w-[12rem]`}

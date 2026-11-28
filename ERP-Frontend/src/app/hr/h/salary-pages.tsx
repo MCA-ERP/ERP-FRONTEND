@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -80,7 +81,7 @@ export function AssignStructure() {
               <Field label="Designation"><select className={inputCls} value={v("designation")} onChange={(e) => set("designation", e.target.value)}><option value="">Choose a designation</option>{options(lists.data?.designations, v("designation"))}</select></Field>
               <Field label="Salary structure"><select className={inputCls} value={v("structure")} onChange={(e) => set("structure", e.target.value)}><option value="">Same as designation</option>{structures.map((s) => <option key={s}>{s}</option>)}</select></Field>
               <Field label="Monthly gross (₹)"><input type="number" min={1} required className={inputCls} value={v("gross")} onChange={(e) => set("gross", e.target.value)} /></Field>
-              <Field label="Effective from"><input type="date" required className={inputCls} value={v("from")} onChange={(e) => set("from", e.target.value)} /></Field>
+              <Field label="Effective from"><WheelDatePicker required className={inputCls} value={v("from")} onChange={(e) => set("from", e.target.value)} /></Field>
               <Field label="Bank account"><input className={inputCls} readOnly title="Changed under Payslips & Payments › Bank and Statutory Files" value={x.bank || "Not recorded"} /></Field>
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">

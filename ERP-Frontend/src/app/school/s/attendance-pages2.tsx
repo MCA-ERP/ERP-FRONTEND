@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -52,7 +53,7 @@ export function StaffAttendancePages({ tab }: { tab: StaffTab }) {
     const t = "w-24 rounded border border-slate-200 bg-white px-1.5 py-1 text-[12px]";
     return (
       <div>{err}{okBox(msg)}
-        <Panel title={`Staff · ${day(date)}`} sub={`${rows.length} shown`} right={<span className="flex items-center gap-2"><input type="date" aria-label="Date" max={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setMarks({}); setMsg(""); }} className={sel} /><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !rows.length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save attendance"}</button></span>}>
+        <Panel title={`Staff · ${day(date)}`} sub={`${rows.length} shown`} right={<span className="flex items-center gap-2"><WheelDatePicker aria-label="Date" max={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setMarks({}); setMsg(""); }} className={sel} /><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !rows.length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save attendance"}</button></span>}>
           <SimpleTable head={["Staff", "Department", "In", "Out", "Present", "Absent", "Late", "Half day", "Leave"].map((h) => ({ h }))} empty={sheet.loading ? "Loading…" : "No staff yet."}
             rows={rows.map((s) => [<b key="n" className="font-semibold text-slate-900">{s.name}</b>, s.department, <input key="i" type="time" aria-label={`${s.name} in`} className={t} value={marks[s.id]?.in_time ?? s.in_time} onChange={(e) => patch(s.id, { in_time: e.target.value })} />, <input key="o" type="time" aria-label={`${s.name} out`} className={t} value={marks[s.id]?.out_time ?? s.out_time} onChange={(e) => patch(s.id, { out_time: e.target.value })} />,
               ...(["P", "A", "L", "H", "V"] as St[]).map((st) => <button key={st} type="button" aria-label={`${s.name} ${st}`} aria-pressed={cur(s) === st} onClick={() => patch(s.id, { status: st })} className={`h-7 w-7 rounded-md border text-[12px] font-semibold ${cur(s) === st ? BTN[st] : "border-slate-200 bg-white text-slate-500 hover:border-slate-400"}`}>{st}</button>)])} />
@@ -299,7 +300,7 @@ export function LeavePages({ tab }: { tab: LeaveTab }) {
         <Modal open={adding} title="New leave application" onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
           <Field label="Student"><select className={inputCls} required value={f.student_id || data?.students_list[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(data?.students_list ?? []).map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</select></Field>
           <Field label="Leave type"><input className={inputCls} required minLength={2} maxLength={40} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })} /></Field>
-          <div className="grid grid-cols-2 gap-3"><Field label="From"><input type="date" className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: e.target.value > f.to_date ? e.target.value : f.to_date })} /></Field><Field label="To"><input type="date" className={inputCls} required min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Field></div><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
+          <div className="grid grid-cols-2 gap-3"><Field label="From"><WheelDatePicker className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: e.target.value > f.to_date ? e.target.value : f.to_date })} /></Field><Field label="To"><WheelDatePicker className={inputCls} required min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Field></div><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
       </div>
     );
   }

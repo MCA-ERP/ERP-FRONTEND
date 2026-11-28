@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -60,8 +61,8 @@ function Apply({ data, loading, onApplied }: { data: Leave | null; loading: bool
         {act.error && <div className="px-5 pt-4"><ErrorBanner message={act.error} /></div>}
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]">
           <Field label="Leave type"><select className={inputCls} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })}>{(data?.balance ?? []).map((b) => <option key={b.type} value={b.type}>{label(b.type)}</option>)}</select></Field>
-          <Field label="From"><input type="date" className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: e.target.value > f.to_date ? e.target.value : f.to_date })} /></Field>
-          <Field label="To"><input type="date" className={inputCls} required min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Field>
+          <Field label="From"><WheelDatePicker className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: e.target.value > f.to_date ? e.target.value : f.to_date })} /></Field>
+          <Field label="To"><WheelDatePicker className={inputCls} required min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Field>
           <label className="flex items-end gap-2 pb-2 text-[12.5px] font-medium text-slate-900"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={f.half_day} disabled={f.leave_type === "Earned" || f.from_date !== f.to_date} onChange={(e) => setF({ ...f, half_day: e.target.checked })} />Half day</label>
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Reason"><textarea className={`${inputCls} min-h-[5.5rem]`} maxLength={1000} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field></div>
           <div className="sm:col-span-2 lg:col-span-1"><Field label="Who covers my work"><input className={inputCls} maxLength={300} placeholder="Name and what they'll handle" value={f.cover_note} onChange={(e) => setF({ ...f, cover_note: e.target.value })} /></Field></div>

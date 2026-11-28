@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -560,8 +561,8 @@ export function DocumentsSection({ id, onChanged }: { id: string; onChanged: () 
             <div className="grid grid-cols-2 gap-3">
               <Field label="Number"><input className={inputCls} value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} /></Field>
               <Field label="Issued by"><input className={inputCls} value={f.issued_by} onChange={(e) => setF({ ...f, issued_by: e.target.value })} /></Field>
-              <Field label="Issue date"><input type="date" className={inputCls} value={f.issue_date} onChange={(e) => setF({ ...f, issue_date: e.target.value })} /></Field>
-              <Field label="Expiry date"><input type="date" className={inputCls} value={f.expiry_date} onChange={(e) => setF({ ...f, expiry_date: e.target.value })} /></Field>
+              <Field label="Issue date"><WheelDatePicker className={inputCls} value={f.issue_date} onChange={(e) => setF({ ...f, issue_date: e.target.value })} /></Field>
+              <Field label="Expiry date"><WheelDatePicker className={inputCls} value={f.expiry_date} onChange={(e) => setF({ ...f, expiry_date: e.target.value })} /></Field>
             </div>
             <Field label="Link to the file" hint="A full https:// link (for example from your drive)."><input className={inputCls} value={f.file_url} onChange={(e) => setF({ ...f, file_url: e.target.value })} /></Field>
             <div className="flex justify-end gap-2 pt-2">

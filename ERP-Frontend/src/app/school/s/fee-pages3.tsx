@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -47,7 +48,7 @@ export function ExpensePages({ tab }: { tab: "expense-categories" | "add-expense
           <Field label="Paid to"><input className={inputCls} required minLength={2} maxLength={120} value={f.paid_to} onChange={(e) => setF({ ...f, paid_to: e.target.value })} /></Field>
           <Field label="Amount"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
           <Field label="Mode"><select className={inputCls} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="">—</option>{["Cash", "UPI", "Card", "Cheque", "Bank"].map((m) => <option key={m}>{m}</option>)}</select></Field>
-          <Field label="Date"><input type="date" required className={inputCls} value={f.spent_on} onChange={(e) => setF({ ...f, spent_on: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker required className={inputCls} value={f.spent_on} onChange={(e) => setF({ ...f, spent_on: e.target.value })} /></Field>
           <Field label="Raised by"><select className={inputCls} value={f.raised_by} onChange={(e) => setF({ ...f, raised_by: e.target.value })}><option value="">Me</option>{ex.data?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
         </FormCard>
       </div>
@@ -175,7 +176,7 @@ export function TallyPages({ tab }: { tab: "export-vouchers" | "ledger-mapping" 
   return (
     <div className="space-y-5" data-report>{err}{okBox(msg)}
       <div className="rounded-2xl border border-slate-200 bg-white"><div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Export vouchers</h2><span className="text-xs text-slate-500">Tally Prime · company “{v.data?.company ?? ""}”</span></div>
-        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"><Field label="From"><input type="date" className={inputCls} value={p.from} max={p.to} onChange={(e) => setP({ ...p, from: e.target.value })} /></Field><Field label="To"><input type="date" className={inputCls} value={p.to} min={p.from} onChange={(e) => setP({ ...p, to: e.target.value })} /></Field><Field label="Voucher types"><select className={inputCls} value={p.type} onChange={(e) => setP({ ...p, type: e.target.value })}>{["All", "Receipt", "Payment"].map((t) => <option key={t}>{t}</option>)}</select></Field><Field label="Format"><select className={inputCls} defaultValue="Tally XML"><option>Tally XML</option></select></Field></div>
+        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"><Field label="From"><WheelDatePicker className={inputCls} value={p.from} max={p.to} onChange={(e) => setP({ ...p, from: e.target.value })} /></Field><Field label="To"><WheelDatePicker className={inputCls} value={p.to} min={p.from} onChange={(e) => setP({ ...p, to: e.target.value })} /></Field><Field label="Voucher types"><select className={inputCls} value={p.type} onChange={(e) => setP({ ...p, type: e.target.value })}>{["All", "Receipt", "Payment"].map((t) => <option key={t}>{t}</option>)}</select></Field><Field label="Format"><select className={inputCls} defaultValue="Tally XML"><option>Tally XML</option></select></Field></div>
         <div className="flex justify-end border-t border-slate-100 px-5 py-3.5"><button type="button" className={btnPrimary} disabled={act.busy || v.loading} onClick={() => void go()}>Export</button></div></div>
       <Panel title="Preview" sub="First voucher in the file"><pre className="overflow-x-auto p-5 text-[11px] leading-relaxed text-slate-700">{vs[0] ? xml1(vs[0]) : "No vouchers in this period."}</pre></Panel>
       <ListPanel title="Export history" noun="exports" hideSearch search="" onSearch={() => undefined} exportName="tally-export-history" head={["When", "Period", "Types", "Vouchers", "Status"]} exportRows={hrows.map((x) => [when(x.exported_at), `${x.from_date} to ${x.to_date}`, x.types, x.vouchers, x.status])}

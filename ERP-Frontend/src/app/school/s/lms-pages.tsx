@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -67,8 +68,8 @@ export function HomeworkPages({ tab }: { tab: HwTab }) {
           <Field label="Subject"><Sel value={sub} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <Field label="Title"><input className={inputCls} required minLength={2} maxLength={200} value={v("title")} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Given by"><Sel value={v("given_by")} onChange={(x) => setF({ ...f, given_by: x })} opts={r.staff} none="Me" /></Field>
-          <Field label="Given on"><input type="date" className={inputCls} required value={v("given_on", todayIso())} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></Field>
-          <Field label="Due"><input type="date" className={inputCls} required min={v("given_on", todayIso())} value={v("due_on", todayIso())} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
+          <Field label="Given on"><WheelDatePicker className={inputCls} required value={v("given_on", todayIso())} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></Field>
+          <Field label="Due"><WheelDatePicker className={inputCls} required min={v("given_on", todayIso())} value={v("due_on", todayIso())} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
           <Field label="Submitted (%)"><input type="number" min={0} max={100} className={inputCls} value={v("submitted_pct")} onChange={(e) => setF({ ...f, submitted_pct: e.target.value })} /></Field>
           <Attach value={v("attach")} onChange={(x) => setF({ ...f, attach: x })} />
         </FormCard>
@@ -87,8 +88,8 @@ export function HomeworkPages({ tab }: { tab: HwTab }) {
           <Field label="Subject"><Sel value={g("subject_id")} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <Field label="Title"><input className={inputCls} required minLength={2} maxLength={200} value={g("title")} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <Field label="Given by"><Sel value={f.given_by ?? cur.given_by_id ?? ""} onChange={(x) => setF({ ...f, given_by: x })} opts={r.staff} none="—" /></Field>
-          <Field label="Given on"><input type="date" className={inputCls} required value={g("given_on")} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></Field>
-          <Field label="Due"><input type="date" className={inputCls} required value={g("due_on")} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
+          <Field label="Given on"><WheelDatePicker className={inputCls} required value={g("given_on")} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></Field>
+          <Field label="Due"><WheelDatePicker className={inputCls} required value={g("due_on")} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
           <Field label="Submitted (%)"><input type="number" min={0} max={100} className={inputCls} value={f.submitted_pct ?? (cur.submitted == null ? "" : String(cur.submitted))} onChange={(e) => setF({ ...f, submitted_pct: e.target.value })} /></Field>
           <Attach value={f.attach ?? cur.attachments.join(", ")} onChange={(x) => setF({ ...f, attach: x })} />
           <Field label="Status"><select className={inputCls} value={g("status")} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Active</option><option>Closed</option><option>Draft</option></select></Field>
@@ -132,7 +133,7 @@ export function AssignmentPages({ tab }: { tab: AsTab }) {
           <Field label="Class"><Sel value={f.section_id || r.secs[0]?.id || ""} onChange={(x) => setF({ ...f, section_id: x })} opts={secOpts(r)} /></Field>
           <Field label="Subject"><Sel value={f.subject_id || r.subs[0]?.id || ""} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <Field label="Assigned by"><Sel value={f.assigned_by} onChange={(x) => setF({ ...f, assigned_by: x })} opts={r.staff} none="Me" /></Field>
-          <Field label="Due"><input type="date" className={inputCls} required value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
+          <Field label="Due"><WheelDatePicker className={inputCls} required value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
           <Field label="Max marks"><select className={inputCls} value={f.max_marks} onChange={(e) => setF({ ...f, max_marks: e.target.value })}>{[5, 10, 20, 25, 30, 50, 100].map((n) => <option key={n}>{n}</option>)}</select></Field>
         </FormCard>
       </div>
@@ -181,7 +182,7 @@ export function MaterialPages({ tab }: { tab: MatTab }) {
           <Field label="Subject"><Sel value={f.subject_id || r.subs[0]?.id || ""} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <div className="sm:col-span-2 lg:col-span-4"><Attach label="Files" value={f.attach} onChange={(x) => setF({ ...f, attach: x })} /></div>
           <Field label="Uploaded by"><Sel value={f.uploaded_by} onChange={(x) => setF({ ...f, uploaded_by: x })} opts={r.staff} none="Me" /></Field>
-          <Field label="Uploaded"><input type="date" className={inputCls} required value={f.uploaded_on} onChange={(e) => setF({ ...f, uploaded_on: e.target.value })} /></Field>
+          <Field label="Uploaded"><WheelDatePicker className={inputCls} required value={f.uploaded_on} onChange={(e) => setF({ ...f, uploaded_on: e.target.value })} /></Field>
         </FormCard>
       </div>
     );
@@ -226,7 +227,7 @@ export function OnlineClassPages({ tab }: { tab: SesTab }) {
           <Field label="Session"><input className={inputCls} required minLength={2} maxLength={200} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Class"><Sel value={f.section_id || r.secs[0]?.id || ""} onChange={(x) => setF({ ...f, section_id: x })} opts={secOpts(r)} /></Field>
           <Field label="Teacher"><Sel value={f.teacher_id} onChange={(x) => setF({ ...f, teacher_id: x })} opts={r.staff} none="—" /></Field>
-          <Field label="Date"><input type="date" className={inputCls} required value={f.session_date} onChange={(e) => setF({ ...f, session_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={f.session_date} onChange={(e) => setF({ ...f, session_date: e.target.value })} /></Field>
           <Field label="Time"><input type="time" className={inputCls} required value={f.session_time} onChange={(e) => setF({ ...f, session_time: e.target.value })} /></Field>
           <div className="sm:col-span-2"><Field label="Link"><input className={inputCls} maxLength={300} placeholder="meet.myclassassist.in/…" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} /></Field></div>
         </FormCard>
@@ -344,7 +345,7 @@ export function SubmissionPages({ tab }: { tab: SubTab }) {
       <Modal open={adding} title="Record a submission" onClose={() => setAdding(false)}><form onSubmit={submit} className="space-y-3">
         <Field label="Homework"><select className={inputCls} value={f.homework_id || hw.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, homework_id: e.target.value })}>{hw.data?.items.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.title} · {x.class_label}</option>)}</select></Field>
         <Field label="Student"><select className={inputCls} value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
-        <Field label="Submitted on"><input type="date" className={inputCls} required value={f.submitted_on} onChange={(e) => setF({ ...f, submitted_on: e.target.value })} /></Field><p className="text-xs text-slate-500">Marked Late if after the due date. The student must be in the homework&apos;s class.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
+        <Field label="Submitted on"><WheelDatePicker className={inputCls} required value={f.submitted_on} onChange={(e) => setF({ ...f, submitted_on: e.target.value })} /></Field><p className="text-xs text-slate-500">Marked Late if after the due date. The student must be in the homework&apos;s class.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
 }

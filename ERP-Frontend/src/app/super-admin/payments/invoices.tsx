@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -133,9 +134,9 @@ export function NewInvoice({ onDone }: { onDone: (id: string) => void }) {
       {note && <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800">{note}</p>}
       <Field label="Description"><input className={inputCls} required minLength={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
       <div className="grid grid-cols-3 gap-3">
-        <Field label="Due date" hint="Blank = payment terms"><input type="date" className={inputCls} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
-        <Field label="Period from"><input type="date" className={inputCls} value={f.period_start} onChange={(e) => setF({ ...f, period_start: e.target.value })} /></Field>
-        <Field label="Period to"><input type="date" className={inputCls} value={f.period_end} onChange={(e) => setF({ ...f, period_end: e.target.value })} /></Field>
+        <Field label="Due date" hint="Blank = payment terms"><WheelDatePicker className={inputCls} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
+        <Field label="Period from"><WheelDatePicker className={inputCls} value={f.period_start} onChange={(e) => setF({ ...f, period_start: e.target.value })} /></Field>
+        <Field label="Period to"><WheelDatePicker className={inputCls} value={f.period_end} onChange={(e) => setF({ ...f, period_end: e.target.value })} /></Field>
       </div>
       <fieldset className="space-y-2 rounded-xl border border-slate-200 p-3">
         <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Lines</legend>
@@ -224,7 +225,7 @@ export function InvoicePanel({ id, onChange, onRecorded }: { id: string; onChang
             <input type="number" step="0.01" min={0.01} max={invoice.balance_paise / 100} required placeholder={`Amount (max ${inr2(invoice.balance_paise)})`} className={inputCls} aria-label="Amount in rupees" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
             <select className={inputCls} aria-label="Method" value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
             <input className={inputCls} placeholder="Reference (UTR, cheque no.)" aria-label="Reference" value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} />
-            <input type="date" className={inputCls} aria-label="Paid on" value={pay.paid_on} onChange={(e) => setPay({ ...pay, paid_on: e.target.value })} />
+            <WheelDatePicker className={inputCls} aria-label="Paid on" value={pay.paid_on} onChange={(e) => setPay({ ...pay, paid_on: e.target.value })} />
           </div>
           <div className="flex justify-end"><button type="submit" className={btnPrimary} disabled={busy}>Record payment</button></div>
         </form>

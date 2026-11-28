@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import { json } from "@/lib/admin-api";
@@ -61,8 +62,8 @@ export function FamilySlots() {
       <Panel title="Open slots">
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
           <Field label="For"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option>Assessment</option><option>Visit</option></select></Field>
-          <Field label="From date"><input type="date" className={inputCls} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
-          <Field label="To date (optional)"><input type="date" className={inputCls} value={f.date2} onChange={(e) => setF({ ...f, date2: e.target.value })} /></Field>
+          <Field label="From date"><WheelDatePicker className={inputCls} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
+          <Field label="To date (optional)"><WheelDatePicker className={inputCls} value={f.date2} onChange={(e) => setF({ ...f, date2: e.target.value })} /></Field>
           <Field label="Times" hint="24-hour, separated by commas"><input className={inputCls} value={f.times} onChange={(e) => setF({ ...f, times: e.target.value })} /></Field>
           <Field label="Families per slot"><input type="number" min={1} max={200} className={inputCls} value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} /></Field>
         </div>

@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -79,7 +80,7 @@ export function SalaryStructurePages({ tab }: { tab: "assign-structure" | "emplo
         <Field label="Department"><input className={inputCls} list="pay-dept" maxLength={60} value={e.department || sel?.department || ""} onChange={(ev) => setE({ ...e, department: ev.target.value })} /><datalist id="pay-dept">{lists.data?.departments.map((d) => <option key={d} value={d} />)}</datalist></Field>
         <Field label="Designation"><input className={inputCls} list="pay-des" maxLength={100} value={e.designation || sel?.designation || ""} onChange={(ev) => setE({ ...e, designation: ev.target.value })} /><datalist id="pay-des">{lists.data?.designations.map((d) => <option key={d} value={d} />)}</datalist></Field>
         <Field label="Monthly gross (₹)"><input type="number" min={1} required className={inputCls} value={e.gross} onChange={(ev) => setE({ ...e, gross: ev.target.value })} /></Field>
-        <Field label="Effective from"><input type="date" required className={inputCls} value={e.from} onChange={(ev) => setE({ ...e, from: ev.target.value })} /></Field>
+        <Field label="Effective from"><WheelDatePicker required className={inputCls} value={e.from} onChange={(ev) => setE({ ...e, from: ev.target.value })} /></Field>
       </FormCard>
       <ListPanel title="Employee-wise structure" noun="staff" search={search} onSearch={setSearch} exportName="employee-wise-structure" head={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net"]} exportRows={rows.map((x) => [x.name, x.basic, x.allowances, x.gross, x.deductions, x.net])}
         tableHead={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net", ""]} empty={s.loading ? "Loading…" : "No staff."}

@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -68,7 +69,7 @@ export function HostelComplaintPages({ tab }: { tab: "new-complaint" | "assignme
     return <div>{okBox(msg)}<FormCard title="New Complaint" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
       <Field label="Ref."><input className={inputCls} readOnly placeholder="Automatic" /></Field><Field label="Student"><select className={inputCls} value={sid} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x?.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field><Field label="Room"><input className={inputCls} readOnly value={room} /></Field>
       <Field label="Issue"><input className={inputCls} required minLength={3} maxLength={160} value={f.issue} onChange={(e) => setF({ ...f, issue: e.target.value })} /></Field><Field label="Assigned to"><select className={inputCls} value={f.assigned_to} onChange={(e) => setF({ ...f, assigned_to: e.target.value })}><option value="">—</option>{x?.staff.map((s) => <option key={s}>{s}</option>)}</select></Field>
-      <Field label="Raised"><input type="date" required className={inputCls} value={f.raised_on} onChange={(e) => setF({ ...f, raised_on: e.target.value })} /></Field></FormCard></div>;
+      <Field label="Raised"><WheelDatePicker required className={inputCls} value={f.raised_on} onChange={(e) => setF({ ...f, raised_on: e.target.value })} /></Field></FormCard></div>;
   }
   const all = x?.items ?? []; const scope = tab === "assignment" ? all.filter((i) => i.status === "Assigned") : all.filter((i) => i.status !== "Resolved"); const rows = scope.filter((i) => has(i, search));
   const call = (id: string, body: object) => void act.run(() => schoolFetch(`${V}/complaints/${id}/action`, json("POST", body))).then((ok) => ok && setV(null));

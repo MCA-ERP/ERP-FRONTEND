@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -79,7 +80,7 @@ export function RfqPages({ tab }: { tab: "requests-for-quotation" | "comparison-
       rows={rows.map((i) => [i.code, i.item, i.qty, day(i.closes_on), i.count, i.lowest, <Chip key="s" tone={T(i.state)}>{i.state}</Chip>, <button key="v" type="button" className={small} onClick={() => setV(i)}>View details</button>])} />
     <Modal open={mk} title="New RFQ" onClose={() => setMk(false)}><form onSubmit={create} className="space-y-3"><ErrorBanner message={act.error} />
       <Field label="Item"><select className={inputCls} value={f.item_id || x?.items_list[0]?.id || ""} onChange={(e) => setF({ ...f, item_id: e.target.value })}>{x?.items_list.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
-      <Field label="Quantity"><input type="number" min={1} required className={inputCls} value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} /></Field><Field label="Closes on"><input type="date" required className={inputCls} value={f.closes_on} onChange={(e) => setF({ ...f, closes_on: e.target.value })} /></Field>
+      <Field label="Quantity"><input type="number" min={1} required className={inputCls} value={f.qty} onChange={(e) => setF({ ...f, qty: e.target.value })} /></Field><Field label="Closes on"><WheelDatePicker required className={inputCls} value={f.closes_on} onChange={(e) => setF({ ...f, closes_on: e.target.value })} /></Field>
       <div className="flex justify-end gap-2"><button type="button" className={small} onClick={() => setMk(false)}>Close</button><button type="submit" className={primaryCls} disabled={act.busy}>Save</button></div></form></Modal>
     <Modal open={!!v} title={v ? `${v.code} · ${v.item}` : ""} onClose={() => setV(null)}>{v && <><dl><Row k="Quantity" v={v.qty} /><Row k="Closes on" v={day(v.closes_on)} /><Row k="Quotes" v={v.count} /><Row k="Status" v={v.state} /></dl><div className="mt-4 flex justify-end"><button type="button" className={small} onClick={() => setV(null)}>Close</button></div></>}</Modal></div>;
 }

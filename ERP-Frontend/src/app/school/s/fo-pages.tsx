@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -93,8 +94,8 @@ function NewEnquiry() {
       <Field label="Purpose"><select className={inputCls} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>{PURPOSES.map((x) => <option key={x}>{x}</option>)}</select></Field>
       <Field label="Mobile"><input className={inputCls} maxLength={30} inputMode="tel" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
       <Field label="Assigned to"><select className={inputCls} value={f.assigned_to} onChange={(e) => setF({ ...f, assigned_to: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-      <Field label="Date"><input type="date" className={inputCls} value={f.enquiry_date} onChange={(e) => setF({ ...f, enquiry_date: e.target.value })} /></Field>
-      <Field label="Next follow-up"><input type="date" className={inputCls} value={f.next_followup} onChange={(e) => setF({ ...f, next_followup: e.target.value })} /></Field>
+      <Field label="Date"><WheelDatePicker className={inputCls} value={f.enquiry_date} onChange={(e) => setF({ ...f, enquiry_date: e.target.value })} /></Field>
+      <Field label="Next follow-up"><WheelDatePicker className={inputCls} value={f.next_followup} onChange={(e) => setF({ ...f, next_followup: e.target.value })} /></Field>
     </FormCard>
   );
 }
@@ -134,7 +135,7 @@ function EnquiryList({ followOnly }: { followOnly: boolean }) {
       <Modal open={!!log} title={log ? `Log follow-up · ${log.visitor}` : ""} onClose={() => setLog(null)}>
         <form onSubmit={saveLog} className="space-y-3">
           <Field label="What was said"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={2} maxLength={500} value={note.note} onChange={(e) => setNote({ ...note, note: e.target.value })} /></Field>
-          <Field label="Next follow-up"><input type="date" className={inputCls} value={note.next_followup} onChange={(e) => setNote({ ...note, next_followup: e.target.value })} /></Field>
+          <Field label="Next follow-up"><WheelDatePicker className={inputCls} value={note.next_followup} onChange={(e) => setNote({ ...note, next_followup: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setLog(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>
@@ -160,7 +161,7 @@ function VisitorEntry() {
   const submit = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/visitors", json("POST", f)))) { setF(blank); go("visitor-list"); } };
   return (
     <FormCard title="Visitor Entry" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error}>
-      <Field label="Date"><input type="date" className={inputCls} value={f.visit_date} onChange={(e) => setF({ ...f, visit_date: e.target.value })} /></Field>
+      <Field label="Date"><WheelDatePicker className={inputCls} value={f.visit_date} onChange={(e) => setF({ ...f, visit_date: e.target.value })} /></Field>
       <Field label="Visitor"><input className={inputCls} required maxLength={150} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} /></Field>
       <Field label="Purpose"><select className={inputCls} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>{VISIT_PURPOSES.map((x) => <option key={x}>{x}</option>)}</select></Field>
       <Field label="Details"><input className={inputCls} maxLength={300} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field>
@@ -254,7 +255,7 @@ function NewAppointment() {
       <Field label="With"><select className={inputCls} value={f.with_whom} onChange={(e) => setF({ ...f, with_whom: e.target.value })}>{WITH.map((x) => <option key={x}>{x}</option>)}</select></Field>
       <Field label="Visitor"><input className={inputCls} required maxLength={150} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} /></Field>
       <Field label="Purpose"><select className={inputCls} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>{APPT_PURPOSES.map((x) => <option key={x}>{x}</option>)}</select></Field>
-      <Field label="Date"><input type="date" className={inputCls} required value={f.appt_date} onChange={(e) => setF({ ...f, appt_date: e.target.value })} /></Field>
+      <Field label="Date"><WheelDatePicker className={inputCls} required value={f.appt_date} onChange={(e) => setF({ ...f, appt_date: e.target.value })} /></Field>
       <Field label="Time"><input type="time" className={inputCls} value={f.appt_time} onChange={(e) => setF({ ...f, appt_time: e.target.value })} /></Field>
     </FormCard>
   );
@@ -371,7 +372,7 @@ export function CallPages({ tab }: { tab: CallTab }) {
           <Field label="About"><select className={inputCls} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })}>{CALL_ABOUT.map((x) => <option key={x}>{x}</option>)}</select></Field>
           <Field label="Handled by"><select className={inputCls} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })}><option value="">—</option>{(staff.data?.items ?? []).map((s) => <option key={s.id}>{s.name}</option>)}</select></Field>
           <Field label="Duration (min)"><input type="number" min={0} max={600} className={inputCls} value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} value={f.call_date} onChange={(e) => setF({ ...f, call_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} value={f.call_date} onChange={(e) => setF({ ...f, call_date: e.target.value })} /></Field>
           <Field label="Follow-up"><select className={inputCls} value={f.follow_up} onChange={(e) => setF({ ...f, follow_up: e.target.value })}><option>Not needed</option><option>Callback due</option><option>Done</option></select></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -420,7 +421,7 @@ export function PostPages({ tab }: { tab: PostTab }) {
           <Field label="Type"><select className={inputCls} value={f.post_type} onChange={(e) => setF({ ...f, post_type: e.target.value })}>{POST_TYPES.map((x) => <option key={x}>{x}</option>)}</select></Field>
           <Field label="Courier"><select className={inputCls} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })}>{COURIERS.map((x) => <option key={x}>{x}</option>)}</select></Field>
           <Field label="Received / sent by"><select className={inputCls} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })}><option value="">—</option>{(staff.data?.items ?? []).map((s) => <option key={s.id}>{s.name}</option>)}</select></Field>
-          <Field label="Date"><input type="date" className={inputCls} value={f.post_date} onChange={(e) => setF({ ...f, post_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} value={f.post_date} onChange={(e) => setF({ ...f, post_date: e.target.value })} /></Field>
           <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Delivered</option><option>In transit</option><option>Pending dispatch</option></select></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

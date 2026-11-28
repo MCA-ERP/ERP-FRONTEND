@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -68,7 +69,7 @@ function Roster({ kind }: { kind: "drivers" | "attendants" }) {
         {renew && <form onSubmit={save} className="space-y-3">
           <ErrorBanner message={act.error} />
           <dl><Row k="Licence no." v={renew.licence_no} /><Row k="Valid till" v={renew.licence_until ? day(renew.licence_until) : "—"} /></dl>
-          <L label="New valid till date"><input type="date" required className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={till} onChange={(e) => setTill(e.target.value)} /></L>
+          <L label="New valid till date"><WheelDatePicker required className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={till} onChange={(e) => setTill(e.target.value)} /></L>
           {x?.upgraded && <L label="Scan of the licence (PDF or photo, up to 5 MB)"><input type="file" accept=".pdf,.jpg,.jpeg,.png" className={FILE} onChange={(e) => pick(e.target.files?.[0] ?? null)} /></L>}
           {fileErr && <p role="alert" className="text-[12px] text-[#ac2c28]">{fileErr}</p>}
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => setRenew(null)}>Close</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Save</button></div>
@@ -124,7 +125,7 @@ function Register({ go }: { go: (tab: string) => void }) {
           <L label="Full name"><input className={inputCls} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></L>
           <L label="Mobile"><input className={inputCls} required inputMode="tel" minLength={10} maxLength={20} placeholder="+91" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></L>
           <L label="Driving licence number" hint="Drivers only"><input className={inputCls} required={driver} disabled={!driver} minLength={5} maxLength={30} value={f.licence_no} onChange={(e) => setF({ ...f, licence_no: e.target.value })} /></L>
-          <L label="Licence valid till" hint="Drivers only"><input type="date" className={inputCls} required={driver} disabled={!driver} value={f.licence_until} onChange={(e) => setF({ ...f, licence_until: e.target.value })} /></L>
+          <L label="Licence valid till" hint="Drivers only"><WheelDatePicker className={inputCls} required={driver} disabled={!driver} value={f.licence_until} onChange={(e) => setF({ ...f, licence_until: e.target.value })} /></L>
           <L label="Experience (years)"><input type="number" className={inputCls} required min={0} max={60} value={f.experience} onChange={(e) => setF({ ...f, experience: e.target.value })} /></L>
           <L label="First aid trained"><select className={inputCls} value={f.first_aid} onChange={(e) => setF({ ...f, first_aid: e.target.value })}><option>Yes</option><option>No</option></select></L>
           <L label="Police verification"><select className={inputCls} value={f.police} onChange={(e) => setF({ ...f, police: e.target.value })}><option>Pending</option><option>Verified</option></select></L>

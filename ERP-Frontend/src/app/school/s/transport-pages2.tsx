@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -37,7 +38,7 @@ export function DriverPages({ tab }: { tab: "driver-registration" | "license" | 
       {x?.linkable && <StaffSelect staff={x.staff} value={f.staff_id} onChange={(v) => setF({ ...f, staff_id: v, name: f.name || (x.staff.find((s) => s.id === v)?.name ?? "") })} />}
       <Field label="Driver"><input className={inputCls} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
       <Field label="Licence no."><input className={inputCls} required minLength={5} maxLength={30} value={f.licence_no} onChange={(e) => setF({ ...f, licence_no: e.target.value })} /></Field>
-      <Field label="Licence valid until"><input type="date" className={inputCls} value={f.licence_until} onChange={(e) => setF({ ...f, licence_until: e.target.value })} /></Field>
+      <Field label="Licence valid until"><WheelDatePicker className={inputCls} value={f.licence_until} onChange={(e) => setF({ ...f, licence_until: e.target.value })} /></Field>
       <Field label="Vehicle"><select className={inputCls} value={f.vehicle_id} onChange={(e) => setF({ ...f, vehicle_id: e.target.value })}><option value="">Spare</option>{x?.vehicles.map((v) => <option key={v.id} value={v.id}>{v.reg_no}</option>)}</select></Field>
       <Field label="Mobile"><input className={inputCls} maxLength={30} value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
       <Field label="Police verification"><select className={inputCls} value={f.police} onChange={(e) => setF({ ...f, police: e.target.value })}><option>Verified</option><option>Pending</option></select></Field></FormCard></div>;
@@ -50,7 +51,7 @@ export function DriverPages({ tab }: { tab: "driver-registration" | "license" | 
         rows={rows.map((i) => [<b key="n" className="font-semibold text-slate-900">{i.name}</b>, i.licence_no, i.licence_until ? day(i.licence_until) : "—", i.vehicle, i.mobile || "—", i.police, <Chip key="s" tone={T(i.status)}>{i.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(i)}>View details</button>])} />
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Licence no." v={view.licence_no} /><Row k="Valid until" v={view.licence_until ? day(view.licence_until) : "—"} /><Row k="Vehicle" v={view.vehicle} /><Row k="Mobile" v={view.mobile || "—"} /><Row k="Police verification" v={view.police} />{x?.linkable && <Row k="Staff record" v={view.staff || "Not linked"} />}<Row k="Status" v={view.status} /></dl>
         <ErrorBanner message={act.error} />
-        <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Licence valid until"><input type="date" className={inputCls} value={view.licence_until ?? ""} onChange={(e) => { const v = e.target.value || null; void act.run(() => schoolFetch(`${X}/drivers/${view.id}`, json("PATCH", { licence_until: v }))).then((ok) => ok && setView({ ...view, licence_until: v })); }} /></Field>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2"><Field label="Licence valid until"><WheelDatePicker className={inputCls} value={view.licence_until ?? ""} onChange={(e) => { const v = e.target.value || null; void act.run(() => schoolFetch(`${X}/drivers/${view.id}`, json("PATCH", { licence_until: v }))).then((ok) => ok && setView({ ...view, licence_until: v })); }} /></Field>
           {x?.linkable && <StaffSelect staff={x.staff} value={view.staff_id ?? ""} onChange={(v) => void act.run(() => schoolFetch(`${X}/drivers/${view.id}`, json("PATCH", { staff_id: v || null }))).then((ok) => ok && setView({ ...view, staff_id: v || null, staff: x.staff.find((s) => s.id === v)?.name ?? "" }))} />}<Field label="Vehicle"><select className={inputCls} value={view.vehicle_id ?? ""} onChange={(e) => void act.run(() => schoolFetch(`${X}/drivers/${view.id}`, json("PATCH", { vehicle_id: e.target.value || null }))).then((ok) => ok && setView(null))}><option value="">Spare</option>{x?.vehicles.map((v) => <option key={v.id} value={v.id}>{v.reg_no}</option>)}</select></Field></div>
         <Foot close={() => setView(null)} left={<>{view.police === "Pending" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${X}/drivers/${view.id}`, json("PATCH", { police: "Verified" }))).then((ok) => ok && setView(null))}>Mark verified</button>}<button type="button" className={small} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${X}/drivers/${view.id}`, json("PATCH", { status: view.status === "Active" ? "Inactive" : "Active" }))).then((ok) => ok && setView(null))}>{view.status === "Active" ? "Make inactive" : "Make active"}</button></>} /></>}</Modal></div>
   );
@@ -164,7 +165,7 @@ export function StudentAllocationPages({ tab }: { tab: "assign-route" | "assign-
       <Field label="Route"><select className={inputCls} value={route} onChange={(e) => setF({ ...f, route_id: e.target.value, stop_id: "" })}>{x.routes.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Field>
       <Field label="Stop"><select className={inputCls} value={f.stop_id} onChange={(e) => setF({ ...f, stop_id: e.target.value })}><option value="">—</option>{stopsOf(route).map((s) => <option key={s.id} value={s.id}>{s.ord}. {s.name}</option>)}</select></Field>
       <Field label="Bus fee / term (₹)"><input className={inputCls} readOnly value={x.per_term || "No transport fee set"} /></Field>
-      <Field label="From"><input type="date" required className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field></FormCard></div>;
+      <Field label="From"><WheelDatePicker required className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field></FormCard></div>;
   }
   const all = x.items.filter((i) => tab === "transfer-route" ? i.status === "Transfer requested" : true); const rows = all.filter((i) => has(i, search));
   const ch = (body: object) => void act.run(() => schoolFetch(`${X}/allocations/${view!.student_id}`, json("PATCH", body))).then((ok) => ok && setView(null));

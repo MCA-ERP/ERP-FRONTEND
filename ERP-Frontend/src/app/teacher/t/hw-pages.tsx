@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -62,8 +63,8 @@ export function HomeworkCreate() {
                 <L label="Title"><input className={inputCls} required minLength={3} maxLength={200} placeholder="For example, Exercise 6.2, Q1 - 8" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></L>
                 <L label="Instructions"><textarea className={`${inputCls} min-h-[5.5rem]`} maxLength={2000} placeholder="What to do, and what to bring" value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></L>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <L label="Given on"><input type="date" className={inputCls} required value={f.given_on} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></L>
-                  <L label="Due"><input type="date" className={inputCls} required min={f.given_on} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></L>
+                  <L label="Given on"><WheelDatePicker className={inputCls} required value={f.given_on} onChange={(e) => setF({ ...f, given_on: e.target.value })} /></L>
+                  <L label="Due"><WheelDatePicker className={inputCls} required min={f.given_on} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></L>
                   <L label="Attachment" hint={fileErr || "Worksheet or photo, optional"}><input key={fileKey} type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" className={FILE} onChange={(e) => { const file = e.target.files?.[0]; if (tooBig(file, 10)) { setFileErr("That file is over 10 MB."); e.target.value = ""; setF({ ...f, attachment: "" }); } else { setFileErr(""); setF({ ...f, attachment: file?.name ?? "" }); } }} /></L>
                   <label className="flex items-center gap-2 self-end pb-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.publish} onChange={(e) => setF({ ...f, publish: e.target.checked })} className="size-4 accent-[#0294CE]" />Publish now to students and parents</label>
                 </div>
@@ -107,7 +108,7 @@ export function HomeworkEdit() {
               <div className="grid gap-4 sm:grid-cols-2"><L label="Section"><input className={inputCls} readOnly disabled value={h.class_label} /></L>
                 <L label="Status"><select className={inputCls} value={cur.status} onChange={(e) => setEdit({ ...cur, status: e.target.value })}>{h.status === "Draft" ? <><option>Draft</option><option>Published</option></> : <><option>Published</option><option>Closed</option></>}</select></L></div>
               <L label="Title"><input className={inputCls} required minLength={3} maxLength={200} value={cur.title} onChange={(e) => setEdit({ ...cur, title: e.target.value })} /></L>
-              <div className="grid gap-4 sm:grid-cols-2"><L label="Due"><input type="date" className={inputCls} required min={h.given_on} value={cur.due_on} onChange={(e) => setEdit({ ...cur, due_on: e.target.value })} /></L><L label="Submitted so far"><input className={inputCls} readOnly disabled value={`${h.submitted_pct}%`} /></L></div>
+              <div className="grid gap-4 sm:grid-cols-2"><L label="Due"><WheelDatePicker className={inputCls} required min={h.given_on} value={cur.due_on} onChange={(e) => setEdit({ ...cur, due_on: e.target.value })} /></L><L label="Submitted so far"><input className={inputCls} readOnly disabled value={`${h.submitted_pct}%`} /></L></div>
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save changes</button></div>
           </form>
@@ -238,7 +239,7 @@ export function AssignmentCreate() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
                 <L label="Maximum marks"><input type="number" className={inputCls} required min={1} max={200} value={f.max_marks} onChange={(e) => setF({ ...f, max_marks: e.target.value })} /></L>
-                <L label="Due"><input type="date" className={inputCls} required min={todayIso()} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></L>
+                <L label="Due"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></L>
               </div>
               <L label="Instructions"><textarea className={`${inputCls} min-h-[6rem]`} maxLength={2000} value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></L>
               <div className="grid gap-4 sm:grid-cols-2"><L label="Rubric or worksheet" hint="Optional"><input key={fileKey} type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" className={FILE} onChange={(e) => setF({ ...f, rubric: e.target.files?.[0]?.name ?? "" })} /></L>

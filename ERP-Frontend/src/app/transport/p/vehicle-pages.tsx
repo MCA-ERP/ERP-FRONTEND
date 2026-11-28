@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -133,7 +134,7 @@ function AddVehicle({ go }: { go: (tab: string) => void }) {
         </div>
         <div className="flex items-baseline gap-2 border-y border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Documents</h2><span className="text-xs text-slate-500">Expiry dates · upload a scan of each</span></div>
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-          {DATES.map(([t, label]) => <L key={t} label={label}><input type="date" className={inputCls} value={dates[t] ?? ""} onChange={(e) => setDates({ ...dates, [t]: e.target.value })} /></L>)}
+          {DATES.map(([t, label]) => <L key={t} label={label}><WheelDatePicker className={inputCls} value={dates[t] ?? ""} onChange={(e) => setDates({ ...dates, [t]: e.target.value })} /></L>)}
           <div className="sm:col-span-2 lg:col-span-5">
             <span className="mb-1 block text-[12.5px] font-medium text-slate-900">Scans</span>
             <div className="flex flex-wrap items-center gap-2">
@@ -202,7 +203,7 @@ function DocumentsPage() {
           <form onSubmit={save} className="space-y-3">
             <ErrorBanner message={act.error} />
             <dl><Row k="Registration" v={open.doc.reg_no} /><Row k="Valid till" v={open.doc.valid_until ? day(open.doc.valid_until) : "—"} /><Row k="Status" v={open.doc.state} /><Row k="Scan" v={open.doc.file_name && open.doc.file_name !== "No scan yet" ? open.doc.file_name : "No scan yet"} /></dl>
-            {known && open.renew && <L label="New valid till date"><input type="date" required className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={till} onChange={(e) => setTill(e.target.value)} /></L>}
+            {known && open.renew && <L label="New valid till date"><WheelDatePicker required className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={till} onChange={(e) => setTill(e.target.value)} /></L>}
             {known && <L label={open.renew ? "Scan of the new document (PDF or photo, up to 5 MB)" : "Upload a scan (PDF or photo, up to 5 MB)"}><input type="file" accept=".pdf,.jpg,.jpeg,.png" className={FILE} onChange={(e) => { const f = e.target.files?.[0] ?? null; const bad = f ? fileProblem(f) : ""; setFileErr(bad); setFile(bad ? null : f); if (bad) e.target.value = ""; }} /></L>}
             {fileErr && <p role="alert" className="text-[12px] text-[#ac2c28]">{fileErr}</p>}
             <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3">

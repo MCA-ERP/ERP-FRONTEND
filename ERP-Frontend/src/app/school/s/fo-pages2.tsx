@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -46,7 +47,7 @@ function NewComplaint() {
       <Field label="About"><select className={inputCls} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })}>{ABOUT.map((x) => <option key={x}>{x}</option>)}</select></Field>
       <Field label="Details"><input className={inputCls} required minLength={2} maxLength={500} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field>
       <Field label="Assigned to"><select className={inputCls} value={f.assigned_to} onChange={(e) => setF({ ...f, assigned_to: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-      <Field label="Raised on"><input type="date" className={inputCls} value={f.raised_on} onChange={(e) => setF({ ...f, raised_on: e.target.value })} /></Field>
+      <Field label="Raised on"><WheelDatePicker className={inputCls} value={f.raised_on} onChange={(e) => setF({ ...f, raised_on: e.target.value })} /></Field>
     </FormCard>
   );
 }
@@ -123,7 +124,7 @@ export function GatePassPages({ tab }: { tab: GateTab }) {
           <Field label="Reason"><input className={inputCls} required minLength={2} maxLength={300} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
           <Field label="Out at"><input type="time" className={inputCls} value={f.out_time} onChange={(e) => setF({ ...f, out_time: e.target.value })} /></Field>
           <Field label="Picked up by"><input className={inputCls} maxLength={150} placeholder="Name and relation" value={f.picked_up_by} onChange={(e) => setF({ ...f, picked_up_by: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} value={f.pass_date} onChange={(e) => setF({ ...f, pass_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} value={f.pass_date} onChange={(e) => setF({ ...f, pass_date: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>

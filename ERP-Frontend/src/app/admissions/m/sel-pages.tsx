@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -73,7 +74,7 @@ function FillDialog({ row, onClose, onDone }: { row: AppRow; onClose: () => void
   return (
     <Modal open title={`Fill at front office · ${row.child}`} onClose={onClose}>
       <form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} />
-        <div className="grid gap-3 sm:grid-cols-2"><Label label="Date of birth"><input type="date" className={inputCls} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></Label><Label label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option value="">Not stated</option>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</select></Label></div>
+        <div className="grid gap-3 sm:grid-cols-2"><Label label="Date of birth"><WheelDatePicker className={inputCls} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></Label><Label label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option value="">Not stated</option>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</select></Label></div>
         <Label label="Email"><input type="email" className={inputCls} maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Label>
         <Label label="Address"><input className={inputCls} maxLength={200} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Label>
         <Label label="Previous school"><input className={inputCls} maxLength={200} value={f.prev_school} onChange={(e) => setF({ ...f, prev_school: e.target.value })} /></Label>
@@ -210,7 +211,7 @@ function BookDialog({ row, onClose, onDone }: { row: { id: string; child: string
   return (
     <Modal open title={`Schedule · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} />
       <Label label="Panel">{list.length ? <select className={inputCls} value={f.panel_name || list[0].name} onChange={(e) => setF({ ...f, panel_name: e.target.value })}>{list.map((p) => <option key={p.id}>{p.name}</option>)}</select> : <input className={inputCls} required maxLength={120} placeholder="For example: Admissions panel" value={f.panel_name} onChange={(e) => setF({ ...f, panel_name: e.target.value })} />}</Label>
-      <div className="grid gap-3 sm:grid-cols-2"><Label label="Date"><input type="date" className={inputCls} required value={f.interview_date} onChange={(e) => setF({ ...f, interview_date: e.target.value })} /></Label><Label label="Time"><input type="time" className={inputCls} value={f.interview_time} onChange={(e) => setF({ ...f, interview_time: e.target.value })} /></Label></div>
+      <div className="grid gap-3 sm:grid-cols-2"><Label label="Date"><WheelDatePicker className={inputCls} required value={f.interview_date} onChange={(e) => setF({ ...f, interview_date: e.target.value })} /></Label><Label label="Time"><input type="time" className={inputCls} value={f.interview_time} onChange={(e) => setF({ ...f, interview_time: e.target.value })} /></Label></div>
       <Actions onCancel={onClose} busy={act.busy} label="Schedule" /></form></Modal>
   );
 }

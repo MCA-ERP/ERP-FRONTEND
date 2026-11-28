@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -66,7 +67,7 @@ export function ContactForm({ p, onSaved }: { p: Profile; onSaved: () => void })
         <Field label="Alternate mobile"><input className={inputCls} maxLength={30} value={f.alt_phone} onChange={(e) => set("alt_phone", e.target.value)} /></Field>
         <Field label="Official email" hint="Set by the school"><input className={inputCls} readOnly disabled value={p.email} /></Field>
         <Field label="Personal email"><input type="email" className={inputCls} maxLength={255} value={f.personal_email} onChange={(e) => set("personal_email", e.target.value)} /></Field>
-        <Field label="Date of birth"><input type="date" className={inputCls} value={f.date_of_birth} onChange={(e) => set("date_of_birth", e.target.value)} /></Field>
+        <Field label="Date of birth"><WheelDatePicker className={inputCls} value={f.date_of_birth} onChange={(e) => set("date_of_birth", e.target.value)} /></Field>
         <Field label="Blood group"><select className={inputCls} value={f.blood_group} onChange={(e) => set("blood_group", e.target.value)}>{BLOOD.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</select></Field>
         <div className="sm:col-span-2 lg:col-span-5"><Field label="Home address"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={f.home_address} onChange={(e) => set("home_address", e.target.value)} /></Field></div>
         <Field label="Emergency contact"><input className={inputCls} maxLength={150} value={f.emergency_name} onChange={(e) => set("emergency_name", e.target.value)} /></Field>

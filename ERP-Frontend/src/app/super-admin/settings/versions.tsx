@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -65,7 +66,7 @@ export function Releases() {
             <ErrorBanner message={formError} />
             <div className="grid grid-cols-2 gap-3">
               <Field label="Version" hint="Like 4.12.0"><input className={inputCls} required value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} /></Field>
-              <Field label="Released on"><input type="date" className={inputCls} required value={f.released_on} onChange={(e) => setF({ ...f, released_on: e.target.value })} /></Field>
+              <Field label="Released on"><WheelDatePicker className={inputCls} required value={f.released_on} onChange={(e) => setF({ ...f, released_on: e.target.value })} /></Field>
             </div>
             <Field label="What changed"><textarea className={`${inputCls} min-h-[6rem]`} maxLength={2000} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
             <div className="flex justify-end gap-2 pt-2">

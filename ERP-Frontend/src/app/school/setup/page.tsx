@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -85,8 +86,8 @@ function Years({ editable }: { editable: boolean }) {
         <form onSubmit={add}>
           <Row>
             <Labeled label="Name"><input className={inputCls} required placeholder="2026-2027" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labeled>
-            <Labeled label="Starts"><input type="date" className={inputCls} required value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Labeled>
-            <Labeled label="Ends"><input type="date" className={inputCls} required value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Labeled>
+            <Labeled label="Starts"><WheelDatePicker className={inputCls} required value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Labeled>
+            <Labeled label="Ends"><WheelDatePicker className={inputCls} required value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Labeled>
             <button type="submit" className={btnPrimary} disabled={busy}>Add year</button>
           </Row>
         </form>

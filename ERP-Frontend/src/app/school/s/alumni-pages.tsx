@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -78,7 +79,7 @@ export function AlumniPages({ tab }: { tab: AlumniTab }) {
       <Modal open={evOpen} title="New alumni event" onClose={() => setEvOpen(false)}>
         <form onSubmit={addEvent} className="space-y-3">
           <Field label="Event"><input className={inputCls} required minLength={2} maxLength={200} value={ef.title} onChange={(e) => setEf({ ...ef, title: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} required value={ef.event_date} onChange={(e) => setEf({ ...ef, event_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={ef.event_date} onChange={(e) => setEf({ ...ef, event_date: e.target.value })} /></Field>
           <Field label="Audience"><input className={inputCls} maxLength={150} value={ef.audience} onChange={(e) => setEf({ ...ef, audience: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setEvOpen(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

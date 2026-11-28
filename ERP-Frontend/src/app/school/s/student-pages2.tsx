@@ -1,6 +1,8 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { json } from "@/lib/admin-api";
@@ -21,25 +23,52 @@ export interface RosterItem { gender?: string; id: string; name: string; registr
 interface Roster { year: { id: string; name: string } | null; items: RosterItem[] }
 export const useRoster = () => useLoad(() => schoolFetch<Roster>(`${SM}/roster`), []);
 
-/** The student the page is about. */
+/** The student the page is about, with quick search. */
 export function Picker({ roster, value, onChange }: { roster: RosterItem[]; value: string; onChange: (id: string) => void }) {
-  const cur = roster.find((r) => r.id === value) ?? roster[0];
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const filtered = needle
+    ? roster.filter((r) => `${r.name} ${r.registration_no} ${r.class_label} ${r.roll_no}`.toLowerCase().includes(needle))
+    : roster;
+  const cur = roster.find((r) => r.id === value) ?? filtered[0] ?? roster[0];
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => {
+          const val = e.target.value;
+          setQuery(val);
+          const n = val.trim().toLowerCase();
+          if (n) {
+            const first = roster.find((r) => `${r.name} ${r.registration_no} ${r.class_label} ${r.roll_no}`.toLowerCase().includes(n));
+            if (first && first.id !== value) onChange(first.id);
+          }
+        }}
+        placeholder="Search student by name, ID, class…"
+        aria-label="Search student"
+        className={`${inputCls} max-w-[16rem] !py-1.5 text-[13px]`}
+      />
       <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
-        <select aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[22rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!roster.length && <option value="">No students</option>}{roster.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label || "—"}</option>)}</select>
+        <select aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+          {!filtered.length && <option value="">No matching students</option>}
+          {filtered.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
+        </select>
       </label>
       {cur && <Chip tone={cur.status === "Enrolled" ? "good" : "mute"}>{cur.status === "Enrolled" ? "Active" : cur.status}</Chip>}
-      <Link href="/school/students" className={`${small} ml-auto`}>Open full profile</Link>
+      <Link href="/school/students/student-directory" className={`${small} ml-auto`}>Open full directory</Link>
     </div>
   );
 }
 
 export function usePick() {
+  const params = useSearchParams();
+  const initialId = params.get("studentId") ?? "";
   const roster = useRoster();
   const [pick, setPick] = useState("");
   const items = roster.data?.items ?? [];
-  const id = pick || items[0]?.id || "";
+  const requested = initialId && items.some((r) => r.id === initialId) ? initialId : "";
+  const id = pick || requested || items[0]?.id || "";
   return { roster, items, id, setPick, name: items.find((r) => r.id === id)?.name.split(" ")[0] ?? "" };
 }
 
@@ -240,7 +269,7 @@ function IdDesign() {
         {d && <div className="space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Template"><select className={inputCls} value={d.template} onChange={(e) => set({ template: e.target.value })}>{["Portrait, blue band", "Portrait, plain", "Landscape"].map((o) => <option key={o}>{o}</option>)}</select></Field>
-            <Field label="Valid until"><input type="date" className={inputCls} value={d.valid_until} onChange={(e) => set({ valid_until: e.target.value })} /></Field>
+            <Field label="Valid until"><WheelDatePicker className={inputCls} value={d.valid_until} onChange={(e) => set({ valid_until: e.target.value })} /></Field>
             <Field label="Signature"><select className={inputCls} value={d.signature} onChange={(e) => set({ signature: e.target.value })}>{["Principal", "Vice principal", "Class teacher"].map((o) => <option key={o}>{o}</option>)}</select></Field>
           </div>
           <div><p className="mb-2 text-[12.5px] font-medium text-slate-900">Show on the card</p><div className="flex flex-wrap gap-2">{SHOW.map((k) => <label key={k} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-[13px]"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={!!d.show[k]} onChange={(e) => set({ show: { ...d.show, [k]: e.target.checked } })} />{k}</label>)}</div></div>

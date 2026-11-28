@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -37,7 +38,7 @@ export function SurveyPages({ tab }: { tab: "surveys" | "create-survey" | "surve
       <div className="space-y-4 p-5"><Field label="Title"><input className={inputCls} required maxLength={160} placeholder="For example, Science exhibition feedback" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
         <div className="grid items-end gap-4 sm:grid-cols-5"><Field label="Start from"><select className={inputCls} value={f.tpl} onChange={(e) => pick(e.target.value)}>{x?.templates.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}</select></Field>
           <Field label="Who answers"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{["Students", "Parents", "Staff", "Students and parents"].map((a) => <option key={a}>{a}</option>)}</select></Field>
-          <Field label="Opens"><input type="date" required className={inputCls} value={f.opens_on} onChange={(e) => setF({ ...f, opens_on: e.target.value })} /></Field><Field label="Closes"><input type="date" required min={f.opens_on} className={inputCls} value={f.closes_on} onChange={(e) => setF({ ...f, closes_on: e.target.value })} /></Field>
+          <Field label="Opens"><WheelDatePicker required className={inputCls} value={f.opens_on} onChange={(e) => setF({ ...f, opens_on: e.target.value })} /></Field><Field label="Closes"><WheelDatePicker required min={f.opens_on} className={inputCls} value={f.closes_on} onChange={(e) => setF({ ...f, closes_on: e.target.value })} /></Field>
           <label className="flex items-center gap-2 pb-2 text-[13px] text-slate-800"><input type="checkbox" className="h-4 w-4 accent-[#0294ce]" checked={f.anonymous} onChange={(e) => setF({ ...f, anonymous: e.target.checked })} />Anonymous</label></div></div>
       <div className="border-t border-slate-100"><div className="flex items-baseline gap-2 px-5 py-3.5"><h3 className="text-base font-semibold text-slate-900">Questions</h3><span className="text-xs text-slate-500">{list.length} questions</span></div>
         <div className="space-y-2 px-5 pb-4">{list.map((q, k) => <div key={k} className="grid items-center gap-2 sm:grid-cols-[1.5rem_1fr_11rem_auto]"><span className="text-xs text-slate-500">{k + 1}</span><span className="space-y-1"><input className={inputCls} aria-label={`Question ${k + 1}`} required maxLength={200} value={q.text} onChange={(e) => edit(k, { text: e.target.value })} />{q.kind === "Multiple choice" && <input className={inputCls} aria-label="Options" placeholder="Options, separated by |" value={q.options} onChange={(e) => edit(k, { options: e.target.value })} />}</span>

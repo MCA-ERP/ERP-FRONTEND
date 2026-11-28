@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -216,7 +217,7 @@ export function EligibilityChecker() {
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">2. Check eligibility · {cls}</h2></div>
         <div className="space-y-3 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Date of birth</span><input type="date" required className={inputCls} value={dob} onChange={(e) => { setDob(e.target.value); setOut(null); }} /></label>
+            <label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Date of birth</span><WheelDatePicker required className={inputCls} value={dob} onChange={(e) => { setDob(e.target.value); setOut(null); }} /></label>
             {prog?.overall_pct != null && <label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Overall % in the last exam</span><input type="number" min={0} max={100} className={inputCls} value={pctIn} onChange={(e) => { setPctIn(e.target.value); setOut(null); }} /></label>}
           </div>
           <p className="text-xs text-slate-500">Rules: age {min}+ on {when}{prog?.overall_pct != null ? ` · overall ${prog.overall_pct}%` : ""}{prog ? ` · assessment: ${prog.assessment}` : ""}.</p>

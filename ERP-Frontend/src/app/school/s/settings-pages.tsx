@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -64,7 +65,7 @@ export function AcademicPages({ tab }: { tab: "academic-year" | "board" | "mediu
   const all = y.data?.items ?? []; const cur = all.find((x) => x.id === sel) ?? all.find((x) => x.status === "Current") ?? all[0]; const v = e ?? (cur ? { start_date: cur.start_date, end_date: cur.end_date } : null);
   const save = async (ev: FormEvent) => { ev.preventDefault(); setMsg(""); if (cur && v && await act.run(() => schoolFetch(`${S}/academic-years/${cur.id}`, json("PUT", { name: cur.name, start_date: v.start_date, end_date: v.end_date, working_days: cur.working_days })))) { setE(null); setMsg("Saved."); } };
   if (!cur || !v) return <ErrorBanner message={y.error || ""} />;
-  return <Shell title="Academic year" onSubmit={save} onDiscard={() => { setE(null); setMsg(""); }} busy={act.busy} error={y.error || act.error} msg={msg}><div className="grid gap-4 p-5 sm:grid-cols-3"><label className="text-[12px] text-slate-600">Current year<select className={inputCls} value={cur.id} onChange={(x) => { setSel(x.target.value); setE(null); }}>{all.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label><label className="text-[12px] text-slate-600">Starts<input type="date" required className={inputCls} value={v.start_date} onChange={(x) => setE({ ...v, start_date: x.target.value })} /></label><label className="text-[12px] text-slate-600">Ends<input type="date" required className={inputCls} value={v.end_date} onChange={(x) => setE({ ...v, end_date: x.target.value })} /></label></div></Shell>;
+  return <Shell title="Academic year" onSubmit={save} onDiscard={() => { setE(null); setMsg(""); }} busy={act.busy} error={y.error || act.error} msg={msg}><div className="grid gap-4 p-5 sm:grid-cols-3"><label className="text-[12px] text-slate-600">Current year<select className={inputCls} value={cur.id} onChange={(x) => { setSel(x.target.value); setE(null); }}>{all.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label><label className="text-[12px] text-slate-600">Starts<WheelDatePicker required className={inputCls} value={v.start_date} onChange={(x) => setE({ ...v, start_date: x.target.value })} /></label><label className="text-[12px] text-slate-600">Ends<WheelDatePicker required className={inputCls} value={v.end_date} onChange={(x) => setE({ ...v, end_date: x.target.value })} /></label></div></Shell>;
 }
 
 // ═════════════ school timings ═════════════

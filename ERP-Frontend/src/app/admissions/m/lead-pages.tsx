@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -41,7 +42,7 @@ export function NewEnquiry() {
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
           <Label label="Source"><select className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>{SOURCES.map((s) => <option key={s}>{s}</option>)}</select></Label>
           <Label label="Child's name"><input className={inputCls} required maxLength={150} value={f.child} onChange={(e) => set("child", e.target.value)} /></Label>
-          <Label label="Date of birth"><input type="date" className={inputCls} max={today()} value={f.dob} onChange={(e) => set("dob", e.target.value)} /></Label>
+          <Label label="Date of birth"><WheelDatePicker className={inputCls} max={today()} value={f.dob} onChange={(e) => set("dob", e.target.value)} /></Label>
           <Label label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => set("gender", e.target.value)}>{["Female", "Male", "Other"].map((s) => <option key={s}>{s}</option>)}</select></Label>
           <Label label="Class sought"><select className={inputCls} value={f.class_sought} onChange={(e) => set("class_sought", e.target.value)}>{CLASSES.map((s) => <option key={s}>{s}</option>)}</select></Label>
           <Label label="Parent's name"><input className={inputCls} required maxLength={150} value={f.parent_name} onChange={(e) => set("parent_name", e.target.value)} /></Label>
@@ -119,7 +120,7 @@ function LogFollowup({ lead, onClose, onDone }: { lead: Lead; onClose: () => voi
           <Label label="Interest now"><select className={inputCls} value={f.interest} onChange={(e) => setF({ ...f, interest: e.target.value })}>{["Hot", "Warm", "Cold"].map((s) => <option key={s}>{s}</option>)}</select></Label>
         </div>
         <Label label="What was said"><textarea className={`${inputCls} min-h-[5rem]`} required maxLength={300} value={f.outcome} onChange={(e) => setF({ ...f, outcome: e.target.value })} /></Label>
-        <Label label="Next follow-up"><input type="date" className={inputCls} min={today()} value={f.next_followup} onChange={(e) => setF({ ...f, next_followup: e.target.value })} /></Label>
+        <Label label="Next follow-up"><WheelDatePicker className={inputCls} min={today()} value={f.next_followup} onChange={(e) => setF({ ...f, next_followup: e.target.value })} /></Label>
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={onClose}>Cancel</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>{act.busy ? "Saving…" : "Save follow-up"}</button></div>
       </form>
     </Modal>

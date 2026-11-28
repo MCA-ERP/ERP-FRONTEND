@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -149,7 +150,7 @@ export default function StudentsPage() {
                 <option value="">Not specified</option><option>Female</option><option>Male</option><option>Other</option>
               </select>
             </Field>
-            <Field label="Date of birth"><input type="date" className={inputCls} value={form.date_of_birth} onChange={set("date_of_birth")} /></Field>
+            <Field label="Date of birth"><WheelDatePicker className={inputCls} value={form.date_of_birth} onChange={set("date_of_birth")} /></Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Grade">

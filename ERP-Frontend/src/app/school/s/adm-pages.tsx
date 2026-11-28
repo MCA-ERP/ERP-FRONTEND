@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -39,7 +40,7 @@ function NewAdmEnquiry() {
       <Field label="Mobile"><input className={inputCls} maxLength={30} inputMode="tel" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
       <Field label="Source"><select className={inputCls} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></Field>
       <Field label="Counsellor"><select className={inputCls} value={f.counsellor} onChange={(e) => setF({ ...f, counsellor: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-      <Field label="Date"><input type="date" className={inputCls} value={f.enquiry_date} onChange={(e) => setF({ ...f, enquiry_date: e.target.value })} /></Field>
+      <Field label="Date"><WheelDatePicker className={inputCls} value={f.enquiry_date} onChange={(e) => setF({ ...f, enquiry_date: e.target.value })} /></Field>
     </FormCard>
   );
 }
@@ -82,76 +83,109 @@ export function ApplicationPages({ tab }: { tab: ApplicationTab }) {
   return tab === "new-application" ? <NewApplication /> : <ApplicationList online={tab === "online-applications"} />;
 }
 
-const STEPS = ["Personal details", "Parent details", "Academic details", "Documents", "Review and submit"];
-const BLOOD = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"];
-const blankApp = { child: "", dob: "", gender: "Female", class_sought: "Class 1", blood_group: "O+", aadhaar: "", mother_tongue: "", parent_name: "", relation: "Father", mobile: "", email: "", occupation: "", address: "", prev_school: "", prev_class: "", prev_result: "", tc_number: "", source: "Front office" };
+const blankApp = {
+  child: "",
+  dob: "",
+  gender: "Female",
+  mobile: "",
+  email: "",
+  class_sought: "Class 1",
+  batch: "",
+  applied_on: todayIso(),
+  parent_name: "",
+  relation: "Father",
+  emergency_contact: "",
+  source: "Front office",
+};
 
 export function NewApplication() {
   const go = useGoTab();
-  const [step, setStep] = useState(0);
   const [f, setF] = useState(blankApp);
   const act = useAction(() => undefined);
   const set = (k: keyof typeof blankApp, v: string) => setF({ ...f, [k]: v });
-  const next = (e: FormEvent) => { e.preventDefault(); if (step < STEPS.length - 1) setStep(step + 1); };
-  const submit = async () => {
-    const { child, class_sought, parent_name, mobile, source, ...details } = f;
-    if (await act.run(() => schoolFetch("/school/front-office/adm-applications", json("POST", { child, class_sought, parent_name, mobile, source, details })))) { setF(blankApp); setStep(0); go("application-list"); }
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const { child, class_sought, parent_name, mobile, source, applied_on, dob, gender, email, batch, relation, emergency_contact } = f;
+    const payload = {
+      child,
+      class_sought,
+      parent_name,
+      mobile,
+      source,
+      applied_on: applied_on || undefined,
+      details: {
+        dob,
+        gender,
+        email,
+        batch,
+        relation,
+        emergency_contact,
+      },
+    };
+    if (await act.run(() => schoolFetch("/school/front-office/adm-applications", json("POST", payload)))) {
+      setF(blankApp);
+      go("application-list");
+    }
   };
-  const input = (k: keyof typeof blankApp, label: string, extra: { type?: string; required?: boolean; max?: number } = {}) => <Field label={label}><input type={extra.type ?? "text"} className={inputCls} required={extra.required} maxLength={extra.max ?? 150} value={f[k]} onChange={(e) => set(k, e.target.value)} /></Field>;
-  const pick = (k: keyof typeof blankApp, label: string, options: string[]) => <Field label={label}><select className={inputCls} value={f[k]} onChange={(e) => set(k, e.target.value)}>{options.map((x) => <option key={x}>{x}</option>)}</select></Field>;
+
   return (
-    <div className="space-y-4">
-      <ol className="flex gap-2 overflow-x-auto">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex-1 basis-0">
-            <button type="button" disabled={i > step} onClick={() => setStep(i)} className={`flex w-full items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-[13px] ${i === step ? "border-[#41afda] bg-[#f3f9fd] font-semibold text-slate-900" : "border-slate-200 bg-white text-slate-600"} disabled:opacity-70`}>
-              <span className={`grid size-6 place-items-center rounded-full text-xs font-bold ${i === step ? "bg-[#0294ce] text-white" : i < step ? "bg-[#d9efe8] text-[#065740]" : "border border-slate-300 text-slate-500"}`}>{i < step ? "✓" : i + 1}</span>{s}
-            </button>
-          </li>
-        ))}
-      </ol>
-      <form onSubmit={next} className="rounded-2xl border border-slate-200 bg-white">
-        <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">{STEPS[step]}</h2></div>
-        {act.error && <div className="px-5 pt-4"><ErrorBanner message={act.error} /></div>}
-        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-          {step === 0 && <>
-            <div className="sm:col-span-2 lg:col-span-5">{input("child", "Child's full name", { required: true })}</div>
-            {input("dob", "Date of birth", { type: "date" })}
-            {pick("gender", "Gender", ["Female", "Male", "Other"])}
-            {pick("class_sought", "Class applying for", CLASSES)}
-            {pick("blood_group", "Blood group", BLOOD)}
-            <Field label="Aadhaar (optional)"><input className={`${inputCls} [-webkit-text-security:disc]`} inputMode="numeric" autoComplete="off" maxLength={14} placeholder="12 digits" pattern="\d{4}[ \-]?\d{4}[ \-]?\d{4}" title="Aadhaar has 12 digits" value={f.aadhaar} onChange={(e) => set("aadhaar", e.target.value)} /></Field>
-            {input("mother_tongue", "Mother tongue", { max: 40 })}
-          </>}
-          {step === 1 && <>
-            {input("parent_name", "Parent or guardian's name", { required: true })}
-            {pick("relation", "Relation", ["Father", "Mother", "Guardian"])}
-            {input("mobile", "Mobile", { max: 30, required: true })}
-            {input("email", "Email", { type: "email", max: 200 })}
-            {input("occupation", "Occupation", { max: 100 })}
-            <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-[4.5rem]`} maxLength={400} value={f.address} onChange={(e) => set("address", e.target.value)} /></Field></div>
-          </>}
-          {step === 2 && <>
-            {input("prev_school", "Previous school")}
-            {input("prev_class", "Last class studied", { max: 40 })}
-            {input("prev_result", "Last result", { max: 60 })}
-            {input("tc_number", "Transfer certificate no.", { max: 60 })}
-            {pick("source", "How did they hear about us", ["Front office", ...SOURCES.filter((s) => s !== "Front office"), "Online"])}
-          </>}
-          {step === 3 && <p className="text-sm text-slate-600 sm:col-span-2 lg:col-span-5">Documents (birth certificate, previous school records, photos) are collected after the application is saved. Uploading is not available yet, so note on the application which ones the parent has handed in.</p>}
-          {step === 4 && <dl className="sm:col-span-2 lg:col-span-5 grid gap-x-8 sm:grid-cols-2">
-            {([["Child", f.child], ["Class", f.class_sought], ["Date of birth", f.dob || "—"], ["Gender", f.gender], ["Parent", f.parent_name], ["Mobile", f.mobile], ["Email", f.email || "—"], ["Previous school", f.prev_school || "—"], ["Source", f.source]] as [string, string][]).map(([k, v]) => <Row key={k} k={k} v={v} />)}
-          </dl>}
-        </div>
-        <div className="flex items-center justify-between gap-2.5 border-t border-slate-100 px-5 py-3">
-          <span className="text-[13px] text-slate-500">Step {step + 1} of {STEPS.length}</span>
-          <span className="flex gap-2">
-            {step > 0 && <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => setStep(step - 1)}>Back</button>}
-            {step < STEPS.length - 1 ? <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`}>Save and continue</button> : <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !f.child || !f.parent_name || !f.mobile} onClick={() => void submit()}>{act.busy ? "Submitting…" : "Submit application"}</button>}
-          </span>
-        </div>
-      </form>
-    </div>
+    <FormCard
+      title="Quick-Entry Admission Form"
+      onSubmit={submit}
+      onDiscard={() => setF(blankApp)}
+      busy={act.busy}
+      error={act.error}
+    >
+      <Field label="Full Name">
+        <input className={inputCls} required maxLength={150} placeholder="Student's full name" value={f.child} onChange={(e) => set("child", e.target.value)} />
+      </Field>
+      <Field label="Date of Birth">
+        <WheelDatePicker className={inputCls} required value={f.dob} onChange={(e) => set("dob", e.target.value)} />
+      </Field>
+      <Field label="Gender">
+        <select className={inputCls} value={f.gender} onChange={(e) => set("gender", e.target.value)}>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Other">Other</option>
+        </select>
+      </Field>
+      <Field label="Phone">
+        <input className={inputCls} required maxLength={30} inputMode="tel" placeholder="Primary mobile number" value={f.mobile} onChange={(e) => set("mobile", e.target.value)} />
+      </Field>
+      <Field label="Email">
+        <input type="email" className={inputCls} maxLength={200} placeholder="Email address (optional)" value={f.email} onChange={(e) => set("email", e.target.value)} />
+      </Field>
+      <Field label="Class / Course">
+        <select className={inputCls} value={f.class_sought} onChange={(e) => set("class_sought", e.target.value)}>
+          {CLASSES.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </Field>
+      <Field label="Batch / Academic Year">
+        <input className={inputCls} maxLength={60} placeholder="e.g. 2026-27 / Morning" value={f.batch} onChange={(e) => set("batch", e.target.value)} />
+      </Field>
+      <Field label="Admission Date">
+        <WheelDatePicker className={inputCls} required value={f.applied_on} onChange={(e) => set("applied_on", e.target.value)} />
+      </Field>
+      <Field label="Guardian Name">
+        <input className={inputCls} required maxLength={150} placeholder="Parent or guardian name" value={f.parent_name} onChange={(e) => set("parent_name", e.target.value)} />
+      </Field>
+      <Field label="Relation">
+        <select className={inputCls} value={f.relation} onChange={(e) => set("relation", e.target.value)}>
+          <option value="Father">Father</option>
+          <option value="Mother">Mother</option>
+          <option value="Guardian">Guardian</option>
+        </select>
+      </Field>
+      <Field label="Emergency Contact">
+        <input className={inputCls} required maxLength={30} inputMode="tel" placeholder="Emergency phone number" value={f.emergency_contact} onChange={(e) => set("emergency_contact", e.target.value)} />
+      </Field>
+      <Field label="Source">
+        <select className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>
+          {["Front office", ...SOURCES.filter((s) => s !== "Front office"), "Online"].map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+      </Field>
+    </FormCard>
   );
 }
 

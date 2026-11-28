@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -351,7 +352,7 @@ export function Claims({ view, go, empty = "You have not submitted a claim yet."
               {act.error && <ErrorBanner message={act.error} />}
               <div className="grid gap-4 sm:grid-cols-3">
                 <L label="Type"><select className={inputCls} value={rule?.ctype ?? ""} onChange={(e) => setF({ ...f, ctype: e.target.value })}>{rules.map((r) => <option key={r.ctype} value={r.ctype}>{r.ctype}</option>)}</select></L>
-                <L label="Date spent"><input type="date" className={inputCls} required max={today} value={f.claim_on} onChange={(e) => setF({ ...f, claim_on: e.target.value })} /></L>
+                <L label="Date spent"><WheelDatePicker className={inputCls} required max={today} value={f.claim_on} onChange={(e) => setF({ ...f, claim_on: e.target.value })} /></L>
                 <L label="Amount (₹)"><input type="number" className={inputCls} required min={1} step={1} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></L>
               </div>
               <L label="What was it for?"><input className={inputCls} required minLength={3} maxLength={200} placeholder="For example, cab to the CBSE regional office for board registrations" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></L>

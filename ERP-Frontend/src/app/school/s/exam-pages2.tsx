@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -58,8 +59,8 @@ export function ExamSetupPages({ tab }: { tab: SetupTab }) {
           <Field label="Exam"><input className={inputCls} required minLength={2} maxLength={100} value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Type">{typeSel("exam_type_id", tl[0]?.id ?? "")}</Field>
           <Field label="Classes">{clsSel("classes", "1 – 12")}</Field>
-          <Field label="Starts"><input type="date" className={inputCls} required value={f.starts_on ?? todayIso()} onChange={(e) => setF({ ...f, starts_on: e.target.value, ends_on: (f.ends_on ?? todayIso()) < e.target.value ? e.target.value : f.ends_on })} /></Field>
-          <Field label="Ends"><input type="date" className={inputCls} required min={f.starts_on} value={f.ends_on ?? todayIso()} onChange={(e) => setF({ ...f, ends_on: e.target.value })} /></Field>
+          <Field label="Starts"><WheelDatePicker className={inputCls} required value={f.starts_on ?? todayIso()} onChange={(e) => setF({ ...f, starts_on: e.target.value, ends_on: (f.ends_on ?? todayIso()) < e.target.value ? e.target.value : f.ends_on })} /></Field>
+          <Field label="Ends"><WheelDatePicker className={inputCls} required min={f.starts_on} value={f.ends_on ?? todayIso()} onChange={(e) => setF({ ...f, ends_on: e.target.value })} /></Field>
         </FormCard>
       </div>
     );
@@ -75,8 +76,8 @@ export function ExamSetupPages({ tab }: { tab: SetupTab }) {
           <Field label="Exam"><input className={inputCls} required minLength={2} maxLength={100} value={v("name")} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Type">{typeSel("exam_type_id", cur.exam_type_id ?? "")}</Field>
           <Field label="Classes"><select className={inputCls} value={v("classes")} onChange={(e) => setF({ ...f, classes: e.target.value })}>{[...CLASS_OPTIONS, ...(CLASS_OPTIONS.some(([x]) => x === cur.classes) ? [] : [[cur.classes, cur.classes] as [string, string]])].map(([x, l]) => <option key={l} value={x}>{l}</option>)}</select></Field>
-          <Field label="Starts"><input type="date" className={inputCls} required value={v("starts_on")} onChange={(e) => setF({ ...f, starts_on: e.target.value })} /></Field>
-          <Field label="Ends"><input type="date" className={inputCls} required min={v("starts_on")} value={v("ends_on")} onChange={(e) => setF({ ...f, ends_on: e.target.value })} /></Field>
+          <Field label="Starts"><WheelDatePicker className={inputCls} required value={v("starts_on")} onChange={(e) => setF({ ...f, starts_on: e.target.value })} /></Field>
+          <Field label="Ends"><WheelDatePicker className={inputCls} required min={v("starts_on")} value={v("ends_on")} onChange={(e) => setF({ ...f, ends_on: e.target.value })} /></Field>
           <Field label="Status"><select className={inputCls} value={v("status")} onChange={(e) => setF({ ...f, status: e.target.value })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
         </FormCard>}
       </div>
@@ -140,7 +141,7 @@ export function ExamSchedulePages({ tab }: { tab: ScheduleTab }) {
           <Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={async () => { if (await act.run(() => schoolFetch(`${EX}/papers/${view.id}`, { method: "DELETE" }))) setView(null); }}>Remove</button>} /></>}</Modal>
         <Modal open={adding} title={`Add a paper to ${cur?.name ?? ""}`} onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
           <div className="grid grid-cols-2 gap-3"><Field label="Class"><select className={inputCls} value={pf.grade_id || grades.data?.items[0]?.id || ""} onChange={(e) => setPf({ ...pf, grade_id: e.target.value })}>{grades.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field><Field label="Subject"><select className={inputCls} value={pf.subject_id || subjects.data?.items[0]?.id || ""} onChange={(e) => setPf({ ...pf, subject_id: e.target.value })}>{subjects.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field></div>
-          <div className="grid grid-cols-3 gap-3"><Field label="Date"><input type="date" className={inputCls} required value={pf.paper_date} onChange={(e) => setPf({ ...pf, paper_date: e.target.value })} /></Field><Field label="Starts"><input type="time" className={inputCls} required value={pf.starts} onChange={(e) => setPf({ ...pf, starts: e.target.value })} /></Field><Field label="Ends"><input type="time" className={inputCls} required value={pf.ends} onChange={(e) => setPf({ ...pf, ends: e.target.value })} /></Field></div>
+          <div className="grid grid-cols-3 gap-3"><Field label="Date"><WheelDatePicker className={inputCls} required value={pf.paper_date} onChange={(e) => setPf({ ...pf, paper_date: e.target.value })} /></Field><Field label="Starts"><input type="time" className={inputCls} required value={pf.starts} onChange={(e) => setPf({ ...pf, starts: e.target.value })} /></Field><Field label="Ends"><input type="time" className={inputCls} required value={pf.ends} onChange={(e) => setPf({ ...pf, ends: e.target.value })} /></Field></div>
           <Field label="Hall"><input className={inputCls} maxLength={100} value={pf.hall} onChange={(e) => setPf({ ...pf, hall: e.target.value })} /></Field><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
       </div>
     );
@@ -165,7 +166,7 @@ export function ExamSchedulePages({ tab }: { tab: ScheduleTab }) {
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
             <Field label="Exam"><select className={inputCls} value={examId} onChange={(e) => { setExam(e.target.value); setGen(null); }}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
             <Field label="Classes"><select className={inputCls} value={gs.classes} onChange={(e) => setGs({ ...gs, classes: e.target.value })}>{CLASS_OPTIONS.map(([v, l]) => <option key={l} value={v}>{v ? `Classes ${l}` : l}</option>)}</select></Field>
-            <Field label="First exam on"><input type="date" className={inputCls} value={gs.first_date} onChange={(e) => setGs({ ...gs, first_date: e.target.value })} /></Field>
+            <Field label="First exam on"><WheelDatePicker className={inputCls} value={gs.first_date} onChange={(e) => setGs({ ...gs, first_date: e.target.value })} /></Field>
             <Field label="Days off between papers"><select className={inputCls} value={gs.gap} onChange={(e) => setGs({ ...gs, gap: e.target.value })}>{[0, 1, 2, 3].map((n) => <option key={n}>{n}</option>)}</select></Field>
             <Field label="Time"><select className={inputCls} value={gs.time} onChange={(e) => setGs({ ...gs, time: e.target.value })}><option value="09:30-12:30">9:30 am – 12:30 pm</option><option value="09:30-11:30">9:30 am – 11:30 am</option><option value="10:00-13:00">10:00 am – 1:00 pm</option></select></Field>
             <label className="flex items-center gap-2 text-[13px] text-slate-800"><input type="checkbox" className="h-4 w-4 accent-[#026f9b]" checked={gs.saturdays} onChange={(e) => setGs({ ...gs, saturdays: e.target.checked })} />Exams on Saturdays</label>

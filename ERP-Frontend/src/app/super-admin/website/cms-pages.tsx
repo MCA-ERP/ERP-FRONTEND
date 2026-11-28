@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -123,8 +124,8 @@ export function BannerPages({ tab }: { tab: BannerTab }) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Labelled label="Where"><select className={inputCls} value={f.where} onChange={(e) => set("where", e.target.value)}>{WHERE.map((w) => <option key={w}>{w}</option>)}</select></Labelled>
           <Labelled label="Button link"><input className={inputCls} placeholder="/pricing" value={f.link} onChange={(e) => set("link", e.target.value)} /></Labelled>
-          <Labelled label="Start"><input type="date" className={inputCls} value={f.from} onChange={(e) => set("from", e.target.value)} /></Labelled>
-          <Labelled label="End"><input type="date" className={inputCls} min={f.from} value={f.to} onChange={(e) => set("to", e.target.value)} /></Labelled>
+          <Labelled label="Start"><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => set("from", e.target.value)} /></Labelled>
+          <Labelled label="End"><WheelDatePicker className={inputCls} min={f.from} value={f.to} onChange={(e) => set("to", e.target.value)} /></Labelled>
           <Labelled label="Image" hint="1600 × 400 px"><FilePick value={f.image} onChange={(v) => set("image", v)} /></Labelled>
         </div>
       </FormCard>

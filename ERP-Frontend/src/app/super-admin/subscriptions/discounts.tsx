@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -99,8 +100,8 @@ export function Coupons() {
             <Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as Coupon["kind"] })}><option value="percent">Percent off</option><option value="per_student">₹ off each student</option></select></Field>
             <Field label={f.kind === "percent" ? "Percent (1-100)" : "Rupees off per student"}><input type="number" min={1} max={f.kind === "percent" ? 100 : undefined} step={f.kind === "percent" ? 1 : "0.01"} className={inputCls} required value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} /></Field>
             <Field label="Most uses" hint="Empty = no limit"><input type="number" min={1} className={inputCls} value={f.max} onChange={(e) => setF({ ...f, max: e.target.value })} /></Field>
-            <Field label="Valid from"><input type="date" className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
-            <Field label="Valid until"><input type="date" className={inputCls} value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>
+            <Field label="Valid from"><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
+            <Field label="Valid until"><WheelDatePicker className={inputCls} value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>
           </div>
           <Field label="Note"><input className={inputCls} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
           <PlanChecks plans={plans.data?.plans ?? []} value={f.plan_codes} onChange={(v) => setF({ ...f, plan_codes: v })} />
@@ -155,8 +156,8 @@ export function Offers() {
             <div className="col-span-2"><Field label="Name"><input className={inputCls} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Early renewal 2027" /></Field></div>
             <Field label="Percent off"><input type="number" min={1} max={100} className={inputCls} required value={f.percent} onChange={(e) => setF({ ...f, percent: e.target.value })} /></Field>
             <Field label="Minimum students" hint="Empty = any size"><input type="number" min={1} className={inputCls} value={f.min} onChange={(e) => setF({ ...f, min: e.target.value })} /></Field>
-            <Field label="Valid from"><input type="date" className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
-            <Field label="Valid until"><input type="date" className={inputCls} value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>
+            <Field label="Valid from"><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
+            <Field label="Valid until"><WheelDatePicker className={inputCls} value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>
           </div>
           <PlanChecks plans={plans.data?.plans ?? []} value={f.plan_codes} onChange={(v) => setF({ ...f, plan_codes: v })} />
           <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setOpen(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Create offer</button></div>
@@ -206,8 +207,8 @@ export function Special() {
           <Field label="School"><select className={inputCls} required value={f.school} onChange={(e) => setF({ ...f, school: e.target.value })}><option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="₹ per student / year"><input type="number" min={0} step="0.01" className={inputCls} required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></Field>
-            <Field label="From"><input type="date" className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
-            <Field label="Until"><input type="date" className={inputCls} value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>
+            <Field label="From"><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
+            <Field label="Until"><WheelDatePicker className={inputCls} value={f.until} onChange={(e) => setF({ ...f, until: e.target.value })} /></Field>
           </div>
           <Field label="Reason"><input className={inputCls} required minLength={3} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} placeholder="3-year agreement signed" /></Field>
           <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setOpen(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>

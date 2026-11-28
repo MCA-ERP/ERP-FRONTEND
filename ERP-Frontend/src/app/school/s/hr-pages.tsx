@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ export function StaffDirectoryPages({ tab }: { tab: "all-staff" | "teaching-staf
       <Modal open={!!view} title={view ? `${view.name} · ${view.emp_code}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Department" v={view.department || "—"} /><Row k="Designation" v={view.designation || "—"} /><Row k="Login role" v={view.role} /><Row k="Type" v={view.type} /><Row k="Email" v={view.email} /><Row k="Mobile" v={view.mobile || "—"} /><Row k="Joined" v={day(view.joined_on)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
       <Modal open={!!edit} title="Staff profile" onClose={() => setEdit(null)}>{edit && <form onSubmit={save} className="space-y-3">
         <div className="grid grid-cols-2 gap-3"><Field label="Department"><select className={inputCls} value={edit.department} onChange={(e) => setEdit({ ...edit, department: e.target.value })}><option value="">Choose a department</option>{[...new Set([...(lists.data?.departments ?? []), edit.department].filter(Boolean))].map((d) => <option key={d}>{d}</option>)}</select></Field><Field label="Designation"><select className={inputCls} value={edit.designation} onChange={(e) => setEdit({ ...edit, designation: e.target.value })}><option value="">Choose a designation</option>{[...new Set([...(lists.data?.designations ?? []), edit.designation].filter(Boolean))].map((d) => <option key={d}>{d}</option>)}</select></Field></div>
-        <div className="grid grid-cols-3 gap-3"><Field label="Type"><select className={inputCls} value={edit.staff_type} onChange={(e) => setEdit({ ...edit, staff_type: e.target.value })}><option>Teaching</option><option>Non-teaching</option></select></Field><Field label="Mobile"><input className={inputCls} maxLength={30} value={edit.mobile} onChange={(e) => setEdit({ ...edit, mobile: e.target.value })} /></Field><Field label="Joined"><input type="date" className={inputCls} value={edit.joined_on} onChange={(e) => setEdit({ ...edit, joined_on: e.target.value })} /></Field></div>
+        <div className="grid grid-cols-3 gap-3"><Field label="Type"><select className={inputCls} value={edit.staff_type} onChange={(e) => setEdit({ ...edit, staff_type: e.target.value })}><option>Teaching</option><option>Non-teaching</option></select></Field><Field label="Mobile"><input className={inputCls} maxLength={30} value={edit.mobile} onChange={(e) => setEdit({ ...edit, mobile: e.target.value })} /></Field><Field label="Joined"><WheelDatePicker className={inputCls} value={edit.joined_on} onChange={(e) => setEdit({ ...edit, joined_on: e.target.value })} /></Field></div>
         <FormFoot close={() => setEdit(null)} busy={act.busy} /></form>}</Modal>
     </div>
   );

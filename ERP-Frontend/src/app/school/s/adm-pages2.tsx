@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -178,7 +179,7 @@ function TestList({ tab }: { tab: ExamTab }) {
           <Field label="Test"><input className={inputCls} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Subjects"><input className={inputCls} required maxLength={200} value={f.subjects} onChange={(e) => setF({ ...f, subjects: e.target.value })} /></Field>
           <Field label="Max marks"><input type="number" min={1} max={1000} className={inputCls} value={f.max_marks} onChange={(e) => setF({ ...f, max_marks: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} required value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></Field>
           <Field label="Time"><input type="time" className={inputCls} value={f.test_time} onChange={(e) => setF({ ...f, test_time: e.target.value })} /></Field>
           <Field label="Venue"><input className={inputCls} maxLength={80} value={f.venue} onChange={(e) => setF({ ...f, venue: e.target.value })} /></Field>
           <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Draft</option><option>Scheduled</option><option>Completed</option></select></Field>
@@ -279,7 +280,7 @@ function Interviews({ resultsOnly }: { resultsOnly: boolean }) {
         <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Application"><select className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{apps.rows.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child}</option>)}</select></Field></div>
           <div className="sm:col-span-2"><Field label="Panel"><input className={inputCls} required list="panel-names" maxLength={120} value={f.panel_name} onChange={(e) => setF({ ...f, panel_name: e.target.value })} /><datalist id="panel-names">{panels.rows.map((p) => <option key={p.id} value={p.name} />)}</datalist></Field></div>
-          <Field label="Date"><input type="date" className={inputCls} required value={f.interview_date} onChange={(e) => setF({ ...f, interview_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={f.interview_date} onChange={(e) => setF({ ...f, interview_date: e.target.value })} /></Field>
           <Field label="Time"><input type="time" className={inputCls} value={f.interview_time} onChange={(e) => setF({ ...f, interview_time: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

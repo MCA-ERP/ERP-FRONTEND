@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -94,8 +95,8 @@ export function BannersTab() {
             <div className="grid grid-cols-2 gap-3">
               <Field label="Where"><select className={inputCls} value={f.where} onChange={(e) => setF({ ...f, where: e.target.value })}>{WHERE.map((w) => <option key={w}>{w}</option>)}</select></Field>
               <Field label="Button link"><input className={inputCls} placeholder="/pricing" value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} /></Field>
-              <Field label="Start" hint="Empty: show straight away."><input type="date" className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
-              <Field label="End" hint="Empty: show until archived."><input type="date" className={inputCls} min={f.from || undefined} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} /></Field>
+              <Field label="Start" hint="Empty: show straight away."><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>
+              <Field label="End" hint="Empty: show until archived."><WheelDatePicker className={inputCls} min={f.from || undefined} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} /></Field>
             </div>
             <Field label="Image address" hint="Optional, 1600 × 400 px. Paste the link of an image already on your website or storage."><input className={inputCls} value={f.image_url} onChange={(e) => setF({ ...f, image_url: e.target.value })} /></Field>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-mca-blue" checked={f.publish} onChange={(e) => setF({ ...f, publish: e.target.checked })} />Publish (turn off to keep it as a draft)</label>

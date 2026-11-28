@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import { json } from "@/lib/admin-api";
@@ -323,8 +324,8 @@ export function LeaveApplications() {
             <ErrorBanner message={act.error} />
             <div className="grid gap-3.5 p-4 sm:grid-cols-3">
               <Lbl label="Reason"><select className={field} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })}>{LEAVE_TYPES.map((t) => <option key={t}>{t}</option>)}</select></Lbl>
-              <Lbl label="From"><input type="date" required className={field} value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value })} /></Lbl>
-              <Lbl label="To"><input type="date" className={field} min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Lbl>
+              <Lbl label="From"><WheelDatePicker required className={field} value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value })} /></Lbl>
+              <Lbl label="To"><WheelDatePicker className={field} min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Lbl>
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="submit" className={bluePill} disabled={act.busy || !child}>Send application</button></div>
           </Panel>

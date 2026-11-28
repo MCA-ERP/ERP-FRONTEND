@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -361,7 +362,7 @@ export function CompMock({ go }: { go: (tab: string) => void }) {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <L label="Programme"><select className={inputCls} value={prog?.id ?? ""} onChange={(e) => setF({ ...f, programme_id: e.target.value, name: null })}>{data.programmes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></L>
                 <L label="Test name"><input className={inputCls} required minLength={2} maxLength={120} value={name} onChange={(e) => setF({ ...f, name: e.target.value })} /></L>
-                <L label="Date"><input type="date" className={inputCls} required min={todayIso()} value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></L>
+                <L label="Date"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></L>
                 <L label="Time allowed (minutes)"><input type="number" className={inputCls} required min={5} max={600} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} /></L>
               </div>
               <div><p className="mb-1 text-[12.5px] font-medium text-slate-900">Chapters</p><div className="flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-slate-800">{data.chapters.map((c) => <label key={c} className="flex items-center gap-1.5"><input type="checkbox" checked={chosen.includes(c)} onChange={(e) => setF({ ...f, chosen: e.target.checked ? [...chosen, c] : chosen.filter((x) => x !== c) })} className="size-3.5 accent-[#0294CE]" />{c}</label>)}{!data.chapters.length && <span className="text-slate-500">No chapters are set up for your subject yet.</span>}</div></div>

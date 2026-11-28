@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUp, Download, ExternalLink, Loader2, Mic, Sparkles, X } from "lucide-react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
@@ -52,7 +53,7 @@ const IDEAS = [
 ];
 
 /** The "Ask AI" button in the corner of the Super Admin portal, with its chat panel. */
-export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide }: { scope?: "admin" | "school" | "teacher" | "accounts" | "admissions" | "applicant" | "hr" | "transport" | "parent"; push?: boolean; onOpenChange?: (open: boolean) => void; nav?: NavConfig; guide?: string }) {
+export function Assist({ scope = "admin", push = false, inline = false, onOpenChange, nav, guide }: { scope?: "admin" | "school" | "teacher" | "accounts" | "admissions" | "applicant" | "hr" | "transport" | "parent"; push?: boolean; inline?: boolean; onOpenChange?: (open: boolean) => void; nav?: NavConfig; guide?: string }) {
   const teacher = scope === "teacher";
   const acct = scope === "accounts";
   const adm = scope === "admissions";
@@ -154,13 +155,15 @@ export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`fixed bottom-5 right-5 z-40 ${open && push ? "lg:hidden" : ""} inline-flex items-center gap-2 rounded-full bg-[#026f9b] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden`}
+        className={inline
+          ? "inline-flex items-center gap-1.5 rounded-xl bg-[#026f9b] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden"
+          : `fixed bottom-5 right-5 z-40 ${open && push ? "lg:hidden" : ""} inline-flex items-center gap-2 rounded-full bg-[#026f9b] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden`}
       >
-        <Sparkles className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+        <Sparkles className={inline ? "size-4" : "size-[18px]"} strokeWidth={2} aria-hidden="true" />
         Ask AI
       </button>
 
-      {open && (
+      {open && typeof document !== "undefined" && createPortal(
         <>
           <div className={`fixed inset-0 z-50 bg-slate-900/30 ${push ? "lg:hidden" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
           <aside role="dialog" aria-label="MCA Assist" style={{ width: `min(${panelW}px,100vw)` }} className="fixed inset-y-0 right-0 z-50 flex flex-col bg-white shadow-2xl">
@@ -260,7 +263,8 @@ export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide
               <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white shadow-sm shadow-sky-900/20 transition hover:bg-[#014a67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0294ce] disabled:bg-[#c0e4f3] disabled:shadow-none"><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></button>
             </form>}
           </aside>
-        </>
+        </>,
+        document.body
       )}
     </>
   );

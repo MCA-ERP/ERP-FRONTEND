@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -44,7 +45,7 @@ export function ClassDiary() {
           <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New diary entry · {s?.label}</h2></div>
             <div className="space-y-4 p-5">
-              <div className="grid gap-4 sm:grid-cols-2"><L label="Date"><input type="date" className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L><L label="Attachment" hint="Optional"><input key={fileKey} type="file" className={FILE} onChange={(e) => setF({ ...f, file: e.target.files?.[0]?.name ?? "" })} /></L></div>
+              <div className="grid gap-4 sm:grid-cols-2"><L label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L><L label="Attachment" hint="Optional"><input key={fileKey} type="file" className={FILE} onChange={(e) => setF({ ...f, file: e.target.files?.[0]?.name ?? "" })} /></L></div>
               {data.templates.length > 0 && <div><p className="mb-1.5 text-[12.5px] font-medium text-slate-900">Start from a school template</p><div className="flex flex-wrap gap-2">{data.templates.map((t) => <button key={t.id} type="button" title={t.name} onClick={() => setF({ ...f, entry: t.body })} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] text-slate-800 hover:border-[#41afda]">{t.body.length > 28 ? `${t.body.slice(0, 28)}…` : t.body}</button>)}</div></div>}
               <L label="Entry"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} placeholder="For example, Bring a geometry box tomorrow" value={f.entry} onChange={(e) => setF({ ...f, entry: e.target.value })} /></L>
               <label className="flex items-center gap-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.ask} onChange={(e) => setF({ ...f, ask: e.target.checked })} className="size-4 accent-[#0294CE]" />Ask parents to acknowledge</label>
@@ -124,8 +125,8 @@ export function LeaveApply({ go }: { go: (tab: string) => void }) {
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <L label="Leave type"><select className={inputCls} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value, half: e.target.value === "Earned" ? false : f.half })}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></L>
-                <L label="From"><input type="date" className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: f.to_date < e.target.value ? e.target.value : f.to_date })} /></L>
-                <L label="To"><input type="date" className={inputCls} required disabled={f.half} min={f.from_date} value={f.half ? f.from_date : f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></L>
+                <L label="From"><WheelDatePicker className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: f.to_date < e.target.value ? e.target.value : f.to_date })} /></L>
+                <L label="To"><WheelDatePicker className={inputCls} required disabled={f.half} min={f.from_date} value={f.half ? f.from_date : f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></L>
                 <label className="flex items-center gap-2 self-end pb-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.half} disabled={f.leave_type === "Earned"} onChange={(e) => setF({ ...f, half: e.target.checked })} className="size-4 accent-[#0294CE]" />Half day</label>
               </div>
               <L label="Reason"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={1000} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></L>

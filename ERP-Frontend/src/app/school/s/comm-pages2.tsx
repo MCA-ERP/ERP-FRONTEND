@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -118,7 +119,7 @@ export function GalleryPages({ tab }: { tab: "albums" | "create-album" | "pendin
     return <div className="space-y-5">{okBox(msg)}{notice(<><b>{note}</b> have withdrawn photo consent. Their children are blurred automatically before an album is published.</>)}
       <form onSubmit={save} className="rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">New album</h2></div>{err && <div className="px-5 pt-4"><ErrorBanner message={err} /></div>}
         <div className="space-y-4 p-5"><Field label="Album title"><input className={inputCls} required maxLength={160} placeholder="For example, Class 7 B · Children's Day" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-          <div className="grid gap-4 sm:grid-cols-3"><Field label="Event"><select className={inputCls} value={f.event || x?.events[0] || ""} onChange={(e) => setF({ ...f, event: e.target.value })}>{x?.events.map((o) => <option key={o}>{o}</option>)}</select></Field><Field label="Date"><input type="date" required className={inputCls} value={f.album_date} onChange={(e) => setF({ ...f, album_date: e.target.value })} /></Field>
+          <div className="grid gap-4 sm:grid-cols-3"><Field label="Event"><select className={inputCls} value={f.event || x?.events[0] || ""} onChange={(e) => setF({ ...f, event: e.target.value })}>{x?.events.map((o) => <option key={o}>{o}</option>)}</select></Field><Field label="Date"><WheelDatePicker required className={inputCls} value={f.album_date} onChange={(e) => setF({ ...f, album_date: e.target.value })} /></Field>
             <Field label="Who can see it"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{["Whole school", "Parents only", "Staff only"].map((o) => <option key={o}>{o}</option>)}</select></Field></div>
           <Field label="Photos"><input type="file" accept="image/jpeg,image/png" multiple className={inputCls} onChange={(e) => setF({ ...f, files: e.target.files?.length ?? 0 })} /></Field><p className="-mt-2 text-[11px] text-slate-500">JPG or PNG, up to 200 photos. Photo files are not uploaded yet; the album and its photo count are saved.</p>
           <Field label="Caption"><input className={inputCls} maxLength={200} placeholder="One line about the album" value={f.caption} onChange={(e) => setF({ ...f, caption: e.target.value })} /></Field>

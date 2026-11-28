@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -324,7 +325,7 @@ export function ParentCommunicationPages({ tab }: { tab: CommTab }) {
           <Field label="Parent"><select className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
           <Field label="Student"><select className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
           <Field label="Subject"><input className={inputCls} required minLength={2} maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} required value={f.sent_on} onChange={(e) => setF({ ...f, sent_on: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={f.sent_on} onChange={(e) => setF({ ...f, sent_on: e.target.value })} /></Field>
           <Field label="Details"><textarea className={`${inputCls} min-h-20`} maxLength={2000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

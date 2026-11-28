@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -127,7 +128,7 @@ export function LessonPlanPages({ tab }: { tab: LessonTab }) {
           </div>
           <Field label="Chapter / topic"><input className={inputCls} required minLength={2} maxLength={200} value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Week of"><input type="date" className={inputCls} required value={f.week_of} onChange={(e) => setF({ ...f, week_of: e.target.value })} /></Field>
+            <Field label="Week of"><WheelDatePicker className={inputCls} required value={f.week_of} onChange={(e) => setF({ ...f, week_of: e.target.value })} /></Field>
             <Field label="Periods"><input type="number" min={1} max={60} className={inputCls} required value={f.periods} onChange={(e) => setF({ ...f, periods: e.target.value })} /></Field>
           </div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
@@ -196,8 +197,8 @@ export function CalendarPages({ tab }: { tab: CalTab }) {
       <div>{err}{okBox(saved)}
         <FormCard title="Add to the school calendar" cols="lg:grid-cols-4" onSubmit={submit} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Title"><input className={inputCls} required minLength={2} maxLength={200} placeholder="For example, Diwali holiday" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field></div>
-          <Field label="From"><input type="date" className={inputCls} required value={f.event_date} onChange={(e) => setF({ ...f, event_date: e.target.value })} /></Field>
-          <Field label="To (leave blank for one day)"><input type="date" className={inputCls} min={f.event_date} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
+          <Field label="From"><WheelDatePicker className={inputCls} required value={f.event_date} onChange={(e) => setF({ ...f, event_date: e.target.value })} /></Field>
+          <Field label="To (leave blank for one day)"><WheelDatePicker className={inputCls} min={f.event_date} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
           <Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field>
           <Field label="Who sees it"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{AUDIENCES.map((k) => <option key={k}>{k}</option>)}</select></Field>
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Note"><input className={inputCls} maxLength={300} placeholder="Time, venue or what to bring" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field></div>

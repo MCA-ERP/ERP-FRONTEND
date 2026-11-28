@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -247,7 +248,7 @@ export function UploadPhotos({ go }: { go: (tab: string) => void }) {
               <L label="Album title"><input className={inputCls} required minLength={3} maxLength={160} placeholder="For example, Class 7 B · Children's Day" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></L>
               <div className="grid gap-4 sm:grid-cols-3">
                 <L label="Event"><select className={inputCls} value={event} onChange={(e) => setF({ ...f, event: e.target.value })}>{data.events.map((x) => <option key={x}>{x}</option>)}</select></L>
-                <L label="Date"><input type="date" className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
+                <L label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
                 <L label="Who can see it"><select className={inputCls} value={audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{data.audiences.map((x) => <option key={x}>{x}</option>)}</select></L>
               </div>
               <L label="Photos" hint={fileErr || "JPG or PNG, up to 200 photos."}><input key={fileKey} type="file" multiple accept=".jpg,.jpeg,.png" className={FILE} onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length > 200) { setFileErr("Choose up to 200 photos."); e.target.value = ""; setFiles([]); } else { setFileErr(""); setFiles(list); } }} /></L>

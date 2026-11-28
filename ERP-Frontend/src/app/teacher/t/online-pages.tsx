@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -43,7 +44,7 @@ export function ScheduleClass({ go }: { go: (tab: string) => void }) {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                 <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
                 <L label="Topic"><input className={inputCls} required minLength={2} maxLength={200} placeholder="For example, Revision: Triangles" value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} /></L>
-                <L label="Date"><input type="date" className={inputCls} required min={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
+                <L label="Date"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
                 <L label="Start time"><input type="time" className={inputCls} required value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></L>
                 <L label="Duration (minutes)"><input type="number" className={inputCls} required min={5} max={300} value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} /></L>
               </div>
@@ -147,7 +148,7 @@ export function CreateTest({ go }: { go: (tab: string) => void }) {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
                 <L label="Test name"><input className={inputCls} required minLength={2} maxLength={200} placeholder="For example, Weekly quiz: Fractions" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></L>
-                <L label="Opens on"><input type="date" className={inputCls} required min={todayIso()} value={f.opens_on} onChange={(e) => setF({ ...f, opens_on: e.target.value })} /></L>
+                <L label="Opens on"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.opens_on} onChange={(e) => setF({ ...f, opens_on: e.target.value })} /></L>
                 <L label="Duration (minutes)"><input type="number" className={inputCls} required min={5} max={300} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} /></L>
               </div>
               {qs.map((q, i) => (
@@ -205,7 +206,7 @@ export function TestsResults({ go }: { go: (tab: string) => void }) {
       {edit && (
         <Modal open title={`Edit ${edit.t.code}`} onClose={() => setEdit(null)}>
           <ErrorBanner message={act.error} />
-          <div className="space-y-3"><L label="Test name"><input className={inputCls} maxLength={200} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></L><div className="grid gap-3 sm:grid-cols-2"><L label="Opens on"><input type="date" className={inputCls} min={todayIso()} value={edit.opens_on} onChange={(e) => setEdit({ ...edit, opens_on: e.target.value })} /></L><L label="Duration (minutes)"><input type="number" className={inputCls} min={5} max={300} value={edit.minutes} onChange={(e) => setEdit({ ...edit, minutes: e.target.value })} /></L></div></div>
+          <div className="space-y-3"><L label="Test name"><input className={inputCls} maxLength={200} value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></L><div className="grid gap-3 sm:grid-cols-2"><L label="Opens on"><WheelDatePicker className={inputCls} min={todayIso()} value={edit.opens_on} onChange={(e) => setEdit({ ...edit, opens_on: e.target.value })} /></L><L label="Duration (minutes)"><input type="number" className={inputCls} min={5} max={300} value={edit.minutes} onChange={(e) => setEdit({ ...edit, minutes: e.target.value })} /></L></div></div>
           <div className="mt-4 flex justify-end gap-2"><button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => setEdit(null)}>Cancel</button><button type="button" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void act.run(() => schoolFetch(`/teacher/online/tests/${edit.t.id}`, json("PATCH", { name: edit.name, opens_on: edit.opens_on, minutes: Number(edit.minutes) })))}>Save changes</button></div>
         </Modal>
       )}

@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -119,7 +120,7 @@ export function AttendanceEntryPages({ tab }: { tab: EntryTab }) {
     <div>
       <ErrorBanner message={secs.error || sheet.error || act.error} />{okBox(msg)}
       <SectionBar secs={secs.data?.items ?? []} value={id} onChange={(v) => { setSec(v); setMarks({}); setMsg(""); }}>
-        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Date<input type="date" aria-label="Date" max={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setMarks({}); setMsg(""); }} className="bg-transparent py-1.5 text-slate-900 outline-none" /></label>
+        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Date<WheelDatePicker aria-label="Date" max={todayIso()} value={date} onChange={(e) => { setDate(e.target.value); setMarks({}); setMsg(""); }} className="bg-transparent py-1.5 text-slate-900 outline-none" /></label>
         <button type="button" className="ml-auto rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] text-slate-900 hover:border-slate-400" onClick={everyone}>{ENTRY[tab].all}</button>
       </SectionBar>
       <Panel title={sh?.label ?? "Class"} sub={`${sh?.students.length ?? 0} students${sh && !sh.marked ? " · not marked yet" : ""}`} right={<span className="flex items-center gap-3 text-xs text-slate-500"><span>P {count("P")} · A {count("A")} · L {count("L")} · H {count("H")} · V {count("V")}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !sh?.students.length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save attendance"}</button></span>}>
@@ -170,7 +171,7 @@ export function CorrectionPages({ tab }: { tab: CorrTab }) {
         <form onSubmit={save} className="space-y-3">
           <Field label="Student"><select className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Date"><input type="date" className={inputCls} required max={todayIso()} value={f.att_date} onChange={(e) => setF({ ...f, att_date: e.target.value })} /></Field>
+            <Field label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.att_date} onChange={(e) => setF({ ...f, att_date: e.target.value })} /></Field>
             <Field label="Should be"><select className={inputCls} value={f.should_be} onChange={(e) => setF({ ...f, should_be: e.target.value })}>{STATUS_LABEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
           </div>
           <Field label="Reason"><input className={inputCls} required minLength={3} maxLength={300} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>

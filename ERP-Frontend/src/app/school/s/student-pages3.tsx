@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -171,7 +172,7 @@ export function WithdrawalPages({ tab }: { tab: WithdrawTab }) {
         <form onSubmit={save} className="space-y-3">
           <Field label="Student"><select className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</select></Field>
           <Field label="Reason"><input className={inputCls} required minLength={2} maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
-          <div className="grid grid-cols-2 gap-3"><Field label="Last day"><input type="date" className={inputCls} required value={f.last_day} onChange={(e) => setF({ ...f, last_day: e.target.value })} /></Field><Field label="Dues (₹)"><input type="number" min={0} className={inputCls} value={f.dues} onChange={(e) => setF({ ...f, dues: e.target.value })} /></Field></div>
+          <div className="grid grid-cols-2 gap-3"><Field label="Last day"><WheelDatePicker className={inputCls} required value={f.last_day} onChange={(e) => setF({ ...f, last_day: e.target.value })} /></Field><Field label="Dues (₹)"><input type="number" min={0} className={inputCls} value={f.dues} onChange={(e) => setF({ ...f, dues: e.target.value })} /></Field></div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>
@@ -232,7 +233,7 @@ export function CertificatePages({ tab }: { tab: CertTab }) {
           <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Certificate details</h2></div>
           <div className="space-y-4 p-5">
             <Field label="Purpose"><input className={inputCls} maxLength={150} value={purpose} onChange={(e) => setPurpose(e.target.value)} /></Field>
-            <div className="grid gap-4 sm:grid-cols-2"><Field label="Certificate no."><input className={inputCls} readOnly disabled value={d?.cert_no ?? ""} /></Field><Field label="Date of issue"><input type="date" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} /></Field></div>
+            <div className="grid gap-4 sm:grid-cols-2"><Field label="Certificate no."><input className={inputCls} readOnly disabled value={d?.cert_no ?? ""} /></Field><Field label="Date of issue"><WheelDatePicker className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} /></Field></div>
           </div>
           <div className="flex justify-end gap-2.5 border-t border-slate-100 px-5 py-3"><button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setPurpose("Passport application"); setWhen(todayIso()); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !p.id}>Issue certificate</button></div>
         </form>

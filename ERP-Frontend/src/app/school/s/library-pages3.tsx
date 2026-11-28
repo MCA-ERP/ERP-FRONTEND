@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -54,8 +55,8 @@ export function IssuePages({ tab }: { tab: "issue-book" | "issue-history" | "ret
       <Field label="Acc. no."><input className={inputCls} required list="lib-acc" value={f.acc_no} onChange={(e) => setF({ ...f, acc_no: e.target.value })} /><datalist id="lib-acc">{fm.data?.copies.map((c) => <option key={c.id} value={c.acc_no}>{c.title}</option>)}</datalist></Field>
       <Field label="Book"><input className={inputCls} readOnly value={copy?.title ?? ""} /></Field>
       <Field label="Member"><select className={inputCls} required value={f.member_id || fm.data?.members[0]?.id || ""} onChange={(e) => setF({ ...f, member_id: e.target.value })}>{fm.data?.members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
-      <Field label="Issued"><input type="date" required className={inputCls} value={f.issued_on} onChange={(e) => setF({ ...f, issued_on: e.target.value })} /></Field>
-      <Field label="Due (students)"><input type="date" className={inputCls} readOnly value={due} /></Field></FormCard>
+      <Field label="Issued"><WheelDatePicker required className={inputCls} value={f.issued_on} onChange={(e) => setF({ ...f, issued_on: e.target.value })} /></Field>
+      <Field label="Due (students)"><WheelDatePicker className={inputCls} readOnly value={due} /></Field></FormCard>
       <p className="mt-3 text-xs text-slate-500">Members, limits, expired memberships and unpaid fines are checked when you save. Staff get their own return period.</p></div>;
   }
   const all = h.data?.items ?? []; const rows = all.filter((i) => has(i, search));

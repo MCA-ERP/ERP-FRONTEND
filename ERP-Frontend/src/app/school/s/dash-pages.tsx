@@ -9,12 +9,10 @@ import { useSchool } from "../context";
 import { BarRows, Panel, SimpleTable, num } from "@/components/admin/dash";
 import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
-import { iconForRoute, useQuickActions } from "@/components/admin/quick-actions";
 import { ErrorBanner, Modal, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 import { PageBar, type YearOpt } from "./page-bar";
 import { PlatformNotices } from "./notices";
-import { useAvailableSchoolActions } from "./quick";
 
 export const small = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -54,9 +52,6 @@ const KPI_CARDS = [
 function SchoolOverview() {
   const { user, school } = useSchool();
   const { year, setYear } = useYear();
-  const [showAllActions, setShowAllActions] = useState(false);
-  const availableActions = useAvailableSchoolActions();
-  const { topActions, recent, onActionClick } = useQuickActions("school", availableActions, 8);
   const { data, error, loading } = useLoad(() => schoolFetch<Overview>(`/school/dashboard/overview${qs({ year })}`), [year]);
   const welcomeName = user.fullName || user.email.split("@")[0];
   const todayStr = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -138,8 +133,8 @@ function SchoolOverview() {
         </Panel>
       </div>
 
-      {/* Key Insights + Quick Actions + Recent Activity */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-3">
+      {/* Key Insights + Recent Activity */}
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
         {/* Key Insights */}
         <Panel title="Key Insights" right={<Link href="/school/reports/student-reports" className={small}>View Details →</Link>}>
           <ul className="divide-y divide-slate-100">
@@ -159,43 +154,6 @@ function SchoolOverview() {
               );
             })}
           </ul>
-        </Panel>
-
-        {/* Quick Actions + Recent Pages */}
-        <Panel title="Quick Actions" right={<button type="button" onClick={() => setShowAllActions(true)} className={small}>View All →</button>}>
-          <div className="grid grid-cols-4 gap-2 p-3">
-            {topActions.map((qa) => {
-              const { Icon, bg, color } = iconForRoute(qa.href, qa.label);
-              return (
-                <Link key={qa.href} href={qa.href} onClick={() => onActionClick(qa)} className="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-transform hover:scale-105 hover:shadow-sm">
-                  <span className="grid size-10 place-items-center rounded-xl" style={{ background: bg }}>
-                    <Icon className="size-5" style={{ color }} aria-hidden="true" />
-                  </span>
-                  <span className="text-[10.5px] font-medium leading-tight text-slate-700">{qa.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-          <div className="border-t border-slate-100 px-4 py-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recent pages</p>
-            {recent.length ? (
-              <div className="flex flex-wrap gap-1.5">
-                {recent.map((r) => {
-                  const { Icon, bg, color } = iconForRoute(r.href, r.label);
-                  return (
-                    <Link key={r.href} href={r.href} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-slate-700 hover:border-[#41afda] hover:bg-[#f3f9fd]">
-                      <span className="grid size-4 place-items-center rounded-full" style={{ background: bg }}>
-                        <Icon className="size-2.5" style={{ color }} aria-hidden="true" />
-                      </span>
-                      {r.label}
-                    </Link>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-400">Pages you open will show here.</p>
-            )}
-          </div>
         </Panel>
 
         {/* Recent Activity */}
@@ -218,32 +176,6 @@ function SchoolOverview() {
           }
         </Panel>
       </div>
-
-      {/* All Quick Actions modal */}
-      <Modal open={showAllActions} title="All Quick Actions" onClose={() => setShowAllActions(false)}>
-        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-          {availableActions.map((qa) => {
-            const { Icon, bg, color } = iconForRoute(qa.href, qa.label);
-            return (
-              <Link
-                key={qa.href}
-                href={qa.href}
-                onClick={() => {
-                  onActionClick(qa);
-                  setShowAllActions(false);
-                }}
-                className="flex flex-col items-center gap-2 rounded-xl border border-slate-100 p-3 text-center transition hover:border-[#41afda] hover:bg-[#f3f9fd]"
-              >
-                <span className="grid size-10 place-items-center rounded-xl" style={{ background: bg }}>
-                  <Icon className="size-5" style={{ color }} aria-hidden="true" />
-                </span>
-                <span className="text-xs font-medium text-slate-800">{qa.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-        <Footer on={() => setShowAllActions(false)} />
-      </Modal>
 
       {/* Needs attention */}
       {!!data?.attention.length && (

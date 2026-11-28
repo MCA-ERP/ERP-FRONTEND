@@ -18,6 +18,7 @@ import { API_BASE, fetchServerUser, getAuthHeaders, homePathFor, type ServerUser
 import { UserMenu } from "./user-menu";
 import { SchoolContext } from "./context";
 import { SchoolSearch, SchoolBell } from "./topbar";
+import { SchoolQuickActionsButton } from "./s/quick";
 
 const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: UserRound, mywork: Briefcase, "front-office": Landmark, admission: FileText, students: Users, parents: UsersRound, academics: GraduationCap, attendance: CalendarCheck, timetable: Clock, examinations: ClipboardCheck, lms: Monitor, fees: IndianRupee, hr: Briefcase, payroll: Wallet, transport: Bus, library: Library, inventory: Package, communication: MessageSquare, hostel: BedDouble, visitors: ShieldCheck, health: HeartPulse, certificates: Award, activities: Trophy, reports: BarChart3, settings: Settings };
 
@@ -187,6 +188,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
         <div className={`min-w-0 flex-1 ${assistOpen ? "lg:pr-[var(--assist-w,460px)]" : ""}`}>
           <header className="sticky top-0 z-30 flex items-center justify-end gap-3 border-b border-slate-200 bg-[#f3f5f7]/90 px-4 py-3 backdrop-blur sm:px-6">
             <button type="button" aria-label="Open menu" aria-controls="portal-sidebar" aria-expanded={navOpen} className="mr-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-700 sm:mr-0 lg:hidden" onClick={() => setNavOpen(true)}><Menu className="size-4" aria-hidden="true" /></button>
+            <SchoolQuickActionsButton />
             <SchoolSearch hasModule={ctx.hasModule} />
             {ctx.hasModule("school_assistant") && <Assist scope="school" push inline onOpenChange={setAssistOpen} />}
             <SchoolBell />

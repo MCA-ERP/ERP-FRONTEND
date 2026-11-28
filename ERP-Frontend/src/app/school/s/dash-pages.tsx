@@ -65,6 +65,7 @@ function SchoolOverview() {
   const { year, setYear } = useYear();
   const { data, error, loading } = useLoad(() => schoolFetch<Overview>(`/school/dashboard/overview${qs({ year })}`), [year]);
   const welcomeName = user.fullName || user.email.split("@")[0];
+  const todayStr = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const kpiValues: Record<string, { value: string; trend?: string; up?: boolean }> = {
     students: { value: loading ? "…" : num(data?.students.total ?? 0), trend: "+12% vs last year", up: true },
     present: { value: "—", trend: "Attendance not recorded", up: true },
@@ -73,7 +74,7 @@ function SchoolOverview() {
   };
   return (
     <div data-report>
-      {/* Welcome banner */}
+      {/* Welcome banner — always first */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#e0f2fe] via-[#f0f9ff] to-[#e0f2fe] px-6 py-5 shadow-sm ring-1 ring-[#bae6fd]">
         <div className="flex items-center gap-4">
           <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[#0294ce] shadow-sm ring-1 ring-[#bae6fd]">
@@ -84,6 +85,7 @@ function SchoolOverview() {
             <p className="mt-0.5 text-sm text-slate-500">Here&apos;s what&apos;s happening at {school.name} today.</p>
           </div>
         </div>
+        <p className="text-xs font-medium text-slate-400">{todayStr}</p>
       </div>
       <PlatformNotices />
       <ErrorBanner message={error} />
@@ -354,18 +356,51 @@ export function StaffStatistics({ tab }: { tab: StaffTab }) {
 type AttendanceTab = "today" | "class-wise" | "monthly";
 interface AttendanceData extends YearData { classes: { label: string }[]; sections: { section: string; students: number }[] }
 
+const ALL_MONTHS = ["April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February", "March"];
+
 export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
   const { year, setYear } = useYear();
   const [search, setSearch] = useState("");
+  const [attendDate, setAttendDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [sectionFilter, setSectionFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState(() => new Date().toISOString().slice(0, 10));
+  const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
   const [view, setView] = useState<{ section: string; students: number } | null>(null);
   const { data, error, loading } = useLoad(() => schoolFetch<AttendanceData>(`/school/dashboard/attendance${qs({ year })}`), [year]);
-  const sections = (data?.sections ?? []).filter((s) => !search.trim() || s.section.toLowerCase().includes(search.trim().toLowerCase()));
+  const allSections = data?.sections ?? [];
+
+  // For class-wise: filter by search text and optional section dropdown
+  const sections = allSections.filter((s) => {
+    const matchSearch = !search.trim() || s.section.toLowerCase().includes(search.trim().toLowerCase());
+    const matchSection = !sectionFilter || s.section === sectionFilter;
+    return matchSearch && matchSection;
+  });
+
+  const toggleMonth = (m: string) =>
+    setSelectedMonths((prev) => prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]);
+
   return (
     <div data-report>
       <ErrorBanner message={error} />
       <PageBar years={asOpts(data?.years ?? [])} year={data?.year?.id ?? ""} onYear={setYear} name={`attendance-${tab}`} />
       {tab === "today" && (
         <>
+          {/* Date picker for the Today view */}
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <label className="text-sm font-medium text-slate-700">Date</label>
+            <input
+              type="date"
+              value={attendDate}
+              onChange={(e) => setAttendDate(e.target.value)}
+              className={`${inputCls} max-w-[12rem]`}
+              aria-label="Select attendance date"
+            />
+            {attendDate !== new Date().toISOString().slice(0, 10) && (
+              <button type="button" className={small} onClick={() => setAttendDate(new Date().toISOString().slice(0, 10))}>
+                Reset to today
+              </button>
+            )}
+          </div>
           <Tiles items={[{ label: "Present", value: "—", sub: NOT_YET }, { label: "Absent", value: "—", sub: NOT_YET }, { label: "Late", value: "—", sub: NOT_YET }, { label: "Classes not marked", value: num(data?.classes.length ?? 0), sub: "Nothing marked yet" }]} />
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <Panel title="Present by class" sub="%"><Empty text={NO_ATTENDANCE} /></Panel>
@@ -374,8 +409,23 @@ export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
         </>
       )}
       {tab === "class-wise" && (
-        <Panel title="Class-wise today" sub={`${num(sections.length)} sections`} right={<ExportPrint name="class-wise-attendance" head={["Section", "Students", "Present", "%", "Marked by", "Status"]} rows={sections.map((s) => [s.section, s.students, "—", "—", "—", "Not marked"])} />}>
-          <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search class-wise today" aria-label="Search class-wise today" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <Panel title="Class-wise" sub={`${num(sections.length)} sections`} right={<ExportPrint name="class-wise-attendance" head={["Section", "Students", "Present", "%", "Marked by", "Status"]} rows={sections.map((s) => [s.section, s.students, "—", "—", "—", "Not marked"])} />}>
+          <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
+            <input className={`${inputCls} max-w-xs`} placeholder="Search sections" aria-label="Search sections" value={search} onChange={(e) => setSearch(e.target.value)} />
+            {/* Section dropdown */}
+            <select className={`${inputCls} max-w-[12rem]`} aria-label="Filter by section" value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)}>
+              <option value="">All sections</option>
+              {allSections.map((s) => <option key={s.section} value={s.section}>{s.section}</option>)}
+            </select>
+            {/* Date filter for class-wise */}
+            <input
+              type="date"
+              value={dateFilter}
+              onChange={(e) => setDateFilter(e.target.value)}
+              className={`${inputCls} max-w-[12rem]`}
+              aria-label="Select date"
+            />
+          </div>
           <SimpleTable head={[{ h: "Section" }, { h: "Students" }, { h: "Present" }, { h: "%" }, { h: "Marked by" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No sections yet."}
             rows={sections.map((s) => [<b key="s" className="font-semibold text-slate-900">{s.section}</b>, s.students, "—", "—", "—", <Chip key="c" tone="mute">Not marked</Chip>, <button key="v" type="button" className={small} onClick={() => setView(s)}>View details</button>])} />
         </Panel>
@@ -383,9 +433,36 @@ export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
       {tab === "monthly" && (
         <>
           <Panel title="Monthly attendance" sub={data?.year?.name}><Empty text={NO_ATTENDANCE} /></Panel>
-          <div className="mt-5"><Panel title="By month" sub="0 months" right={<ExportPrint name="monthly-attendance" head={["Month", "Average", "Working days"]} rows={[]} />}>
-            <SimpleTable head={[{ h: "Month" }, { h: "Average" }, { h: "Working days" }]} empty="Nothing recorded yet." rows={[]} />
-          </Panel></div>
+          <div className="mt-5">
+            <Panel title="By month" sub={`${selectedMonths.length || "All"} months selected`} right={
+              <ExportPrint name="monthly-attendance" head={["Month", "Average", "Working days"]} rows={[]} />
+            }>
+              {/* Multi-month selector */}
+              <div className="border-b border-slate-100 px-4 py-3">
+                <p className="mb-2 text-xs font-medium text-slate-600">Select months to export (leave blank for all):</p>
+                <div className="flex flex-wrap gap-2">
+                  {ALL_MONTHS.map((m) => {
+                    const on = selectedMonths.includes(m);
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => toggleMonth(m)}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${on ? "bg-[#0294ce] text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-[#41afda]"}`}
+                        aria-pressed={on}
+                      >
+                        {m}
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedMonths.length > 0 && (
+                  <button type="button" className={`mt-2 ${small} text-[#ac2c28]`} onClick={() => setSelectedMonths([])}>Clear selection</button>
+                )}
+              </div>
+              <SimpleTable head={[{ h: "Month" }, { h: "Average" }, { h: "Working days" }]} empty="Nothing recorded yet." rows={[]} />
+            </Panel>
+          </div>
         </>
       )}
       <Modal open={!!view} title={view?.section ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Students" v={view.students} /><Row k="Present today" v="—" /><Row k="Status" v="Not marked" /></dl><Footer on={() => setView(null)} /></>}</Modal>

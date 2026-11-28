@@ -15,7 +15,7 @@ import { Assist } from "@/components/admin/assist";
 import { BUILT, GROUP, MENU, MENU_MODULES, sectionHref } from "./s/menu-config";
 import { supabase } from "@/lib/supabase/client";
 import { API_BASE, fetchServerUser, getAuthHeaders, homePathFor, type ServerUser } from "@/lib/api";
-import { SidebarFooterActions, UserMenu } from "./user-menu";
+import { UserMenu } from "./user-menu";
 import { SchoolContext } from "./context";
 import { SchoolSearch, SchoolBell } from "./topbar";
 
@@ -182,7 +182,6 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
               {MENU[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
             </div>
           )}
-          <SidebarFooterActions compact={slim} />
         </aside>
         {navOpen && <div className="fixed inset-0 z-40 bg-black/35 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden="true" />}
         <div className={`min-w-0 flex-1 ${assistOpen ? "lg:pr-[var(--assist-w,460px)]" : ""}`}>

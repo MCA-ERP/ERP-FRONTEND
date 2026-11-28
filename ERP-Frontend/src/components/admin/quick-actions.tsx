@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Award, BarChart3, BedDouble, BookOpen, Briefcase, Bus, CalendarCheck, ClipboardCheck,
-  Clock, FileText, GraduationCap, HeartPulse, IndianRupee, Landmark, LayoutDashboard,
-  Library, MessageSquare, Monitor, Package, Settings, ShieldCheck, Trophy, UserPlus,
-  UserRound, Users, UsersRound, Wallet,
+  ClipboardList, Clock, FileSpreadsheet, FileText, GraduationCap, HeartPulse, HelpCircle,
+  IdCard, IndianRupee, Landmark, LayoutDashboard, Library, MessageSquare, Monitor, Package,
+  PieChart, Settings, ShieldCheck, TrendingUp, Trophy, UserCheck, UserPlus, UserRound,
+  Users, UsersRound, Wallet,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -18,16 +19,27 @@ interface UsageEntry { count: number; lastUsed: number; label: string }
 type UsageMap = Record<string, UsageEntry>;
 
 const MAX_ITEMS = 4;
+const CHANGE_EVENT = "quick-actions-updated";
 const key = (portal: string) => `recent-pages:${portal}`;
 const usageKey = (portal: string) => `action-usage:${portal}`;
 export const basePath = (href: string) => href.split("?")[0];
 
+// Specific page/section patterns come FIRST so sub-pages get distinct icons before broad module fallbacks.
 const MODULE_META: { match: RegExp; Icon: LucideIcon; bg: string; color: string }[] = [
+  { match: /add[- ]student|student[- ]registration/i, Icon: UserPlus, bg: "#dbeafe", color: "#2563eb" },
+  { match: /student[- ]statistics/i, Icon: PieChart, bg: "#e0e7ff", color: "#4f46e5" },
+  { match: /student[- ]profile|personal[- ]details/i, Icon: IdCard, bg: "#e0f2fe", color: "#0284c7" },
+  { match: /student[- ]directory/i, Icon: Users, bg: "#dbeafe", color: "#2563eb" },
+  { match: /staff[- ]statistics/i, Icon: BarChart3, bg: "#ffedd5", color: "#ea580c" },
+  { match: /employee[- ]directory|manage[- ]staff/i, Icon: UserCheck, bg: "#ffedd5", color: "#ea580c" },
+  { match: /admission[- ]overview/i, Icon: TrendingUp, bg: "#fce7f3", color: "#db2777" },
+  { match: /admission[- ]application/i, Icon: ClipboardList, bg: "#fae8ff", color: "#c026d3" },
+  { match: /admission[- ]enquir|new[- ]enquir/i, Icon: HelpCircle, bg: "#fff1f2", color: "#e11d48" },
   { match: /student/i, Icon: Users, bg: "#dbeafe", color: "#2563eb" },
   { match: /parent|family/i, Icon: UsersRound, bg: "#e0e7ff", color: "#4f46e5" },
   { match: /fee|collect|invoice|payment/i, Icon: IndianRupee, bg: "#dcfce7", color: "#16a34a" },
   { match: /attend/i, Icon: CalendarCheck, bg: "#d1fae5", color: "#059669" },
-  { match: /admi|enquir|lead|apply/i, Icon: UserPlus, bg: "#fce7f3", color: "#db2777" },
+  { match: /admi|enquir|lead|apply/i, Icon: FileSpreadsheet, bg: "#fce7f3", color: "#db2777" },
   { match: /hr|staff|employee|recruit|teacher/i, Icon: GraduationCap, bg: "#ffedd5", color: "#ea580c" },
   { match: /payroll|salary|payslip/i, Icon: Wallet, bg: "#f0f9ff", color: "#0369a1" },
   { match: /report|analytics/i, Icon: BarChart3, bg: "#ede9fe", color: "#7c3aed" },
@@ -89,6 +101,7 @@ const bumpUsage = (portal: string, href: string, label?: string) => {
     const prev = map[p];
     map[p] = { count: (prev?.count ?? 0) + 1, lastUsed: Date.now(), label: label || prev?.label || labelOf(p) };
     localStorage.setItem(usageKey(portal), JSON.stringify(map));
+    window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: portal }));
   } catch { /* storage unavailable */ }
 };
 
@@ -113,8 +126,21 @@ export function useQuickActions(portal: string, actions: QuickAction[], limit = 
   const [usage, setUsage] = useState<UsageMap>({});
 
   useEffect(() => {
-    setRecent(read(portal)); // eslint-disable-line react-hooks/set-state-in-effect
-    setUsage(readUsage(portal));
+    const sync = () => {
+      setRecent(read(portal));
+      setUsage(readUsage(portal));
+    };
+    sync();
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      if (!detail || detail === portal) sync();
+    };
+    window.addEventListener(CHANGE_EVENT, onUpdated);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(CHANGE_EVENT, onUpdated);
+      window.removeEventListener("storage", sync);
+    };
   }, [portal]);
 
   const rankedActions = useMemo(() => {

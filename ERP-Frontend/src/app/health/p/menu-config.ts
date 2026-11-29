@@ -1,0 +1,60 @@
+import { MENU as SCHOOL_MENU } from "../../school/s/menu-config";
+
+/**
+ * The Health & Counselling portal menu: each module is a sidebar item, its sections are the links under it and the pages
+ * inside a section are its tabs. Profiles, vaccinations, medicines, visits, incidents and counselling are the records of
+ * the School Admin's Health module; the help desk, calendar, leave, payslip and claim screens are the ones every staff
+ * portal shares.
+ */
+export interface MenuPage { key: string; title: string; /** the screen draws its own title */ own?: boolean; /** title and subtitle drawn above a shared screen */ text?: [string, string] }
+export interface MenuSection { key: string; label: string; pages: MenuPage[]; school?: [string, string]; /** reached from links and search, not listed in the sidebar */ hidden?: boolean }
+export interface MenuModule { label: string; group: string; sections: MenuSection[] }
+
+/** A whole section of a School Admin module, with its own tabs. */
+const from = (module: string, section: string, label?: string): MenuSection => {
+  const s = SCHOOL_MENU[module]?.sections.find((x) => x.key === section);
+  if (!s) throw new Error(`${module} has no section ${section}`);
+  return { key: section, label: label ?? s.label, school: [module, section], pages: s.pages.map((p) => ({ key: p.key, title: p.title })) };
+};
+/** A section of this portal's pages: each draws its own title. */
+const mine = (key: string, label: string, tabs: [string, string][]): MenuSection => ({ key, label, pages: tabs.map(([k, title]) => ({ key: k, title, own: true })) });
+/** A sidebar item with one section of the same name. */
+const single = (label: string, group: string, key: string, tabs: [string, string][]): MenuModule => ({ label, group, sections: [mine(key, label, tabs)] });
+
+export const MENU: Record<string, MenuModule> = {
+  dashboard: { label: "Dashboard", group: "Overview", sections: [
+    mine("health-dashboard", "Health Dashboard", [["overview", "Overview"], ["notifications", "Notifications"], ["settings", "Settings"], ["sent-messages", "Sent Messages"]]),
+    { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+    { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
+  ] },
+  mywork: { label: "My Work", group: "Overview", sections: [from("mywork", "my-leave", "My Leave"), { key: "my-payslips", label: "My Payslips", pages: [{ key: "payslips", title: "Payslips" }] }] },
+  records: single("Medical Records", "Health", "medical-records", [["profiles", "Health Profiles"], ["alerts", "Alerts"], ["vaccinations", "Vaccinations"], ["medication", "Medication & Consent"], ["parent-consents", "Parent Consents"]]),
+  infirmary: single("Infirmary", "Health", "infirmary", [["sick-room", "Sick Room Now"], ["check-in", "Check In"], ["register", "Infirmary Register"]]),
+  visits: single("Health Visits", "Health", "health-visits", [["log", "Visit Log"], ["screening", "Screening"]]),
+  incidents: single("Incidents", "Health", "incidents", [["register", "Incident Reports"], ["report", "Report Incident"]]),
+  counselling: single("Counselling", "Welfare", "counselling", [["appointments", "Appointments"], ["records", "Session Records"], ["referrals", "Referrals"], ["requests", "Parent and Student Requests"]]),
+  reports: { label: "Reports", group: "Insights", sections: [mine("health-reports", "Health Reports", [["downloads", "Reports & Downloads"]])] },
+};
+
+/** What a sidebar item, section or page needs in the school's plan (any one). Keys: module, module/section or module/section/page. */
+export const NEEDS: Record<string, string[]> = {
+  ...Object.fromEntries(["dashboard/health-dashboard", "records", "infirmary", "visits", "incidents", "counselling", "reports"].map((k) => [k, ["health_welfare"]])),
+  "dashboard/my-claims": ["employee_self_service"], "mywork/my-payslips": ["employee_self_service"],
+};
+/** Whether the school's plan has what this key and everything above it needs. */
+export const inPlan = (key: string, has: (m: string) => boolean) => key.split("/").every((_, i, parts) => { const need = NEEDS[parts.slice(0, i + 1).join("/")]; return !need || need.some(has); });
+
+export const sectionHref = (module: string, section: string) => `/health/${module}/${section}`;
+/** A module's first page, or one of its tabs. */
+export const goTo = (module: string, tab?: string) => `${sectionHref(module, MENU[module].sections[0].key)}${tab ? `?tab=${tab}` : ""}`;
+
+/** The 6 steps of the health desk, and the page each one is done on. */
+export const STEPS: { key: string; label: string; href: string }[] = [
+  { key: "records", label: "Health profiles", href: goTo("records") },
+  { key: "infirmary", label: "Infirmary check-in", href: goTo("infirmary", "check-in") },
+  { key: "visits", label: "Visits & screening", href: goTo("visits") },
+  { key: "incidents", label: "Incidents", href: goTo("incidents") },
+  { key: "counselling", label: "Counselling", href: goTo("counselling") },
+  { key: "reports", label: "Reports", href: goTo("reports") },
+];

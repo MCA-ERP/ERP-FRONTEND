@@ -115,6 +115,9 @@ export const LIBRARY_ROLES = ["Librarian"];
 /** The Store & Assets In-charge has the Inventory & Assets portal: stock, purchases, assets and maintenance. */
 export const STORE_ROLES = ["StoreIncharge"];
 
+/** The School Nurse and the Counsellor have the Health & Counselling portal. */
+export const HEALTH_ROLES = ["SchoolNurse", "Counsellor"];
+
 /** A parent has the Parent portal, which shows only their own children. */
 export const PARENT_ROLES = ["Parent"];
 
@@ -132,6 +135,7 @@ export function homePathFor(user: ServerUser): string {
   if (GATE_ROLES.includes(user.role)) return "/gate";
   if (LIBRARY_ROLES.includes(user.role)) return "/library";
   if (STORE_ROLES.includes(user.role)) return "/inventory";
+  if (HEALTH_ROLES.includes(user.role)) return "/health";
   return TEACHER_ROLES.includes(user.role) ? "/teacher" : "/school";
 }
 

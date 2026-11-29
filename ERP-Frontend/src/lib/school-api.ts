@@ -45,14 +45,16 @@ export interface SetupStatus {
 /** The staff self-service screens (help desk, calendar, claims, payslips) are shared by several portals: they ask for
  *  /teacher/..., and inside another portal that means that portal's own path. Fee & Finance also draws the School Admin's
  *  payroll approval and salary payment screens, which become its own /accounts/pay/... paths. */
-const SHARED_PORTALS = ["accounts", "admissions", "principal", "hr", "transport", "parent", "gate", "library", "inventory"];
+const SHARED_PORTALS = ["accounts", "admissions", "principal", "hr", "transport", "parent", "gate", "library", "inventory", "health"];
+/** A portal whose API has another name than its address: /api/v1/health is the server's own health check. */
+const API_NAME: Record<string, string> = { health: "health-desk" };
 const portalPath = (path: string) => {
   if (typeof window === "undefined") return path;
   const portal = window.location.pathname.split("/")[1];
   if (portal === "accounts" && path.startsWith("/school/pay/")) return path.replace("/school/pay/", "/accounts/pay/");
   if (!path.startsWith("/teacher/")) return path;
   if (portal === "school" && path.startsWith("/teacher/payslips")) return path.replace("/teacher/payslips", "/school/me/payslips");
-  return SHARED_PORTALS.includes(portal) ? path.replace("/teacher/", `/${portal}/`) : path;
+  return SHARED_PORTALS.includes(portal) ? path.replace("/teacher/", `/${API_NAME[portal] ?? portal}/`) : path;
 };
 
 /** Call any authenticated backend path, e.g. `/school/years` or `/sis/students`. */

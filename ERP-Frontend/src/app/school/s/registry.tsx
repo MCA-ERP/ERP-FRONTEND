@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { HealthSetupPages } from "./health-setup";
 import { AcademicOverview, Alerts, ExamOverview, FeeOverview, RecentActivity } from "./dash-pages2";
 import { PersonalDetails } from "./profile-pages";
 import { Payslips } from "../../teacher/t/profile-pages";
@@ -306,6 +307,7 @@ const table: Record<string, Render> = {
   "health/medication-register": (p) => <MedicationPages tab={p === "administration-logs" ? "administration-logs" : "medication-records"} key={p} />,
   "health/counselling": (p) => <CounsellingPages tab={p === "session-records" ? "session-records" : p === "follow-up" ? "follow-up" : "appointment"} key={p} />,
   "health/student-welfare": (p) => <WelfarePages tab={p === "support-actions" ? "support-actions" : "welfare-cases"} key={p} />,
+  "health/health-setup": (p) => <HealthSetupPages tab={p === "screening-camps" ? "screening-camps" : "medical-room"} key={p} />,
   "health/health-reports": (p) => <HealthReportPages tab={p === "incidents" ? "incidents" : p === "screening" ? "screening" : "medical-visits"} key={p} />,
   "certificates/certificate-templates": (p) => <CertTemplatePages tab={p === "edit-template" ? "edit-template" : "add-template"} key={p} />,
   "certificates/bonafide-certificate": (p) => <IssueCertificatePages kind="Bonafide" tab={p === "preview" ? "preview" : p === "print" ? "print" : "generate"} key={p} />,

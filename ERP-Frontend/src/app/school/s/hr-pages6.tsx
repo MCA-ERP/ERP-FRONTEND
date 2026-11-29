@@ -43,7 +43,7 @@ export function OnboardingPages({ tab }: { tab: "new-joiners" | "joining-checkli
       {!cur ? <p className="py-10 text-center text-sm text-slate-400">{j.loading ? "Loading…" : "Nobody has accepted an offer yet."}</p> :
         <div className="rounded-2xl border border-slate-200 bg-white"><div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">{cur.name} · {cur.position}</h2><span className="text-xs text-slate-500">{cur.joining_on ? `Joining ${day(cur.joining_on)} · ` : ""}{cur.count} of {cur.total} done</span></div>
           <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">{x?.items_def.map((d) => { const on = cur.done.includes(d.key); return <label key={d.key} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-[13px] ${on ? "border-[#bfe3d5] bg-[#d9efe8]" : "border-slate-200 bg-white"}`}><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#026f9b]" checked={on} disabled={act.busy} onChange={(e) => void act.run(() => schoolFetch(`${H}/joiners/${cur.id}`, json("POST", { item: d.key, done: e.target.checked })))} /><span><span className="block text-slate-900">{d.label}</span><span className="block text-[11px] text-slate-500">{d.owner}</span></span></label>; })}</div>
-          {cur.status === "Ready" && <p className="border-t border-slate-100 px-5 py-3 text-[13px] text-[#065740]">Everything is ticked. Create the employee record in Employee Registration so they can sign in.</p>}</div>}
+          {cur.status === "Ready" && <p className="border-t border-slate-100 px-5 py-3 text-[13px] text-[#065740]">Everything is ticked. Create the staff record in Staff Registration so they can sign in.</p>}</div>}
     </div>
   );
 }

@@ -25,7 +25,7 @@ const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/
 interface Structure { id: string; name: string; designation: string; department: string; structure: string; basic: number; allowances: number; gross: number; pf: number; esi: number; pt: number; other: number; deductions: number; net: number }
 
 /** Every employee's monthly structure; Change opens Assign Structure for that person. */
-export function EmployeeWise({ title = "Employee-wise" }: { title?: string } = {}) {
+export function EmployeeWise({ title = "Staff-wise" }: { title?: string } = {}) {
   const router = useRouter();
   const { data, error, loading } = useLoad(() => schoolFetch<{ items: Structure[] }>("/school/pay/structures"), []);
   const [view, setView] = useState<Structure | null>(null);
@@ -34,7 +34,7 @@ export function EmployeeWise({ title = "Employee-wise" }: { title?: string } = {
     <div data-report>
       <Head title={title} subtitle="Monthly salary structure for each employee." />
       <ErrorBanner message={error} />
-      <Table title="Employee-wise structure" noun="staff" exportName="employee-wise-structure" empty={loading ? "Loading…" : "No staff yet."}
+      <Table title="Staff-wise structure" noun="staff" exportName="staff-wise-structure" empty={loading ? "Loading…" : "No staff yet."}
         head={[{ h: "Staff" }, { h: "Department" }, { h: "Basic" }, { h: "Allowances" }, { h: "Gross" }, { h: "Deductions" }, { h: "Net" }, { h: "" }]}
         rows={rows.map((s) => ({ key: s.id, find: `${s.name} ${s.designation} ${s.department}`, out: [s.name, s.department, s.basic, s.allowances, s.gross, s.deductions, s.net], cells: [name(s.name, s.designation), s.department || "—", rupees(s.basic), rupees(s.allowances), rupees(s.gross), rupees(s.deductions), rupees(s.net),
           <span key="a" className="flex gap-1.5"><button type="button" className={pill} onClick={() => router.push(`/hr/organisation/salary-structure?tab=assign-structure&staff=${s.id}`)}>Change</button><button type="button" className={pill} onClick={() => setView(s)}>View details</button></span>] }))} />
@@ -68,7 +68,7 @@ export function AssignStructure() {
     <div data-report>
       <ErrorBanner message={dir.error || a.error || lists.error || act.error} />
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<SearchSelect aria-label="Employee" value={id} onChange={(e) => { setPick(e.target.value); setEdit({}); setSaved(false); }} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!dir.data?.items.length && <option value="">No staff</option>}{dir.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.designation ? ` · ${s.designation}` : ""}</option>)}</SearchSelect></label>
+        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Staff<SearchSelect aria-label="Staff" value={id} onChange={(e) => { setPick(e.target.value); setEdit({}); setSaved(false); }} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!dir.data?.items.length && <option value="">No staff</option>}{dir.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.designation ? ` · ${s.designation}` : ""}</option>)}</SearchSelect></label>
         {person && <><Chip tone={person.status === "Active" ? "good" : "warn"}>{person.status}</Chip><span className="ml-auto text-[12px] text-slate-500">{person.emp_code} · {person.department || "No department"}</span></>}
       </div>
       <Loading on={(dir.loading || a.loading) && !x} />

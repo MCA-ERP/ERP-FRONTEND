@@ -23,10 +23,10 @@ interface Over {
 
 /** The 8 steps from a new employee to a paid salary, and the page each one is done on. */
 const STEPS: [string, string][] = [
-  ["Create employee profile", "/hr/employees/employee-registration"],
+  ["Create staff profile", "/hr/employees/employee-registration"],
   ["Assign department, designation and salary", "/hr/organisation/salary-structure"],
   ["Record daily attendance", "/hr/attendance/staff-attendance"],
-  ["Process employee leave", "/hr/leave/leave-management?tab=approvals"],
+  ["Process staff leave", "/hr/leave/leave-management?tab=approvals"],
   ["Calculate salary and deductions", "/hr/payroll/payroll-processing?tab=generate-payroll"],
   ["HR verifies payroll", "/hr/payroll-approval/payroll-approval?tab=hr-verification"],
   ["Finance officer approves payroll", "/hr/payroll-approval/payroll-approval?tab=finance-approval"],
@@ -106,7 +106,7 @@ export function Overview() {
             </div>
           </Panel>
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>
-            <Tile label="Employees" value={x.employees} sub={`${x.teaching} teaching · ${x.non_teaching} non-teaching`} />
+            <Tile label="Staff" value={x.employees} sub={`${x.teaching} teaching · ${x.non_teaching} non-teaching`} />
             <Tile tone="green" label="Present today" value={x.attendance_marked ? x.present : "—"} sub={x.attendance_marked ? `${x.present_pct}%${x.attendance_source ? ` · ${x.attendance_source}` : ""}` : "Not marked yet"} />
             <Tile label="On leave" value={x.on_leave} sub={`${x.absent} absent without leave`} />
             <Tile tone="amber" label="Leave requests" value={x.leave_waiting} sub="Waiting for approval" />
@@ -128,7 +128,7 @@ export function Overview() {
               ) : <Empty text="Nothing is waiting for you." />}
             </Panel>
           </div>
-          <Panel title="Headcount by department" sub="Employees">
+          <Panel title="Headcount by department" sub="Staff">
             <BarRows rows={x.headcount} format={(v) => String(v)} />
           </Panel>
         </div>

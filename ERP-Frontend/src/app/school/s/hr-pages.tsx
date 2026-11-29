@@ -16,7 +16,7 @@ import { Foot, FormFoot, okBox } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 
 interface S { id: string; emp_code: string; name: string; email: string; department: string; designation: string; role: string; type: "Teaching" | "Non-teaching"; mobile: string; joined_on: string | null; status: string; senior?: boolean }
-export const STEPS = ["Create employee profile", "Assign department, designation and salary", "Record daily attendance", "Process employee leave", "Calculate salary and deductions", "HR verifies payroll", "Finance officer approves", "Generate payslips and payments"];
+export const STEPS = ["Create staff profile", "Assign department, designation and salary", "Record daily attendance", "Process staff leave", "Calculate salary and deductions", "HR verifies payroll", "Finance officer approves", "Generate payslips and payments"];
 
 export function StaffDirectoryPages({ tab }: { tab: "all-staff" | "teaching-staff" | "non-teaching-staff" }) {
   const d = useLoad(() => schoolFetch<{ month: string; steps: boolean[]; items: S[] }>("/school/hr/directory"), []);
@@ -35,7 +35,7 @@ export function StaffDirectoryPages({ tab }: { tab: "all-staff" | "teaching-staf
   const open = (s: S) => setEdit({ id: s.id, department: s.department, designation: s.designation, staff_type: s.type, mobile: s.mobile, joined_on: s.joined_on ?? "" });
   return (
     <div className="space-y-5" data-report><ErrorBanner message={d.error || act.error} />{okBox(msg)}
-      <ListPanel title={title} noun="staff" search={search} onSearch={setSearch} exportName={tab} head={["Employee", "Name", "Department", "Designation", "Type", "Mobile", "Joined", "Status"]} exportRows={rows.map((s) => [s.emp_code, s.name, s.department, s.designation, s.type, s.mobile, day(s.joined_on), s.status])}
+      <ListPanel title={title} noun="staff" search={search} onSearch={setSearch} exportName={tab} head={["Staff ID", "Name", "Department", "Designation", "Type", "Mobile", "Joined", "Status"]} exportRows={rows.map((s) => [s.emp_code, s.name, s.department, s.designation, s.type, s.mobile, day(s.joined_on), s.status])}
         filters={<SearchSelect aria-label="Department" className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px]" value={dept} onChange={(e) => setDept(e.target.value)}><option value="">All departments ({scope.length})</option>{depts.map((n) => <option key={n}>{n}</option>)}</SearchSelect>}
         tableHead={["Name", "Department", "Designation", "Type", "Mobile", "Joined", "Status", ""]} empty={d.loading ? "Loading…" : "No staff yet."}
         rows={rows.map((s) => [<span key="n"><b className="font-semibold text-slate-900">{s.name}</b><span className="block text-[11px] text-slate-500">{s.emp_code}</span></span>, s.department || "—", s.designation ? <span key="d" className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-600">{s.designation}</span> : "—", s.type, s.mobile || "—", day(s.joined_on), <Chip key="s" tone={s.status === "Active" ? "good" : "warn"}>{s.status}</Chip>,

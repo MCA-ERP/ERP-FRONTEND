@@ -116,8 +116,9 @@ export function ParentRequestPages({ tab }: { tab: ReqTab }) {
       <Tiles items={tiles} />
       <ListPanel title="Parent requests" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Parent", "Student", "Type", "Details", "Raised", "Status"]} exportRows={rows.map((r) => [r.code, r.parent, r.student, cfg.label, r.details, day(r.raised_on), r.status])}
         extra={addBtn} tableHead={["Request no.", "Parent", "Student", "Type", "Details", "Raised", "Status", ""]} empty={loading ? "Loading…" : "No requests yet."}
-        rows={rows.map((r) => [r.code, r.parent, <span key="s" className="font-semibold text-[#026f9b]">{r.student || "—"}</span>, cfg.label, r.details, day(r.raised_on), <Chip key="t" tone={tone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
-      <Detail r={view} close={() => setView(null)} left={view && open(view.status) ? <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void set(view, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Approved")}>Approve</button></> : undefined} />
+        rows={rows.map((r) => [r.code, r.parent, <span key="s" className="font-semibold text-[#026f9b]">{r.student || "—"}</span>, cfg.label, <span key="d" className="block min-w-[10rem] max-w-[16rem] whitespace-normal">{r.details}</span>, day(r.raised_on), <Chip key="t" tone={tone(r.status)}>{r.status}</Chip>,
+          <span key="a" className="flex min-w-[11rem] flex-wrap justify-end gap-1.5">{open(r.status) && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Approved")}>Approve</button><button type="button" className={quietCls} disabled={act.busy} onClick={() => void set(r, "Rejected")}>Reject</button></>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
+      <Detail r={view} close={() => setView(null)} />
       <NewRequest open={adding} close={() => setAdding(false)} kind={kind} types={kind === "other" ? ["General", "New transport", "Stop change", "Route transfer"] : undefined} onSaved={reload} />
     </div>
   );

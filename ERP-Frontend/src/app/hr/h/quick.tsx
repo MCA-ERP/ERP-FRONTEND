@@ -5,7 +5,7 @@ import { useHr } from "../context";
 import { inPlan } from "./menu-config";
 
 const ACTIONS: { label: string; mark: string; href: string }[] = [
-  { label: "Add employee", mark: "+", href: "/hr/employees/employee-registration" },
+  { label: "Add staff", mark: "+", href: "/hr/employees/employee-registration" },
   { label: "Leave", mark: "L", href: "/hr/leave/leave-management?tab=approvals" },
   { label: "Staff attendance", mark: "✓", href: "/hr/attendance/staff-attendance" },
   { label: "Run payroll", mark: "₹", href: "/hr/payroll/payroll-processing?tab=generate-payroll" },

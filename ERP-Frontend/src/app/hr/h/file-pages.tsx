@@ -67,10 +67,10 @@ export function BankFile() {
       {x && (
         <>
           {!x.approved && <NotYet month={f.month} />}
-          <Tiles><Tile label="Transfers" value={x.transfers} sub={x.missing ? `${x.missing} without bank details` : "one per employee"} /><Tile label="Total to pay" value={rupees(x.total)} sub={`net pay, ${monthName(f.month)}`} /><Tile label="Debit account" value={masked(x.debit_account)} sub="salary account, set in Payroll Settings" /><Tile label="Pay date" value={day(x.pay_date)} sub="value date in the file" /></Tiles>
+          <Tiles><Tile label="Transfers" value={x.transfers} sub={x.missing ? `${x.missing} without bank details` : "one per staff member"} /><Tile label="Total to pay" value={rupees(x.total)} sub={`net pay, ${monthName(f.month)}`} /><Tile label="Debit account" value={masked(x.debit_account)} sub="salary account, set in Payroll Settings" /><Tile label="Pay date" value={day(x.pay_date)} sub="value date in the file" /></Tiles>
           <Preview sub="Bulk NEFT format · first lines" text={x.text} />
-          <Table title="Transfers in this file" noun="employees" exportName={`bank-transfers-${f.month}`} empty="No staff."
-            head={[{ h: "Employee" }, { h: "Employee ID" }, { h: "Account" }, { h: "IFSC" }, { h: "Net pay" }]}
+          <Table title="Transfers in this file" noun="staff" exportName={`bank-transfers-${f.month}`} empty="No staff."
+            head={[{ h: "Staff" }, { h: "Staff ID" }, { h: "Account" }, { h: "IFSC" }, { h: "Net pay" }]}
             rows={x.items.map((i) => ({ key: i.id, find: `${i.name} ${i.emp_code} ${i.ifsc}`, out: [i.name, i.emp_code, i.account, i.ifsc, i.net], cells: [ids.link(i.id, i.name), i.emp_code, i.account || "Missing", i.ifsc || "—", rupees(i.net)] }))} />
           {ids.dialog}
         </>
@@ -92,10 +92,10 @@ export function PfEcr() {
       {x && (
         <>
           {!x.approved && <NotYet month={f.month} />}
-          <Tiles><Tile label="Members" value={x.members} sub={x.missing_uan ? `${x.missing_uan} without a UAN` : undefined} /><Tile label="Employee share (12%)" value={rupees(x.ee)} sub="deducted from salary" /><Tile label="Employer share (12%)" value={rupees(x.er)} sub="3.67% EPF + 8.33% pension" /><Tile label="Admin charges (0.5%)" value={rupees(x.admin)} sub="paid with the challan" /></Tiles>
+          <Tiles><Tile label="Members" value={x.members} sub={x.missing_uan ? `${x.missing_uan} without a UAN` : undefined} /><Tile label="Staff share (12%)" value={rupees(x.ee)} sub="deducted from salary" /><Tile label="Employer share (12%)" value={rupees(x.er)} sub="3.67% EPF + 8.33% pension" /><Tile label="Admin charges (0.5%)" value={rupees(x.admin)} sub="paid with the challan" /></Tiles>
           <Preview sub="EPFO ECR text format" text={x.text} />
           <Table title={`PF contributions · ${monthName(f.month)}`} noun="members" exportName={`pf-${f.month}`} empty="Nobody has PF."
-            head={[{ h: "Employee" }, { h: "UAN" }, { h: "Gross" }, { h: "PF wages" }, { h: "Employee 12%" }, { h: "Pension 8.33%" }, { h: "EPF 3.67%" }]}
+            head={[{ h: "Staff" }, { h: "UAN" }, { h: "Gross" }, { h: "PF wages" }, { h: "Staff 12%" }, { h: "Pension 8.33%" }, { h: "EPF 3.67%" }]}
             rows={x.items.map((i) => ({ key: i.id, find: `${i.name} ${i.uan}`, out: [i.name, i.uan, i.gross, i.wages, i.ee, i.eps, i.epf], cells: [ids.link(i.id, i.name), i.uan || "Missing", rupees(i.gross), rupees(i.wages), rupees(i.ee), rupees(i.eps), rupees(i.epf)] }))} />
           {ids.dialog}
         </>
@@ -117,9 +117,9 @@ export function EsiFile() {
       {x && (
         <>
           {!x.approved && <NotYet month={f.month} />}
-          <Tiles><Tile label="Insured staff" value={x.insured} sub={x.missing_ip ? `${x.missing_ip} without an IP number` : "gross up to ₹21,000"} /><Tile label="Employee share (0.75%)" value={rupees(x.ee)} /><Tile label="Employer share (3.25%)" value={rupees(x.er)} /><Tile label="Total challan" value={rupees(x.ee + x.er)} sub="pay online on ESIC" /></Tiles>
+          <Tiles><Tile label="Insured staff" value={x.insured} sub={x.missing_ip ? `${x.missing_ip} without an IP number` : "gross up to ₹21,000"} /><Tile label="Staff share (0.75%)" value={rupees(x.ee)} /><Tile label="Employer share (3.25%)" value={rupees(x.er)} /><Tile label="Total challan" value={rupees(x.ee + x.er)} sub="pay online on ESIC" /></Tiles>
           <Table title={`ESI contributions · ${monthName(f.month)}`} noun="insured persons" exportName={`esi-${f.month}`} empty="Nobody is covered."
-            head={[{ h: "Employee" }, { h: "IP number" }, { h: "Days" }, { h: "Wages" }, { h: "Employee 0.75%" }, { h: "Employer 3.25%" }]}
+            head={[{ h: "Staff" }, { h: "IP number" }, { h: "Days" }, { h: "Wages" }, { h: "Staff 0.75%" }, { h: "Employer 3.25%" }]}
             rows={x.items.map((i) => ({ key: i.id, find: `${i.name} ${i.ip}`, out: [i.name, i.ip, i.days, i.wages, i.ee, i.er], cells: [ids.link(i.id, i.name), i.ip || "Missing", i.days, rupees(i.wages), rupees(i.ee), rupees(i.er)] }))} />
           {ids.dialog}
         </>
@@ -136,7 +136,7 @@ export function PtTds() {
   const year = m >= 4 ? y : y - 1; // the financial year starts in April
   const quarter = m >= 4 && m <= 6 ? 1 : m >= 7 && m <= 9 ? 2 : m >= 10 ? 3 : 4;
   const q = [{ due: `31 Jul ${year}`, months: "Apr–Jun" }, { due: `31 Oct ${year}`, months: "Jul–Sep" }, { due: `31 Jan ${year + 1}`, months: "Oct–Dec" }, { due: `31 May ${year + 1}`, months: "Jan–Mar" }][quarter - 1];
-  const challans = () => downloadCsv(`pt-tds-challans-${f.month}`, ["Challan", "Employee", "Amount"], [["Professional tax", "Whole school", x!.pt], ...x!.tds.map((t) => ["TDS on salary", t.name, t.tds]), ["TDS on salary · total", "", x!.tds_total]]);
+  const challans = () => downloadCsv(`pt-tds-challans-${f.month}`, ["Challan", "Staff", "Amount"], [["Professional tax", "Whole school", x!.pt], ...x!.tds.map((t) => ["TDS on salary", t.name, t.tds]), ["TDS on salary · total", "", x!.tds_total]]);
   return (
     <div data-report className="space-y-5">
       <Head title="PT and TDS" subtitle={`Telangana professional tax and income tax (TDS) deducted in ${monthName(f.month)}. The challans are worked out here; PT is due by ${due(f.month, 10)} and TDS by ${due(f.month, 7)}.`} action={<Create label="Create PT and TDS challans" approved={!!x?.approved} ready={!!x} onClick={challans} />} />
@@ -146,9 +146,9 @@ export function PtTds() {
         <>
           {!x.approved && <NotYet month={f.month} />}
           <Tiles><Tile label="Professional tax" value={rupees(x.pt)} sub="Telangana · whole school" /><Tile label="TDS on salary" value={rupees(x.tds_total)} sub={x.regime} /><Tile label={`Form 24Q · Q${quarter}`} value={`Due ${q.due}`} sub={`${q.months} quarter`} /><Tile tone="green" label="Form 16" value="Issued in June" sub={`for ${year}–${String(year + 1).slice(2)}`} /></Tiles>
-          <Panel title="Professional tax slabs · Telangana" sub="Listed employees"><SimpleTable head={[{ h: "Monthly salary" }, { h: "PT a month" }, { h: "Employees" }]} rows={x.slabs.map(([a, b, c]) => [a, b, c])} /></Panel>
-          <Table title={`TDS on salary · ${monthName(f.month)}`} noun="employees" search={false} exportName={`tds-${f.month}`} empty="No TDS this month. Enter it under Statutory Deductions › Other Applicable Deductions."
-            head={[{ h: "Employee" }, { h: "Annual salary" }, { h: "TDS this month" }]}
+          <Panel title="Professional tax slabs · Telangana" sub="Listed staff"><SimpleTable head={[{ h: "Monthly salary" }, { h: "PT a month" }, { h: "Staff" }]} rows={x.slabs.map(([a, b, c]) => [a, b, c])} /></Panel>
+          <Table title={`TDS on salary · ${monthName(f.month)}`} noun="staff" search={false} exportName={`tds-${f.month}`} empty="No TDS this month. Enter it under Statutory Deductions › Other Applicable Deductions."
+            head={[{ h: "Staff" }, { h: "Annual salary" }, { h: "TDS this month" }]}
             rows={x.tds.map((t) => ({ key: t.id, find: t.name, out: [t.name, t.annual, t.tds], cells: [name(t.name), rupees(t.annual), <b key="t">{rupees(t.tds)}</b>] }))} />
           <p className="rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-2.5 text-[12.5px] text-slate-700">TDS is the monthly amount entered for each person under Other Applicable Deductions; it is not worked out from tax declarations.</p>
         </>

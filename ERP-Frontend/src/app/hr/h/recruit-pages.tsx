@@ -220,11 +220,11 @@ export function JoiningChecklist() {
   const j = useJoiners(); const act = useAction(() => j.reload()); const [pick, setPick] = useState(() => chosenJoiner);
   const items = j.data?.items ?? []; const cur = items.find((i) => i.id === pick) ?? items[0];
   return (
-    <div className="space-y-4"><Head title="Joining Checklist" subtitle="Tick each item as it's done. When everything is ticked, create the joiner's employee record." /><ErrorBanner message={j.error || act.error} />
+    <div className="space-y-4"><Head title="Joining Checklist" subtitle="Tick each item as it's done. When everything is ticked, create the joiner's staff record." /><ErrorBanner message={j.error || act.error} />
       <div className="flex flex-wrap gap-2">{items.map((i) => <button key={i.id} type="button" className={chip(cur?.id === i.id)} onClick={() => { chosenJoiner = i.id; setPick(i.id); }}>{i.name}</button>)}</div>
       {!cur ? empty(j.loading ? "Loading…" : "Nobody has accepted an offer yet.") : <Panel title={`${cur.name} · ${cur.position}`} sub={`${cur.joining_on ? `Joining ${day(cur.joining_on)} · ` : ""}${cur.count} of ${cur.total} done`}>
         <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4">{j.data?.items_def.map((d) => { const on = cur.done.includes(d.key); return <label key={d.key} className={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 text-[13px] ${on ? "border-[#bfe3d5] bg-[#d9efe8]" : "border-slate-200 bg-white"}`}><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#0294CE]" checked={on} disabled={act.busy} onChange={(e) => void act.run(() => schoolFetch(`${H}/joiners/${cur.id}`, json("POST", { item: d.key, done: e.target.checked })))} /><span><span className="block text-slate-900">{d.label}</span><span className="block text-[11px] text-slate-500">{d.owner}</span></span></label>; })}</div>
-        {cur.status === "Ready" && <p className="border-t border-slate-100 px-5 py-3 text-[13px] text-[#065740]">Everything is ticked. Create the employee record in Employee Registration so they can sign in.</p>}
+        {cur.status === "Ready" && <p className="border-t border-slate-100 px-5 py-3 text-[13px] text-[#065740]">Everything is ticked. Create the staff record in Staff Registration so they can sign in.</p>}
       </Panel>}
     </div>
   );

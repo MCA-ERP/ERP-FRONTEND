@@ -26,6 +26,9 @@ const TITLE: Record<string, [string, string]> = {
   results: ["Results", "Report cards generated after every mark was verified. Publishing tells the parents the report card is ready."],
   increment: ["Increments", "Increment recommendations HR sent to you. Approving confirms the percentage for payroll; sending back returns it to HR."],
   claim: ["Claims", "Staff claims above the limit, or marked for the Principal. Approved claims go to accounts to pay."],
+  watchlist: ["Watch List", "People the school gate asked to add to its watch list. Once approved, the gate stops them."],
+  gatepass: ["Gate Passes", "Staff who ask to leave campus during school hours. The gate lets them out after you approve."],
+  purchase: ["Purchases", "Purchase requests and orders above the school's limit. An approved order goes to the supplier."],
   circular: ["Circulars", "Circulars drafted by the office. Approving publishes them, rejecting archives them."],
 };
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Notifications, CheckIn, EventDuties, PendingTasks, TodaysClasses } from "./dash-pages";
 import { MyRequests, RaiseRequest } from "./help-pages";
 import { ComingUp, MonthView } from "./cal-pages";
+import { ClassGatePasses } from "./gate-pass-pages";
 import { Appraisal, Claims, Competencies, Contact, Documents, Feedback360, PeerFeedback, Payslips, Qualification } from "./profile-pages";
 
 import { ClassList, HealthAlerts, HousePoints, SectionList, StudentList, StudentProfile } from "./class-pages";
@@ -62,6 +63,7 @@ export function renderPage(module: string, section: string, page: string, go: Go
     case "attendance/attendance-history/yearly": return <HistoryYearly key={k} />;
     case "attendance/student-leave/requests": return <LeaveRequests key={k} />;
     case "attendance/student-leave/history": return <LeaveHistory key={k} />;
+    case "attendance/student-leave/gate-passes": return <ClassGatePasses key={k} />;
     case "timetable/my-timetable/daily": return <TimetableDaily key={k} />;
     case "timetable/my-timetable/weekly": return <TimetableWeekly key={k} />;
     case "timetable/substitution/assigned-substitution": return <AssignedSubstitution key={k} />;

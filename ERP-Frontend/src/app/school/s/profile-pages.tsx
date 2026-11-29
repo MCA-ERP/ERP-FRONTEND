@@ -90,10 +90,10 @@ function Employment({ p }: { p: Profile }) {
   return (
     <>
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Employment"><KV rows={[["Employee ID", "—"], ["Designation", p.designation || "—"], ["Department", "—"], ["Reports to", "—"], ["Date of joining", day(p.joined_on)], ["Employment type", "—"], ["Campus", p.campus ?? "—"]]} /></Panel>
+        <Panel title="Employment"><KV rows={[["Staff ID", "—"], ["Designation", p.designation || "—"], ["Department", "—"], ["Reports to", "—"], ["Date of joining", day(p.joined_on)], ["Employment type", "—"], ["Campus", p.campus ?? "—"]]} /></Panel>
         <Panel title="Pay & statutory"><KV rows={[["Bank", "—"], ["PAN", "—"], ["UAN (PF)", "—"], ["ESI", "—"], ["Payslips", NOT_YET]]} /></Panel>
       </div>
-      <p className="mt-5 rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">To change your bank account, designation or reporting manager, raise a request with HR. They update it in HR › Employee Profile.</p>
+      <p className="mt-5 rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">To change your bank account, designation or reporting manager, raise a request with HR. They update it in HR › Staff Profile.</p>
     </>
   );
 }

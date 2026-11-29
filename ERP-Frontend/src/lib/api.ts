@@ -106,6 +106,15 @@ export const HR_ROLES = ["HR"];
 /** The Transport Manager has their own Transport portal: vehicles, crew, routes, trips and transport fees. */
 export const TRANSPORT_ROLES = ["TransportManager"];
 
+/** The Front Office & Security desk has its own Visitor & Security portal: visitors, gate passes, movement and emergencies. */
+export const GATE_ROLES = ["FrontOfficeSecurity"];
+
+/** The Librarian has their own Library portal: catalogue, members, issue and return, fines. */
+export const LIBRARY_ROLES = ["Librarian"];
+
+/** The Store & Assets In-charge has the Inventory & Assets portal: stock, purchases, assets and maintenance. */
+export const STORE_ROLES = ["StoreIncharge"];
+
 /** A parent has the Parent portal, which shows only their own children. */
 export const PARENT_ROLES = ["Parent"];
 
@@ -120,6 +129,9 @@ export function homePathFor(user: ServerUser): string {
   if (PRINCIPAL_ROLES.includes(user.role)) return "/principal";
   if (HR_ROLES.includes(user.role)) return "/hr";
   if (TRANSPORT_ROLES.includes(user.role)) return "/transport";
+  if (GATE_ROLES.includes(user.role)) return "/gate";
+  if (LIBRARY_ROLES.includes(user.role)) return "/library";
+  if (STORE_ROLES.includes(user.role)) return "/inventory";
   return TEACHER_ROLES.includes(user.role) ? "/teacher" : "/school";
 }
 

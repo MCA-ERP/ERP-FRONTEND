@@ -188,7 +188,7 @@ export function OnlinePayment() {
 }
 
 // ═════════════ school store ═════════════
-interface Store { student: { id: string; first_name: string }; online: boolean; items: { id: string; name: string; category: string; price: number; in_stock: boolean; size: string }[]; orders: { id: string; code: string; date: string; amount: number; where: string; items: string }[] }
+interface Store { student: { id: string; first_name: string }; online: boolean; items: { id: string; name: string; category: string; price: number; in_stock: boolean; size: string }[]; orders: { id: string; code: string; date: string; amount: number; where: string; collect?: string; items: string }[] }
 export function SchoolStore() {
   const { school, user, child } = useParent();
   const r = useGet<Store>(useChildPath("/parent/store"));
@@ -216,7 +216,7 @@ export function SchoolStore() {
             <DataTable title={`Store items for ${d.student.first_name}`} sub={`${d.items.length} items`} name="school-store" head={[{ h: "Item" }, { h: "Size" }, { h: "Price" }]} empty="The school store has no uniforms or books listed yet."
               rows={d.items.map((x) => row([x.name, x.size || "—", x.price], [bold(x.name), x.size || "—", inr(x.price)], x.in_stock ? <button type="button" className={bluePill} disabled={!d.online || !!busy} onClick={() => void buy(x.id)}>{busy === x.id ? "Opening…" : "Order and pay"}</button> : <Status value="Out of stock" />))} />
             <DataTable title="My store orders" sub={`${d.orders.length} orders`} name="store-orders" search head={[{ h: "Order" }, { h: "Date" }, { h: "Items" }, { h: "Amount" }, { h: "Bought" }]} empty="No order yet."
-              rows={d.orders.map((o) => row([o.code, o.date, o.items, o.amount, o.where], [o.code, dmy(o.date), o.items, inr(o.amount), o.where]))} />
+              rows={d.orders.map((o) => row([o.code, o.date, o.items, o.amount, o.where, o.collect ?? ""], [o.code, dmy(o.date), o.items, inr(o.amount), [o.where, o.collect].filter(Boolean).join(" · ")]))} />
           </>
         )}</Loaded>
       </div>

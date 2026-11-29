@@ -1,0 +1,53 @@
+import { MENU as SCHOOL_MENU } from "../../school/s/menu-config";
+
+/**
+ * The Visitor & Security portal menu: each module is a sidebar item, its sections are the links under it and the pages
+ * inside a section are its tabs. Visitors, gate passes, incidents and emergency contacts are the records of the School
+ * Admin's Visitor Management module; the help desk, calendar, leave, payslip and claim screens are the ones every staff
+ * portal shares.
+ */
+export interface MenuPage { key: string; title: string; /** the screen draws its own title */ own?: boolean; /** title and subtitle drawn above a shared screen */ text?: [string, string] }
+export interface MenuSection { key: string; label: string; pages: MenuPage[]; school?: [string, string]; /** reached from links and search, not listed in the sidebar */ hidden?: boolean }
+export interface MenuModule { label: string; group: string; sections: MenuSection[] }
+
+/** A whole section of a School Admin module, with its own tabs. */
+const from = (module: string, section: string, label?: string): MenuSection => {
+  const s = SCHOOL_MENU[module]?.sections.find((x) => x.key === section);
+  if (!s) throw new Error(`${module} has no section ${section}`);
+  return { key: section, label: label ?? s.label, school: [module, section], pages: s.pages.map((p) => ({ key: p.key, title: p.title })) };
+};
+/** A section of this portal's pages: each draws its own title. */
+const mine = (key: string, label: string, tabs: [string, string][]): MenuSection => ({ key, label, pages: tabs.map(([k, title]) => ({ key: k, title, own: true })) });
+
+export const MENU: Record<string, MenuModule> = {
+  dashboard: { label: "Dashboard", group: "Overview", sections: [
+    mine("gate-dashboard", "Gate Dashboard", [["overview", "Overview"], ["notifications", "Notifications"], ["settings", "Settings"], ["sent-messages", "Sent Messages"]]),
+    { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+    { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
+  ] },
+  mywork: { label: "My Work", group: "Overview", sections: [from("mywork", "my-leave", "My Leave"), { key: "my-payslips", label: "My Payslips", pages: [{ key: "payslips", title: "Payslips" }] }] },
+  visitors: { label: "Visitors", group: "Front Gate", sections: [mine("visitors", "Visitors", [["check-in", "Check In"], ["in-campus", "In Campus"], ["visitor-register", "Visitor Register"], ["watch-list", "Watch List"]])] },
+  passes: { label: "Gate Passes", group: "Front Gate", sections: [mine("gate-passes", "Gate Passes", [["student-passes", "Student Passes"], ["staff-passes", "Staff Passes"], ["material-passes", "Material Passes"], ["pickup-requests", "Pickup Requests"]])] },
+  movement: { label: "Movement", group: "Front Gate", sections: [mine("movement", "Movement", [["on-campus", "On Campus Now"], ["staff-in-out", "Staff In & Out"], ["late-arrivals", "Late Arrivals"], ["gate-log", "Gate Log"]])] },
+  emergency: { label: "Emergency", group: "Safety", sections: [mine("emergency", "Emergency", [["contacts", "Contacts"], ["student-contacts", "Student Contacts"], ["alerts", "Alerts"]])] },
+  reports: { label: "Reports", group: "Insights", sections: [mine("gate-reports", "Gate Reports", [["visitors", "Visitors"], ["downloads", "Downloads"]])] },
+};
+
+/** What a sidebar item, section or page needs in the school's plan (any one). Keys: module, module/section or module/section/page. */
+export const NEEDS: Record<string, string[]> = {
+  ...Object.fromEntries(["dashboard/gate-dashboard", "visitors", "passes", "movement", "emergency", "reports"].map((k) => [k, ["visitors"]])),
+  "dashboard/my-claims": ["employee_self_service"], "mywork/my-payslips": ["employee_self_service"],
+};
+/** Whether the school's plan has what this key and everything above it needs. */
+export const inPlan = (key: string, has: (m: string) => boolean) => key.split("/").every((_, i, parts) => { const need = NEEDS[parts.slice(0, i + 1).join("/")]; return !need || need.some(has); });
+
+export const sectionHref = (module: string, section: string) => `/gate/${module}/${section}`;
+/** A module's first page, or one of its tabs (in whichever section has it). */
+export const goTo = (module: string, tab?: string) => `${sectionHref(module, (MENU[module].sections.find((s) => s.pages.some((p) => p.key === tab)) ?? MENU[module].sections[0]).key)}${tab ? `?tab=${tab}` : ""}`;
+
+/** The 6 steps of the gate, and the page each one is done on. */
+export const STEPS: { key: string; label: string; href: string }[] = [
+  ["register", "Register visitor", "visitors", "check-in"], ["badge", "Badge & check-out", "visitors", "in-campus"], ["student", "Student gate pass", "passes", "student-passes"],
+  ["staff", "Staff & material passes", "passes", "staff-passes"], ["movement", "Movement", "movement", "on-campus"], ["emergency", "Emergency contacts", "emergency", "contacts"],
+].map(([key, label, module, tab]) => ({ key, label, href: goTo(module, tab) }));

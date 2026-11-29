@@ -2581,11 +2581,11 @@
     ]
   },
   "hr": {
-    "label": "HR & Staff Management",
+    "label": "Staff Management",
     "sections": [
       {
         "key": "employee-directory",
-        "label": "Employee Directory",
+        "label": "Staff Directory",
         "pages": [
           {
             "key": "all-staff",
@@ -2603,11 +2603,11 @@
       },
       {
         "key": "employee-registration",
-        "label": "Employee Registration",
+        "label": "Staff Registration",
         "pages": [
           {
             "key": "add-employee",
-            "title": "Add Employee"
+            "title": "Add Staff"
           },
           {
             "key": "bulk-import",
@@ -2617,7 +2617,7 @@
       },
       {
         "key": "employee-profile",
-        "label": "Employee Profile",
+        "label": "Staff Profile",
         "pages": [
           {
             "key": "personal",
@@ -2634,6 +2634,24 @@
           {
             "key": "experience",
             "title": "Experience"
+          }
+        ]
+      },
+      {
+        "key": "roles-and-permissions",
+        "label": "Roles & Permissions",
+        "pages": [
+          {
+            "key": "role-category",
+            "title": "Role Category"
+          },
+          {
+            "key": "role-setup",
+            "title": "Role Setup"
+          },
+          {
+            "key": "permission-assignment",
+            "title": "Permission Assignment"
           }
         ]
       },
@@ -2843,7 +2861,7 @@
         "pages": [
           {
             "key": "employee-list",
-            "title": "Employee List"
+            "title": "Staff List"
           },
           {
             "key": "attendance",
@@ -2861,7 +2879,7 @@
       },
       {
         "key": "employee-360",
-        "label": "Employee 360",
+        "label": "Staff 360",
         "pages": [
           {
             "key": "profile-360",
@@ -2966,7 +2984,7 @@
           },
           {
             "key": "employee-wise",
-            "title": "Employee-wise"
+            "title": "Staff-wise"
           },
           {
             "key": "designation-wise",
@@ -5216,20 +5234,6 @@
           {
             "key": "deactivate",
             "title": "Deactivate"
-          }
-        ]
-      },
-      {
-        "key": "roles-and-permissions",
-        "label": "Roles & Permissions",
-        "pages": [
-          {
-            "key": "role-setup",
-            "title": "Role Setup"
-          },
-          {
-            "key": "permission-assignment",
-            "title": "Permission Assignment"
           }
         ]
       },

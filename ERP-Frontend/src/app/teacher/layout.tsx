@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
+import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
 import { Menu, X, BarChart3, BookOpen, CalendarCheck, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, Clock, FileText, GraduationCap, LayoutDashboard, Library, MessageSquare, Monitor, PenLine, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
@@ -28,6 +29,7 @@ const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile:
 export default function TeacherLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const category = useRoleCategory("teacher", MENU);
   useScrollActive(pathname);
   const [user, setUser] = useState<ServerUser | null>(null);
   const [school, setSchool] = useState<{ name: string; code: string; logo?: string | null } | null>(null);
@@ -93,7 +95,9 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
   }
   if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
 
-  const modules = Object.entries(MENU).filter(([k]) => !MENU_MODULES[k] || MENU_MODULES[k].some((m) => ctx.hasModule(m)));
+  const modules = Object.entries(MENU).filter(([k]) => !MENU_MODULES[k] || MENU_MODULES[k].some((m) => ctx.hasModule(m)))
+    .map(([k, m]): [string, (typeof MENU)[string]] => [k, { ...m, sections: m.sections.filter((x) => category.show(k, x.key)) }]).filter(([, m]) => m.sections.length > 0);
+  const shownMenu: typeof MENU = Object.fromEntries(modules);
   return (
     <TeacherContext.Provider value={ctx}>
       <div className="min-h-screen bg-mca-cloud lg:flex">
@@ -135,10 +139,10 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          {slim && fly && MENU[fly.key] && (
-            <div data-fly="" role="menu" aria-label={MENU[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - MENU[fly.key].sections.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
-              <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{MENU[fly.key].label}</p>
-              {MENU[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
+          {slim && fly && shownMenu[fly.key] && (
+            <div data-fly="" role="menu" aria-label={shownMenu[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - shownMenu[fly.key].sections.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
+              <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{shownMenu[fly.key].label}</p>
+              {shownMenu[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
             </div>
           )}
         </aside>
@@ -153,7 +157,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             <TeacherBell />
             <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
           </header>
-          <main className="mx-auto max-w-6xl p-6">{(pathname === "/teacher" || pathname === "/teacher/dashboard/my-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}{children}</main>
+          <main className="mx-auto max-w-6xl p-6">{(pathname === "/teacher" || pathname === "/teacher/dashboard/my-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
         </div>
       </div>
       <RecordPage portal="teacher" home="/teacher" />

@@ -24,14 +24,16 @@ export interface RosterItem { gender?: string; id: string; name: string; registr
 interface Roster { year: { id: string; name: string } | null; items: RosterItem[] }
 export const useRoster = () => useLoad(() => schoolFetch<Roster>(`${SM}/roster`), []);
 
-/** The student the page is about, with quick search. */
-export function Picker({ roster, value, onChange }: { roster: RosterItem[]; value: string; onChange: (id: string) => void }) {
+/** The student the page is about, with quick search. `choose`: nobody is shown until one is picked. */
+export function Picker({ roster, value, onChange, choose = false }: { roster: RosterItem[]; value: string; onChange: (id: string) => void; choose?: boolean }) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
   const filtered = needle
     ? roster.filter((r) => `${r.name} ${r.registration_no} ${r.class_label} ${r.roll_no}`.toLowerCase().includes(needle))
     : roster;
-  const cur = roster.find((r) => r.id === value) ?? filtered[0] ?? roster[0];
+  const cur = roster.find((r) => r.id === value) ?? (choose ? undefined : filtered[0] ?? roster[0]);
+  // the student on screen stays in the drop-down while a search is narrowing it
+  const options = choose && cur && !filtered.includes(cur) ? [cur, ...filtered] : filtered;
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
       <input
@@ -40,20 +42,21 @@ export function Picker({ roster, value, onChange }: { roster: RosterItem[]; valu
         onChange={(e) => {
           const val = e.target.value;
           setQuery(val);
-          const n = val.trim().toLowerCase();
+          const n = choose ? "" : val.trim().toLowerCase();
           if (n) {
             const first = roster.find((r) => `${r.name} ${r.registration_no} ${r.class_label} ${r.roll_no}`.toLowerCase().includes(n));
             if (first && first.id !== value) onChange(first.id);
           }
         }}
+        onKeyDown={(e) => { if (choose && e.key === "Enter" && needle && filtered[0]) onChange(filtered[0].id); }}
         placeholder="Search student by name, ID, class…"
         aria-label="Search student"
         className={`${inputCls} max-w-[16rem] !py-1.5 text-[13px]`}
       />
       <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
         <SearchSelect aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
-          {!filtered.length && <option value="">No matching students</option>}
-          {filtered.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
+          {choose ? <option value="">{filtered.length ? "Select a student" : "No matching students"}</option> : !filtered.length && <option value="">No matching students</option>}
+          {options.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
         </SearchSelect>
       </label>
       {cur && <Chip tone={cur.status === "Enrolled" ? "good" : "mute"}>{cur.status === "Enrolled" ? "Active" : cur.status}</Chip>}
@@ -62,14 +65,15 @@ export function Picker({ roster, value, onChange }: { roster: RosterItem[]; valu
   );
 }
 
-export function usePick() {
+export function usePick(choose = false) {
   const params = useSearchParams();
   const initialId = params.get("studentId") ?? "";
   const roster = useRoster();
-  const [pick, setPick] = useState("");
+  const [pick, setPick] = useState<string | null>(null);
   const items = roster.data?.items ?? [];
   const requested = initialId && items.some((r) => r.id === initialId) ? initialId : "";
-  const id = pick || requested || items[0]?.id || "";
+  // a student named in the address (a link from the directory) counts as chosen
+  const id = pick ?? (requested || (choose ? "" : items[0]?.id || ""));
   return { roster, items, id, setPick, name: items.find((r) => r.id === id)?.name.split(" ")[0] ?? "" };
 }
 
@@ -87,13 +91,14 @@ const sel = (v: string, set: (s: string) => void, opts: string[], label: string)
 // ═════════════ Student profile ═════════════
 export type ProfileTab = "personal-details" | "academic-details" | "contact-details";
 export function StudentProfilePages({ tab }: { tab: ProfileTab }) {
-  const p = usePick();
+  const p = usePick(true);
   const st = useStudent(p.id);
+  const s = p.id && st.data?.id === p.id ? st.data : null;
   return (
     <div data-report>
       <ErrorBanner message={p.roster.error || st.error} />
-      <Picker roster={p.items} value={p.id} onChange={p.setPick} />
-      {st.data ? <ProfileForm key={`${st.data.id}-${tab}`} s={st.data} tab={tab} reload={st.reload} /> : <p className="py-8 text-center text-sm text-slate-400">{st.loading || p.roster.loading ? "Loading…" : "No students yet."}</p>}
+      <Picker choose roster={p.items} value={p.id} onChange={p.setPick} />
+      {s ? <ProfileForm key={`${s.id}-${tab}`} s={s} tab={tab} reload={st.reload} /> : <p className="py-8 text-center text-sm text-slate-400">{p.roster.loading || (p.id && st.loading) ? "Loading…" : p.items.length ? "Select a student to see their profile." : "No students yet."}</p>}
     </div>
   );
 }

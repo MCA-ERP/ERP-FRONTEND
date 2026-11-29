@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SuccessNote } from "@/components/admin/success-note";
 
 const S = "/school/attendance";
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -19,7 +20,7 @@ const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold te
 const quietCls = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:border-slate-400 disabled:opacity-50";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
 const Foot = ({ close, left }: { close: () => void; left?: ReactNode }) => <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex flex-wrap gap-1.5">{left}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
-const okBox = (m: string) => m && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{m}</p>;
+const okBox = (m: string) => m && <SuccessNote text={m} />;
 const FormFoot = ({ close, busy }: { close: () => void; busy: boolean }) => <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={close}>Cancel</button><button type="submit" className={btnPrimary} disabled={busy}>Save</button></div>;
 const when = (iso: string | null) => { if (!iso) return "—"; const d = new Date(iso); const t = d.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }); const dd = d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); return dd === todayIso() ? `Today ${t}` : `${day(dd)} ${t}`; };
 const tone = (s: string): "good" | "warn" | "bad" | "info" | "mute" => (["Online", "Success", "Verified", "Issued", "OK", "Inside", "Matched", "Approved", "Accepted"].includes(s) ? "good" : ["Offline", "Failed", "Missing", "Lost", "Outside", "No match", "Blocked", "No scan", "Rejected", "Absent"].includes(s) ? "bad" : ["Low battery", "Not issued", "Late", "Pending", "Duplicate"].includes(s) ? "warn" : ["Field duty", "RFID", "QR", "In", "Out"].includes(s) ? "info" : "mute");
@@ -311,8 +312,8 @@ export function LeavePages({ tab }: { tab: LeaveTab }) {
     return (
       <div className="space-y-5" data-report>{err}
         <Tiles items={[{ label: "Waiting for approval", value: waiting.length, sub: "With the principal" }, { label: "Approved", value: n(staff, "Approved"), sub: "This record" }, { label: "Rejected", value: n(staff, "Rejected"), sub: "Sent back" }]} />
-        <ListPanel title="Leave waiting for approval" noun="requests" search={search} onSearch={setSearch} exportName="staff-leave" head={["Request", "Employee", "Role", "Leave", "Dates", "Days", "Waiting (h)"]} exportRows={rows.map((l) => [l.ref, l.name, l.detail, l.leave_type, span(l), l.days, l.waiting_hours])}
-          tableHead={["Request", "Employee", "Leave", "Waiting", "Status", ""]} empty={loading ? "Loading…" : "No staff leave is waiting."}
+        <ListPanel title="Leave waiting for approval" noun="requests" search={search} onSearch={setSearch} exportName="staff-leave" head={["Request", "Staff", "Role", "Leave", "Dates", "Days", "Waiting (h)"]} exportRows={rows.map((l) => [l.ref, l.name, l.detail, l.leave_type, span(l), l.days, l.waiting_hours])}
+          tableHead={["Request", "Staff", "Leave", "Waiting", "Status", ""]} empty={loading ? "Loading…" : "No staff leave is waiting."}
           rows={rows.map((l) => [l.ref, <div key="e"><p className="font-semibold text-slate-900">{l.name}</p><p className="text-xs text-slate-400">{l.detail}</p></div>, <div key="l"><p className="text-slate-900">{l.leave_type}</p><p className="text-xs text-slate-400">{span(l)} · {l.days} day{l.days === 1 ? "" : "s"}</p></div>, `${l.waiting_hours} h`, <Chip key="s" tone="info">With Principal</Chip>,
             isHr ? "" : <span key="a" className="flex gap-1.5"><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(l, "Approved")}>Approve</button><button type="button" className={small} disabled={act.busy} onClick={() => void decide(l, "Rejected")}>Send back</button></span>])} />
         {detail}

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
@@ -26,7 +27,7 @@ const Creds = ({ list, close }: { list: Cred[]; close: () => void }) => (
   <Modal open={list.length > 0} title="Logins created" onClose={close}>
     <p className="mb-3 text-[13px] text-slate-600">Share these with each person now. The temporary password is shown only once, and they must change it when they sign in.</p>
     <div className="max-h-72 overflow-auto rounded-lg border border-slate-200"><table className="w-full text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase text-slate-500"><th className="px-3 py-2">Name</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Password</th></tr></thead><tbody>{list.map((c) => <tr key={c.email} className="border-t border-slate-100"><td className="px-3 py-2">{c.name}<span className="block text-[11px] text-slate-500">{c.emp_code}</span></td><td className="px-3 py-2">{c.email}</td><td className="px-3 py-2 font-mono">{c.temporary_password}</td></tr>)}</tbody></table></div>
-    <Foot close={close} left={<button type="button" className={small} onClick={() => downloadCsv("staff-logins.csv", ["Name", "Employee ID", "Email", "Temporary password"], list.map((c) => [c.name ?? "", c.emp_code ?? "", c.email ?? "", c.temporary_password ?? ""]))}>Download CSV</button>} />
+    <Foot close={close} left={<button type="button" className={small} onClick={() => downloadCsv("staff-logins.csv", ["Name", "Staff ID", "Email", "Temporary password"], list.map((c) => [c.name ?? "", c.emp_code ?? "", c.email ?? "", c.temporary_password ?? ""]))}>Download CSV</button>} />
   </Modal>
 );
 
@@ -54,10 +55,10 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
   const [res, setRes] = useState<{ valid: number; invalid: number; rows: { row: number; ok: boolean; error?: string }[] } | null>(null);
   const err = lists.error || act.error;
   if (tab === "add-employee") {
-    const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c: Cred | null = null; if (await act.run(async () => { c = await schoolFetch<Cred>(`${H}/employees`, json("POST", { name: f.name, email: f.email, mobile: f.mobile || undefined, department: f.department || undefined, designation: f.designation || undefined, staff_type: f.staff_type, role: f.role || undefined, joined_on: f.joined_on || null, gender: f.gender, date_of_birth: f.date_of_birth || null, monthly_salary: f.monthly_salary ? Number(f.monthly_salary) : null, qualification: f.qualification || undefined, pan: f.pan || undefined })); })) { setCreds(c ? [c] : []); setF(blank); setMsg("Employee added."); } };
+    const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c: Cred | null = null; if (await act.run(async () => { c = await schoolFetch<Cred>(`${H}/employees`, json("POST", { name: f.name, email: f.email, mobile: f.mobile || undefined, department: f.department || undefined, designation: f.designation || undefined, staff_type: f.staff_type, role: f.role || undefined, joined_on: f.joined_on || null, gender: f.gender, date_of_birth: f.date_of_birth || null, monthly_salary: f.monthly_salary ? Number(f.monthly_salary) : null, qualification: f.qualification || undefined, pan: f.pan || undefined })); })) { setCreds(c ? [c] : []); setF(blank); setMsg("Staff member added."); } };
     return (
       <div>{okBox(msg)}
-        <FormCard title="New employee" cols="lg:grid-cols-5" submitLabel="Add employee" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
+        <FormCard title="New staff member" cols="lg:grid-cols-5" submitLabel="Add staff" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
           <Field label="Full name"><input className={inputCls} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Gender"><SearchSelect className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</SearchSelect></Field>
           <Field label="Date of birth"><WheelDatePicker className={inputCls} value={f.date_of_birth} max={nowIst()} onChange={(e) => setF({ ...f, date_of_birth: e.target.value })} /></Field>
@@ -76,7 +77,7 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
       </div>
     );
   }
-  const template = () => downloadCsv("employee-import-template.csv", ["Name", "Employee ID", "Designation", "Department", "Joining date", "Mobile", "Email"], [["Sunitha Rao", "EMP-1210", "TGT", "Science", "01/12/2026", "+91 97010 22114", "sunitha.rao@school.example"]]);
+  const template = () => downloadCsv("staff-import-template.csv", ["Name", "Staff ID", "Designation", "Department", "Joining date", "Mobile", "Email"], [["Sunitha Rao", "EMP-1210", "TGT", "Science", "01/12/2026", "+91 97010 22114", "sunitha.rao@school.example"]]);
   const pick = async (file?: File) => { if (!file) return; setRows(parseCsv(await file.text())); setRes(null); setMsg(""); };
   const run = async (dry: boolean) => {
     if (!rows.length) return setMsg("Choose a file first.");
@@ -84,18 +85,18 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
     if (await act.run(async () => { r = await schoolFetch(`${H}/employees/bulk`, json("POST", { dry, rows: rows.map((x) => ({ name: x.name, emp_code: x.emp_code || undefined, designation: x.designation || undefined, department: x.department || undefined, joined_on: x.joined_on || undefined, mobile: x.mobile || undefined, email: x.email })) })); }) && r) {
       const x = r as { valid: number; invalid: number; rows: (Cred & { row: number; ok: boolean; error?: string })[] };
       setRes(x);
-      if (!dry) { setCreds(x.rows.filter((y) => y.ok)); setMsg(`${x.valid} employees imported${x.invalid ? `, ${x.invalid} skipped` : ""}.`); setRows([]); }
+      if (!dry) { setCreds(x.rows.filter((y) => y.ok)); setMsg(`${x.valid} staff imported${x.invalid ? `, ${x.invalid} skipped` : ""}.`); setRows([]); }
     }
   };
   return (
     <div className="space-y-5"><ErrorBanner message={err} />{okBox(msg)}
       <div className="grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">1</span>1. Download the template</p><p className="mt-1 text-[12px] text-slate-500">A CSV with the right columns and an example row.</p><div className="mt-6 border-t border-slate-100 pt-3"><button type="button" className={small} onClick={template}>Download template</button></div></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">2</span>2. Fill it in</p><p className="mt-1 text-[12px] text-slate-500">One row per employee. Dates as DD/MM/YYYY. Each person needs an email for their login.</p><p className="mt-6 border-t border-slate-100 pt-3 text-[12px] text-slate-500">7 columns</p></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">3</span>3. Upload</p><p className="mt-1 text-[12px] text-slate-500">We check every row before importing.</p><div className="mt-3 space-y-3 border-t border-slate-100 pt-3"><input type="file" accept=".csv,text/csv" aria-label="Employee file" onChange={(e) => void pick(e.target.files?.[0])} /><button type="button" className={`${primaryCls} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !rows.length} onClick={() => void run(true)}>Check file</button></div></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">2</span>2. Fill it in</p><p className="mt-1 text-[12px] text-slate-500">One row per staff member. Dates as DD/MM/YYYY. Each person needs an email for their login.</p><p className="mt-6 border-t border-slate-100 pt-3 text-[12px] text-slate-500">7 columns</p></div>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">3</span>3. Upload</p><p className="mt-1 text-[12px] text-slate-500">We check every row before importing.</p><div className="mt-3 space-y-3 border-t border-slate-100 pt-3"><input type="file" accept=".csv,text/csv" aria-label="Staff file" onChange={(e) => void pick(e.target.files?.[0])} /><button type="button" className={`${primaryCls} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !rows.length} onClick={() => void run(true)}>Check file</button></div></div>
       </div>
       <Panel title="Preview" sub={rows.length ? `${rows.length} rows in the file` : "Sample check of an uploaded file"} right={<button type="button" className={`${btnPrimary} !px-3 !py-1 text-xs`} disabled={act.busy || !res || res.valid === 0} onClick={() => void run(false)}>Import valid rows</button>}>
-        <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="px-5 py-2.5 font-medium">Row</th><th className="px-3 py-2.5 font-medium">Name</th><th className="px-3 py-2.5 font-medium">Employee ID</th><th className="px-3 py-2.5 font-medium">Designation</th><th className="px-3 py-2.5 font-medium">Department</th><th className="px-3 py-2.5 font-medium">Joining date</th><th className="px-3 py-2.5 font-medium">Mobile</th><th className="px-3 py-2.5 font-medium">Check</th></tr></thead>
+        <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="px-5 py-2.5 font-medium">Row</th><th className="px-3 py-2.5 font-medium">Name</th><th className="px-3 py-2.5 font-medium">Staff ID</th><th className="px-3 py-2.5 font-medium">Designation</th><th className="px-3 py-2.5 font-medium">Department</th><th className="px-3 py-2.5 font-medium">Joining date</th><th className="px-3 py-2.5 font-medium">Mobile</th><th className="px-3 py-2.5 font-medium">Check</th></tr></thead>
           <tbody>{rows.map((r, i) => { const c = res?.rows.find((x) => x.row === i + 2); return <tr key={i} className="border-t border-slate-100"><td className="px-5 py-2.5">{i + 2}</td><td className="px-3 py-2.5">{r.name}</td><td className="px-3 py-2.5">{r.emp_code || "—"}</td><td className="px-3 py-2.5">{r.designation}</td><td className="px-3 py-2.5">{r.department}</td><td className="px-3 py-2.5">{r.joined_on ? day(r.joined_on) : "—"}</td><td className="px-3 py-2.5">{r.mobile}</td><td className="px-3 py-2.5">{c ? <Chip tone={c.ok ? "good" : "bad"}>{c.ok ? "Verified" : c.error ?? "Invalid"}</Chip> : "—"}</td></tr>; })}{!rows.length && <tr><td colSpan={8} className="p-6 text-center text-slate-400">Choose a file to preview it here.</td></tr>}</tbody></table></div>
       </Panel>
       <Creds list={creds} close={() => setCreds([])} />
@@ -103,13 +104,40 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
   );
 }
 
+// ═════════════ the staff member a page is about ═════════════
+interface DirStaff { id: string; name: string; designation: string; emp_code: string; department?: string; mobile?: string; email?: string; senior?: boolean }
+const matches = (s: DirStaff, needle: string) => `${s.name} ${s.emp_code} ${s.designation} ${s.department ?? ""} ${s.mobile ?? ""} ${s.email ?? ""}`.toLowerCase().includes(needle);
+/** Quick search and a drop-down of the staff, like the student profile's. Nobody is shown until one is picked. */
+function StaffPicker({ staff, value, status, directory, onChange }: { staff: DirStaff[]; value: string; status?: string; directory: string; onChange: (id: string) => void }) {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const found = needle ? staff.filter((s) => matches(s, needle)) : staff;
+  const cur = staff.find((s) => s.id === value);
+  // the person on screen stays in the drop-down while a search is narrowing it
+  const options = cur && !found.includes(cur) ? [cur, ...found] : found;
+  return (
+    <div data-noprint="" className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
+      <input type="search" value={query} placeholder="Search staff by name, ID, designation…" aria-label="Search staff" className={`${inputCls} max-w-[16rem] !py-1.5 text-[13px]`}
+        onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && needle && found[0]) onChange(found[0].id); }} />
+      <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Staff
+        <SearchSelect aria-label="Staff" value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+          <option value="">{found.length ? "Select a staff member" : "No matching staff"}</option>
+          {options.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.emp_code}) · {s.designation || "—"}</option>)}
+        </SearchSelect>
+      </label>
+      {status && <Chip tone={status === "Active" ? "good" : "mute"}>{status}</Chip>}
+      <Link href={directory} className={`${small} ml-auto`}>Open full directory</Link>
+    </div>
+  );
+}
+
 // ═════════════ employee profile ═════════════
 interface Prof { id: string; name: string; email: string; designation: string; status: string; emp_code: string; department: string; mobile: string | null; gender: string | null; date_of_birth: string | null; blood_group: string | null; marital_status: string | null; pan: string | null; aadhaar: string; address: string | null; emergency_contact: string | null; qualifications: { id: string; title: string; place: string; year: number | null; result: string }[]; experience: { id: string; organisation: string; role: string; from_on: string; to_on: string | null }[] }
 export function ProfilePages({ tab }: { tab: "personal" | "contact" | "qualification" | "experience" }) {
-  const dir = useLoad(() => schoolFetch<{ items: { id: string; name: string; designation: string; emp_code: string; senior?: boolean }[] }>(`${H}/directory`), []);
+  const dir = useLoad(() => schoolFetch<{ items: DirStaff[] }>(`${H}/directory`), []);
   const [pick, setPick] = useState(() => (typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("staff") ?? ""));
   const isHr = useSchool().user.role === "HR";
-  const id = pick || dir.data?.items[0]?.id || "";
+  const id = pick; // a person named in the address (a link from the directory) counts as chosen
   const locked = isHr && !!dir.data?.items.find((s) => s.id === id)?.senior; // School Admin, Principal and Vice Principal are read-only for HR
   const p = useLoad(() => (id ? schoolFetch<Prof>(`${H}/profile/${id}`) : Promise.resolve(null)), [id]);
   const act = useAction(() => p.reload());
@@ -119,13 +147,11 @@ export function ProfilePages({ tab }: { tab: "personal" | "contact" | "qualifica
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState({ title: "", place: "", year: "", result: "", organisation: "", role: "", from_on: "", to_on: "" });
   const x = p.data; const v = (k: string, cur: string | null | undefined) => d[k] ?? cur ?? "";
-  const who = x?.name ?? "the chosen employee";
+  const who = x?.name ?? "the chosen staff member";
   const title = { personal: ["Personal", `Details for ${who}.`], contact: ["Contact", `Details for ${who}.`], qualification: ["Qualification", `Qualifications for ${who}.`], experience: ["Experience", `Work history for ${who}.`] }[tab];
   const err = <><ErrorBanner message={dir.error || p.error || act.error} />{isHr && <Head title={title[0]} subtitle={title[1]} />}{locked && <p className="mb-4 rounded-xl border border-[#f1dcae] bg-[#fdf6e7] px-4 py-2.5 text-[13px] text-slate-800">View only. Only the School Admin can edit this record.</p>}</>;
-  const bar = (
-    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<SearchSelect aria-label="Employee" value={id} onChange={(e) => { setPick(e.target.value); setD({}); setMsg(""); }} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!dir.data?.items.length && <option value="">No staff</option>}{dir.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.designation ? ` · ${s.designation}` : ""}</option>)}</SearchSelect></label>{x && <><Chip tone={x.status === "Active" ? "good" : "warn"}>{x.status}</Chip><span className="ml-auto text-[12px] text-slate-500">{x.emp_code} · {x.department || "No department"}</span></>}</div>
-  );
-  if (!x) return <div>{err}{bar}<p className="py-10 text-center text-sm text-slate-400">{p.loading || dir.loading ? "Loading…" : "No staff yet."}</p></div>;
+  const bar = <StaffPicker staff={dir.data?.items ?? []} value={id} status={id ? x?.status : undefined} directory={isHr ? "/hr/employees/employee-directory" : "/school/hr/employee-directory"} onChange={(next) => { setPick(next); setD({}); setMsg(""); }} />;
+  if (!x || x.id !== id) return <div>{err}{bar}<p className="py-10 text-center text-sm text-slate-400">{dir.loading || (id && p.loading) ? "Loading…" : dir.data?.items.length ? "Select a staff member to see their profile." : "No staff yet."}</p></div>;
   const save = async (e: FormEvent, body: Record<string, unknown>) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${H}/profile/${id}`, json("PUT", body)))) { setD({}); setMsg("Saved."); } };
   if (tab === "personal") return (
     <div>{err}{bar}{okBox(msg)}

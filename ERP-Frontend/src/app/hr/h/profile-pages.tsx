@@ -55,10 +55,10 @@ export function MyEmployment() {
       {e && (
         <>
           <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
-            <Panel title="Employment"><KV rows={[["Employee ID", e.emp_code], ["Designation", e.designation], ["Department", e.department], ["Reports to", e.reports_to], ["Date of joining", day(e.joined_on)], ["Employment type", e.employment_type], ["Campus", e.campus]]} /></Panel>
+            <Panel title="Employment"><KV rows={[["Staff ID", e.emp_code], ["Designation", e.designation], ["Department", e.department], ["Reports to", e.reports_to], ["Date of joining", day(e.joined_on)], ["Employment type", e.employment_type], ["Campus", e.campus]]} /></Panel>
             <Panel title="Pay & statutory"><KV rows={[["Bank", e.bank], ["PAN", e.pan], ["UAN (PF)", e.uan], ["ESI", e.esi], ["Payslips", <Link key="p" href="/hr/profile/my-payslips" className="text-[#026f9b] hover:underline">My Payslips</Link>]]} /></Panel>
           </div>
-          <p className="mt-5 rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">To change your bank account, designation or reporting manager, raise a request with HR. They update it in HR › Employee Profile.</p>
+          <p className="mt-5 rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">To change your bank account, designation or reporting manager, raise a request with HR. They update it in HR › Staff Profile.</p>
         </>
       )}
     </div>

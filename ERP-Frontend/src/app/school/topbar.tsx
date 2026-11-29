@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, FileText, Search, User, UserRound } from "lucide-react";
 import { schoolFetch } from "@/lib/school-api";
-import { BUILT, MENU, MENU_MODULES, sectionHref } from "./s/menu-config";
+import { BUILT, MENU, sectionHref, sectionsFor } from "./s/menu-config";
 
 interface Hit { type: "page" | "student" | "staff"; id: string; title: string; subtitle: string; href: string }
 interface Alert { key: string; severity: "critical" | "warning" | "info"; title: string; detail: string; count: number; href: string }
@@ -28,7 +28,7 @@ function useDismiss(open: boolean, close: () => void) {
 }
 
 /** Search box for the School Admin top bar: pages you can open, plus students and staff of this school. */
-export function SchoolSearch({ hasModule }: { hasModule: (m: string) => boolean }) {
+export function SchoolSearch({ hasModule, own }: { hasModule: (m: string) => boolean; own?: string[] | null }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
@@ -37,8 +37,8 @@ export function SchoolSearch({ hasModule }: { hasModule: (m: string) => boolean 
   const ref = useDismiss(open, () => setOpen(false));
 
   const pages = useMemo<Hit[]>(() => Object.entries(MENU)
-    .filter(([k]) => BUILT.has(k) && (!MENU_MODULES[k] || MENU_MODULES[k].some((m) => hasModule(m))))
-    .flatMap(([k, mod]) => mod.sections.map((s) => ({ type: "page" as const, id: `${k}/${s.key}`, title: s.label, subtitle: mod.label, href: sectionHref(k, s.key) }))), [hasModule]);
+    .filter(([k]) => BUILT.has(k))
+    .flatMap(([k, mod]) => sectionsFor(k, hasModule, own).map((s) => ({ type: "page" as const, id: `${k}/${s.key}`, title: s.label, subtitle: mod.label, href: sectionHref(k, s.key) }))), [hasModule, own]);
 
   useEffect(() => {
     if (q.trim().length < 2) return;

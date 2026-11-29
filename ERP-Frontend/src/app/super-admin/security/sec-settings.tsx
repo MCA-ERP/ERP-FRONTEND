@@ -10,6 +10,7 @@ import { ErrorBanner, Field as FormField, Modal, btnGhost, btnPrimary, inputCls,
 import { small, smallPrimary } from "../schools/pages/shared";
 import { Fields, Field, Select, SelectLine, SettingsCard, ToggleLine, useSettings } from "../settings/kit";
 import type { Opt } from "../settings/kit";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -195,7 +196,7 @@ function History() {
         <form onSubmit={update} className="space-y-3">
           <ErrorBanner message={formError} />
           <dl><Row k="Severity" v={view.severity} /><Row k="Started" v={when(view.started_at)} />{view.resolved_at && <Row k="Resolved" v={when(view.resolved_at)} />}</dl>
-          <FormField label="Status"><select className={inputCls} value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value as IncStatus })}>{(["Open", "Investigating", "Mitigated", "Resolved"] as IncStatus[]).map((x) => <option key={x}>{x}</option>)}</select></FormField>
+          <FormField label="Status"><SearchSelect className={inputCls} value={edit.status} onChange={(e) => setEdit({ ...edit, status: e.target.value as IncStatus })}>{(["Open", "Investigating", "Mitigated", "Resolved"] as IncStatus[]).map((x) => <option key={x}>{x}</option>)}</SearchSelect></FormField>
           <FormField label="Notes" hint="What you found and what was done."><textarea className={`${inputCls} min-h-[6rem]`} value={edit.notes} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} /></FormField>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setView(null)}>Close</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>)}</Modal>
@@ -203,7 +204,7 @@ function History() {
         <form onSubmit={report} className="space-y-3">
           <ErrorBanner message={formError} />
           <FormField label="What happened"><input className={inputCls} required minLength={3} maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></FormField>
-          <FormField label="Severity"><select className={inputCls} value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as Sev })}>{(["Low", "Medium", "High"] as Sev[]).map((x) => <option key={x}>{x}</option>)}</select></FormField>
+          <FormField label="Severity"><SearchSelect className={inputCls} value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as Sev })}>{(["Low", "Medium", "High"] as Sev[]).map((x) => <option key={x}>{x}</option>)}</SearchSelect></FormField>
           <FormField label="Notes" hint="What you found and what was done."><textarea className={`${inputCls} min-h-[6rem]`} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></FormField>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Report incident</button></div>
         </form>

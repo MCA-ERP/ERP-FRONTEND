@@ -13,6 +13,7 @@ import { useAdmissions } from "../context";
 import { sectionHref, STEP_LINKS } from "./menu-config";
 import { PipelineStrip, type StepCount } from "./strip";
 import { AMBER, BLUE, BarRows, ChildCell, DataTable, Loading, Tile, blueBtn, dmy, has, phone, pillBtn, whiteBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 // ═════════════ overview ═════════════
 interface Overview {
@@ -75,7 +76,7 @@ export function Pipeline() {
       <ErrorBanner message={r.error} />
       <DataTable title={r.data?.year ? `Admission pipeline · ${yearLabel(r.data.year)}` : "Admission pipeline"} noun="families" search={search} onSearch={setSearch} exportName="admission-pipeline" exportHead={["Child", "Class", "Code", "Parent", "Mobile", "Source", "Step", "Status", "Counsellor"]}
         exportRows={rows.map((f) => [f.child, f.class_sought, f.code, f.parent_name, f.mobile, f.source, `${f.step}/11 ${f.step_label}`, f.status, f.counsellor])}
-        filter={<select aria-label="Filter by step" className={`${inputCls} max-w-[11rem]`} value={step} onChange={(e) => setStep(e.target.value)}><option value="">All steps</option>{STEP_LINKS.map((s, i) => <option key={s.label} value={i + 1}>{i + 1}. {s.label}</option>)}</select>}
+        filter={<SearchSelect aria-label="Filter by step" className={`${inputCls} max-w-[11rem]`} value={step} onChange={(e) => setStep(e.target.value)}><option value="">All steps</option>{STEP_LINKS.map((s, i) => <option key={s.label} value={i + 1}>{i + 1}. {s.label}</option>)}</SearchSelect>}
         head={["Child", "Parent", "Source", "Step", "Status", "Counsellor", ""]} empty={r.loading ? "Loading…" : "No families yet. Record an enquiry to begin."}
         rows={rows.map((f) => [<ChildCell key="c" name={f.child} sub={`${f.class_sought} · ${f.code}`} onClick={() => setView(f)} />, <span key="p">{f.parent_name}</span>, <Chip key="s" tone="info">{f.source}</Chip>, <span key="t">{f.step}/11 {f.step_label}</span>, <Chip key="u" tone={STATUS_TONE[f.status]}>{f.status}</Chip>, f.counsellor, f.status === "Admitted" ? "" : <button key="o" type="button" className={pillBtn} onClick={() => open(f)}>Open step</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <>

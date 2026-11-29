@@ -11,6 +11,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Head, redBtn } from "./head";
 import { Loading } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Ticket { id: string; code: string; subject: string; category: string; priority: string; assigned_name: string | null; status: string; rating: number | null; details: string | null; attachment_name: string | null; created_at: string; reply_time: string; overdue: boolean; reply_hours: number }
 interface Tickets { items: Ticket[]; counts: { open: number; in_progress: number; waiting: number; resolved: number } }
@@ -74,8 +75,8 @@ export function RaiseRequest({ example = "One line, for example: Bus late at my 
         <div className="space-y-4 p-5">
           {act.error && <ErrorBanner message={act.error} />}
           <div className="flex flex-wrap gap-4">
-            <Lbl label="What is it about?"><select className={`${inputCls} w-auto min-w-[14rem]`} value={cat?.name ?? ""} onChange={(e) => setF({ ...f, category: e.target.value })}>{list.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}</select></Lbl>
-            {forChildren && <Lbl label="For which child?"><select className={`${inputCls} w-auto min-w-[14rem]`} value={kid} onChange={(e) => setKid(e.target.value)}>{forChildren.options.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></Lbl>}
+            <Lbl label="What is it about?"><SearchSelect className={`${inputCls} w-auto min-w-[14rem]`} value={cat?.name ?? ""} onChange={(e) => setF({ ...f, category: e.target.value })}>{list.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}</SearchSelect></Lbl>
+            {forChildren && <Lbl label="For which child?"><SearchSelect className={`${inputCls} w-auto min-w-[14rem]`} value={kid} onChange={(e) => setKid(e.target.value)}>{forChildren.options.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</SearchSelect></Lbl>}
           </div>
           <Lbl label="Subject"><input className={inputCls} required minLength={3} maxLength={250} placeholder={example} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Lbl>
           <Lbl label="Details"><textarea className={`${inputCls} min-h-[5.5rem]`} required minLength={3} maxLength={4000} placeholder="What happened, when, and what you need" value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Lbl>

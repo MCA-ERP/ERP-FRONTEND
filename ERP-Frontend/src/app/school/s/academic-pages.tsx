@@ -11,6 +11,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Year { id: string; name: string; start_date: string; end_date: string; working_days: number | null; students: number; status: "Draft" | "Active" | "Closed" }
 const AY = "/school/academic-years";
@@ -70,7 +71,7 @@ export function AcademicYearPages({ tab }: { tab: YearTab }) {
       <div>{err}{ok}
         <div className="mb-5 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
           <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Choose
-            <select aria-label="Academic year" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setStatus(""); setSaved(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!all.length && <option value="">No years</option>}{all.map((y) => <option key={y.id} value={y.id}>{y.name} · {y.start_date}</option>)}</select>
+            <SearchSelect aria-label="Academic year" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setStatus(""); setSaved(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!all.length && <option value="">No years</option>}{all.map((y) => <option key={y.id} value={y.id}>{y.name} · {y.start_date}</option>)}</SearchSelect>
           </label>
         </div>
         {cur && <FormCard title={`Edit ${cur.name}`} cols="lg:grid-cols-4" onSubmit={submitEdit} onDiscard={() => { setF({}); setStatus(""); setSaved(""); }} busy={act.busy || lock} error="">

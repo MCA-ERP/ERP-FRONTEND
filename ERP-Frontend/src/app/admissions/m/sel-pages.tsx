@@ -12,6 +12,7 @@ import { Head } from "../../teacher/t/head";
 import { useAdmissions } from "../context";
 import { PipelineStrip } from "./strip";
 import { AMBER, BLUE, ChildCell, DataTable, ParentCell, Tile, blueBtn, dmy, has, phone, pillBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const GREEN = "bg-[#d9efe8]";
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -61,12 +62,12 @@ export function ApplicationsTab() {
 function FeeDialog({ row, onClose, onDone }: { row: AppRow; onClose: () => void; onDone: () => void }) {
   const [mode, setMode] = useState("UPI"); const act = useAction(() => undefined);
   const go = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`/admissions/applications/${row.id}/fee`, json("POST", { mode })))) onDone(); };
-  return <Modal open title={`Collect fee · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} /><p className="text-[13px] text-slate-700">Application fee for {row.class_sought}: <b>{inr(row.fee)}</b></p><Label label="Paid by"><select className={inputCls} value={mode} onChange={(e) => setMode(e.target.value)}>{["UPI", "Card", "Cash", "Cheque", "Net banking"].map((m) => <option key={m}>{m}</option>)}</select></Label><Actions onCancel={onClose} busy={act.busy} label="Collect fee" /></form></Modal>;
+  return <Modal open title={`Collect fee · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} /><p className="text-[13px] text-slate-700">Application fee for {row.class_sought}: <b>{inr(row.fee)}</b></p><Label label="Paid by"><SearchSelect className={inputCls} value={mode} onChange={(e) => setMode(e.target.value)}>{["UPI", "Card", "Cash", "Cheque", "Net banking"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Label><Actions onCancel={onClose} busy={act.busy} label="Collect fee" /></form></Modal>;
 }
 function WaiveDialog({ row, onClose, onDone }: { row: AppRow; onClose: () => void; onDone: () => void }) {
   const [reason, setReason] = useState("Staff ward"); const act = useAction(() => undefined);
   const go = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`/admissions/applications/${row.id}/waive`, json("POST", { reason })))) onDone(); };
-  return <Modal open title={`Waive fee · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} /><Label label="Reason"><select className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)}>{["Staff ward", "Sibling", "Principal's approval"].map((m) => <option key={m}>{m}</option>)}</select></Label><Actions onCancel={onClose} busy={act.busy} label="Waive fee" /></form></Modal>;
+  return <Modal open title={`Waive fee · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} /><Label label="Reason"><SearchSelect className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)}>{["Staff ward", "Sibling", "Principal's approval"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Label><Actions onCancel={onClose} busy={act.busy} label="Waive fee" /></form></Modal>;
 }
 function FillDialog({ row, onClose, onDone }: { row: AppRow; onClose: () => void; onDone: () => void }) {
   const [f, setF] = useState({ dob: row.dob, gender: row.gender, email: row.email, address: row.address, prev_school: row.prev_school }); const act = useAction(() => undefined);
@@ -74,7 +75,7 @@ function FillDialog({ row, onClose, onDone }: { row: AppRow; onClose: () => void
   return (
     <Modal open title={`Fill at front office · ${row.child}`} onClose={onClose}>
       <form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} />
-        <div className="grid gap-3 sm:grid-cols-2"><Label label="Date of birth"><WheelDatePicker className={inputCls} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></Label><Label label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option value="">Not stated</option>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</select></Label></div>
+        <div className="grid gap-3 sm:grid-cols-2"><Label label="Date of birth"><WheelDatePicker className={inputCls} value={f.dob} onChange={(e) => setF({ ...f, dob: e.target.value })} /></Label><Label label="Gender"><SearchSelect className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option value="">Not stated</option>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</SearchSelect></Label></div>
         <Label label="Email"><input type="email" className={inputCls} maxLength={200} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Label>
         <Label label="Address"><input className={inputCls} maxLength={200} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Label>
         <Label label="Previous school"><input className={inputCls} maxLength={200} value={f.prev_school} onChange={(e) => setF({ ...f, prev_school: e.target.value })} /></Label>
@@ -174,7 +175,7 @@ export function BoardTransfers() {
       <div className="mb-5 overflow-hidden rounded-2xl border border-slate-200 bg-white"><div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Before you admit a student from another board</h2><span className="text-xs text-slate-500">Checklist</span></div><ul className="list-disc space-y-1.5 px-9 py-4 text-[13px] text-slate-800">{CHECKLIST.map((c) => <li key={c}>{c}</li>)}</ul></div>
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Compare boards</h2><span className="text-xs text-slate-500">Same class, side by side</span></div>
-        <div className="space-y-3 p-5"><label className="block text-[12.5px] text-slate-700">Previous board<select className={`${inputCls} mt-1 max-w-[12rem] block`} value={board} onChange={(e) => setBoard(e.target.value)}>{Object.keys(BOARDS).map((b) => <option key={b}>{b}</option>)}</select></label><span className="text-[12.5px] text-slate-600">compared with {other}</span>
+        <div className="space-y-3 p-5"><label className="block text-[12.5px] text-slate-700">Previous board<SearchSelect className={`${inputCls} mt-1 max-w-[12rem] block`} value={board} onChange={(e) => setBoard(e.target.value)}>{Object.keys(BOARDS).map((b) => <option key={b}>{b}</option>)}</SearchSelect></label><span className="text-[12.5px] text-slate-600">compared with {other}</span>
           <div className="flex flex-wrap gap-2">{ALL_CLASSES.map((c) => <button key={c} type="button" onClick={() => setCls(c)} className={`rounded-full border px-3 py-1 text-[12.5px] ${c === cls ? "border-[#026f9b] bg-[#026f9b] font-semibold text-white" : "border-slate-200 text-slate-800 hover:border-slate-400"}`}>{c}</button>)}</div></div>
         {side("CBSE") ? <div className="grid border-t border-slate-100 lg:grid-cols-2">{[board, other].map((b) => <div key={b} className="min-w-0 border-slate-100 lg:border-r lg:last:border-r-0"><p className="px-5 pb-1 pt-3 text-[13.5px] font-semibold text-slate-900">{side(b).title}</p>
           <table className="w-full text-[12.5px]"><thead className="bg-slate-50"><tr>{["Subject", "Type", "What it covers"].map((h) => <th key={h} className="px-4 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">{h}</th>)}</tr></thead><tbody className="divide-y divide-slate-100">{side(b).rows.map((r) => <tr key={r[0]}><td className="px-4 py-2.5 font-semibold text-slate-900">{r[0]}</td><td className="px-4 py-2.5"><Chip tone={r[1] === "Compulsory" ? "info" : r[1] === "Choose" ? "good" : "mute"}>{r[1]}</Chip></td><td className="px-4 py-2.5 text-slate-700">{r[2]}</td></tr>)}</tbody></table></div>)}</div>
@@ -210,7 +211,7 @@ function BookDialog({ row, onClose, onDone }: { row: { id: string; child: string
   const go = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`/admissions/selection/${row.id}/schedule`, json("POST", { ...f, panel_name: f.panel_name || list[0]?.name || "" })))) onDone(); };
   return (
     <Modal open title={`Schedule · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} />
-      <Label label="Panel">{list.length ? <select className={inputCls} value={f.panel_name || list[0].name} onChange={(e) => setF({ ...f, panel_name: e.target.value })}>{list.map((p) => <option key={p.id}>{p.name}</option>)}</select> : <input className={inputCls} required maxLength={120} placeholder="For example: Admissions panel" value={f.panel_name} onChange={(e) => setF({ ...f, panel_name: e.target.value })} />}</Label>
+      <Label label="Panel">{list.length ? <SearchSelect className={inputCls} value={f.panel_name || list[0].name} onChange={(e) => setF({ ...f, panel_name: e.target.value })}>{list.map((p) => <option key={p.id}>{p.name}</option>)}</SearchSelect> : <input className={inputCls} required maxLength={120} placeholder="For example: Admissions panel" value={f.panel_name} onChange={(e) => setF({ ...f, panel_name: e.target.value })} />}</Label>
       <div className="grid gap-3 sm:grid-cols-2"><Label label="Date"><WheelDatePicker className={inputCls} required value={f.interview_date} onChange={(e) => setF({ ...f, interview_date: e.target.value })} /></Label><Label label="Time"><input type="time" className={inputCls} value={f.interview_time} onChange={(e) => setF({ ...f, interview_time: e.target.value })} /></Label></div>
       <Actions onCancel={onClose} busy={act.busy} label="Schedule" /></form></Modal>
   );
@@ -238,7 +239,7 @@ function ResultDialog({ row, onClose, onDone }: { row: { id: string; child: stri
   const [f, setF] = useState({ score: "", recommendation: "Recommend" }); const act = useAction(() => undefined);
   const go = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`/admissions/selection/${row.id}/result`, json("POST", { score: Number(f.score), recommendation: f.recommendation })))) onDone(); };
   return <Modal open title={`Enter result · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} />
-    <div className="grid gap-3 sm:grid-cols-2"><Label label="Score (out of 100)"><input type="number" min={0} max={100} required className={inputCls} value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} /></Label><Label label="Panel's recommendation"><select className={inputCls} value={f.recommendation} onChange={(e) => setF({ ...f, recommendation: e.target.value })}>{["Recommend", "Waitlist", "Do not recommend"].map((m) => <option key={m}>{m}</option>)}</select></Label></div>
+    <div className="grid gap-3 sm:grid-cols-2"><Label label="Score (out of 100)"><input type="number" min={0} max={100} required className={inputCls} value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} /></Label><Label label="Panel's recommendation"><SearchSelect className={inputCls} value={f.recommendation} onChange={(e) => setF({ ...f, recommendation: e.target.value })}>{["Recommend", "Waitlist", "Do not recommend"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Label></div>
     <Actions onCancel={onClose} busy={act.busy} label="Save result" /></form></Modal>;
 }
 

@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { adminFetch, json, type Paged } from "@/lib/admin-api";
 import { Panel, TabBar, fmtDay, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const small = `${btnGhost} !px-2.5 !py-1 text-xs`;
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => (
@@ -88,9 +89,9 @@ export function ProfileSection({ id, onSaved }: { id: string; onSaved: () => voi
                 <div key={f.key} className={f.type === "textarea" ? "sm:col-span-2" : ""}>
                   <Field label={f.label} hint={f.hint}>
                     {f.type === "select" ? (
-                      <select className={inputCls} value={draft[f.key] ?? ""} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}>
+                      <SearchSelect className={inputCls} value={draft[f.key] ?? ""} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}>
                         {f.options!.map((o) => <option key={o} value={o}>{o || "—"}</option>)}
-                      </select>
+                      </SearchSelect>
                     ) : f.type === "textarea" ? (
                       <textarea className={`${inputCls} min-h-[5rem]`} value={draft[f.key] ?? ""} onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })} />
                     ) : f.type === "color" ? (
@@ -161,9 +162,9 @@ function Contacts({ id, contacts, reload }: { id: string; contacts: Contact[]; r
         <form onSubmit={add} className="space-y-3">
           <ErrorBanner message={act.error} />
           <Field label="Role">
-            <select className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
+            <SearchSelect className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>
               {["Principal", "Administrator", "Accounts", "IT", "Other"].map((r) => <option key={r}>{r}</option>)}
-            </select>
+            </SearchSelect>
           </Field>
           <Field label="Name"><input className={inputCls} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
@@ -216,19 +217,19 @@ export function ConfigSection({ id }: { id: string }) {
           {c && part === "academic" && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Academic year starts in">
-                <select className={inputCls} value={c.academic.year_start_month} onChange={(e) => setC({ ...c, academic: { ...c.academic, year_start_month: Number(e.target.value) } })}>
+                <SearchSelect className={inputCls} value={c.academic.year_start_month} onChange={(e) => setC({ ...c, academic: { ...c.academic, year_start_month: Number(e.target.value) } })}>
                   {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
               <Field label="Terms per year">
-                <select className={inputCls} value={c.academic.terms} onChange={(e) => setC({ ...c, academic: { ...c.academic, terms: Number(e.target.value) } })}>
+                <SearchSelect className={inputCls} value={c.academic.terms} onChange={(e) => setC({ ...c, academic: { ...c.academic, terms: Number(e.target.value) } })}>
                   {[1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
               <Field label="Grading">
-                <select className={inputCls} value={c.academic.grading} onChange={(e) => setC({ ...c, academic: { ...c.academic, grading: e.target.value } })}>
+                <SearchSelect className={inputCls} value={c.academic.grading} onChange={(e) => setC({ ...c, academic: { ...c.academic, grading: e.target.value } })}>
                   {["Marks and percentage", "Grades (A-E)", "CGPA", "Descriptive only"].map((g) => <option key={g}>{g}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
               <Field label="Attendance is taken">
                 <select className={inputCls} value={c.academic.attendance_rule} onChange={(e) => setC({ ...c, academic: { ...c.academic, attendance_rule: e.target.value } })}>
@@ -244,19 +245,19 @@ export function ConfigSection({ id }: { id: string }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Country"><input className={inputCls} value={c.regional.country} onChange={(e) => setC({ ...c, regional: { ...c.regional, country: e.target.value } })} /></Field>
               <Field label="Time zone">
-                <select className={inputCls} value={c.regional.timezone} onChange={(e) => setC({ ...c, regional: { ...c.regional, timezone: e.target.value } })}>
+                <SearchSelect className={inputCls} value={c.regional.timezone} onChange={(e) => setC({ ...c, regional: { ...c.regional, timezone: e.target.value } })}>
                   {["Asia/Kolkata", "Asia/Dubai", "Asia/Singapore", "Europe/London", "America/New_York", "UTC"].map((t) => <option key={t}>{t}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
               <Field label="Currency">
-                <select className={inputCls} value={c.regional.currency} onChange={(e) => setC({ ...c, regional: { ...c.regional, currency: e.target.value } })}>
+                <SearchSelect className={inputCls} value={c.regional.currency} onChange={(e) => setC({ ...c, regional: { ...c.regional, currency: e.target.value } })}>
                   {["INR", "USD", "AED", "GBP", "SGD"].map((t) => <option key={t}>{t}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
               <Field label="Date format">
-                <select className={inputCls} value={c.regional.date_format} onChange={(e) => setC({ ...c, regional: { ...c.regional, date_format: e.target.value } })}>
+                <SearchSelect className={inputCls} value={c.regional.date_format} onChange={(e) => setC({ ...c, regional: { ...c.regional, date_format: e.target.value } })}>
                   {["DD MMM YYYY", "DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"].map((t) => <option key={t}>{t}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
             </div>
           )}
@@ -279,9 +280,9 @@ export function ConfigSection({ id }: { id: string }) {
                 </div>
               </fieldset>
               <Field label="Default language">
-                <select className={`${inputCls} max-w-xs`} value={c.language.default} onChange={(e) => setC({ ...c, language: { ...c.language, default: e.target.value } })}>
+                <SearchSelect className={`${inputCls} max-w-xs`} value={c.language.default} onChange={(e) => setC({ ...c, language: { ...c.language, default: e.target.value } })}>
                   {c.language.enabled.map((l) => <option key={l}>{l}</option>)}
-                </select>
+                </SearchSelect>
               </Field>
             </div>
           )}

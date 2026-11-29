@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { useGoTab } from "./tab-context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const V = "/school/comm";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -33,7 +34,7 @@ export function CircularPages({ tab }: { tab: "create-circular" | "publish" | "a
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string }>(`${V}/circulars`, json("POST", { ...f, code: f.code || undefined, template_key: f.template_key || null })); c = r.code; })) { setF(blank); setMsg(`${c} saved. It appears in Publish for approval.`); } };
     return <div>{okBox(msg)}<FormCard title="Create Circular" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
       <Field label="Circular no."><input className={inputCls} maxLength={20} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field><Field label="Title"><input className={inputCls} required maxLength={160} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-      <Field label="For"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{(x?.audiences ?? ["Staff"]).map((a) => <option key={a}>{a}</option>)}</select></Field><Field label="Issued by"><select className={inputCls} value={f.issued_by} onChange={(e) => setF({ ...f, issued_by: e.target.value })}>{OFFICES.map((a) => <option key={a}>{a}</option>)}</select></Field>
+      <Field label="For"><SearchSelect className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{(x?.audiences ?? ["Staff"]).map((a) => <option key={a}>{a}</option>)}</SearchSelect></Field><Field label="Issued by"><SearchSelect className={inputCls} value={f.issued_by} onChange={(e) => setF({ ...f, issued_by: e.target.value })}>{OFFICES.map((a) => <option key={a}>{a}</option>)}</SearchSelect></Field>
       <Field label="Date"><WheelDatePicker required className={inputCls} value={f.circ_date} onChange={(e) => setF({ ...f, circ_date: e.target.value })} /></Field></FormCard></div>;
   }
   if (tab === "templates") {
@@ -60,8 +61,8 @@ export function AnnouncementPages({ tab }: { tab: "create" | "schedule" | "publi
   if (tab === "create") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/announcements`, json("POST", f)))) { setF(blank); setMsg("Saved. It appears in Schedule."); } };
     return <div>{okBox(msg)}<FormCard title="Create" cols="lg:grid-cols-4" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
-      <Field label="Title"><input className={inputCls} required maxLength={160} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field><Field label="Audience"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{["Everyone", "Students", "Staff", "Parents"].map((a) => <option key={a}>{a}</option>)}</select></Field>
-      <Field label="Channels"><select className={inputCls} value={f.channels} onChange={(e) => setF({ ...f, channels: e.target.value })}>{(x?.channels ?? ["App + SMS"]).map((a) => <option key={a}>{a}</option>)}</select></Field><Field label="Send on"><WheelDatePicker required min={nowIst()} className={inputCls} value={f.send_on} onChange={(e) => setF({ ...f, send_on: e.target.value })} /></Field></FormCard></div>;
+      <Field label="Title"><input className={inputCls} required maxLength={160} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field><Field label="Audience"><SearchSelect className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{["Everyone", "Students", "Staff", "Parents"].map((a) => <option key={a}>{a}</option>)}</SearchSelect></Field>
+      <Field label="Channels"><SearchSelect className={inputCls} value={f.channels} onChange={(e) => setF({ ...f, channels: e.target.value })}>{(x?.channels ?? ["App + SMS"]).map((a) => <option key={a}>{a}</option>)}</SearchSelect></Field><Field label="Send on"><WheelDatePicker required min={nowIst()} className={inputCls} value={f.send_on} onChange={(e) => setF({ ...f, send_on: e.target.value })} /></Field></FormCard></div>;
   }
   const status = tab === "publish" ? "Draft" : "Scheduled"; const scope = (x?.items ?? []).filter((i) => i.status === status); const rows = scope.filter((i) => has(i, search));
   const dec = (id: string, action: string) => void act.run(() => schoolFetch(`${V}/announcements/${id}/decide`, json("POST", { action })));
@@ -119,9 +120,9 @@ export function ComposeForm({ channel, title, send }: { channel: "Email" | "SMS"
   return <div>{okBox(msg)}<form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">{title}</h2></div>
     {(o.error || act.error) && <div className="px-5 pt-4"><ErrorBanner message={o.error || act.error} /></div>}
     <div className="space-y-4 p-5">{channel === "Email" && <Field label="Subject"><input className={inputCls} maxLength={160} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Field>}
-      <div className="grid gap-4 sm:grid-cols-3"><Field label="Send to"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{["All parents", "All students", "All staff"].map((a) => <option key={a}>{a}</option>)}</select></Field>
-        <Field label="Class"><select className={inputCls} disabled={f.audience === "All staff"} value={f.grade_id} onChange={(e) => setF({ ...f, grade_id: e.target.value })}><option value="">All classes</option>{o.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-        <Field label="Template"><select className={inputCls} value={f.template_id} onChange={(e) => pick(e.target.value)}><option value="">None</option>{tpls.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field></div>
+      <div className="grid gap-4 sm:grid-cols-3"><Field label="Send to"><SearchSelect className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{["All parents", "All students", "All staff"].map((a) => <option key={a}>{a}</option>)}</SearchSelect></Field>
+        <Field label="Class"><SearchSelect className={inputCls} disabled={f.audience === "All staff"} value={f.grade_id} onChange={(e) => setF({ ...f, grade_id: e.target.value })}><option value="">All classes</option>{o.data?.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></Field>
+        <Field label="Template"><SearchSelect className={inputCls} value={f.template_id} onChange={(e) => pick(e.target.value)}><option value="">None</option>{tpls.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect></Field></div>
       <Field label="Message"><textarea className={`${inputCls} min-h-[84px]`} required maxLength={channel === "SMS" ? 160 : 1000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></Field>
       {channel === "SMS" && <p className="text-[11px] text-slate-500">160 characters per SMS. Only DLT-approved templates can be sent.</p>}</div>
     <Toggle label="Schedule for later" on={f.later} set={(later) => setF({ ...f, later })} />{f.later && <div className="border-t border-slate-100 px-5 py-3"><Field label="Send on"><WheelDatePicker min={nowIst()} className={`${inputCls} max-w-xs`} value={f.schedule_for} onChange={(e) => setF({ ...f, schedule_for: e.target.value })} /></Field></div>}

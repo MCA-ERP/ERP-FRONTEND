@@ -25,44 +25,54 @@ export const MENU: Record<string, MenuModule> = {
       { key: "report-cards", title: "View Report Cards" }, { key: "marks", title: "Subject-wise Marks" }, { key: "coscholastic", title: "Co-Scholastic Grades" }, { key: "exam-schedule", title: "Exam Schedule" },
       { key: "progress", title: "Progress Reports" }, { key: "holistic", title: "Holistic Progress Card" }, { key: "exam-seat", title: "Exam Seat" },
     ] },
-    { key: "syllabus-progress", label: "Syllabus Progress", needs: ["academics"], pages: [{ key: "syllabus", title: "Syllabus Progress" }] },
-    { key: "class-timetable", label: "Class Timetable", needs: ["timetable"], pages: [{ key: "timetable", title: "Class Timetable" }] },
-    { key: "competitive-prep", label: "Competitive Prep", needs: ["competitive_prep"], pages: [{ key: "competitive", title: "Competitive Prep" }] },
+    { key: "syllabus-progress", label: "Syllabus Progress", needs: ["academics"], pages: [{ key: "syllabus", title: "Subject Progress" }, { key: "subjects", title: "Subjects This Year" }] },
+    { key: "class-timetable", label: "Class Timetable", needs: ["timetable"], pages: [{ key: "daily", title: "Daily" }, { key: "timetable", title: "Weekly" }] },
+    { key: "competitive-prep", label: "Competitive Prep", needs: ["competitive_prep"], pages: [{ key: "competitive", title: "Readiness and Exams" }] },
   ] },
   attendance: { label: "Attendance", group: "Learning", sections: [
-    { key: "attendance-record", label: "Attendance Record", needs: ["attendance"], pages: [{ key: "monthly", title: "Monthly Summary" }, { key: "daily", title: "Daily Record" }, { key: "leave", title: "Leave Applications" }] },
+    { key: "attendance-record", label: "Attendance Records", needs: ["attendance"], pages: [{ key: "daily", title: "Daily Attendance" }, { key: "monthly", title: "Monthly Summary" }, { key: "leave", title: "Leave History" }, { key: "percentage", title: "Attendance Percentage" }, { key: "live", title: "Live Arrival Alerts" }] },
   ] },
   fees: { label: "Fees", group: "School & me", sections: [
-    { key: "fee-status", label: "Fee Payment", needs: ["fees"], pages: [{ key: "pay", title: "Pay Fees" }, { key: "receipts", title: "Receipts" }, { key: "concessions", title: "Concessions" }] },
+    { key: "fee-status", label: "Fee Payments", needs: ["fees"], pages: [
+      { key: "structure", title: "Fee Structure" }, { key: "paid", title: "Paid Fees" }, { key: "pending", title: "Pending Fees" }, { key: "receipts", title: "Download Receipts" },
+      { key: "pay", title: "Online Payment" }, { key: "store", title: "School Store" }, { key: "concessions", title: "Request a Concession" }, { key: "my-concessions", title: "My Concession Requests" },
+    ] },
+    { key: "canteen-wallet", label: "Canteen Wallet", needs: ["fees"], pages: [{ key: "balance", title: "Balance and Top-up" }, { key: "transactions", title: "Transactions" }] },
   ] },
   requests: { label: "Requests", group: "School & me", sections: [
-    { key: "my-requests", label: "My Requests", pages: [{ key: "new", title: "New Request" }, { key: "list", title: "Request Status" }] },
+    { key: "my-requests", label: "Requests", pages: [
+      { key: "transport", title: "Transport Change", needs: ["transport"] }, { key: "hostel", title: "Hostel Application", needs: ["hostel"] }, { key: "counselling", title: "Counselling" },
+      { key: "medication", title: "Medication Consent", needs: ["health_welfare"] }, { key: "pickup", title: "Early Pickup" }, { key: "list", title: "My Requests" },
+    ] },
   ] },
   communication: { label: "Communication", group: "School & me", sections: [
-    { key: "messages", label: "Messages", needs: TALK, pages: [{ key: "inbox", title: "Messages" }, { key: "write", title: "Message a Teacher" }] },
-    { key: "meetings", label: "Parent–Teacher Meeting", needs: TALK, pages: [{ key: "ptm", title: "Book a Meeting" }] },
-    { key: "notices", label: "Notices & Diary", needs: TALK, pages: [{ key: "announcements", title: "Circulars & Notices" }, { key: "class-diary", title: "Class Diary" }] },
+    { key: "messages", label: "School Communication", needs: TALK, pages: [{ key: "inbox", title: "Messages from School" }, { key: "write", title: "Teacher–Parent Communication" }, { key: "announcements", title: "Circulars & Notices" }, { key: "notifications", title: "SMS/Email Notifications" }] },
+    { key: "notices", label: "School Diary", needs: TALK, pages: [{ key: "class-diary", title: "Class Diary" }, { key: "remarks", title: "Teacher Remarks" }] },
+    { key: "meetings", label: "Parent–Teacher Meeting", needs: TALK, pages: [{ key: "ptm", title: "Book a Slot" }, { key: "bookings", title: "My Bookings" }] },
+    { key: "chat", label: "Chat", needs: TALK, pages: [{ key: "chats", title: "Chats" }, { key: "files", title: "Shared Files" }] },
+    { key: "surveys", label: "Surveys", needs: ["surveys"], pages: [{ key: "surveys", title: "Open Surveys" }] },
   ] },
   events: { label: "Events & Gallery", group: "School & me", sections: [
-    { key: "events-gallery", label: "Events & Gallery", needs: ["activities_events", "photo_gallery"], pages: [{ key: "events", title: "School Events" }, { key: "gallery", title: "Photo Gallery", needs: ["photo_gallery"] }] },
+    { key: "events-gallery", label: "Events & RSVP", needs: ["activities_events", "photo_gallery"], pages: [{ key: "events", title: "Upcoming" }, { key: "registrations", title: "My Registrations" }] },
+    { key: "photo-gallery", label: "Photo Gallery", needs: ["photo_gallery"], pages: [{ key: "gallery", title: "Photo Gallery" }] },
   ] },
   homework: { label: "Homework & Assignments", group: "School & me", sections: [
-    { key: "homework", label: "Homework", needs: ["homework"], pages: [{ key: "homework", title: "Homework" }, { key: "assignments", title: "Assignments" }] },
+    { key: "homework", label: "Homework & Projects", needs: ["homework"], pages: [{ key: "homework", title: "Daily Homework" }, { key: "assignments", title: "Assignment Submission Status" }, { key: "submit", title: "Submit Work" }, { key: "projects", title: "Project Details" }, { key: "due", title: "Due Dates" }] },
   ] },
   online: { label: "Online Learning", group: "School & me", sections: [
-    { key: "online-learning", label: "Online Learning", needs: ["online_classes", "homework"], pages: [{ key: "classes", title: "Online Classes" }, { key: "materials", title: "Study Materials" }, { key: "tests", title: "Online Tests" }] },
+    { key: "online-learning", label: "Classes, Tests & Materials", needs: ["online_classes", "homework"], pages: [{ key: "classes", title: "Online Classes" }, { key: "tests", title: "Online Tests" }, { key: "materials", title: "Study Materials" }] },
   ] },
   transport: { label: "Transport", group: "Care & services", sections: [
-    { key: "school-bus", label: "School Bus", needs: ["transport"], pages: [{ key: "bus", title: "School Bus" }, { key: "boarding", title: "Boarding History" }] },
+    { key: "school-bus", label: "School Bus", needs: ["transport"], pages: [{ key: "bus", title: "Bus Route Details" }, { key: "driver", title: "Driver Information" }, { key: "tracking", title: "Vehicle Tracking" }, { key: "updates", title: "Driver Updates" }, { key: "alerts", title: "Bus Alerts" }] },
   ] },
   health: { label: "Health", group: "Care & services", sections: [
-    { key: "health-record", label: "Health Record", needs: ["health_welfare"], pages: [{ key: "record", title: "Health Record" }, { key: "checkups", title: "Check-ups" }] },
+    { key: "health-record", label: "Health Records", needs: ["health_welfare"], pages: [{ key: "record", title: "Height & Weight" }, { key: "blood", title: "Blood Group" }, { key: "notes", title: "Medical Notes" }, { key: "vaccines", title: "Vaccination Records" }] },
   ] },
   library: { label: "Library", group: "Care & services", sections: [
-    { key: "library", label: "Library Books", needs: ["library"], pages: [{ key: "books", title: "Library Books" }, { key: "fines", title: "Reservations & Fines" }] },
+    { key: "library", label: "Library Books", needs: ["library"], pages: [{ key: "books", title: "Issued Books" }, { key: "due", title: "Due Dates" }, { key: "fines", title: "Fine Details" }] },
   ] },
   mess: { label: "Mess", group: "Care & services", sections: [
-    { key: "mess", label: "Mess", needs: ["cafeteria", "hostel"], pages: [{ key: "plan", title: "Meal Plan" }, { key: "menu", title: "Weekly Menu" }] },
+    { key: "mess", label: "Mess Menu", needs: ["cafeteria", "hostel"], pages: [{ key: "plan", title: "Daily Menu" }, { key: "menu", title: "Weekly Menu" }] },
   ] },
 };
 

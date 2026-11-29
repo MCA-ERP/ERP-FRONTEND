@@ -13,6 +13,7 @@ import { Row, small } from "./dash-pages";
 import { useExams } from "./exam-pages2";
 import { useRoster } from "./student-pages2";
 import { parseCsv } from "./student-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const EX = "/school/exams";
@@ -55,13 +56,13 @@ export function QuestionPages({ tab }: { tab: QTab }) {
     return (
       <div>{err}{okBox(saved)}
         <FormCard title={title} onSubmit={submit} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
-          <Field label="Class"><select className={inputCls} value={gid} onChange={(e) => setF({ ...f, grade_id: e.target.value, chapter: "" })}>{gl.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field>
-          <Field label="Subject"><select className={inputCls} value={sid} onChange={(e) => setF({ ...f, subject_id: e.target.value, chapter: "" })}>{sl.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+          <Field label="Class"><SearchSelect className={inputCls} value={gid} onChange={(e) => setF({ ...f, grade_id: e.target.value, chapter: "" })}>{gl.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field>
+          <Field label="Subject"><SearchSelect className={inputCls} value={sid} onChange={(e) => setF({ ...f, subject_id: e.target.value, chapter: "" })}>{sl.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
           <Field label="Chapter"><input className={inputCls} list="chapters" maxLength={200} placeholder={chs.length ? "Choose or type" : "Type the chapter"} value={f.chapter} onChange={(e) => setF({ ...f, chapter: e.target.value })} /><datalist id="chapters">{chs.map((c) => <option key={c} value={c} />)}</datalist></Field>
-          <Field label="Type"><select className={inputCls} value={f.qtype} onChange={(e) => setF({ ...f, qtype: e.target.value })}>{QTYPES.map((t) => <option key={t}>{t}</option>)}</select></Field>
-          <Field label="Marks"><select className={inputCls} value={f.marks} onChange={(e) => setF({ ...f, marks: e.target.value })}>{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></Field>
-          <Field label="Difficulty"><select className={inputCls} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })}>{["Easy", "Medium", "Hard"].map((t) => <option key={t}>{t}</option>)}</select></Field>
-          <Field label="Added by"><select className={inputCls} value={f.added_by || staff.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, added_by: e.target.value })}>{(staff.data?.items ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
+          <Field label="Type"><SearchSelect className={inputCls} value={f.qtype} onChange={(e) => setF({ ...f, qtype: e.target.value })}>{QTYPES.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field>
+          <Field label="Marks"><SearchSelect className={inputCls} value={f.marks} onChange={(e) => setF({ ...f, marks: e.target.value })}>{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</SearchSelect></Field>
+          <Field label="Difficulty"><SearchSelect className={inputCls} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })}>{["Easy", "Medium", "Hard"].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field>
+          <Field label="Added by"><SearchSelect className={inputCls} value={f.added_by || staff.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, added_by: e.target.value })}>{(staff.data?.items ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect></Field>
         </FormCard>
       </div>
     );
@@ -112,9 +113,9 @@ function MarksSheet({ component }: { component: string }) {
   return (
     <div><ErrorBanner message={exams.error || secs.error || subs.error || sheet.error || act.error} />{okBox(msg)}
       <Bar>
-        <Pill label="Exam"><select aria-label="Exam" value={eid} onChange={(e) => { setExam(e.target.value); reset(); }} className={pillSel}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill>
-        <Pill label="Section"><select aria-label="Section" value={sid} onChange={(e) => { setSec(e.target.value); reset(); }} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></Pill>
-        <Pill label="Subject"><select aria-label="Subject" value={bid} onChange={(e) => { setSub(e.target.value); reset(); }} className={pillSel}>{subs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill>
+        <Pill label="Exam"><SearchSelect aria-label="Exam" value={eid} onChange={(e) => { setExam(e.target.value); reset(); }} className={pillSel}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill>
+        <Pill label="Section"><SearchSelect aria-label="Section" value={sid} onChange={(e) => { setSec(e.target.value); reset(); }} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></Pill>
+        <Pill label="Subject"><SearchSelect aria-label="Subject" value={bid} onChange={(e) => { setSub(e.target.value); reset(); }} className={pillSel}>{subs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill>
       </Bar>
       <Panel title={`${subL} · ${secL}`} sub={sh ? `Out of ${sh.max}${sh.status !== "New" ? ` · ${sh.status}` : ""}` : undefined}>
         {locked && sh && <p className="border-b border-slate-100 bg-amber-50 px-5 py-2 text-[13px] text-amber-800">{sh.status === "Verified" ? "These marks are verified and locked." : `The marks entry window closed on ${sh.closes}.`}</p>}
@@ -184,7 +185,7 @@ function Coscholastic() {
   const save = async () => { if (!c) return; setMsg(""); const grades = Object.entries(d).map(([k, g]) => { const [student_id, area] = k.split("|"); return { student_id, area, grade: g }; }); if (!grades.length) return; if (await act.run(() => schoolFetch(`${EX}/coscholastic`, json("PUT", { section_id: sid, term, grades })))) { setD({}); setMsg("Grades saved."); } };
   return (
     <div className="space-y-5"><ErrorBanner message={secs.error || co.error || act.error} />{okBox(msg)}
-      <Bar><Pill label="Section"><select aria-label="Section" value={sid} onChange={(e) => { setSec(e.target.value); setD({}); }} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></Pill><Pill label="Term"><select aria-label="Term" value={term} onChange={(e) => { setTerm(e.target.value); setD({}); }} className={pillSel}><option>Term 1</option><option>Term 2</option></select></Pill><span className="ml-auto text-xs text-slate-500">{c?.students.length ?? 0} students · {c?.areas.length ?? 0} areas</span></Bar>
+      <Bar><Pill label="Section"><SearchSelect aria-label="Section" value={sid} onChange={(e) => { setSec(e.target.value); setD({}); }} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></Pill><Pill label="Term"><select aria-label="Term" value={term} onChange={(e) => { setTerm(e.target.value); setD({}); }} className={pillSel}><option>Term 1</option><option>Term 2</option></select></Pill><span className="ml-auto text-xs text-slate-500">{c?.students.length ?? 0} students · {c?.areas.length ?? 0} areas</span></Bar>
       <SimpleTable head={["Area", "What's assessed"].map((h) => ({ h }))} empty="" rows={(c?.areas ?? []).map((a) => [<b key="a" className="font-semibold text-slate-900">{a.name}</b>, a.about])} />
       <Panel title={`${secL} · ${term}`} sub="Grade A / B / C" right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(d).length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save grades"}</button>}>
         <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="px-4 py-2.5 font-medium">Roll</th><th className="px-3 py-2.5 font-medium">Student</th>{(c?.areas ?? []).map((a) => <th key={a.name} className="px-3 py-2.5 font-medium">{a.name}</th>)}</tr></thead>

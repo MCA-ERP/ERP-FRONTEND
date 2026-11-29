@@ -7,6 +7,7 @@ import { formatDateTime, setLocaleConfig } from "@/lib/locale-format";
 import { Panel, TabBar } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, PageHeader, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Releases } from "./versions";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Tab = "general" | "branding" | "contact" | "regional" | "datetime" | "notify" | "maintenance" | "app" | "versions";
 
@@ -194,9 +195,9 @@ function Control({ def: f, value, onChange }: { def: FieldDef; value: unknown; o
   const text = value === null || value === undefined ? "" : String(value);
   if (f.type === "select") {
     return (
-      <select className={inputCls} value={text} onChange={(e) => onChange(e.target.value)}>
+      <SearchSelect className={inputCls} value={text} onChange={(e) => onChange(e.target.value)}>
         {f.options!.map((o) => (typeof o === "string" ? <option key={o}>{o}</option> : <option key={o[0]} value={o[0]}>{o[1]}</option>))}
-      </select>
+      </SearchSelect>
     );
   }
   if (f.type === "bool") {

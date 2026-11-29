@@ -12,6 +12,7 @@ import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/componen
 import { Head } from "../../teacher/t/head";
 import { Loading } from "../../admissions/m/ui";
 import { usePrincipal } from "../context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const Lbl = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-[#026f9b]">{hint}</span>}</label>;
 const FILE = "block w-full text-[13px] text-slate-700 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-2 file:py-1 file:text-[13px]";
@@ -49,7 +50,7 @@ export function ProfileSettings() {
           <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Profile</h2></div>
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
             <Lbl label="Full name"><input className={inputCls} required minLength={2} maxLength={200} value={f.name} onChange={(e) => { setEdit({ ...f, name: e.target.value }); setSaved(false); }} /></Lbl>
-            <Lbl label="Designation"><select className={inputCls} value={f.designation} onChange={(e) => { setEdit({ ...f, designation: e.target.value }); setSaved(false); }}>{[...new Set(["", f.designation, ...m.designations])].map((d) => <option key={d} value={d}>{d || "—"}</option>)}</select></Lbl>
+            <Lbl label="Designation"><SearchSelect className={inputCls} value={f.designation} onChange={(e) => { setEdit({ ...f, designation: e.target.value }); setSaved(false); }}>{[...new Set(["", f.designation, ...m.designations])].map((d) => <option key={d} value={d}>{d || "—"}</option>)}</SearchSelect></Lbl>
             <Lbl label="Email" hint="Set by the school"><input className={`${inputCls} bg-slate-50`} value={p.email} disabled /></Lbl>
             <Lbl label="Mobile"><input className={inputCls} maxLength={30} value={f.mobile} onChange={(e) => { setEdit({ ...f, mobile: e.target.value }); setSaved(false); }} /></Lbl>
             <Lbl label="Photo" hint={m.photo ? "A photo is saved" : "PNG or JPG, under 150 KB"}><input key={`p${key}`} type="file" accept="image/png,image/jpeg" className={FILE} onChange={(e) => void pick("photo", e.target.files?.[0])} /></Lbl>

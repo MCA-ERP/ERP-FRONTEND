@@ -11,6 +11,7 @@ import { useApplicant } from "../context";
 import { sectionHref } from "./menu-config";
 import { send as sendDoc, type DocRow } from "./docs";
 import { Chip, Head, Loading, Note, brandBtn, dmy, inr, printRows, redBtn, toneOf, whiteBtn } from "./kit";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const classOnly = (c: string) => c.replace(/\s*·.*$/, "");
 const go = (m: string, s: string, tab?: string) => `${sectionHref(m, s)}${tab ? `?tab=${tab}` : ""}`;
@@ -141,16 +142,16 @@ export function NewApplication() {
         <>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 rounded-full border border-[#bfe0f0] bg-[#f1f9fd] px-4 py-1.5 text-[13px] text-[#026f9b]">Programme
-              <select className="bg-transparent font-semibold text-slate-900 outline-none" value={prog.name} disabled={!!appId} onChange={(e) => { setProgramme(e.target.value); setCls(""); }}>{items.map((p) => <option key={p.name}>{p.name}</option>)}</select></label>
-            {prog.classes.length > 1 && <label className="flex items-center gap-2 text-[13px] text-slate-600">Class<select className={`${inputCls} py-1`} value={klass} disabled={!!appId} onChange={(e) => setCls(e.target.value)}>{prog.classes.map((c) => <option key={c}>{c}</option>)}</select></label>}
+              <SearchSelect className="bg-transparent font-semibold text-slate-900 outline-none" value={prog.name} disabled={!!appId} onChange={(e) => { setProgramme(e.target.value); setCls(""); }}>{items.map((p) => <option key={p.name}>{p.name}</option>)}</SearchSelect></label>
+            {prog.classes.length > 1 && <label className="flex items-center gap-2 text-[13px] text-slate-600">Class<SearchSelect className={`${inputCls} py-1`} value={klass} disabled={!!appId} onChange={(e) => setCls(e.target.value)}>{prog.classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect></label>}
             <span className="text-[12.5px] text-slate-600">{prog.assessment} · {prog.left} seats left</span>
           </div>
           <ol className="mb-4 flex flex-wrap gap-2">{STEPS.map((s, i) => <li key={s}><button type="button" disabled={!appId && i > 0} onClick={() => setStep(i + 1)} className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12.5px] ${step === i + 1 ? "border-[#0294CE] bg-white font-semibold text-slate-900" : "border-slate-200 bg-white/60 text-slate-600"}`}><span className={`grid size-5 place-items-center rounded-full text-[11px] font-bold ${step === i + 1 ? "bg-[#026f9b] text-white" : "bg-slate-100 text-slate-600"}`}>{i + 1}</span>{s}</button></li>)}</ol>
           {step === 1 && (
             <Panel title="1. Child">
               <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-                {txt("child", "Child's full name")}{txt("dob", "Date of birth", "", "date")}
-                <Field label="Gender"><select className={inputCls} value={f.gender ?? "Female"} onChange={(e) => set("gender", e.target.value)}>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</select></Field>
+                {txt("child", "Child's full name")}<Field label="Date of birth"><WheelDatePicker className={inputCls} max={new Date().toLocaleDateString("en-CA")} value={f.dob ?? ""} onChange={(e) => set("dob", e.target.value)} /></Field>
+                <Field label="Gender"><SearchSelect className={inputCls} value={f.gender ?? "Female"} onChange={(e) => set("gender", e.target.value)}>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</SearchSelect></Field>
                 {txt("languages", "Languages spoken at home", "For example, English, Telugu")}{txt("prev_school", "Pre-school", "Name and city")}
               </div>
               <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span className="mr-auto text-[12.5px] text-[#065740]">{saved}</span>}<button type="button" className={brandBtn} disabled={act.busy || (f.child ?? "").trim().length < 2 || !f.dob} onClick={() => void save(2)}>Save and continue</button></div>

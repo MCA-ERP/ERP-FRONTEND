@@ -6,6 +6,7 @@ import { json, type TicketDetail, type TicketRow } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { TicketThread } from "@/components/admin/ticket-thread";
 import { Badge, Card, EmptyRow, ErrorBanner, Field, Modal, PageHeader, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const statusTone = { Open: "blue", "In progress": "blue", "Waiting on school": "red", Resolved: "green", Closed: "gray" } as const;
 interface Cat { name: string; description: string | null; subtopics: string[]; default_priority: string | null }
@@ -72,9 +73,9 @@ export default function SchoolSupportPage() {
           <ErrorBanner message={formError} />
           <Field label="Subject"><input className={inputCls} required minLength={3} maxLength={255} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Category"><select className={inputCls} value={chosen?.name ?? ""} onChange={(e) => setF({ ...f, category: e.target.value, subtopic: "" })}>{cats.data?.categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></Field>
+            <Field label="Category"><SearchSelect className={inputCls} value={chosen?.name ?? ""} onChange={(e) => setF({ ...f, category: e.target.value, subtopic: "" })}>{cats.data?.categories.map((c) => <option key={c.name}>{c.name}</option>)}</SearchSelect></Field>
             <Field label="Topic">
-              <select className={inputCls} value={f.subtopic} onChange={(e) => setF({ ...f, subtopic: e.target.value })}><option value="">Not sure</option>{chosen?.subtopics.map((t) => <option key={t}>{t}</option>)}</select>
+              <SearchSelect className={inputCls} value={f.subtopic} onChange={(e) => setF({ ...f, subtopic: e.target.value })}><option value="">Not sure</option>{chosen?.subtopics.map((t) => <option key={t}>{t}</option>)}</SearchSelect>
             </Field>
           </div>
           {chosen?.description && <p className="-mt-1 text-xs text-slate-500">{chosen.description}</p>}

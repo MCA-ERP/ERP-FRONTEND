@@ -127,7 +127,7 @@ const table: Record<string, Render> = {
   "students/alumni": (p) => <AlumniPages tab={p === "add-and-events" ? "add-and-events" : "alumni-directory"} key={p} />,
   "parents/parent-directory": (p) => <ParentDirectoryPages tab={p === "active-parents" ? "active-parents" : p === "inactive-parents" ? "inactive-parents" : "all-parents"} key={p} />,
   "parents/parent-registration": (p) => <ParentRegistrationPages tab={p === "bulk-import" ? "bulk-import" : "add-parent"} key={p} />,
-  "parents/parent-profile": (p) => <ParentProfilePages tab={p === "contact-details" ? "contact-details" : p === "address" ? "address" : "personal-details"} key={p} />,
+  "parents/parent-profile": (p) => <ParentProfilePages tab={p === "contact-details" ? "contact-details" : p === "address" ? "address" : "personal-details"} />,
   "parents/family-mapping": (p) => <FamilyMappingPages tab={p === "sibling-mapping" ? "sibling-mapping" : p === "guardian-mapping" ? "guardian-mapping" : "link-students"} key={p} />,
   "parents/parent-access": (p) => <ParentAccessPages tab={p === "reset-password" ? "reset-password" : p === "activate-deactivate" ? "activate-deactivate" : "create-login"} key={p} />,
   "parents/parent-communication": (p) => <ParentCommunicationPages tab={p === "notifications" ? "notifications" : p === "meeting-history" ? "meeting-history" : "messages"} key={p} />,

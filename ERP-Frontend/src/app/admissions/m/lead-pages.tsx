@@ -15,6 +15,7 @@ import { useAdmissions } from "../context";
 import { sectionHref } from "./menu-config";
 import { PipelineStrip } from "./strip";
 import { ChildCell, DataTable, INTEREST_TONE, ParentCell, blueBtn, dmy, has, pillBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const CLASSES = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`)];
 const SOURCES = ["Front office", "Phone", "Walk-in", "Website", "Referral", "Admission fair", "Social media"];
@@ -40,11 +41,11 @@ export function NewEnquiry() {
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New enquiry</h2></div>
         {act.error && <div className="px-5 pt-4"><ErrorBanner message={act.error} /></div>}
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-          <Label label="Source"><select className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>{SOURCES.map((s) => <option key={s}>{s}</option>)}</select></Label>
+          <Label label="Source"><SearchSelect className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>{SOURCES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Label>
           <Label label="Child's name"><input className={inputCls} required maxLength={150} value={f.child} onChange={(e) => set("child", e.target.value)} /></Label>
           <Label label="Date of birth"><WheelDatePicker className={inputCls} max={today()} value={f.dob} onChange={(e) => set("dob", e.target.value)} /></Label>
-          <Label label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => set("gender", e.target.value)}>{["Female", "Male", "Other"].map((s) => <option key={s}>{s}</option>)}</select></Label>
-          <Label label="Class sought"><select className={inputCls} value={f.class_sought} onChange={(e) => set("class_sought", e.target.value)}>{CLASSES.map((s) => <option key={s}>{s}</option>)}</select></Label>
+          <Label label="Gender"><SearchSelect className={inputCls} value={f.gender} onChange={(e) => set("gender", e.target.value)}>{["Female", "Male", "Other"].map((s) => <option key={s}>{s}</option>)}</SearchSelect></Label>
+          <Label label="Class sought"><SearchSelect className={inputCls} value={f.class_sought} onChange={(e) => set("class_sought", e.target.value)}>{CLASSES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Label>
           <Label label="Parent's name"><input className={inputCls} required maxLength={150} value={f.parent_name} onChange={(e) => set("parent_name", e.target.value)} /></Label>
           <Label label="Mobile"><input className={inputCls} required inputMode="tel" placeholder="10-digit mobile" pattern="[0-9 +]{10,14}" title="A 10-digit mobile number" value={f.mobile} onChange={(e) => set("mobile", e.target.value)} /></Label>
           <Label label="Email"><input type="email" className={inputCls} maxLength={150} value={f.email} onChange={(e) => set("email", e.target.value)} /></Label>
@@ -73,7 +74,7 @@ export function EnquiryList() {
       <ErrorBanner message={r.error || act.error} />
       <DataTable title="New enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="new-enquiries" exportHead={["Child", "Class", "Enquiry no.", "Parent", "Mobile", "Source", "Received"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.parent_name, x.mobile, x.source, dmy(x.enquiry_date)])}
-        filter={<select aria-label="Filter by source" className={`${inputCls} max-w-[11rem]`} value={source} onChange={(e) => setSource(e.target.value)}><option value="">All sources</option>{[...new Set(all.map((x) => x.source))].map((s) => <option key={s}>{s}</option>)}</select>}
+        filter={<SearchSelect aria-label="Filter by source" className={`${inputCls} max-w-[11rem]`} value={source} onChange={(e) => setSource(e.target.value)}><option value="">All sources</option>{[...new Set(all.map((x) => x.source))].map((s) => <option key={s}>{s}</option>)}</SearchSelect>}
         head={["Child", "Parent", "Source", "Received", ""]} empty={r.loading ? "Loading…" : "No new enquiries. Record one under New Enquiry."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, <ParentCell key="p" name={x.parent_name} mobile={x.mobile} />, <Chip key="s" tone="info">{x.source}</Chip>, dmy(x.enquiry_date), <button key="l" type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/admissions/enquiries/${x.id}/lead`, json("POST", {})))}>Create lead</button>])} />
     </div>
@@ -116,8 +117,8 @@ function LogFollowup({ lead, onClose, onDone }: { lead: Lead; onClose: () => voi
       <form onSubmit={submit} className="space-y-3">
         <ErrorBanner message={act.error} />
         <div className="grid gap-3 sm:grid-cols-2">
-          <Label label="How"><select className={inputCls} value={f.how} onChange={(e) => setF({ ...f, how: e.target.value })}>{["Call", "Visit", "Message", "Email"].map((s) => <option key={s}>{s}</option>)}</select></Label>
-          <Label label="Interest now"><select className={inputCls} value={f.interest} onChange={(e) => setF({ ...f, interest: e.target.value })}>{["Hot", "Warm", "Cold"].map((s) => <option key={s}>{s}</option>)}</select></Label>
+          <Label label="How"><SearchSelect className={inputCls} value={f.how} onChange={(e) => setF({ ...f, how: e.target.value })}>{["Call", "Visit", "Message", "Email"].map((s) => <option key={s}>{s}</option>)}</SearchSelect></Label>
+          <Label label="Interest now"><SearchSelect className={inputCls} value={f.interest} onChange={(e) => setF({ ...f, interest: e.target.value })}>{["Hot", "Warm", "Cold"].map((s) => <option key={s}>{s}</option>)}</SearchSelect></Label>
         </div>
         <Label label="What was said"><textarea className={`${inputCls} min-h-[5rem]`} required maxLength={300} value={f.outcome} onChange={(e) => setF({ ...f, outcome: e.target.value })} /></Label>
         <Label label="Next follow-up"><WheelDatePicker className={inputCls} min={today()} value={f.next_followup} onChange={(e) => setF({ ...f, next_followup: e.target.value })} /></Label>

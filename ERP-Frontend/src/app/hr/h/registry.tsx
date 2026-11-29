@@ -18,13 +18,12 @@ import { BackgroundChecks, CareersPage, JoiningChecklist, NewJoiners, OfferLette
 import { ExitInterviews, ExitLetters } from "./exit-pages";
 import { ProbationReview } from "./probation-pages";
 import { AttendanceReport, DeductionReport, LeaveReport, RecruitmentReport } from "./report-pages";
-import { HrQuickActions } from "./quick";
 import { Head } from "../../teacher/t/head";
 
 type Go = (tab: string) => void;
 
 /** Every tab of the HR Dashboard starts with Quick actions and Recent pages. */
-const dash = (key: string, page: ReactNode) => <div key={key}><HrQuickActions />{page}</div>;
+const dash = (key: string, page: ReactNode) => <div key={key}>{page}</div>;
 
 /** The screen for one page (tab) of one submenu. Pages that come from the School Admin portal are drawn by its own screens. */
 export function renderPage(module: string, section: string, page: string, go: Go, school?: [string, string]): ReactNode {

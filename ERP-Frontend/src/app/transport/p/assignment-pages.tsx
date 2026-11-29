@@ -14,6 +14,7 @@ import { useTransport } from "../context";
 import { StepStrip } from "./strip";
 import { docTone } from "./vehicle-pages";
 import { Filtered, L, police } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Assigned { id: string; route: string; vehicle_id: string; vehicle: string; reg_no: string; used: number; seats: number; driver_id: string; driver: string; attendant_id: string; attendant: string; checks: string[] }
 interface Veh { id: string; name: string; reg_no: string; model: string; seats: number; status: string; route: string; block: string }
@@ -44,9 +45,9 @@ function Assignments() {
       <Modal open={!!edit} title={edit ? `${edit.route} · vehicle and crew` : ""} onClose={() => setEdit(null)}>
         {edit && x && <form onSubmit={save} className="space-y-3">
           <ErrorBanner message={act.error} />
-          <L label="Vehicle"><select className={inputCls} value={f.vehicle_id} onChange={(e) => setF({ ...f, vehicle_id: e.target.value })}><option value="">No vehicle</option>{x.vehicles.map((v) => <option key={v.id} value={v.id}>{`${v.name} · ${v.reg_no} · ${v.seats} seats${elsewhere(v.route)}${v.status !== "Active" ? ` · ${v.status.toLowerCase()}` : v.block ? " · documents not in order" : ""}`}</option>)}</select></L>
-          <L label="Driver"><select className={inputCls} value={f.driver_id} onChange={(e) => setF({ ...f, driver_id: e.target.value })}><option value="">No driver</option>{x.drivers.map((d) => <option key={d.id} value={d.id}>{`${d.name}${elsewhere(d.route)}${d.police === "Pending" ? " · verification pending" : d.licence_state === "Expired" ? " · licence expired" : ""}`}</option>)}</select></L>
-          <L label="Attendant"><select className={inputCls} value={f.attendant_id} onChange={(e) => setF({ ...f, attendant_id: e.target.value })}><option value="">No attendant</option>{x.attendants.map((a) => <option key={a.id} value={a.id}>{`${a.name}${elsewhere(a.route)}${a.police === "Pending" ? " · verification pending" : ""}`}</option>)}</select></L>
+          <L label="Vehicle"><SearchSelect className={inputCls} value={f.vehicle_id} onChange={(e) => setF({ ...f, vehicle_id: e.target.value })}><option value="">No vehicle</option>{x.vehicles.map((v) => <option key={v.id} value={v.id}>{`${v.name} · ${v.reg_no} · ${v.seats} seats${elsewhere(v.route)}${v.status !== "Active" ? ` · ${v.status.toLowerCase()}` : v.block ? " · documents not in order" : ""}`}</option>)}</SearchSelect></L>
+          <L label="Driver"><SearchSelect className={inputCls} value={f.driver_id} onChange={(e) => setF({ ...f, driver_id: e.target.value })}><option value="">No driver</option>{x.drivers.map((d) => <option key={d.id} value={d.id}>{`${d.name}${elsewhere(d.route)}${d.police === "Pending" ? " · verification pending" : d.licence_state === "Expired" ? " · licence expired" : ""}`}</option>)}</SearchSelect></L>
+          <L label="Attendant"><SearchSelect className={inputCls} value={f.attendant_id} onChange={(e) => setF({ ...f, attendant_id: e.target.value })}><option value="">No attendant</option>{x.attendants.map((a) => <option key={a.id} value={a.id}>{`${a.name}${elsewhere(a.route)}${a.police === "Pending" ? " · verification pending" : ""}`}</option>)}</SearchSelect></L>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => setEdit(null)}>Close</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Save</button></div>
         </form>}
       </Modal>

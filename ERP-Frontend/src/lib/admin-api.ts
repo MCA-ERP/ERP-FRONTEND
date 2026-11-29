@@ -1,4 +1,5 @@
 import { API_BASE, getAuthHeaders } from "./api";
+import { apiJson } from "./http";
 
 export interface Paged<T> {
   items: T[];
@@ -434,15 +435,7 @@ export interface DeliveryRow {
 
 export async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = await getAuthHeaders();
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/admin${path}`, { ...init, headers, cache: "no-store" });
-  } catch {
-    throw new Error("Cannot reach the ERP backend.");
-  }
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status}).`);
-  return body as T;
+  return apiJson<T>(`${API_BASE}/admin${path}`, { ...init, headers, cache: "no-store" });
 }
 
 export function qs(params: Record<string, string | number | undefined>): string {

@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -82,7 +83,7 @@ export function DiaryRemarks() {
         <div className="space-y-5">
           <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New remark</h2></div>
-            <div className="space-y-4 p-5"><L label="Student"><select className={inputCls} value={id} onChange={(e) => setStu(e.target.value)}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L><L label="Remark"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></L></div>
+            <div className="space-y-4 p-5"><L label="Student"><SearchSelect className={inputCls} value={id} onChange={(e) => setStu(e.target.value)}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L><L label="Remark"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></L></div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="submit" disabled={act.busy || !id} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parent</button></div>
           </form>
           <Panel title="Remarks" sub={`${data.items.length} remarks`} right={<ExportPrint name="remarks" head={["Date", "Student", "Class", "Remark"]} rows={items.map((r) => [r.date, r.student, r.class_label, r.entry])} />}>
@@ -124,7 +125,7 @@ export function LeaveApply({ go }: { go: (tab: string) => void }) {
             <div className="flex items-baseline gap-2 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Apply for leave</h2><span className="text-xs text-slate-500">{data.person?.name} · {data.role}</span></div>
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <L label="Leave type"><select className={inputCls} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value, half: e.target.value === "Earned" ? false : f.half })}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></L>
+                <L label="Leave type"><SearchSelect className={inputCls} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value, half: e.target.value === "Earned" ? false : f.half })}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect></L>
                 <L label="From"><WheelDatePicker className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: f.to_date < e.target.value ? e.target.value : f.to_date })} /></L>
                 <L label="To"><WheelDatePicker className={inputCls} required disabled={f.half} min={f.from_date} value={f.half ? f.from_date : f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></L>
                 <label className="flex items-center gap-2 self-end pb-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.half} disabled={f.leave_type === "Earned"} onChange={(e) => setF({ ...f, half: e.target.checked })} className="size-4 accent-[#0294CE]" />Half day</label>

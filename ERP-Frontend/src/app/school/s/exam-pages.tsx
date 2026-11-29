@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { RulesPages } from "./academic-pages4";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
@@ -36,7 +37,7 @@ export function ExamConfigPages({ tab }: { tab: ExamCfgTab }) {
   if (tab === "marks-settings") {
     const c = marks.data ? { ...marks.data, ...d } : null;
     const set = <K extends keyof Marks>(k: K, v: Marks[K]) => { setD((o) => ({ ...o, [k]: v })); setSaved(""); };
-    const pick = (k: "enter_as" | "round" | "entry_days", opts: string[]) => <select className={sel} aria-label={k} value={c?.[k] ?? ""} onChange={(e) => set(k, e.target.value)}>{opts.map((o) => <option key={o}>{o}</option>)}</select>;
+    const pick = (k: "enter_as" | "round" | "entry_days", opts: string[]) => <SearchSelect className={sel} aria-label={k} value={c?.[k] ?? ""} onChange={(e) => set(k, e.target.value)}>{opts.map((o) => <option key={o}>{o}</option>)}</SearchSelect>;
     const save = async () => { setSaved(""); if (await act.run(() => schoolFetch(`${S}/marks-settings`, json("PUT", d)))) { setD({}); setSaved("Saved"); } };
     return (
       <div>{err}{saved && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{saved}</p>}

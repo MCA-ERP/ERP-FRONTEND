@@ -7,6 +7,7 @@ import { adminFetch, json, type Plan, type SchoolDetail, type SchoolModuleAccess
 import { Panel, PlanTag, StatusPill, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, PageHeader, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { AdminsSection, CampusSection, ConfigSection, DocumentsSection, HistorySection, ProfileSection } from "./sections";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Tab = "setup" | "profile" | "config" | "campuses" | "admins" | "documents" | "plan" | "status" | "history";
 const TABS: [Tab, string][] = [
@@ -114,10 +115,10 @@ function PlanSection({ id, current, onChanged }: { id: string; current: string |
         <div className="space-y-3 p-5">
           <ErrorBanner message={act.error || plans.error} />
           <div className="flex flex-wrap items-end gap-3">
-            <select className={`${inputCls} max-w-xs`} aria-label="Plan" value={choice} onChange={(e) => setChoice(e.target.value)}>
+            <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Plan" value={choice} onChange={(e) => setChoice(e.target.value)}>
               <option value="">Choose a plan</option>
               {plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name} — ₹{p.price_per_student_paise / 100} per student{p.student_limit ? `, up to ${p.student_limit}` : ""}</option>)}
-            </select>
+            </SearchSelect>
             <button type="button" className={btnPrimary} disabled={act.busy || !choice || choice === current} onClick={() => act.run(() => adminFetch(`/schools/${id}/plan`, json("POST", { plan_code: choice })))}>Change plan</button>
           </div>
         </div>

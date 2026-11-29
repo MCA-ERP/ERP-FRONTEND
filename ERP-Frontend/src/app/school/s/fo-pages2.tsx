@@ -14,6 +14,7 @@ import type { Items } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { printScope } from "./page-bar";
 import { useGoTab } from "./tab-context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const countBy = <T,>(rows: T[], key: (r: T) => string): [string, number][] => {
   const m = new Map<string, number>();
@@ -44,9 +45,9 @@ function NewComplaint() {
   return (
     <FormCard title="New Complaint" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error || staff.error}>
       <Field label="Raised by"><input className={inputCls} required maxLength={150} value={f.raised_by} onChange={(e) => setF({ ...f, raised_by: e.target.value })} /></Field>
-      <Field label="About"><select className={inputCls} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })}>{ABOUT.map((x) => <option key={x}>{x}</option>)}</select></Field>
+      <Field label="About"><SearchSelect className={inputCls} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })}>{ABOUT.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
       <Field label="Details"><input className={inputCls} required minLength={2} maxLength={500} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field>
-      <Field label="Assigned to"><select className={inputCls} value={f.assigned_to} onChange={(e) => setF({ ...f, assigned_to: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+      <Field label="Assigned to"><SearchSelect className={inputCls} value={f.assigned_to} onChange={(e) => setF({ ...f, assigned_to: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
       <Field label="Raised on"><WheelDatePicker className={inputCls} value={f.raised_on} onChange={(e) => setF({ ...f, raised_on: e.target.value })} /></Field>
     </FormCard>
   );
@@ -283,7 +284,7 @@ function AllTickets() {
       <Modal open={adding} title="New ticket" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2"><Field label="Subject"><input className={inputCls} required minLength={3} maxLength={250} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Field></div>
-          <Field label="Category"><select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{c.map((x) => <option key={x.name}>{x.name}</option>)}</select></Field>
+          <Field label="Category"><SearchSelect className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{c.map((x) => <option key={x.name}>{x.name}</option>)}</SearchSelect></Field>
           <Field label="Priority"><select className={inputCls} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option>High</option><option>Normal</option><option>Low</option></select></Field>
           <Field label="Raised by"><input className={inputCls} required maxLength={150} value={f.raised_by_name} onChange={(e) => setF({ ...f, raised_by_name: e.target.value })} /></Field>
           <Field label="They are a"><select className={inputCls} value={f.raised_by_kind} onChange={(e) => setF({ ...f, raised_by_kind: e.target.value })}><option>Parent</option><option>Teacher</option><option>Staff</option></select></Field>

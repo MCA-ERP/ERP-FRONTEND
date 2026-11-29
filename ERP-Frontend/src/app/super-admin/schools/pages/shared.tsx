@@ -6,6 +6,7 @@ import { adminFetch, type Paged, type SchoolRow } from "@/lib/admin-api";
 import { Toggle } from "@/components/admin/toggle";
 import { PlanTag, StatusPill } from "@/components/admin/dash";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export const small = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const smallPrimary = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -32,9 +33,9 @@ export function SchoolBar({ children }: { children: (school: SchoolRow) => React
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
             <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
               School
-              <select aria-label="School" value={chosen.id} onChange={(e) => setId(e.target.value)} className="max-w-[16rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+              <SearchSelect aria-label="School" value={chosen.id} onChange={(e) => setId(e.target.value)} className="max-w-[16rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
                 {list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-              </select>
+              </SearchSelect>
             </label>
             <StatusPill status={chosen.status} />
             <PlanTag code={chosen.plan_code} name={chosen.plan_name} />

@@ -14,6 +14,7 @@ import { inr } from "../../school/s/fee-pages";
 import { offerLetter } from "../../school/s/hr-pages3";
 import { Head, redBtn } from "../../teacher/t/head";
 import { Table, Tile, Tiles, name, pill, solid } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** HR's own recruitment and onboarding screens. They work on the same records as the School Admin's HR screens. */
 const H = "/school/hr";
@@ -178,7 +179,7 @@ export function RequestVacancy({ go }: { go: (tab: string) => void }) {
       <Panel title="New vacancy request">
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Post"><input className={inputCls} required minLength={2} maxLength={100} placeholder="For example, TGT Hindi" value={f.post} onChange={(e) => set({ post: e.target.value })} /></Field>
-          <Field label="Department"><select className={inputCls} required value={f.department} onChange={(e) => set({ department: e.target.value })}><option value="">Choose a department</option>{d.data?.items.map((x) => <option key={x.id} value={x.name}>{x.name}</option>)}</select></Field>
+          <Field label="Department"><SearchSelect className={inputCls} required value={f.department} onChange={(e) => set({ department: e.target.value })}><option value="">Choose a department</option>{d.data?.items.map((x) => <option key={x.id} value={x.name}>{x.name}</option>)}</SearchSelect></Field>
           <Field label="Type"><select className={inputCls} value={f.vtype} onChange={(e) => set({ vtype: e.target.value })}><option>New post</option><option>Replacement</option></select></Field>
           <Field label="Number of posts"><input type="number" min={1} max={50} required className={inputCls} value={f.posts} onChange={(e) => set({ posts: e.target.value })} /></Field>
           <Field label="Annual cost per post (₹)"><input type="number" min={0} required className={inputCls} value={f.cost_year} onChange={(e) => set({ cost_year: e.target.value })} /><span className="mt-1 block text-[11px] text-slate-500">Gross salary plus PF and other employer costs</span></Field>

@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { useAction } from "@/components/admin/dash";
 import { inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, STATES } from "../../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type V = string | number | boolean | string[] | null;
 
@@ -86,7 +87,7 @@ export function BillingSettings({ tab }: { tab: BillingTab }) {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Labelled label="Invoice prefix" hint="Set by the financial year"><input className={inputCls} value="INV/2026-27/" disabled readOnly /></Labelled>
             <Labelled label="Next number" hint="Counted automatically, never repeated"><input className={inputCls} value="Automatic" disabled readOnly /></Labelled>
-            <Labelled label="Payment due"><select className={inputCls} value={text("billing.payment_terms_days")} onChange={(e) => f.set("billing.payment_terms_days", Number(e.target.value))}>{[0, 7, 15, 30, 45].map((n) => <option key={n} value={n}>{n === 0 ? "On issue" : `${n} days after issue`}</option>)}</select></Labelled>
+            <Labelled label="Payment due"><SearchSelect className={inputCls} value={text("billing.payment_terms_days")} onChange={(e) => f.set("billing.payment_terms_days", Number(e.target.value))}>{[0, 7, 15, 30, 45].map((n) => <option key={n} value={n}>{n === 0 ? "On issue" : `${n} days after issue`}</option>)}</SearchSelect></Labelled>
             <Labelled label="Billed by">{input("billing.billed_by", { placeholder: "My Class Assist Pvt Ltd" })}</Labelled>
           </div>
           <Labelled label="Notes printed on every invoice"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={text("billing.invoice_footer")} onChange={(e) => f.set("billing.invoice_footer", e.target.value)} /></Labelled>
@@ -103,9 +104,9 @@ export function BillingSettings({ tab }: { tab: BillingTab }) {
     <div className="space-y-5">
       <FormCard title="Tax settings" saveLabel="Save tax settings" {...common}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Labelled label="GST rate"><select className={inputCls} value={text("billing.gst_rate_percent")} onChange={(e) => f.set("billing.gst_rate_percent", Number(e.target.value))}>{[0, 5, 12, 18, 28].map((n) => <option key={n} value={n}>{n}%</option>)}</select></Labelled>
+          <Labelled label="GST rate"><SearchSelect className={inputCls} value={text("billing.gst_rate_percent")} onChange={(e) => f.set("billing.gst_rate_percent", Number(e.target.value))}>{[0, 5, 12, 18, 28].map((n) => <option key={n} value={n}>{n}%</option>)}</SearchSelect></Labelled>
           <Labelled label="Your GSTIN">{input("general.gst_number")}</Labelled>
-          <Labelled label="Registered state"><select className={inputCls} value={text("billing.supplier_state")} onChange={(e) => f.set("billing.supplier_state", e.target.value)}><option value="">Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select></Labelled>
+          <Labelled label="Registered state"><SearchSelect className={inputCls} value={text("billing.supplier_state")} onChange={(e) => f.set("billing.supplier_state", e.target.value)}><option value="">Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Labelled>
           <Labelled label="SAC code" hint="Services code printed on invoices. Confirm it with your CA.">{input("billing.sac_code")}</Labelled>
           <Labelled label="Prices are"><select className={inputCls} value={on("billing.prices_include_gst") ? "incl" : "excl"} onChange={(e) => f.set("billing.prices_include_gst", e.target.value === "incl")}><option value="excl">Before GST (GST added)</option><option value="incl">Including GST</option></select></Labelled>
         </div>

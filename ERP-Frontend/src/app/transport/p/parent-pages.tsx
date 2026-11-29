@@ -14,6 +14,7 @@ import { useTransport } from "../context";
 import { StepStrip } from "./strip";
 import { Track, type Run } from "./trip-pages";
 import { Bar, Done, Filtered, L, PillSelect } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const tick = "flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] text-slate-900 hover:border-slate-400";
 const Check = ({ label, checked, disabled, title, onChange }: { label: string; checked: boolean; disabled?: boolean; title?: string; onChange: (v: boolean) => void }) => (
@@ -64,8 +65,8 @@ function SendUpdate({ go }: { go: (tab: string) => void }) {
           <div className="space-y-4 p-5">
             {act.error && <ErrorBanner message={act.error} />}
             <div className="flex flex-wrap gap-4">
-              <L label="Send to"><select className={`${inputCls} w-auto min-w-[12.5rem]`} value={routeId} onChange={(e) => { setTo(e.target.value); setTyped(null); }}>{x.routes.map((r) => <option key={r.id} value={r.id}>{r.name} parents</option>)}<option value="">All transport parents</option></select></L>
-              <L label="Type"><select className={`${inputCls} w-auto min-w-[12.5rem]`} value={type} onChange={(e) => { setType(e.target.value); setTyped(null); }}>{x.types.map((t) => <option key={t}>{t}</option>)}</select></L>
+              <L label="Send to"><SearchSelect className={`${inputCls} w-auto min-w-[12.5rem]`} value={routeId} onChange={(e) => { setTo(e.target.value); setTyped(null); }}>{x.routes.map((r) => <option key={r.id} value={r.id}>{r.name} parents</option>)}<option value="">All transport parents</option></SearchSelect></L>
+              <L label="Type"><SearchSelect className={`${inputCls} w-auto min-w-[12.5rem]`} value={type} onChange={(e) => { setType(e.target.value); setTyped(null); }}>{x.types.map((t) => <option key={t}>{t}</option>)}</SearchSelect></L>
             </div>
             <L label="Message"><textarea className={`${inputCls} min-h-[5.5rem]`} required minLength={3} maxLength={500} value={message} onChange={(e) => setTyped(e.target.value)} /></L>
             <div>

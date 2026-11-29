@@ -5,6 +5,7 @@ import { adminFetch, json, type Paged, type SchoolModuleAccess, type SchoolRow }
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, rupees, small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Mod = SchoolModuleAccess["modules"][number] & { missing?: string[] };
 type Priced = { modules: { code: string; addon_price_paise: number }[] };
@@ -34,9 +35,9 @@ export function Allocation() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <select className={`${inputCls} max-w-sm`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}>
+        <SearchSelect className={`${inputCls} max-w-sm`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}>
           <option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.plan_name ?? "no plan"})</option>)}
-        </select>
+        </SearchSelect>
         {access.data && <span className="text-sm text-slate-500">Plan: <b>{access.data.planCode ?? "none"}</b></span>}
       </div>
       <ErrorBanner message={access.error || act.error} />

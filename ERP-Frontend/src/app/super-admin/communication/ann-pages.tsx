@@ -9,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, small, smallPrimary } from "../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const CHANNEL: [string, string, string[]][] = [["inapp", "In-app", ["in_app"]], ["email", "Email", ["email"]], ["both", "Email + In-app", ["email", "in_app"]], ["emailsms", "Email + SMS", ["email", "sms"]], ["all", "Email + In-app + SMS", ["email", "in_app", "sms"]]];
@@ -73,8 +74,8 @@ function Create({ plans, onDone }: { plans: Plan[]; onDone: () => void }) {
       onSubmit={async (e) => { e.preventDefault(); if (await act.run(() => adminFetch("/communication/announcements", json("POST", { title: f.title, body: f.body, audience: audience(), channels: CHANNEL.find(([k]) => k === f.channels)?.[2] ?? ["in_app"], kind: "announcement" })))) { setSaved(true); setF(blank); } }}>
       <Labelled label="Title"><input className={inputCls} required placeholder="e.g. Fee module update" value={f.title} onChange={(e) => set("title", e.target.value)} /></Labelled>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Labelled label="Send to"><select className={inputCls} value={f.send} onChange={(e) => set("send", e.target.value)}><option value="all">All schools</option>{Object.entries(SEGMENT).map(([k, l]) => <option key={k} value={`seg:${k}`}>{l}</option>)}{plans.map((p) => <option key={p.id} value={`plan:${p.code}`}>{p.name} plan</option>)}</select></Labelled>
-        <Labelled label="Channels"><select className={inputCls} value={f.channels} onChange={(e) => set("channels", e.target.value)}>{CHANNEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Labelled>
+        <Labelled label="Send to"><SearchSelect className={inputCls} value={f.send} onChange={(e) => set("send", e.target.value)}><option value="all">All schools</option>{Object.entries(SEGMENT).map(([k, l]) => <option key={k} value={`seg:${k}`}>{l}</option>)}{plans.map((p) => <option key={p.id} value={`plan:${p.code}`}>{p.name} plan</option>)}</SearchSelect></Labelled>
+        <Labelled label="Channels"><SearchSelect className={inputCls} value={f.channels} onChange={(e) => set("channels", e.target.value)}>{CHANNEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect></Labelled>
       </div>
       <Labelled label="Message"><textarea className={`${inputCls} min-h-[7rem]`} required placeholder="What school admins will read" value={f.body} onChange={(e) => set("body", e.target.value)} /></Labelled>
     </FormCard>

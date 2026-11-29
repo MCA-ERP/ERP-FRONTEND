@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePoll } from "@/lib/use-poll";
 import type { FormEvent } from "react";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
@@ -13,6 +14,7 @@ import { Tile, Tiles, name, pill, solid } from "../../hr/h/ui";
 import { useTransport } from "../context";
 import { StepStrip } from "./strip";
 import { Bar, Filtered, L, Note, PillSelect, select } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export interface Node { id: string | null; name: string; due: string; done: boolean; students: number | null }
 export interface Run { id: string; route: string; vehicle: string; reg_no: string; driver: string; trip_id: string; state: string; late: number; running: boolean; started: string; stops: Node[]; last: string; next_id: string; next: string; next_due: string; on_board: number }
@@ -20,7 +22,7 @@ interface Board { type: "Morning" | "Afternoon"; now: string; routes: Run[]; on_
 const tone = (s: string) => (s === "Completed" ? "good" : s === "Delayed" || s === "In progress" ? "warn" : "mute") as "good" | "warn" | "mute";
 const runName = (t: string) => (t === "Morning" ? "morning pickup" : "afternoon drop");
 /** Load again every 30 seconds while the page is open. */
-function useTick() { const [n, setN] = useState(0); useEffect(() => { const t = setInterval(() => setN((x) => x + 1), 30_000); return () => clearInterval(t); }, []); return n; }
+function useTick() { const [n, setN] = useState(0); usePoll(() => setN((x) => x + 1), 30_000); return n; }
 
 /** The route as a line of stops, with the bus between the last stop reached and the next one. */
 export function Track({ run }: { run: Run }) {
@@ -136,7 +138,7 @@ function TripLog() {
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
       {x && <Filtered title="Trip log" noun="trips" exportName="trip-log" empty="No completed trips yet." head={["Date", "Route", "Trip", "Started", "Ended", "Result"]}
-        filter={<select aria-label="Result" className={select} value={show} onChange={(e) => setShow(e.target.value)}>{["All", "On time", "Delayed"].map((s) => <option key={s}>{s}</option>)}</select>}
+        filter={<SearchSelect aria-label="Result" className={select} value={show} onChange={(e) => setShow(e.target.value)}>{["All", "On time", "Delayed"].map((s) => <option key={s}>{s}</option>)}</SearchSelect>}
         rows={x.items.filter((t) => show === "All" || t.result === show).map((t) => ({ key: t.id, find: `${day(t.date)} ${t.route} ${t.trip} ${t.result}`, out: [day(t.date), t.route, t.trip, t.started, t.ended, `${t.result}${t.result === "Delayed" && t.late ? ` +${t.late} min` : ""}`], cells: [
           day(t.date), <b key="r" className="font-semibold text-slate-900">{t.route}</b>, t.trip, t.started || "—", t.ended || "—", <span key="s"><Chip tone={t.result === "Delayed" ? "warn" : "good"}>{t.result}</Chip>{t.result === "Delayed" && t.late > 0 && <span className="ml-1.5 text-[12px] text-slate-500">+{t.late} min</span>}</span>,
         ] }))} />}
@@ -163,7 +165,7 @@ function DriverApp() {
       <Loading on={loading && !x} />
       {x && (!r ? <p className="py-10 text-center text-sm text-slate-400">No active routes yet.</p> : <div className="grid items-start gap-8 lg:grid-cols-[18.5rem_1fr]">
         <div className="rounded-[28px] border-[7px] border-[#1d2b3a] bg-white p-3">
-          <p className="flex items-center text-[13px] font-semibold text-slate-900"><select aria-label="Route" value={r.id} onChange={(e) => { setPick(e.target.value); setDone(""); }} className="cursor-pointer appearance-none bg-transparent font-semibold outline-none">{x.routes.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select>&nbsp;· {x.type}</p>
+          <p className="flex items-center text-[13px] font-semibold text-slate-900"><SearchSelect aria-label="Route" value={r.id} onChange={(e) => { setPick(e.target.value); setDone(""); }} className="cursor-pointer appearance-none bg-transparent font-semibold outline-none">{x.routes.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</SearchSelect>&nbsp;· {x.type}</p>
           <p className="mb-2.5 text-[11.5px] text-slate-500">{r.driver || "No driver assigned"} · {r.reg_no || "no vehicle"}</p>
           {!r.trip_id && <button type="button" className={`${solid} mb-2.5 w-full !py-2`} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/school/tr/trips/start/${r.id}`, json("POST", {})))}>Start the trip</button>}
           <ul className="space-y-2">{r.stops.map((s, i) => { const current = s.id !== null && s.id === r.next_id && r.running; return (

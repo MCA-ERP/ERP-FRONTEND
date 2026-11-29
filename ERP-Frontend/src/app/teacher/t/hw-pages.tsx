@@ -14,6 +14,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, redBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -59,7 +60,7 @@ export function HomeworkCreate() {
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New homework</h2></div>
             {!data.sections.length ? <Empty text="You have no classes with a subject yet." /> : (
               <div className="space-y-4 p-5">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L><L label="Subject"><input className={inputCls} readOnly disabled value={sec?.subject ?? ""} /></L></div>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><L label="Section"><SearchSelect className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L><L label="Subject"><input className={inputCls} readOnly disabled value={sec?.subject ?? ""} /></L></div>
                 <L label="Title"><input className={inputCls} required minLength={3} maxLength={200} placeholder="For example, Exercise 6.2, Q1 - 8" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></L>
                 <L label="Instructions"><textarea className={`${inputCls} min-h-[5.5rem]`} maxLength={2000} placeholder="What to do, and what to bring" value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} /></L>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,11 +156,12 @@ function Work({ s, onClose, onSaved }: { s: Sub; onClose: () => void; onSaved: (
   const [marks, setMarks] = useState(s.marks === null ? "" : String(s.marks));
   const [fb, setFb] = useState(s.feedback);
   const act = useAction(() => { onSaved(); onClose(); });
+  const file = useAction(() => undefined);
   return (
     <Modal open title={`Work from ${s.student}`} onClose={onClose}>
-      <ErrorBanner message={act.error} />
+      <ErrorBanner message={act.error || file.error} />
       <p className="mb-3 text-[12.5px] text-slate-600">{s.code} · {s.title} · {s.class_label} · uploaded by the parent</p>
-      <div className="mb-4 grid place-items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-[13px] text-slate-600">{s.file_name ? <span className="font-medium text-slate-900">{s.file_name}</span> : "No file was attached to this submission."}</div>
+      <div className="mb-4 grid place-items-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-6 text-[13px] text-slate-600">{s.file_name ? <button type="button" className="font-medium text-[#026f9b] underline" onClick={() => void file.run(async () => { const r = await schoolFetch<{ url: string }>(`/teacher/work-file?kind=homework&work=${s.homework_id}&student=${s.student_id}`); window.open(r.url, "_blank", "noopener,noreferrer"); })}>{s.file_name}</button> : "No file was attached to this submission."}</div>
       <div className="grid gap-3 sm:grid-cols-2"><L label={`Marks (out of ${s.max_marks})`}><input type="number" min={0} max={s.max_marks} step="0.5" className={inputCls} value={marks} onChange={(e) => setMarks(e.target.value)} /></L><L label="Feedback for the parent"><input className={inputCls} maxLength={500} value={fb} onChange={(e) => setFb(e.target.value)} /></L></div>
       <div className="mt-4 flex justify-end gap-2"><button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={onClose}>Close</button><button type="button" disabled={act.busy || s.status === "Late" || s.status === "Pending"} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void act.run(() => schoolFetch("/teacher/homework/submissions/check", json("POST", { homework_id: s.homework_id, student_id: s.student_id, marks: marks === "" ? null : Number(marks), feedback: fb })))}>Save and mark checked</button></div>
     </Modal>
@@ -237,7 +239,7 @@ export function AssignmentCreate() {
             <div className="space-y-4 p-5">
               <L label="Title"><input className={inputCls} required minLength={3} maxLength={200} placeholder="For example, Model of 3D shapes" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></L>
               <div className="grid gap-4 sm:grid-cols-3">
-                <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
+                <L label="Section"><SearchSelect className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
                 <L label="Maximum marks"><input type="number" className={inputCls} required min={1} max={200} value={f.max_marks} onChange={(e) => setF({ ...f, max_marks: e.target.value })} /></L>
                 <L label="Due"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></L>
               </div>
@@ -308,7 +310,7 @@ export function AssignmentDueDates() {
 }
 
 // ═════════════ evaluation ═════════════
-interface Marks { id: string; code: string; title: string; class_label: string; students_total: number; submitted: number; due_on: string; max_marks: number; published: boolean; students: { student_id: string; roll_no: string; name: string; status: string; marks: number | null; percent: number | null; grade: string; feedback: string; feedback_sent: boolean; published: boolean }[] }
+interface Marks { id: string; code: string; title: string; class_label: string; students_total: number; submitted: number; due_on: string; max_marks: number; published: boolean; students: { student_id: string; roll_no: string; name: string; status: string; marks: number | null; percent: number | null; grade: string; feedback: string; feedback_sent: boolean; published: boolean; file_name?: string }[] }
 const grade = (p: number) => (p >= 91 ? "A1" : p >= 81 ? "A2" : p >= 71 ? "B1" : p >= 61 ? "B2" : p >= 51 ? "C1" : p >= 41 ? "C2" : p >= 33 ? "D" : "E");
 const PRESETS = ["Excellent, creative presentation.", "Well done, neat and complete.", "Good work. Show all your steps.", "Check your calculations in part 2.", "Incomplete. Please finish and resubmit."];
 const suggest = (p: number | null) => (p === null ? "" : p >= 90 ? PRESETS[0] : p >= 75 ? PRESETS[1] : p >= 60 ? PRESETS[2] : p >= 45 ? PRESETS[3] : PRESETS[4]);
@@ -327,6 +329,9 @@ export function EvaluationMarks() {
   const { data, error, loading, reload } = useLoad(() => (id ? schoolFetch<Marks>(`/teacher/assignments/${id}/marks`) : Promise.resolve(null)), [id]);
   const [edit, setEdit] = useState<{ for: Marks; v: Record<string, string> } | null>(null);
   const act = useAction(reload);
+  // a file a parent uploaded opens in a new tab through a link that expires after two minutes
+  const file = useAction(() => undefined);
+  const openFile = (student: string) => void file.run(async () => { const r = await schoolFetch<{ url: string }>(`/teacher/work-file?kind=assignment&work=${id}&student=${student}`); window.open(r.url, "_blank", "noopener,noreferrer"); });
   const [done, setDone] = useState("");
   const vals: Record<string, string> = data ? (edit?.for === data ? edit.v : Object.fromEntries(data.students.map((s) => [s.student_id, s.marks === null ? "" : String(s.marks)]))) : {};
   const setVal = (sid: string, v: string) => data && setEdit({ for: data, v: { ...vals, [sid]: v } });
@@ -335,7 +340,7 @@ export function EvaluationMarks() {
   return (
     <div data-report>
       <Head title="Marks" subtitle={`Give marks for ${data?.code ?? "an assignment"}. Grades update as you type. Publish when you're done so parents see them.`} />
-      <ErrorBanner message={list.error || error || act.error} />
+      <ErrorBanner message={list.error || error || act.error || file.error} />
       <Loading on={(list.loading && !list.data) || (loading && !data)} />
       {list.data && !open.length && <Panel title="Marks"><Empty text="You have no assigned work to evaluate yet." /></Panel>}
       {list.data && open.length > 0 && (
@@ -345,7 +350,7 @@ export function EvaluationMarks() {
             <>
               <Tiles items={[{ label: "Section", value: data.class_label, sub: `${data.students_total} students` }, { label: "Submitted", value: `${data.submitted} of ${data.students_total}`, sub: `Due ${day(data.due_on)}` }, { label: "Maximum marks", value: data.max_marks }]} />
               <Panel title={data.title} sub={`Out of ${data.max_marks}`}>
-                <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Submission" }, { h: "Marks" }, { h: "%" }, { h: "Grade" }]} empty="There are no students in this section." rows={data.students.map((s) => { const v = vals[s.student_id]; const p = v === "" || Number.isNaN(Number(v)) ? null : Math.round((Number(v) / data.max_marks) * 100); return [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, <Chip key="s" tone={s.status === "Late" ? "warn" : s.status === "Not submitted" ? "mute" : s.status === "Checked" ? "good" : "info"}>{s.status}</Chip>,
+                <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Submission" }, { h: "Marks" }, { h: "%" }, { h: "Grade" }]} empty="There are no students in this section." rows={data.students.map((s) => { const v = vals[s.student_id]; const p = v === "" || Number.isNaN(Number(v)) ? null : Math.round((Number(v) / data.max_marks) * 100); return [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, <span key="s" className="flex flex-wrap items-center gap-2"><Chip tone={s.status === "Late" ? "warn" : s.status === "Not submitted" ? "mute" : s.status === "Checked" ? "good" : "info"}>{s.status}</Chip>{s.file_name && <button type="button" className="text-[12px] font-semibold text-[#026f9b] underline" onClick={() => openFile(s.student_id)}>{s.file_name}</button>}</span>,
                   <input key="m" type="number" min={0} max={data.max_marks} step="0.5" aria-label={`${s.name} marks`} value={v ?? ""} onChange={(e) => setVal(s.student_id, e.target.value)} className="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-[13px]" />, p === null ? "—" : `${p}%`, p === null ? "—" : <Chip key="g" tone="mute">{grade(p)}</Chip>]; })} />
                 <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="text-sm font-semibold text-emerald-700">{done}</span>}{bad && <span className="text-sm text-rose-700">Marks must be between 0 and {data.max_marks}.</span>}
                   <button type="button" disabled={act.busy || bad} className={`${btnGhost} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(false)}>Save marks</button><button type="button" disabled={act.busy || bad} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(true)}>{data.published ? "Publish again" : "Publish marks"}</button></div>
@@ -385,7 +390,7 @@ export function EvaluationFeedback() {
             <Panel title={`Feedback · ${data.code}`} sub={`${rows.length} students`} right={<ExportPrint name="assignment-feedback" head={["Roll", "Student", "Marks", "Feedback"]} rows={shown.map((s) => [s.roll_no, s.name, `${s.marks}/${data.max_marks}`, fb(s)])} />}>
               <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search feedback · ${data.code.toLowerCase()}`} /></div>
               <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Marks" }, { h: "Feedback" }, { h: "" }]} empty="Enter marks first: feedback goes with the marks." rows={shown.map((s) => [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, `${s.marks}/${data.max_marks}`,
-                <select key="f" aria-label={`${s.name} feedback`} value={fb(s)} onChange={(e) => setFb(s.student_id, e.target.value)} className="w-72 max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12.5px]">{[...new Set([fb(s), ...PRESETS])].filter(Boolean).map((p) => <option key={p}>{p}</option>)}</select>,
+                <SearchSelect key="f" aria-label={`${s.name} feedback`} value={fb(s)} onChange={(e) => setFb(s.student_id, e.target.value)} className="w-72 max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12.5px]">{[...new Set([fb(s), ...PRESETS])].filter(Boolean).map((p) => <option key={p}>{p}</option>)}</SearchSelect>,
                 <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy || !fb(s)} className={smallBtn} onClick={() => void send([{ student_id: s.student_id, feedback: fb(s) }])}>{s.feedback_sent ? "Sent" : "Send"}</button><button type="button" className={smallBtn} onClick={() => setView(s)}>View details</button></span>])} />
             </Panel>
           )}

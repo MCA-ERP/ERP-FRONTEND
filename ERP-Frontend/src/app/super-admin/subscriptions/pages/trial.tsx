@@ -9,6 +9,7 @@ import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../../schools/pages/shared";
 import { RenewModal } from "../renew-modal";
 import { useBillingForm } from "./billing";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type TrialTab = "period" | "expiry";
 interface TrialData {
@@ -35,10 +36,10 @@ function Period() {
     <div className="space-y-5">
       <FormCard title="Trial rules" saveLabel="Save trial rules" busy={f.busy} saved={f.saved} error={f.error} disabled={!f.ready} onDiscard={f.reset} onSubmit={cast}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Labelled label="Trial length"><select className={inputCls} value={n("general.trial_days")} onChange={(e) => f.set("general.trial_days", Number(e.target.value))}>{[7, 14, 21, 30, 45, 60].map((x) => <option key={x} value={x}>{x} days</option>)}</select></Labelled>
+          <Labelled label="Trial length"><SearchSelect className={inputCls} value={n("general.trial_days")} onChange={(e) => f.set("general.trial_days", Number(e.target.value))}>{[7, 14, 21, 30, 45, 60].map((x) => <option key={x} value={x}>{x} days</option>)}</SearchSelect></Labelled>
           <Labelled label="Trial runs on"><select className={inputCls} value={n("trial.runs_on")} onChange={(e) => f.set("trial.runs_on", e.target.value)}><option value="chosen">The plan the school chose</option><option value="lowest">The lowest plan</option><option value="highest">The highest plan</option></select></Labelled>
           <Labelled label="Student limit during trial"><input type="number" min={1} className={inputCls} value={n("trial.student_limit")} onChange={(e) => f.set("trial.student_limit", e.target.value)} /></Labelled>
-          <Labelled label="Maximum extension"><select className={inputCls} value={n("trial.max_extension_days")} onChange={(e) => f.set("trial.max_extension_days", Number(e.target.value))}>{[0, 3, 7, 14, 30].map((x) => <option key={x} value={x}>{x === 0 ? "No extension" : `${x} days`}</option>)}</select></Labelled>
+          <Labelled label="Maximum extension"><SearchSelect className={inputCls} value={n("trial.max_extension_days")} onChange={(e) => f.set("trial.max_extension_days", Number(e.target.value))}>{[0, 3, 7, 14, 30].map((x) => <option key={x} value={x}>{x === 0 ? "No extension" : `${x} days`}</option>)}</SearchSelect></Labelled>
         </div>
         <ToggleRow label="Ask for payment details at sign-up" hint="Off means more trials, fewer conversions" checked={d["trial.require_payment_details"] === true} onChange={(v) => f.set("trial.require_payment_details", v)} />
         <ToggleRow label="Convert to paid automatically" hint="Only if payment details were added" checked={d["trial.auto_convert"] === true} onChange={(v) => f.set("trial.auto_convert", v)} />

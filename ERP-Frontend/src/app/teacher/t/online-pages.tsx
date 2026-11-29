@@ -13,6 +13,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, redBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="break-all font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -42,13 +43,13 @@ export function ScheduleClass({ go }: { go: (tab: string) => void }) {
           {!data.sections.length ? <Empty text="You have no classes with a subject yet." /> : (
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
+                <L label="Section"><SearchSelect className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
                 <L label="Topic"><input className={inputCls} required minLength={2} maxLength={200} placeholder="For example, Revision: Triangles" value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} /></L>
                 <L label="Date"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
                 <L label="Start time"><input type="time" className={inputCls} required value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></L>
                 <L label="Duration (minutes)"><input type="number" className={inputCls} required min={5} max={300} value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} /></L>
               </div>
-              <L label="Platform"><select className={`${inputCls} w-auto min-w-[12rem]`} value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}>{data.platforms.map((p) => <option key={p}>{p}</option>)}</select></L>
+              <L label="Platform"><SearchSelect className={`${inputCls} w-auto min-w-[12rem]`} value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })}>{data.platforms.map((p) => <option key={p}>{p}</option>)}</SearchSelect></L>
               <L label="Meeting link" hint={f.platform === "Jitsi Meet" ? "Created automatically if left blank." : `Paste your ${f.platform} link. Only Jitsi Meet links are created for you.`}><input className={inputCls} type="url" maxLength={300} placeholder={f.platform === "Jitsi Meet" ? "Created automatically if left blank" : "https://…"} value={f.link} onChange={(e) => setF({ ...f, link: e.target.value })} /></L>
             </div>
           )}
@@ -146,7 +147,7 @@ export function CreateTest({ go }: { go: (tab: string) => void }) {
           {!data.sections.length ? <Empty text="You have no classes with a subject yet." /> : (
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
+                <L label="Section"><SearchSelect className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
                 <L label="Test name"><input className={inputCls} required minLength={2} maxLength={200} placeholder="For example, Weekly quiz: Fractions" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></L>
                 <L label="Opens on"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.opens_on} onChange={(e) => setF({ ...f, opens_on: e.target.value })} /></L>
                 <L label="Duration (minutes)"><input type="number" className={inputCls} required min={5} max={300} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} /></L>
@@ -158,7 +159,7 @@ export function CreateTest({ go }: { go: (tab: string) => void }) {
                     <L label="Question"><input className={inputCls} required minLength={3} maxLength={1000} placeholder="Type the question" value={q.question} onChange={(e) => setQ(i, { question: e.target.value })} /></L>
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                       {(["a", "b", "c", "d"] as const).map((k) => <L key={k} label={`Option ${k.toUpperCase()}`}><input className={inputCls} required={k === "a" || k === "b"} maxLength={300} value={q[k]} onChange={(e) => setQ(i, { [k]: e.target.value } as Partial<Q>)} /></L>)}
-                      <L label="Correct answer"><select className={inputCls} value={q.correct} onChange={(e) => setQ(i, { correct: e.target.value as Q["correct"] })}>{["A", "B", "C", "D"].map((x) => <option key={x}>{x}</option>)}</select></L>
+                      <L label="Correct answer"><SearchSelect className={inputCls} value={q.correct} onChange={(e) => setQ(i, { correct: e.target.value as Q["correct"] })}>{["A", "B", "C", "D"].map((x) => <option key={x}>{x}</option>)}</SearchSelect></L>
                     </div>
                     {qs.length > 1 && <button type="button" className="text-[12px] font-semibold text-[#ac2c28] hover:underline" onClick={() => setQs(qs.filter((_, n) => n !== i))}>Remove question {i + 1}</button>}
                   </div>

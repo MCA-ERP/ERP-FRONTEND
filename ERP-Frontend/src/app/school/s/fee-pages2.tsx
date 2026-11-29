@@ -12,6 +12,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Bar, CollectBox, Foot, FormFoot, Pill, Rw, Sec, StudentBar, inr, okBox, pillSel, primaryCls, printReceipt, tone, useStudent } from "./fee-pages";
 import type { Rcpt } from "./fee-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const F = "/school/fees";
 const redBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-[#ac2c28] disabled:opacity-50";
@@ -72,11 +73,11 @@ function InstallmentSetup() {
   return (
     <div><ErrorBanner message={l.error || act.error} />{okBox(msg)}
       <form onSubmit={save}><Sec><Head>Instalment setup</Head>
-        <Rw title="Instalments a year"><select aria-label="Instalments a year" className={setSel} value={n} onChange={(e) => { const v = Number(e.target.value); setD({ ...d, n: v, split: DEF[v].split, dates: DEF[v].dates }); }}>{[1, 2, 3, 4].map((k) => <option key={k} value={k}>{k} {k === 1 ? "term" : "terms"}</option>)}</select></Rw>
+        <Rw title="Instalments a year"><SearchSelect aria-label="Instalments a year" className={setSel} value={n} onChange={(e) => { const v = Number(e.target.value); setD({ ...d, n: v, split: DEF[v].split, dates: DEF[v].dates }); }}>{[1, 2, 3, 4].map((k) => <option key={k} value={k}>{k} {k === 1 ? "term" : "terms"}</option>)}</SearchSelect></Rw>
         <Rw title="Split" hint={Array.from({ length: n }, (_, k) => `Term ${k + 1}`).join(" · ")}><input aria-label="Split" className={setIn} value={split} onChange={(e) => setD({ ...d, split: e.target.value })} /></Rw>
         <Rw title="Due dates"><input aria-label="Due dates" className={setIn} value={dates} onChange={(e) => setD({ ...d, dates: e.target.value })} /></Rw>
         <Rw title="Discount for paying the year at once"><input aria-label="Discount for paying the year at once" className={setIn} value={disc} onChange={(e) => setD({ ...d, disc: e.target.value })} /></Rw>
-        <Rw title="Reminders" hint="Before and after each due date"><select aria-label="Reminders" className={setSel} value={rem} onChange={(e) => setD({ ...d, rem: e.target.value })}>{(REMINDERS.includes(rem) ? REMINDERS : [rem, ...REMINDERS]).map((r) => <option key={r}>{r}</option>)}</select></Rw>
+        <Rw title="Reminders" hint="Before and after each due date"><SearchSelect aria-label="Reminders" className={setSel} value={rem} onChange={(e) => setD({ ...d, rem: e.target.value })}>{(REMINDERS.includes(rem) ? REMINDERS : [rem, ...REMINDERS]).map((r) => <option key={r}>{r}</option>)}</SearchSelect></Rw>
         <SaveBar busy={act.busy} discard={() => { setD({}); setMsg(""); }} /></Sec></form>
     </div>
   );
@@ -103,7 +104,7 @@ export function InstallmentPages({ tab }: { tab: "installment-setup" | "due-date
 }
 
 // ═════════════ concessions ═════════════
-interface Conc { id: string; code: string; student: string; class_label: string; ctype: string; reason: string; amount: number; requested_on: string; status: string; source: string }
+interface Conc { id: string; code: string; student: string; class_label: string; ctype: string; reason: string; amount: number; requested_on: string; status: string; source: string; document?: string }
 const OPEN = ["Pending", "Under review", "Info asked"];
 const lab = (s: string) => (s === "Rejected" ? "Declined" : s === "Info asked" ? "More info asked" : s);
 const CTYPE: Record<string, string> = { discount: "Discount", scholarship: "Scholarship", "fee-waiver": "Fee waiver" };
@@ -121,6 +122,8 @@ export function ConcessionPages({ tab }: { tab: ConcTab }) {
   const rows = all.filter((x) => has(x, search)); const n = (v: string) => all.filter((x) => x.status === v).length;
   const decide = async (x: Conc, status: string) => { if (await act.run(() => schoolFetch(`${F}/concessions/${x.id}`, json("PATCH", { status })))) setView(null); };
   const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`${F}/concessions`, json("POST", { student_id: f.student_id || con.data?.students[0]?.id, ctype: parent ? f.ctype || "Financial aid" : CTYPE[tab], reason: f.reason, amount: Number(f.amount), source: parent ? "Parent" : "Office" })))) { setAdding(false); setF({ ...f, reason: "", amount: "" }); } };
+  // the parent's proof opens in a new tab through a link that expires after two minutes
+  const openDoc = (x: Conc) => void act.run(async () => { const r = await schoolFetch<{ url: string }>(`${F}/concessions/${x.id}/document`); window.open(r.url, "_blank", "noopener,noreferrer"); });
   const err = <ErrorBanner message={con.error || tot.error || act.error} />;
   const tiles = parent
     ? [{ label: "Waiting", value: all.filter((x) => OPEN.includes(x.status)).length, sub: "decide within 7 working days" }, { label: "Approved", value: n("Approved"), sub: "" }, { label: "Declined", value: n("Rejected"), sub: "" }, { label: "Concessions this year", value: lakh(tot.data?.given ?? 0), sub: `${tot.data?.billed ? ((tot.data.given / tot.data.billed) * 100).toFixed(1) : 0}% of billed fees` }]
@@ -133,13 +136,13 @@ export function ConcessionPages({ tab }: { tab: ConcTab }) {
         tableHead={parent ? ["Request", "Child", "Type", "Reason", "Sent", "Status", ""] : ["Ref.", "Student", "Class", "Type", "Reason", "Amount", "Requested", "Status", ""]} empty={con.loading ? "Loading…" : "None yet."}
         rows={rows.map((x) => parent
           ? [x.code, <span key="n"><b className="font-semibold text-slate-900">{x.student}</b><span className="block text-[11px] text-slate-500">{x.class_label}</span></span>, `${x.ctype} · ${inr(x.amount)}`, x.reason || "—", day(x.requested_on), <Chip key="s" tone={stTone(x.status === "Rejected" ? "Declined" : x.status)}>{lab(x.status)}</Chip>,
-            <span key="b" className="flex gap-1.5">{OPEN.includes(x.status) ? <><button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => void decide(x, "Approved")}>Approve</button>{x.status !== "Info asked" && <button type="button" className={small} disabled={act.busy} onClick={() => void decide(x, "Info asked")}>Ask for more</button>}<button type="button" className={small} disabled={act.busy} onClick={() => void decide(x, "Rejected")}>Decline</button></> : <button type="button" className={small} onClick={() => setView(x)}>View details</button>}</span>]
+            <span key="b" className="flex gap-1.5">{x.document && <button type="button" className={small} title={x.document} onClick={() => openDoc(x)}>Document</button>}{OPEN.includes(x.status) ? <><button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => void decide(x, "Approved")}>Approve</button>{x.status !== "Info asked" && <button type="button" className={small} disabled={act.busy} onClick={() => void decide(x, "Info asked")}>Ask for more</button>}<button type="button" className={small} disabled={act.busy} onClick={() => void decide(x, "Rejected")}>Decline</button></> : <button type="button" className={small} onClick={() => setView(x)}>View details</button>}</span>]
           : [x.code, <b key="n" className="font-semibold text-slate-900">{x.student}</b>, x.class_label, x.ctype, x.reason || "—", <span key="a" className="block text-right">{inr(x.amount)}</span>, day(x.requested_on), <Chip key="s" tone={stTone(x.status)}>{lab(x.status)}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(x)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.student}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_label} /><Row k="Type" v={view.ctype} /><Row k="Reason" v={view.reason || "—"} /><Row k="Amount" v={inr(view.amount)} /><Row k="Requested" v={day(view.requested_on)} /><Row k="From" v={view.source === "Parent" ? "Parent" : "School office"} /><Row k="Status" v={lab(view.status)} /></dl>
         <Foot close={() => setView(null)} left={OPEN.includes(view.status) ? <><button type="button" className={small} disabled={act.busy} onClick={() => void decide(view, "Rejected")}>Decline</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title={parent ? "Log a parent request" : `New ${CTYPE[tab].toLowerCase()}`} onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
-        <Field label="Student"><select className={inputCls} value={f.student_id || con.data?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{con.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
-        <div className="grid grid-cols-2 gap-3">{parent && <Field label="Type"><select className={inputCls} value={f.ctype || "Financial aid"} onChange={(e) => setF({ ...f, ctype: e.target.value })}>{["Financial aid", "Scholarship", "Sibling", "Staff ward", "Discount", "Fee waiver", "Other"].map((t) => <option key={t}>{t}</option>)}</select></Field>}<Field label="Amount (₹)"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field></div>
+        <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || con.data?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{con.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
+        <div className="grid grid-cols-2 gap-3">{parent && <Field label="Type"><SearchSelect className={inputCls} value={f.ctype || "Financial aid"} onChange={(e) => setF({ ...f, ctype: e.target.value })}>{["Financial aid", "Scholarship", "Sibling", "Staff ward", "Discount", "Fee waiver", "Other"].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field>}<Field label="Amount (₹)"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field></div>
         <Field label="Reason"><input className={inputCls} maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field><p className="text-xs text-slate-500">Approving lowers that student&apos;s annual fee by this amount.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
@@ -162,7 +165,7 @@ function LateFeeSetup() {
     <div><ErrorBanner message={l.error || act.error} />{okBox(msg)}
       <form onSubmit={save}><Sec><Head>Late fee</Head>
         <Rw title="Charge a late fee"><Toggle checked={v.enabled} onChange={(x) => setD({ ...d, enabled: x })} label="Charge a late fee" /></Rw>
-        <Rw title="Grace period after due date"><select aria-label="Grace period" className={setSel} value={v.grace} onChange={(e) => setD({ ...d, grace: Number(e.target.value) })}>{graces.map((g) => <option key={g} value={g}>{g} {g === 1 ? "day" : "days"}</option>)}</select></Rw>
+        <Rw title="Grace period after due date"><SearchSelect aria-label="Grace period" className={setSel} value={v.grace} onChange={(e) => setD({ ...d, grace: Number(e.target.value) })}>{graces.map((g) => <option key={g} value={g}>{g} {g === 1 ? "day" : "days"}</option>)}</SearchSelect></Rw>
         <Rw title="Late fee"><input aria-label="Late fee" className={setIn} value={v.per} onChange={(e) => setD({ ...d, per: e.target.value })} /></Rw>
         <Rw title="Maximum late fee per instalment"><input aria-label="Maximum late fee per instalment" className={setIn} value={v.max} onChange={(e) => setD({ ...d, max: e.target.value })} /></Rw>
         <Rw title="Waive for students with approved concessions"><Toggle checked={v.waive} onChange={(x) => setD({ ...d, waive: x })} label="Waive for students with approved concessions" /></Rw>
@@ -184,8 +187,8 @@ function FineRulesSetup() {
       <form onSubmit={save}><Sec><Head>Fine rules</Head>
         <Rw title="Lost ID card" hint="Includes a new RFID card"><input aria-label="Lost ID card" className={setIn} value={v.id} onChange={(e) => setD({ ...d, id: e.target.value })} /></Rw>
         <Rw title="Lost library book" hint="Book price plus"><input aria-label="Lost library book" className={setIn} value={v.book} onChange={(e) => setD({ ...d, book: e.target.value })} /></Rw>
-        <Rw title="Damaged school property" hint="Assessed by the principal"><select aria-label="Damaged school property" className={setSel} value={v.damage} onChange={(e) => setD({ ...d, damage: e.target.value })}>{DAMAGE.map((x) => <option key={x}>{x}</option>)}</select></Rw>
-        <Rw title="Who can waive fines"><select aria-label="Who can waive fines" className={setSel} value={v.waiver} onChange={(e) => setD({ ...d, waiver: e.target.value })}>{WAIVERS.map((x) => <option key={x}>{x}</option>)}</select></Rw>
+        <Rw title="Damaged school property" hint="Assessed by the principal"><SearchSelect aria-label="Damaged school property" className={setSel} value={v.damage} onChange={(e) => setD({ ...d, damage: e.target.value })}>{DAMAGE.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Rw>
+        <Rw title="Who can waive fines"><SearchSelect aria-label="Who can waive fines" className={setSel} value={v.waiver} onChange={(e) => setD({ ...d, waiver: e.target.value })}>{WAIVERS.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Rw>
         <SaveBar busy={act.busy} discard={() => { setD({}); setMsg(""); }} /></Sec></form>
     </div>
   );
@@ -210,10 +213,10 @@ function FineCollection() {
         rows={rows.map((x) => [x.code, <b key="n" className="font-semibold text-[#026f9b]">{x.student}</b>, x.class_label, x.reason, <span key="d" className="block text-right">{x.days_late}</span>, <span key="a" className="block text-right">{inr(x.amount)}</span>, day(x.fined_on), <Chip key="s" tone={stTone(x.status)}>{x.status}</Chip>,
           <span key="b" className="flex gap-1.5">{x.status === "Unpaid" && <button type="button" className={`${primaryCls} !py-1`} onClick={() => { setMode("Cash"); setView(x); }}>Collect</button>}<button type="button" className={small} onClick={() => { setMode("Cash"); setView(x); }}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.student}` : ""} onClose={() => setView(null)}>{view && <><ErrorBanner message={act.error} /><dl><Row k="Class" v={view.class_label} /><Row k="Reason" v={view.reason} /><Row k="Days late" v={view.days_late} /><Row k="Amount" v={inr(view.amount)} /><Row k="Date" v={day(view.fined_on)} /><Row k="Status" v={view.status} />{view.settled_on && <Row k={view.status === "Waived" ? "Waived on" : "Paid on"} v={`${day(view.settled_on)}${view.mode ? ` · ${view.mode}` : ""}`} />}</dl>
-        {view.status === "Unpaid" && <div className="mt-3"><Field label="Payment mode"><select className={inputCls} value={mode} onChange={(e) => setMode(e.target.value)}>{["Cash", "UPI", "Card", "Cheque", "Bank"].map((m) => <option key={m}>{m}</option>)}</select></Field><p className="mt-2 text-xs text-slate-500">Only the {fl.data?.waiver} can waive a fine.</p></div>}
+        {view.status === "Unpaid" && <div className="mt-3"><Field label="Payment mode"><SearchSelect className={inputCls} value={mode} onChange={(e) => setMode(e.target.value)}>{["Cash", "UPI", "Card", "Cheque", "Bank"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Field><p className="mt-2 text-xs text-slate-500">Only the {fl.data?.waiver} can waive a fine.</p></div>}
         <Foot close={() => setView(null)} left={view.status === "Unpaid" ? <><button type="button" className={small} disabled={act.busy} onClick={() => void settle(view, "Waived")}>Waive</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void settle(view, "Paid")}>Collect</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="Add a fine" onClose={() => setAdding(false)}><form onSubmit={add} className="space-y-3">
-        <Field label="Student"><select className={inputCls} value={f.student_id || fl.data?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{fl.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
+        <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || fl.data?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{fl.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
         <Field label="Reason"><input className={inputCls} required minLength={2} maxLength={80} list="fine-reasons" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /><datalist id="fine-reasons">{["Lost ID card", "Lost library book", "Library overdue", "Damaged school property"].map((r) => <option key={r} value={r} />)}</datalist></Field>
         <div className="grid grid-cols-2 gap-3"><Field label={hint ? `Amount (₹, default ${hint})` : "Amount (₹)"}><input type="number" min={1} required={!hint} className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field><Field label="Days late"><input type="number" min={0} className={inputCls} value={f.days} onChange={(e) => setF({ ...f, days: e.target.value })} /></Field></div>
         <FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
@@ -254,7 +257,7 @@ export function ReceiptPages({ tab }: { tab: "generate" | "print" | "cancel" | "
     const r = rc.data;
     return (
       <div>{err}
-        <Bar><Pill label="Receipt"><select aria-label="Receipt" value={id} onChange={(e) => setPick(e.target.value)} className={pillSel}>{!items.length && <option value="">No receipts</option>}{items.map((x) => <option key={x.id} value={x.id}>{x.receipt_no} · {x.student}</option>)}</select></Pill></Bar>
+        <Bar><Pill label="Receipt"><SearchSelect aria-label="Receipt" value={id} onChange={(e) => setPick(e.target.value)} className={pillSel}>{!items.length && <option value="">No receipts</option>}{items.map((x) => <option key={x.id} value={x.id}>{x.receipt_no} · {x.student}</option>)}</SearchSelect></Pill></Bar>
         {r ? <Sec><div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Receipt <span className="ml-1 text-xs font-normal text-slate-500">{r.receipt_no}</span></h2><button type="button" className={`${primaryCls} !px-4 !py-1.5 text-[13px]`} disabled={r.status === "Cancelled"} onClick={() => printReceipt(r, tab === "duplicate")}>Print</button></div><ReceiptCard r={r} duplicate={tab === "duplicate"} /></Sec> : <p className="py-10 text-center text-sm text-slate-400">{list.loading || rc.loading ? "Loading…" : "No receipts yet. They appear here once a fee is collected."}</p>}
       </div>
     );
@@ -300,7 +303,7 @@ export function RefundPages({ tab }: { tab: "refund-request" | "approval" | "ref
       <Modal open={!!view} title={view ? `${view.code} · ${view.student}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_label} /><Row k="Reason" v={view.reason} /><Row k="Amount" v={inr(view.amount)} /><Row k="Requested" v={day(view.requested_on)} /><Row k="Status" v={view.status} />{view.decided_on && <Row k="Decided on" v={day(view.decided_on)} />}{view.paid_on && <Row k="Paid on" v={day(view.paid_on)} />}</dl>
         <Foot close={() => setView(null)} left={view.status === "Approved" ? <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void move(view, "Paid")}>Mark as paid</button> : view.status === "Pending" ? <><button type="button" className={redBtn} disabled={act.busy} onClick={() => void move(view, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void move(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="New refund request" onClose={() => setAdding(false)}><form onSubmit={add} className="space-y-3">
-        <Field label="Student"><select className={inputCls} value={f.student_id || rf.data?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{rf.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
+        <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || rf.data?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{rf.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
         <Field label="Reason"><input className={inputCls} required minLength={3} maxLength={200} placeholder="Bus service stopped" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
         <Field label="Amount (₹)"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>

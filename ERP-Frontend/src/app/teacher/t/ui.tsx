@@ -3,13 +3,14 @@
 import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import { Search } from "lucide-react";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** The pill above a page: "Section  Class 7 B ▾". */
 export function PillSelect({ label, value, onChange, options, right }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; right?: ReactNode }) {
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
       <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">{label}
-        <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+        <SearchSelect aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SearchSelect>
       </label>
       {right && <div className="ml-auto text-[12px] text-slate-500">{right}</div>}
     </div>

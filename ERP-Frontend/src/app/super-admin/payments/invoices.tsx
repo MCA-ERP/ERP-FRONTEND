@@ -13,6 +13,7 @@ import {
   Badge, Card, EmptyRow, ErrorBanner, Field, Modal, Pagination, Th,
   btnGhost, btnPrimary, inputCls, useDebounced, useLoad,
 } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const METHODS = ["UPI", "Card", "Net banking", "Bank transfer", "Cheque", "Cash", "Other"];
 const toPaise = (rupees: string) => Math.round(Number(rupees) * 100);
@@ -38,10 +39,10 @@ export function Invoices({ onChange, group }: { onChange: () => void; group?: "g
         <div className="flex flex-wrap items-center gap-3 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search invoice or school…" aria-label="Search invoices" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           {!group && (
-            <select className={`${inputCls} max-w-[11rem]`} aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            <SearchSelect className={`${inputCls} max-w-[11rem]`} aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
               <option value="">All statuses</option>
               {["Issued", "Partially paid", "Overdue", "Paid", "Void"].map((s) => <option key={s}>{s}</option>)}
-            </select>
+            </SearchSelect>
           )}
           <button type="button" className={`${btnPrimary} ml-auto`} onClick={() => setCreating(true)}>+ New invoice</button>
         </div>
@@ -124,10 +125,10 @@ export function NewInvoice({ onDone }: { onDone: (id: string) => void }) {
       <ErrorBanner message={error} />
       <Field label="School">
         <div className="flex gap-2">
-          <select className={inputCls} required value={f.institution_id} onChange={(e) => setF({ ...f, institution_id: e.target.value })}>
+          <SearchSelect className={inputCls} required value={f.institution_id} onChange={(e) => setF({ ...f, institution_id: e.target.value })}>
             <option value="" disabled>Select school…</option>
             {schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
-          </select>
+          </SearchSelect>
           <button type="button" className={btnGhost} disabled={!f.institution_id} onClick={fillFromPlan}>Fill from plan</button>
         </div>
       </Field>
@@ -223,7 +224,7 @@ export function InvoicePanel({ id, onChange, onRecorded }: { id: string; onChang
           <p className="text-sm font-semibold text-slate-900">Record a payment received outside the gateway</p>
           <div className="grid grid-cols-2 gap-2">
             <input type="number" step="0.01" min={0.01} max={invoice.balance_paise / 100} required placeholder={`Amount (max ${inr2(invoice.balance_paise)})`} className={inputCls} aria-label="Amount in rupees" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
-            <select className={inputCls} aria-label="Method" value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</select>
+            <SearchSelect className={inputCls} aria-label="Method" value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</SearchSelect>
             <input className={inputCls} placeholder="Reference (UTR, cheque no.)" aria-label="Reference" value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} />
             <WheelDatePicker className={inputCls} aria-label="Paid on" value={pay.paid_on} onChange={(e) => setPay({ ...pay, paid_on: e.target.value })} />
           </div>

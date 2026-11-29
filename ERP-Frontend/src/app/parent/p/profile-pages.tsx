@@ -12,6 +12,7 @@ import { Head } from "../../teacher/t/head";
 import { useParent } from "../context";
 import { sectionHref } from "./menu-config";
 import { Empty, Lbl, Loaded, Note, Pairs, Status, bluePill, dmy, pill, useGet } from "./kit";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const field = `${inputCls} !py-1.5 text-[12.5px]`;
 const INCOME = ["Below ₹3 lakh", "₹3 – 6 lakh", "₹6 – 12 lakh", "₹12 – 18 lakh", "₹18 – 24 lakh", "Above ₹24 lakh"];
@@ -59,7 +60,7 @@ function MasterForm({ p, reload }: { p: Profile; reload: () => void }) {
           <Lbl label="Mobile number"><input className={field} value={p.mobile || "Not on record"} disabled /><span className="mt-1 block text-[11px] text-slate-500"><Lock className="mr-1 inline h-3 w-3 text-[#b7791f]" aria-hidden="true" />Only the School Admin can change this.<br /><button type="button" className="font-semibold text-[#026f9b] hover:underline" onClick={() => setMobile(true)}>Request a change</button></span></Lbl>
           <Lbl label="Email address"><input className={field} type="email" maxLength={255} value={f.email} onChange={set("email")} /></Lbl>
           <Lbl label="Occupation"><input className={field} maxLength={100} value={f.occupation} onChange={set("occupation")} /></Lbl>
-          <Lbl label="Annual income (optional)"><select className={field} value={f.income_band} onChange={set("income_band")}><option value="">Prefer not to say</option>{[...new Set([...INCOME, ...(p.income_band ? [p.income_band] : [])])].map((i) => <option key={i}>{i}</option>)}</select></Lbl>
+          <Lbl label="Annual income (optional)"><SearchSelect className={field} value={f.income_band} onChange={set("income_band")}><option value="">Prefer not to say</option>{[...new Set([...INCOME, ...(p.income_band ? [p.income_band] : [])])].map((i) => <option key={i}>{i}</option>)}</SearchSelect></Lbl>
           <Lbl label="Address" className="sm:col-span-2 lg:col-span-5"><textarea className={`${field} min-h-[5rem]`} maxLength={400} value={f.address} onChange={set("address")} /></Lbl>
           <Lbl label="Emergency contact name"><input className={field} maxLength={150} value={f.emergency_name} onChange={set("emergency_name")} /></Lbl>
           <Lbl label="Emergency contact number"><input className={field} inputMode="tel" maxLength={30} value={f.emergency_phone} onChange={set("emergency_phone")} /></Lbl>
@@ -121,7 +122,7 @@ export function LinkedStudents() {
               <div className="grid gap-3.5 p-4 sm:grid-cols-3">
                 <Lbl label="Child's name"><input className={field} required minLength={2} maxLength={150} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Lbl>
                 <Lbl label="Admission number"><input className={field} required minLength={3} maxLength={100} value={f.admission_no} onChange={(e) => setF({ ...f, admission_no: e.target.value })} /></Lbl>
-                <Lbl label="Class">{d.classes.length ? <select className={field} value={f.class_name || d.classes[0]} onChange={(e) => setF({ ...f, class_name: e.target.value })}>{d.classes.map((c) => <option key={c}>{c}</option>)}</select> : <input className={field} required maxLength={60} value={f.class_name} onChange={(e) => setF({ ...f, class_name: e.target.value })} />}</Lbl>
+                <Lbl label="Class">{d.classes.length ? <SearchSelect className={field} value={f.class_name || d.classes[0]} onChange={(e) => setF({ ...f, class_name: e.target.value })}>{d.classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect> : <input className={field} required maxLength={60} value={f.class_name} onChange={(e) => setF({ ...f, class_name: e.target.value })} />}</Lbl>
               </div>
               <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">
                 {done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}

@@ -10,6 +10,7 @@ import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { ListPanel, has } from "../../school/s/fo-pages";
 import { inr } from "../../school/s/fee-pages";
 import { Head } from "../../teacher/t/head";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const whiteBtn = "rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
@@ -74,7 +75,7 @@ export function ConcessionTypes() {
             <label className="text-[12px] text-slate-700">Type<select className={`${inputCls} mt-1`} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option>Percentage</option><option>Fixed</option></select></label>
             <label className="text-[12px] text-slate-700">Value<input className={`${inputCls} mt-1`} type="number" min={1} required value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} /><span className="text-[11px] text-slate-500">Percent, or rupees a term</span></label>
             <label className="text-[12px] text-slate-700">For<input className={`${inputCls} mt-1`} maxLength={120} placeholder="Who qualifies" value={f.for_whom} onChange={(e) => setF({ ...f, for_whom: e.target.value })} /></label>
-            <label className="text-[12px] text-slate-700">Approved by<select className={`${inputCls} mt-1`} value={f.approved_by} onChange={(e) => setF({ ...f, approved_by: e.target.value })}>{["Automatic", "Accountant", "Principal", "School admin"].map((o) => <option key={o}>{o}</option>)}</select></label>
+            <label className="text-[12px] text-slate-700">Approved by<SearchSelect className={`${inputCls} mt-1`} value={f.approved_by} onChange={(e) => setF({ ...f, approved_by: e.target.value })}>{["Automatic", "Accountant", "Principal", "School admin"].map((o) => <option key={o}>{o}</option>)}</SearchSelect></label>
           </div>
           <div className="flex justify-end border-t border-slate-100 p-4"><button type="submit" className={blueBtn} disabled={act.busy}>Add concession type</button></div>
         </form>
@@ -106,7 +107,7 @@ export function ParentPay() {
       <ErrorBanner message={list.error || v.error || act.error} />
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
         <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
-          <select aria-label="Student" value={pick} onChange={(e) => { setSid(e.target.value); setDone(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</select></label>
+          <SearchSelect aria-label="Student" value={pick} onChange={(e) => { setSid(e.target.value); setDone(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect></label>
         {x?.parent && <span className="ml-auto text-[12px] text-slate-500">Parent: {x.parent}</span>}
       </div>
       {done && <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">{done}</p>}

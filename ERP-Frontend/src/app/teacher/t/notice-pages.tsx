@@ -13,6 +13,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, redBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -247,9 +248,9 @@ export function UploadPhotos({ go }: { go: (tab: string) => void }) {
             <div className="space-y-4 p-5">
               <L label="Album title"><input className={inputCls} required minLength={3} maxLength={160} placeholder="For example, Class 7 B · Children's Day" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></L>
               <div className="grid gap-4 sm:grid-cols-3">
-                <L label="Event"><select className={inputCls} value={event} onChange={(e) => setF({ ...f, event: e.target.value })}>{data.events.map((x) => <option key={x}>{x}</option>)}</select></L>
+                <L label="Event"><SearchSelect className={inputCls} value={event} onChange={(e) => setF({ ...f, event: e.target.value })}>{data.events.map((x) => <option key={x}>{x}</option>)}</SearchSelect></L>
                 <L label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
-                <L label="Who can see it"><select className={inputCls} value={audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{data.audiences.map((x) => <option key={x}>{x}</option>)}</select></L>
+                <L label="Who can see it"><SearchSelect className={inputCls} value={audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{data.audiences.map((x) => <option key={x}>{x}</option>)}</SearchSelect></L>
               </div>
               <L label="Photos" hint={fileErr || "JPG or PNG, up to 200 photos."}><input key={fileKey} type="file" multiple accept=".jpg,.jpeg,.png" className={FILE} onChange={(e) => { const list = Array.from(e.target.files ?? []); if (list.length > 200) { setFileErr("Choose up to 200 photos."); e.target.value = ""; setFiles([]); } else { setFileErr(""); setFiles(list); } }} /></L>
               <L label="Caption"><input className={inputCls} maxLength={200} placeholder="One line about the album" value={f.caption} onChange={(e) => setF({ ...f, caption: e.target.value })} /></L>

@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { ListPanel, has } from "../../school/s/fo-pages";
 import { inr } from "../../school/s/fee-pages";
 import { Head } from "../../teacher/t/head";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const redBtn = "rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#ac2c28]";
@@ -35,14 +36,14 @@ export function ChartOfAccounts() {
       <Head title="Chart of Accounts" subtitle="The chart of accounts. Fee categories, fines and expense heads post to these accounts." />
       <ErrorBanner message={r.error || act.error} />
       <ListPanel title="Chart of accounts" noun="accounts" search={q} onSearch={setQ} exportName="chart-of-accounts" head={["Code", "Account", "Group", "Balance"]}
-        extra={<select aria-label="Group" value={g} onChange={(e) => setG(e.target.value)} className={`${inputCls} !w-auto`}>{["All groups", ...GROUPS].map((o) => <option key={o}>{o}</option>)}</select>}
+        extra={<SearchSelect aria-label="Group" value={g} onChange={(e) => setG(e.target.value)} className={`${inputCls} !w-auto`}>{["All groups", ...GROUPS].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
         exportRows={rows.map((m) => [m.code, m.name, m.grp, m.balance])} tableHead={["Code", "Account", "Group", "Balance", ""]}
         rows={rows.map((m) => [m.code, <b key="n">{m.name}</b>, m.grp, inr(m.balance), <button key="l" type="button" className={pillBtn} onClick={() => router.push(`${base}?tab=general-ledger&account=${m.code}`)}>Ledger</button>])} empty="No accounts." />
       <Panel title="New account"><form onSubmit={save}>
         <div className="grid gap-4 p-5 md:grid-cols-3">
           <label className="text-[12px] text-slate-700">Code<input className={`${inputCls} mt-1`} required pattern="\d{4}" placeholder="For example, 5802" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></label>
           <label className="text-[12px] text-slate-700">Account name<input className={`${inputCls} mt-1`} required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-          <label className="text-[12px] text-slate-700">Group<select className={`${inputCls} mt-1`} value={f.grp} onChange={(e) => setF({ ...f, grp: e.target.value })}>{GROUPS.map((o) => <option key={o}>{o}</option>)}</select></label>
+          <label className="text-[12px] text-slate-700">Group<SearchSelect className={`${inputCls} mt-1`} value={f.grp} onChange={(e) => setF({ ...f, grp: e.target.value })}>{GROUPS.map((o) => <option key={o}>{o}</option>)}</SearchSelect></label>
         </div>
         <div className="flex justify-end border-t border-slate-100 p-4"><button type="submit" className={blueBtn} disabled={act.busy}>Add account</button></div>
       </form></Panel>
@@ -65,7 +66,7 @@ export function Journal() {
       <Head title="Journal" subtitle="Every accounting entry. Receipts, fines and expenses post here automatically; add a journal entry for anything else." action={<button type="button" className={redBtn} onClick={() => setAdding(true)}>New journal entry</button>} />
       <ErrorBanner message={r.error || act.error} />
       <ListPanel title="Journal" noun="entries" search={q} onSearch={setQ} exportName="journal" head={["Voucher", "Date", "Narration", "Source", "Amount"]}
-        extra={<select aria-label="Source" value={src} onChange={(e) => setSrc(e.target.value)} className={`${inputCls} !w-auto`}>{["All sources", "Receipts", "Fines", "Refunds", "Expenses", "Claims", "Manual"].map((o) => <option key={o}>{o}</option>)}</select>}
+        extra={<SearchSelect aria-label="Source" value={src} onChange={(e) => setSrc(e.target.value)} className={`${inputCls} !w-auto`}>{["All sources", "Receipts", "Fines", "Refunds", "Expenses", "Claims", "Manual"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
         exportRows={rows.map((m) => [m.voucher, dmy(m.date), m.narration, m.source, m.amount])} tableHead={["Voucher", "Date", "Narration", "Source", "Amount", ""]}
         rows={rows.map((m) => [m.voucher, dmy(m.date), m.narration, m.source, inr(m.amount), <button key="v" type="button" className={pillBtn} onClick={() => setView(m)}>View</button>])} empty="No entries yet." />
       <Modal open={adding} title="New journal entry" onClose={() => setAdding(false)}>
@@ -99,7 +100,7 @@ export function GeneralLedger() {
       <Head title="General Ledger" subtitle="Every entry in one account with a running balance." />
       <ErrorBanner message={r.error} />
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Account<select aria-label="Account" value={code} onChange={(e) => router.replace(`${base}?tab=general-ledger&account=${e.target.value}`, { scroll: false })} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{(x?.accounts ?? [{ code, name: "" }]).map((a) => <option key={a.code} value={a.code}>{a.code} · {a.name}</option>)}</select></label>
+        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Account<SearchSelect aria-label="Account" value={code} onChange={(e) => router.replace(`${base}?tab=general-ledger&account=${e.target.value}`, { scroll: false })} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{(x?.accounts ?? [{ code, name: "" }]).map((a) => <option key={a.code} value={a.code}>{a.code} · {a.name}</option>)}</SearchSelect></label>
         {x && <span className="ml-auto text-[12px] text-slate-500">Balance: {inr(x.balance)}</span>}
       </div>
       <ListPanel title={`General ledger · ${x ? `${x.account.code} ${x.account.name}` : ""}`} noun="entries" search={q} onSearch={setQ} exportName="general-ledger" head={["Date", "Voucher", "Narration", "Debit", "Credit", "Balance"]}
@@ -179,7 +180,7 @@ export function BankRecon() {
         <BankTile label="Balance per bank statement" value={x.statement} sub="Should match the statement" bg="bg-[#dceff9]" />
       </div>}
       <ListPanel title={`Bank entries since ${x ? dmy(x.since) : ""}`} noun="entries" search={q} onSearch={setQ} exportName="bank-reconciliation" head={["Date", "Voucher", "Narration", "Deposit", "Withdrawal", "On statement"]}
-        extra={<select aria-label="Filter" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Pending", "Reconciled"].map((o) => <option key={o}>{o}</option>)}</select>}
+        extra={<SearchSelect aria-label="Filter" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Pending", "Reconciled"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
         exportRows={rows.map((m) => [dmy(m.date), m.voucher, m.narration, m.deposit || "", m.withdrawal || "", m.on_statement ? "Reconciled" : "Pending"])} tableHead={["Date", "Voucher", "Narration", "Deposit", "Withdrawal", "On statement", ""]}
         rows={rows.map((m) => [dmy(m.date), m.voucher, m.narration, m.deposit ? inr(m.deposit) : "", m.withdrawal ? inr(m.withdrawal) : "", <Chip key="s" tone={m.on_statement ? "good" : "warn"}>{m.on_statement ? "Reconciled" : "Pending"}</Chip>, m.on_statement ? null : <button key="b" type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch("/accounts/gl/bank/mark", json("POST", { voucher: m.voucher })))}>Mark on statement</button>])} empty="No bank entries yet." />
     </div>

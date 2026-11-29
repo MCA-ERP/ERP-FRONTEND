@@ -12,6 +12,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useParents } from "./parent-pages";
 import { useRoster } from "./student-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -27,7 +28,7 @@ function SectionBar({ secs, value, onChange, children }: { secs: SecRow[]; value
   return (
     <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
       <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section
-        <select aria-label="Section" value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!secs.length && <option value="">No sections</option>}{secs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+        <SearchSelect aria-label="Section" value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!secs.length && <option value="">No sections</option>}{secs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect>
       </label>
       {children}
     </div>
@@ -169,10 +170,10 @@ export function CorrectionPages({ tab }: { tab: CorrTab }) {
         <Foot close={() => setView(null)} left={view.status === "Pending" ? <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(view, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="New correction request" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><select className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
+          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.att_date} onChange={(e) => setF({ ...f, att_date: e.target.value })} /></Field>
-            <Field label="Should be"><select className={inputCls} value={f.should_be} onChange={(e) => setF({ ...f, should_be: e.target.value })}>{STATUS_LABEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label="Should be"><SearchSelect className={inputCls} value={f.should_be} onChange={(e) => setF({ ...f, should_be: e.target.value })}>{STATUS_LABEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect></Field>
           </div>
           <Field label="Reason"><input className={inputCls} required minLength={3} maxLength={300} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>

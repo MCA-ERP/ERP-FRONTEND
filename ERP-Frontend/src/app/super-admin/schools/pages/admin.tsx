@@ -8,6 +8,7 @@ import { Panel, SimpleTable, StatusPill, useAction } from "@/components/admin/da
 import { Chip, Tag } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small, useSchools } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type AdminTab = "create" | "assign" | "access";
 
@@ -69,8 +70,8 @@ function CreateAdmin() {
     <div className="space-y-5">
       <FormCard title="New school admin" saveLabel="Create admin" onSubmit={submit} onDiscard={() => setF({ ...blank, school: f.school })} busy={busy} error={error} disabled={!school}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Labelled label="School"><select className={inputCls} value={school?.id ?? ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Labelled>
-          <Labelled label="Admin type"><select className={inputCls} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></Labelled>
+          <Labelled label="School"><SearchSelect className={inputCls} value={school?.id ?? ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
+          <Labelled label="Admin type"><SearchSelect className={inputCls} value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Labelled>
           <Labelled label="Full name"><input className={inputCls} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labelled>
           <Labelled label="Email"><input type="email" className={inputCls} required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Labelled>
           <Labelled label="Mobile"><input className={inputCls} placeholder="+91" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Labelled>
@@ -114,7 +115,7 @@ function AssignAdmin() {
             return [
               <div key="s"><p className="font-semibold text-slate-900">{s.name}</p><p className="text-xs text-slate-400">{s.code}{s.city ? ` · ${s.city}` : ""}</p></div>,
               list.length
-                ? <select key="p" aria-label={`Primary admin of ${s.name}`} className={`${inputCls} !w-auto !py-1`} value={pick} onChange={(e) => setChosen({ ...chosen, [s.id]: e.target.value })}>{list.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+                ? <SearchSelect key="p" aria-label={`Primary admin of ${s.name}`} className={`${inputCls} !w-auto !py-1`} value={pick} onChange={(e) => setChosen({ ...chosen, [s.id]: e.target.value })}>{list.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</SearchSelect>
                 : <span key="p" className="text-slate-400">No admin yet</span>,
               Math.max(0, list.length - 1),
               <StatusPill key="st" status={s.status} />,

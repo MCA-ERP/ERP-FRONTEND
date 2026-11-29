@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls } from "@/components
 import { Field, FormCard, ListPanel, has, mask, pct, todayIso, useRegister, useStaff } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const CLASSES = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`)];
 const SOURCES = ["Website", "Referral", "Walk-in", "Phone", "Front office", "Admission fair", "Social media"];
@@ -35,11 +36,11 @@ function NewAdmEnquiry() {
   return (
     <FormCard title="New Enquiry" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error || staff.error}>
       <Field label="Child"><input className={inputCls} required maxLength={150} value={f.child} onChange={(e) => setF({ ...f, child: e.target.value })} /></Field>
-      <Field label="Class sought"><select className={inputCls} value={f.class_sought} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</select></Field>
+      <Field label="Class sought"><SearchSelect className={inputCls} value={f.class_sought} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
       <Field label="Parent"><input className={inputCls} required maxLength={150} value={f.parent_name} onChange={(e) => setF({ ...f, parent_name: e.target.value })} /></Field>
       <Field label="Mobile"><input className={inputCls} maxLength={30} inputMode="tel" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
-      <Field label="Source"><select className={inputCls} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</select></Field>
-      <Field label="Counsellor"><select className={inputCls} value={f.counsellor} onChange={(e) => setF({ ...f, counsellor: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+      <Field label="Source"><SearchSelect className={inputCls} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
+      <Field label="Counsellor"><SearchSelect className={inputCls} value={f.counsellor} onChange={(e) => setF({ ...f, counsellor: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
       <Field label="Date"><WheelDatePicker className={inputCls} value={f.enquiry_date} onChange={(e) => setF({ ...f, enquiry_date: e.target.value })} /></Field>
     </FormCard>
   );
@@ -157,9 +158,9 @@ export function NewApplication() {
         <input type="email" className={inputCls} maxLength={200} placeholder="Email address (optional)" value={f.email} onChange={(e) => set("email", e.target.value)} />
       </Field>
       <Field label="Class / Course">
-        <select className={inputCls} value={f.class_sought} onChange={(e) => set("class_sought", e.target.value)}>
+        <SearchSelect className={inputCls} value={f.class_sought} onChange={(e) => set("class_sought", e.target.value)}>
           {CLASSES.map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
+        </SearchSelect>
       </Field>
       <Field label="Batch / Academic Year">
         <input className={inputCls} maxLength={60} placeholder="e.g. 2026-27 / Morning" value={f.batch} onChange={(e) => set("batch", e.target.value)} />
@@ -181,9 +182,9 @@ export function NewApplication() {
         <input className={inputCls} required maxLength={30} inputMode="tel" placeholder="Emergency phone number" value={f.emergency_contact} onChange={(e) => set("emergency_contact", e.target.value)} />
       </Field>
       <Field label="Source">
-        <select className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>
+        <SearchSelect className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>
           {["Front office", ...SOURCES.filter((s) => s !== "Front office"), "Online"].map((x) => <option key={x} value={x}>{x}</option>)}
-        </select>
+        </SearchSelect>
       </Field>
     </FormCard>
   );

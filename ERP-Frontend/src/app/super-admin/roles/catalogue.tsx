@@ -6,6 +6,7 @@ import { adminFetch, json, type Paged, type SchoolRow } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, small, type RoleRow } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export function Catalogue({ onOpenPermissions }: { onOpenPermissions: () => void }) {
   const [part, setPart] = useState<"default" | "custom">("default");
@@ -89,9 +90,9 @@ export function Catalogue({ onOpenPermissions }: { onOpenPermissions: () => void
           )}
           {open !== "edit" && f.scope === "school" && (
             <Field label="Available to">
-              <select className={inputCls} value={f.institution_id} onChange={(e) => setF({ ...f, institution_id: e.target.value })}>
+              <SearchSelect className={inputCls} value={f.institution_id} onChange={(e) => setF({ ...f, institution_id: e.target.value })}>
                 <option value="">Every school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>Only {s.name}</option>)}
-              </select>
+              </SearchSelect>
             </Field>
           )}
           {(open === "edit" ? target?.scope === "school" : f.scope === "school") && (

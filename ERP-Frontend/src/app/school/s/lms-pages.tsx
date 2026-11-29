@@ -15,6 +15,7 @@ import { QuestionPages } from "./exam-pages3";
 import { CurriculumPages } from "./academic-pages3";
 import { AcademicReportPages } from "./academic-pages4";
 import { useGoTab } from "./tab-context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = "/school/lms";
 const primaryCls = "rounded-full bg-[#026f9b] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -34,7 +35,7 @@ function useRefs() {
   return { secs: secs.data?.items ?? [], subs: subs.data?.items ?? [], staff: staff.data?.items ?? [], error: secs.error || subs.error || staff.error };
 }
 type Refs = ReturnType<typeof useRefs>;
-const Sel = ({ value, onChange, opts, none }: { value: string; onChange: (v: string) => void; opts: Opt[]; none?: string }) => <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>{none && <option value="">{none}</option>}{opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>;
+const Sel = ({ value, onChange, opts, none }: { value: string; onChange: (v: string) => void; opts: Opt[]; none?: string }) => <SearchSelect className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>{none && <option value="">{none}</option>}{opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SearchSelect>;
 const secOpts = (r: Refs): Opt[] => r.secs.map((s) => ({ id: s.id, name: s.label }));
 const Pick = ({ label, children }: { label: string; children: ReactNode }) => <div className="mb-5 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">{label}{children}</label></div>;
 const FormFoot = ({ close, busy }: { close: () => void; busy: boolean }) => <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={close}>Cancel</button><button type="submit" className={btnPrimary} disabled={busy}>Save</button></div>;
@@ -81,7 +82,7 @@ export function HomeworkPages({ tab }: { tab: HwTab }) {
     const submit = async (e: FormEvent) => { e.preventDefault(); if (!cur) return; setSaved(""); if (await act.run(() => schoolFetch(`${L}/homework/${cur.id}`, json("PUT", body({ section_id: g("section_id"), subject_id: g("subject_id"), title: g("title"), given_by: f.given_by ?? cur.given_by_id ?? "", given_on: g("given_on"), due_on: g("due_on"), pct: f.submitted_pct ?? (cur.submitted == null ? "" : String(cur.submitted)), attach: f.attach ?? cur.attachments.join(", "), status: g("status") }))))) { setF({}); setSaved("Saved"); } };
     return (
       <div>{err}{okBox(saved)}
-        <Pick label="Choose"><select aria-label="Homework" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setSaved(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!all.length && <option value="">No homework</option>}{all.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.class_label}</option>)}</select></Pick>
+        <Pick label="Choose"><SearchSelect aria-label="Homework" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setSaved(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!all.length && <option value="">No homework</option>}{all.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.class_label}</option>)}</SearchSelect></Pick>
         {cur && <FormCard title={`Edit ${cur.code}`} onSubmit={submit} onDiscard={() => { setF({}); setSaved(""); }} busy={act.busy} error="">
           <Field label="Ref."><input className={inputCls} disabled readOnly value={cur.code} /></Field>
           <Field label="Class"><Sel value={g("section_id")} onChange={(x) => setF({ ...f, section_id: x })} opts={secOpts(r)} /></Field>
@@ -134,7 +135,7 @@ export function AssignmentPages({ tab }: { tab: AsTab }) {
           <Field label="Subject"><Sel value={f.subject_id || r.subs[0]?.id || ""} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <Field label="Assigned by"><Sel value={f.assigned_by} onChange={(x) => setF({ ...f, assigned_by: x })} opts={r.staff} none="Me" /></Field>
           <Field label="Due"><WheelDatePicker className={inputCls} required value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} /></Field>
-          <Field label="Max marks"><select className={inputCls} value={f.max_marks} onChange={(e) => setF({ ...f, max_marks: e.target.value })}>{[5, 10, 20, 25, 30, 50, 100].map((n) => <option key={n}>{n}</option>)}</select></Field>
+          <Field label="Max marks"><SearchSelect className={inputCls} value={f.max_marks} onChange={(e) => setF({ ...f, max_marks: e.target.value })}>{[5, 10, 20, 25, 30, 50, 100].map((n) => <option key={n}>{n}</option>)}</SearchSelect></Field>
         </FormCard>
       </div>
     );
@@ -177,7 +178,7 @@ export function MaterialPages({ tab }: { tab: MatTab }) {
       <div>{err}{okBox(saved)}
         <FormCard title="Upload Notes" cols="lg:grid-cols-4" onSubmit={submit} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
           <Field label="Title"><input className={inputCls} required minLength={2} maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-          <Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{["Notes", "PDFs", "Videos", "Links"].map((k) => <option key={k}>{k}</option>)}</select></Field>
+          <Field label="Type"><SearchSelect className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{["Notes", "PDFs", "Videos", "Links"].map((k) => <option key={k}>{k}</option>)}</SearchSelect></Field>
           <Field label="Class"><Sel value={f.section_id || r.secs[0]?.id || ""} onChange={(x) => setF({ ...f, section_id: x })} opts={secOpts(r)} /></Field>
           <Field label="Subject"><Sel value={f.subject_id || r.subs[0]?.id || ""} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <div className="sm:col-span-2 lg:col-span-4"><Attach label="Files" value={f.attach} onChange={(x) => setF({ ...f, attach: x })} /></div>
@@ -278,7 +279,7 @@ export function OnlineTestPages({ tab }: { tab: TestTab }) {
           <Field label="Class"><Sel value={f.section_id || r.secs[0]?.id || ""} onChange={(x) => setF({ ...f, section_id: x })} opts={secOpts(r)} /></Field>
           <Field label="Subject"><Sel value={f.subject_id || r.subs[0]?.id || ""} onChange={(x) => setF({ ...f, subject_id: x })} opts={r.subs} /></Field>
           <Field label="Questions"><input type="number" min={1} max={300} required className={inputCls} value={f.questions} onChange={(e) => setF({ ...f, questions: e.target.value })} /></Field>
-          <Field label="Duration"><select className={inputCls} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })}>{[10, 15, 20, 30, 45, 60, 90, 120].map((n) => <option key={n} value={n}>{n} min</option>)}</select></Field>
+          <Field label="Duration"><SearchSelect className={inputCls} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })}>{[10, 15, 20, 30, 45, 60, 90, 120].map((n) => <option key={n} value={n}>{n} min</option>)}</SearchSelect></Field>
           <Field label="Attempted (%)"><input type="number" min={0} max={100} className={inputCls} value={f.attempted} onChange={(e) => setF({ ...f, attempted: e.target.value })} /></Field>
           <Field label="Average (%)"><input type="number" min={0} max={100} className={inputCls} value={f.average} onChange={(e) => setF({ ...f, average: e.target.value })} /></Field>
         </FormCard>
@@ -343,8 +344,8 @@ export function SubmissionPages({ tab }: { tab: SubTab }) {
         <div className="mt-3 grid grid-cols-[7rem_1fr] gap-3"><Field label="Marks"><input type="number" min={0} max={100} step="0.5" className={inputCls} value={m.marks} onChange={(e) => setM({ ...m, marks: e.target.value })} /></Field><Field label="Feedback"><input className={inputCls} maxLength={500} value={m.feedback} onChange={(e) => setM({ ...m, feedback: e.target.value })} /></Field></div>
         <Foot close={() => setView(null)} left={<><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void save()}>Save marks and feedback</button>{view.status !== "Reassessment" && <button type="button" className={small} disabled={act.busy} onClick={() => void save("Reassessment")}>Send for reassessment</button>}</>} /></>}</Modal>
       <Modal open={adding} title="Record a submission" onClose={() => setAdding(false)}><form onSubmit={submit} className="space-y-3">
-        <Field label="Homework"><select className={inputCls} value={f.homework_id || hw.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, homework_id: e.target.value })}>{hw.data?.items.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.title} · {x.class_label}</option>)}</select></Field>
-        <Field label="Student"><select className={inputCls} value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
+        <Field label="Homework"><SearchSelect className={inputCls} value={f.homework_id || hw.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, homework_id: e.target.value })}>{hw.data?.items.map((x) => <option key={x.id} value={x.id}>{x.code} · {x.title} · {x.class_label}</option>)}</SearchSelect></Field>
+        <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
         <Field label="Submitted on"><WheelDatePicker className={inputCls} required value={f.submitted_on} onChange={(e) => setF({ ...f, submitted_on: e.target.value })} /></Field><p className="text-xs text-slate-500">Marked Late if after the due date. The student must be in the homework&apos;s class.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );

@@ -13,6 +13,7 @@ import { useDictation } from "./voice";
 import { useDragWidth } from "./use-drag-width";
 import { findNavigation, type NavConfig } from "@/app/super-admin/s/navigate";
 import { MENU as SCHOOL_MENU, BUILT as SCHOOL_BUILT, sectionHref as schoolHref } from "@/app/school/s/menu-config";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Cell = string | number | null;
 type Action = { kind: "export"; label: string; name: string; head: string[]; rows: Cell[][]; auto?: boolean } | { kind: "link"; label: string; href: string; go?: boolean };
@@ -156,7 +157,7 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
         type="button"
         onClick={() => setOpen(true)}
         className={inline
-          ? "inline-flex items-center gap-1.5 rounded-xl bg-[#026f9b] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden"
+          ? "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#026f9b] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden"
           : `fixed bottom-5 right-5 z-40 ${open && push ? "lg:hidden" : ""} inline-flex items-center gap-2 rounded-full bg-[#026f9b] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden`}
       >
         <Sparkles className={inline ? "size-4" : "size-[18px]"} strokeWidth={2} aria-hidden="true" />
@@ -190,9 +191,9 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
                 <p className="text-sm text-slate-500">Turn a few points into a notice for school administrators. You review it before it goes anywhere.</p>
                 <form onSubmit={makeDraft} className="space-y-3">
                   <label className="block text-sm font-medium text-slate-700">Type
-                    <select value={kind} onChange={(e) => setKind(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                    <SearchSelect value={kind} onChange={(e) => setKind(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
                       {KINDS.map((k) => <option key={k}>{k}</option>)}
-                    </select>
+                    </SearchSelect>
                   </label>
                   <label className="block text-sm font-medium text-slate-700">What it is about
                     <textarea value={points} onChange={(e) => setPoints(e.target.value)} rows={5} maxLength={2000} placeholder="One point per line: when, what changes, what schools need to do"

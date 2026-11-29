@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, Switch, small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export function Configuration() {
   const [part, setPart] = useState<"settings" | "deps" | "flags">("settings");
@@ -127,7 +128,7 @@ function Flags() {
           <ErrorBanner message={act.error} />
           <Field label="Name"><input className={inputCls} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Key" hint="Lowercase, used by the code. e.g. exams.new_report_cards"><input className={`${inputCls} font-mono`} required value={f.key} onChange={(e) => setF({ ...f, key: e.target.value.toLowerCase() })} /></Field>
-          <Field label="Module (optional)"><select className={inputCls} value={f.module_code} onChange={(e) => setF({ ...f, module_code: e.target.value })}><option value="">None</option>{mods.data?.modules.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></Field>
+          <Field label="Module (optional)"><SearchSelect className={inputCls} value={f.module_code} onChange={(e) => setF({ ...f, module_code: e.target.value })}><option value="">None</option>{mods.data?.modules.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</SearchSelect></Field>
           <Field label={`Start with ${f.rollout_percent}% of schools`}><input type="range" min={0} max={100} step={5} className="w-full accent-mca-blue" value={f.rollout_percent} onChange={(e) => setF({ ...f, rollout_percent: Number(e.target.value) })} /></Field>
           <Field label="Description"><input className={inputCls} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setOpen(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Create flag</button></div>

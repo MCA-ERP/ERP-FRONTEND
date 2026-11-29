@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, PageHeader, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { BuildBadge, CATEGORIES, rupees, type BuildStatus } from "../shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Details {
   module: { code: string; name: string; description: string | null; category: string; build_status: BuildStatus; is_core: boolean; is_enabled: boolean; addon_price_paise: number; version: string | null };
@@ -36,7 +37,7 @@ export default function ModuleDetailsPage() {
           <Panel title="About this module">
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-5 text-sm">
               <div><dt className="text-xs font-semibold uppercase text-slate-500">Category</dt>
-                <dd><select className={`${inputCls} !py-1`} aria-label="Category" value={m.category} disabled={act.busy} onChange={(e) => meta({ category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></dd></div>
+                <dd><SearchSelect className={`${inputCls} !py-1`} aria-label="Category" value={m.category} disabled={act.busy} onChange={(e) => meta({ category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</SearchSelect></dd></div>
               <div><dt className="text-xs font-semibold uppercase text-slate-500">Build status</dt>
                 <dd><select className={`${inputCls} !py-1`} aria-label="Build status" value={m.build_status} disabled={act.busy} onChange={(e) => meta({ build_status: e.target.value })}><option value="planned">Not built yet</option><option value="beta">Beta</option><option value="live">Built</option></select></dd></div>
               <div><dt className="text-xs font-semibold uppercase text-slate-500">Version</dt><dd className="tabular-nums">{m.version ?? "Not released"}</dd></div>

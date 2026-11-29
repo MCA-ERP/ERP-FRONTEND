@@ -9,6 +9,7 @@ import { Panel, SimpleTable, fmtDay, num, useAction } from "@/components/admin/d
 import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Field, Modal, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { small, smallPrimary } from "../pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Status = "new" | "in_review" | "documents_pending" | "converted" | "rejected";
 interface App {
@@ -120,7 +121,7 @@ export default function ApplicationsPage() {
           <ErrorBanner message={act.error} />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Source"><select className={inputCls} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })}><option value="referral">Referral</option><option value="demo">Demo request</option></select></Field>
-            <Field label="Plan interest"><select className={inputCls} value={f.plan_interest} onChange={(e) => setF({ ...f, plan_interest: e.target.value })}>{plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</select></Field>
+            <Field label="Plan interest"><SearchSelect className={inputCls} value={f.plan_interest} onChange={(e) => setF({ ...f, plan_interest: e.target.value })}>{plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</SearchSelect></Field>
           </div>
           <Field label="School name"><input className={inputCls} required value={f.school_name} onChange={(e) => setF({ ...f, school_name: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">

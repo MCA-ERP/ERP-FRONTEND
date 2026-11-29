@@ -14,6 +14,7 @@ import { Row, day, small } from "./dash-pages";
 import { ApplicationList, NewApplication } from "./adm-pages";
 import { CLASS_ORDER, Documents, MIN_AGE, StatusBoard, ageOn, appTone, refDate, useApps } from "./adm-pages2";
 import type { App } from "./adm-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const Note = ({ children }: { children: React.ReactNode }) => <p className="rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">{children}</p>;
@@ -67,9 +68,9 @@ export function ClassAllocationPages({ tab }: { tab: AllocTab }) {
           const done = a.status === "Allocated";
           const v = val(a);
           return [<b key="c" className="font-semibold text-slate-900">{a.child}</b>,
-            <select key="y" aria-label="Academic year" disabled={done} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.year} onChange={(e) => set(a.id, "year", e.target.value)}>{Y.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select>,
-            <select key="g" aria-label="Class" disabled={done} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.grade} onChange={(e) => set(a.id, "grade", e.target.value)}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>,
-            <select key="s" aria-label="Section" disabled={done} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.section} onChange={(e) => set(a.id, "section", e.target.value)}>{!v.secs.length && <option value="">No section</option>}{v.secs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>,
+            <SearchSelect key="y" aria-label="Academic year" disabled={done} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.year} onChange={(e) => set(a.id, "year", e.target.value)}>{Y.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</SearchSelect>,
+            <SearchSelect key="g" aria-label="Class" disabled={done} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.grade} onChange={(e) => set(a.id, "grade", e.target.value)}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>,
+            <SearchSelect key="s" aria-label="Section" disabled={done} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.section} onChange={(e) => set(a.id, "section", e.target.value)}>{!v.secs.length && <option value="">No section</option>}{v.secs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect>,
             <input key="r" aria-label="Roll number" disabled={done} className="w-20 rounded border border-slate-300 px-2 py-1 text-sm" maxLength={30} value={v.roll} onChange={(e) => set(a.id, "roll", e.target.value)} />,
             <Chip key="st" tone={appTone(a.status)}>{a.status}</Chip>,
             done ? <span key="d" className="text-xs text-slate-500">Student record created</span> : <button key="b" type="button" className={primaryCls} disabled={act.busy || !v.section || !v.roll.trim()} onClick={() => void go(a)}>Allocate + create student</button>];

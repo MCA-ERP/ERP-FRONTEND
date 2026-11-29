@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { BuildBadge, Empty, rupees, small, type BuildStatus } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 // ═════════════ Pricing ═════════════
 interface PriceData {
@@ -178,7 +179,7 @@ export function Updates({ only }: { only?: "notes" | "status" } = {}) {
         <form onSubmit={create} className="space-y-3">
           <ErrorBanner message={act.error} />
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Module"><select className={inputCls} required value={f.module_code} onChange={(e) => setF({ ...f, module_code: e.target.value })}><option value="">Choose</option>{mods.data?.modules.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></Field>
+            <Field label="Module"><SearchSelect className={inputCls} required value={f.module_code} onChange={(e) => setF({ ...f, module_code: e.target.value })}><option value="">Choose</option>{mods.data?.modules.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</SearchSelect></Field>
             <Field label="Version"><input className={inputCls} required pattern="\d+\.\d+\.\d+" placeholder="1.2.0" value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} /></Field>
             <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="planned">Planned</option><option value="rolling_out">Rolling out</option><option value="live">Live</option></select></Field>
             {f.status === "rolling_out" && <Field label="Rollout %"><input type="number" min={0} max={100} className={inputCls} value={f.rollout_percent} onChange={(e) => setF({ ...f, rollout_percent: Number(e.target.value) })} /></Field>}

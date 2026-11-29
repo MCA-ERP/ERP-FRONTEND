@@ -14,6 +14,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { Bars, PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -133,8 +134,8 @@ export function MarksEntry({ component }: { component: "Internal" | "Theory" | "
       {ch.data && sel && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<select aria-label="Section" value={sec} onChange={(e) => { pick(e.target.value); setEdit(null); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{ch.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Exam<select aria-label="Exam" value={exam} onChange={(e) => { setExam(e.target.value); setEdit(null); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{sel.exams.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={sec} onChange={(e) => { pick(e.target.value); setEdit(null); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{ch.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Exam<SearchSelect aria-label="Exam" value={exam} onChange={(e) => { setExam(e.target.value); setEdit(null); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{sel.exams.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></label>
             {s && <span className="ml-auto text-[12px] text-slate-500">Out of {s.max} · due {day(s.closes)}</span>}
           </div>
           {!sel.exams.length && <Panel title="Marks entry"><Empty text="No exam has been set up for this class yet." /></Panel>}
@@ -177,7 +178,7 @@ export function CoScholastic() {
       {reg.data && reg.data.sections.length > 0 && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<select aria-label="Section" value={sec} onChange={(e) => pick(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{reg.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={sec} onChange={(e) => pick(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{reg.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></label>
             <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Term<select aria-label="Term" value={term} onChange={(e) => { setTerm(e.target.value); setEdit(null); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none"><option>Term 1</option><option>Term 2</option></select></label>
             {data && <span className="ml-auto text-[12px] text-slate-500">{data.students.length} students · {data.areas.length} areas</span>}
           </div>
@@ -360,7 +361,7 @@ export function CompMock({ go }: { go: (tab: string) => void }) {
           {!data.programmes.length ? <Empty text="You do not mentor a batch yet, so you cannot set a mock." /> : (
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <L label="Programme"><select className={inputCls} value={prog?.id ?? ""} onChange={(e) => setF({ ...f, programme_id: e.target.value, name: null })}>{data.programmes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></L>
+                <L label="Programme"><SearchSelect className={inputCls} value={prog?.id ?? ""} onChange={(e) => setF({ ...f, programme_id: e.target.value, name: null })}>{data.programmes.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></L>
                 <L label="Test name"><input className={inputCls} required minLength={2} maxLength={120} value={name} onChange={(e) => setF({ ...f, name: e.target.value })} /></L>
                 <L label="Date"><WheelDatePicker className={inputCls} required min={todayIso()} value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></L>
                 <L label="Time allowed (minutes)"><input type="number" className={inputCls} required min={5} max={600} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} /></L>

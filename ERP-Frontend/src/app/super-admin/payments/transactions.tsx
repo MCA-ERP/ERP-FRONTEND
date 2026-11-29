@@ -4,6 +4,7 @@ import { useState } from "react";
 import { adminFetch, qs } from "@/lib/admin-api";
 import { TabBar, fmtDay, inr2 } from "@/components/admin/dash";
 import { Badge, Card, EmptyRow, ErrorBanner, Pagination, Th, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Tx {
   key: string; status: "successful" | "failed" | "pending"; code: string; amount_paise: number; refunded_paise: number; method: string | null;
@@ -34,9 +35,9 @@ export function Transactions({ kind }: { kind?: "subscription" | "renewal" }) {
       <Card>
         <div className="flex flex-wrap items-center gap-3 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search payment no. or reference…" aria-label="Search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className={`${inputCls} max-w-[11rem]`} aria-label="Method" value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }}>
+          <SearchSelect className={`${inputCls} max-w-[11rem]`} aria-label="Method" value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }}>
             <option value="">All methods</option>{METHODS.map((m) => <option key={m}>{m}</option>)}
-          </select>
+          </SearchSelect>
           <span className="text-xs text-slate-500">
             {status === "failed" ? "Online payment attempts that did not go through." : status === "pending" ? "Online payments a school started but has not completed." : kind === "renewal" ? "Payments for renewal invoices." : kind === "subscription" ? "First-time subscription payments and other invoices." : "Payments received, and online attempts that failed or are still open."}
           </span>

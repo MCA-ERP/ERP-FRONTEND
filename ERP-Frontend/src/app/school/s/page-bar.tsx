@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { armPrint, downloadCsv } from "@/components/admin/csv";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export interface YearOpt { id: string; name: string }
 
@@ -24,10 +25,10 @@ export function PageBar({ years, year, onYear, name, label = "Print" }: { years:
     <div ref={ref} className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 print:hidden">
       <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
         Academic year
-        <select aria-label="Academic year" value={year} onChange={(e) => onYear(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+        <SearchSelect aria-label="Academic year" value={year} onChange={(e) => onYear(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
           {years.length === 0 && <option value="">—</option>}
           {years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
-        </select>
+        </SearchSelect>
       </label>
       <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
         <label className="flex min-w-[200px] max-w-[280px] flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">

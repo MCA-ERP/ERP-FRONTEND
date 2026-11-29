@@ -1,4 +1,5 @@
 import { supabase } from "./supabase/client";
+import { apiJson } from "./http";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 const HEALTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000/health";
@@ -82,21 +83,12 @@ export interface ServerUser {
  * Resolve the signed-in user's ERP role from the backend (source of truth).
  */
 export async function fetchServerUser(accessToken: string): Promise<ServerUser> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/auth/me`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-    });
-  } catch {
-    throw new Error("Cannot reach the ERP backend. Please try again shortly.");
-  }
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `Access denied (${res.status}).`);
-  }
-  const data = await res.json();
-  return data.user as ServerUser;
+  const data = await apiJson<{ user: ServerUser }>(
+    `${API_BASE}/auth/me`,
+    { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" },
+    { unreachable: "Cannot reach the ERP backend. Please try again shortly.", failed: (status) => `Access denied (${status}).` }
+  );
+  return data.user;
 }
 
 /** The roles that sign in to the Teacher portal. */

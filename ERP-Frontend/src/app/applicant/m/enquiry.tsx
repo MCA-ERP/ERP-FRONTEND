@@ -7,6 +7,7 @@ import { Panel, useAction } from "@/components/admin/dash";
 import { ErrorBanner, Field, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { useApplicant } from "../context";
 import { Chip, DataTable, Head, Loading, brandBtn, dmy, has, toneOf, whiteBtn } from "./kit";
+import { SearchSelect } from "@/components/ui/search-select";
 
 // ═════════════ Make an Enquiry ═════════════
 interface Enq { classes: string[]; items: { id: string; code: string; asked: string; child: string; class_sought: string; question: string; answer: string; status: string }[] }
@@ -28,7 +29,7 @@ export function MakeEnquiry() {
       <Panel title="Make an enquiry">
         <div className="grid gap-4 p-5 sm:grid-cols-2">
           <Field label="Child's name"><input className={inputCls} value={f.child} onChange={(e) => setF({ ...f, child: e.target.value })} maxLength={150} /></Field>
-          <Field label="Class sought"><select className={inputCls} value={cls} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{classes.map((c) => <option key={c}>{c}</option>)}</select></Field>
+          <Field label="Class sought"><SearchSelect className={inputCls} value={cls} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect></Field>
           <div className="sm:col-span-2"><Field label="Your question"><textarea className={`${inputCls} min-h-24`} placeholder="For example, Do you have a swimming pool?" value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })} maxLength={500} /></Field></div>
         </div>
         <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{done && <span className="mr-auto text-[12.5px] text-[#065740]">{done}</span>}<button type="button" className={brandBtn} disabled={act.busy || f.child.trim().length < 2 || f.question.trim().length < 3 || !cls} onClick={() => void send()}>Send enquiry</button></div>

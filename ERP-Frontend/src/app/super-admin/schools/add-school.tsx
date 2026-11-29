@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { adminFetch, json, type Plan, type PlanMatrix } from "@/lib/admin-api";
 import { ErrorBanner, Field, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const STEPS = ["School details", "Documents", "Campus", "Plan", "School admin", "Modules", "Activate"];
 const BOARDS = ["CBSE", "ICSE", "State Board", "IB", "Cambridge", "Montessori", "Play school"];
@@ -157,7 +158,7 @@ export function AddSchool() {
   );
   const pick = (k: keyof Data, label: string, options: string[]): ReactNode => (
     <Field label={label}>
-      <select className={inputCls} value={String(d[k])} onChange={(e) => set(k, e.target.value as never)}>{options.map((o) => <option key={o}>{o}</option>)}</select>
+      <SearchSelect className={inputCls} value={String(d[k])} onChange={(e) => set(k, e.target.value as never)}>{options.map((o) => <option key={o}>{o}</option>)}</SearchSelect>
     </Field>
   );
 

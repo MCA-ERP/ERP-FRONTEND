@@ -7,6 +7,7 @@ import { HeadSlot } from "../../teacher/t/head";
 import { useApplicant } from "../context";
 import { MENU } from "./menu-config";
 import { renderPage } from "./registry";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** One submenu of the Applicant sidebar: the heading line, the page's own title (drawn by the page), its tabs, and the screen. */
 export function SectionView({ module, section }: { module: string; section: string }) {
@@ -31,7 +32,7 @@ function Body({ module, moduleLabel, sectionKey, sectionLabel, pages }: { module
       {pages.length > 1 && <TabBar value={tab} onChange={setTab} tabs={pages.map((p) => [p.key, p.title] as [string, string])} />}
       {a.apps.length > 1 && ["dashboard", "documents", "assessment", "fees"].includes(module) && (
         <label className="mb-4 flex items-center gap-2 text-[12.5px] text-slate-600">Showing
-          <select className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12.5px] text-slate-900" value={a.active?.id ?? ""} onChange={(e) => a.setActive(e.target.value)}>{a.apps.map((x) => <option key={x.id} value={x.id}>{x.child} · {x.class_sought}</option>)}</select>
+          <SearchSelect className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[12.5px] text-slate-900" value={a.active?.id ?? ""} onChange={(e) => a.setActive(e.target.value)}>{a.apps.map((x) => <option key={x.id} value={x.id}>{x.child} · {x.class_sought}</option>)}</SearchSelect>
         </label>
       )}
       {renderPage(module, sectionKey, tab, setTab) ?? <p className="py-10 text-center text-sm text-slate-400">This page is not available yet.</p>}

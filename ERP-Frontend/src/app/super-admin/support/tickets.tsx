@@ -5,6 +5,7 @@ import { adminFetch, json, qs, type TicketMessage, type TicketRow } from "@/lib/
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { TicketThread } from "@/components/admin/ticket-thread";
 import { Badge, Card, EmptyRow, ErrorBanner, Modal, Pagination, Th, btnGhost, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export interface Sla { first_response_due: string; resolution_due: string; response_breached: boolean; resolution_breached: boolean; waiting_on_school: boolean }
 export type SupportTicket = TicketRow & { subtopic?: string | null; escalation_level?: number; first_response_at?: string | null; sla: Sla | null };
@@ -42,7 +43,7 @@ export function Tickets({ category, onChanged }: { category?: string; onChanged?
       <Card>
         <div className="flex flex-wrap items-center gap-3 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search subject or ticket number…" aria-label="Search tickets" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}><option value="">All priorities</option>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}><option value="">All priorities</option>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</SearchSelect>
           <span className="text-xs text-slate-500">{desc}</span>
         </div>
         <div className="overflow-x-auto">
@@ -103,9 +104,9 @@ export function TicketPanel({ id }: { id: string }) {
         </div>
       )}
       <div className="grid grid-cols-3 gap-3">
-        <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Status<select className={`${inputCls} mt-1 normal-case`} value={ticket.status} onChange={(e) => patch({ status: e.target.value })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></label>
-        <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Priority<select className={`${inputCls} mt-1 normal-case`} value={ticket.priority} onChange={(e) => patch({ priority: e.target.value })}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</select></label>
-        <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Assigned to<select className={`${inputCls} mt-1 normal-case`} value={ticket.assigned_to ?? ""} onChange={(e) => patch({ assigned_to: e.target.value || null })}><option value="">Unassigned</option>{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+        <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Status<SearchSelect className={`${inputCls} mt-1 normal-case`} value={ticket.status} onChange={(e) => patch({ status: e.target.value })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></label>
+        <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Priority<SearchSelect className={`${inputCls} mt-1 normal-case`} value={ticket.priority} onChange={(e) => patch({ priority: e.target.value })}>{PRIORITIES.map((p) => <option key={p}>{p}</option>)}</SearchSelect></label>
+        <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">Assigned to<SearchSelect className={`${inputCls} mt-1 normal-case`} value={ticket.assigned_to ?? ""} onChange={(e) => patch({ assigned_to: e.target.value || null })}><option value="">Unassigned</option>{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</SearchSelect></label>
       </div>
       {open && <div><button type="button" className={`${btnGhost} text-rose-700`} disabled={act.busy} onClick={escalate}>Escalate</button></div>}
       {escalations.length > 0 && (

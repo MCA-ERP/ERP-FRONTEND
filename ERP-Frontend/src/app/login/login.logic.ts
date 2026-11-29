@@ -250,7 +250,7 @@ export function useLoginLogic() {
   const postLogin = async (path: string, payload: Record<string, unknown>) => {
     let reply: Response;
     try {
-      reply = await fetch(`${API_BASE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      reply = await fetch(`${API_BASE}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(30_000) });
     } catch {
       setFeedback("Cannot reach the ERP backend. Check your connection and try again.");
       setFeedbackType("error");

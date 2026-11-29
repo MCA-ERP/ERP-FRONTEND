@@ -7,6 +7,7 @@ import { adminFetch, json, qs, type Paged, type SchoolList } from "@/lib/admin-a
 import { useAction } from "@/components/admin/dash";
 import { Badge, Card, ErrorBanner, Field, Modal, PageHeader, Pagination, Th, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { CampusForm, emptyCampus } from "../[id]/sections";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface CampusRow {
   id: string; code: string; name: string; city: string | null; state: string | null; phone: string | null; principal_name: string | null;
@@ -43,10 +44,10 @@ export default function CampusesPage() {
       <Card>
         <div className="flex flex-wrap gap-3 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search campus, code or city…" aria-label="Search campuses" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className={`${inputCls} max-w-xs`} aria-label="School" value={school} onChange={(e) => { setSchool(e.target.value); setPage(1); }}>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="School" value={school} onChange={(e) => { setSchool(e.target.value); setPage(1); }}>
             <option value="">All schools</option>
             {schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          </SearchSelect>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -90,9 +91,9 @@ export default function CampusesPage() {
       <Modal open={mode === "add"} title="Add campus" onClose={() => setMode(null)}>
         <div className="mb-3">
           <Field label="School">
-            <select className={inputCls} value={target} onChange={(e) => setTarget(e.target.value)}>
+            <SearchSelect className={inputCls} value={target} onChange={(e) => setTarget(e.target.value)}>
               {schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
+            </SearchSelect>
           </Field>
         </div>
         <CampusForm f={f} setF={setF} onSubmit={add} busy={act.busy} error={act.error} isNew onCancel={() => setMode(null)} />

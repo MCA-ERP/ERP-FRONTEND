@@ -12,6 +12,7 @@ import { Loading } from "../../teacher/t/dash-pages";
 import { name, pill } from "../../hr/h/ui";
 import { StepStrip } from "./strip";
 import { Bar, Done, Filtered, L, Note, PillSelect, select } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Book { routes: { id: string; name: string; area: string; stops: number; distance_km: number; students: number; vehicle: string; status: string }[]; stops: { id: string; route: string; number: number; name: string; children: number | null }[]; next_name: string }
 const useBook = () => useLoad(() => schoolFetch<Book>("/transport/routes"), []);
@@ -44,7 +45,7 @@ function Stops({ route }: { route?: string }) {
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
       {x && <Filtered title="Stops" noun="stops" exportName="stops" empty="No stops yet." head={["Route", "#", "Stop", "Children"]}
-        filter={<select aria-label="Route" className={select} value={pick} onChange={(e) => setPick(e.target.value)}><option value="">All routes</option>{x.routes.filter((r) => r.status === "Active").map((r) => <option key={r.id}>{r.name}</option>)}</select>}
+        filter={<SearchSelect aria-label="Route" className={select} value={pick} onChange={(e) => setPick(e.target.value)}><option value="">All routes</option>{x.routes.filter((r) => r.status === "Active").map((r) => <option key={r.id}>{r.name}</option>)}</SearchSelect>}
         rows={x.stops.filter((s) => !pick || s.route === pick).map((s) => ({ key: s.id, find: `${s.route} ${s.name}`, out: [s.route, s.number, s.name, s.children ?? ""], cells: [<b key="r" className="font-semibold text-slate-900">{s.route}</b>, s.number, s.name, s.children ?? "—"] }))} />}
     </div>
   );

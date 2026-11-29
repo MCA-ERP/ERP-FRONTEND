@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
-import { Menu, X, PanelLeftClose, PanelLeftOpen, Award, BarChart3, BedDouble, Briefcase, Bus, CalendarCheck, ChevronDown, ClipboardCheck, Clock, FileText, GraduationCap, HeartPulse, IndianRupee, Landmark, LayoutDashboard, Library, MessageSquare, Monitor, Package, Settings, ShieldCheck, Trophy, UserRound, Users, UsersRound, Wallet } from "lucide-react";
+import { Menu, X, Award, BarChart3, BedDouble, Briefcase, Bus, CalendarCheck, ChevronDown, ClipboardCheck, Clock, FileText, GraduationCap, HeartPulse, IndianRupee, Landmark, LayoutDashboard, Library, MessageSquare, Monitor, Package, Settings, ShieldCheck, Trophy, UserRound, Users, UsersRound, Wallet } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { schoolFetch } from "@/lib/school-api";
 import { ReportHost } from "@/components/admin/report-host";
@@ -14,28 +14,14 @@ import { RecordPage } from "@/components/admin/quick-actions";
 import { Assist } from "@/components/admin/assist";
 import { BUILT, GROUP, MENU, MENU_MODULES, sectionHref } from "./s/menu-config";
 import { supabase } from "@/lib/supabase/client";
-import { API_BASE, fetchServerUser, getAuthHeaders, homePathFor, type ServerUser } from "@/lib/api";
+import { fetchServerUser, homePathFor, type ServerUser } from "@/lib/api";
 import { UserMenu } from "./user-menu";
 import { SchoolContext } from "./context";
 import { SchoolSearch, SchoolBell } from "./topbar";
 import { SchoolQuickActionsButton } from "./s/quick";
+import { SidebarBrand } from "@/components/admin/sidebar-brand";
 
 const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: UserRound, mywork: Briefcase, "front-office": Landmark, admission: FileText, students: Users, parents: UsersRound, academics: GraduationCap, attendance: CalendarCheck, timetable: Clock, examinations: ClipboardCheck, lms: Monitor, fees: IndianRupee, hr: Briefcase, payroll: Wallet, transport: Bus, library: Library, inventory: Package, communication: MessageSquare, hostel: BedDouble, visitors: ShieldCheck, health: HeartPulse, certificates: Award, activities: Trophy, reports: BarChart3, settings: Settings };
-
-/** Dynamically update the browser-tab favicon to match the school logo. */
-function DynamicFavicon({ logoUrl }: { logoUrl: string | null | undefined }) {
-  useEffect(() => {
-    if (!logoUrl) return;
-    const existing = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-    const el = existing ?? document.createElement("link");
-    el.rel = "icon";
-    el.type = "image/png";
-    el.href = logoUrl;
-    if (!existing) document.head.appendChild(el);
-    return () => { if (!existing && el.parentNode) el.parentNode.removeChild(el); };
-  }, [logoUrl]);
-  return null;
-}
 
 export default function SchoolLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -75,9 +61,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
         if (homePathFor(me) !== "/school") return router.replace(homePathFor(me));
         if (me.role === "Student") throw new Error("There is no student portal yet. Please ask your school.");
 
-        const res = await fetch(`${API_BASE}/institution`, { headers: await getAuthHeaders(), cache: "no-store" });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error || "Could not load your school.");
+        const body = await schoolFetch<{ institution: { name: string; code: string; logo?: string | null } }>("/institution");
         if (!live) return;
         setSchool({ name: body.institution.name, code: body.institution.code, logo: body.institution.logo ?? null });
         setUser(me);
@@ -109,6 +93,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="max-w-sm text-center">
           <p className="mb-4 text-sm text-rose-700">{error}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mr-4 rounded-xl bg-mca-blue px-4 py-2 text-sm font-semibold text-white">Try again</button>
           <Link href="/login" className="text-sm font-semibold text-mca-blue">Back to sign in</Link>
         </div>
       </div>
@@ -118,34 +103,12 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
 
   return (
     <SchoolContext.Provider value={ctx}>
-      <DynamicFavicon logoUrl={ctx.school.logo} />
       <div className="min-h-screen bg-mca-cloud lg:flex">
         <aside id="portal-sidebar" aria-label="Main" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) setNavOpen(false); }} style={{ "--sbw": `${sbW}px` } as CSSProperties} className={`fixed inset-y-0 left-0 z-50 flex w-[min(280px,86vw)] flex-col bg-[#dceff9] transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${slim ? "lg:w-[68px]" : "lg:w-[var(--sbw)]"} ${navOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}>
           <button type="button" aria-label="Close menu" className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-600 hover:bg-white/60 lg:hidden" onClick={() => setNavOpen(false)}><X className="size-5" aria-hidden="true" /></button>
           <div role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize" onPointerDown={beginSb} onDoubleClick={resetSb} className="absolute inset-y-0 -right-1 z-20 hidden w-2 cursor-col-resize hover:bg-[#0294CE]/30 lg:block" />
-          <div className={`pb-3 pt-5 ${slim ? "lg:px-3" : "px-5"}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {/* Logo area: centered when school logo present; slim mode shows school logo at small size */}
-            <div className={`flex items-start gap-2 ${slim ? "lg:justify-center" : "justify-between"}`}>
-              <div className={`leading-[0] ${slim ? "lg:flex lg:justify-center" : ""}`}>
-                {ctx.school.logo ? (
-                  /* School logo: always shown (wide + slim), centered, school-branded */
-                  <img
-                    src={ctx.school.logo}
-                    alt={ctx.school.name}
-                    style={{ objectFit: "contain" }}
-                    className={slim ? "lg:size-10 lg:rounded-lg" : "max-h-[72px] w-28"}
-                  />
-                ) : (
-                  /* Default MCA branding */
-                  <>
-                    <img src="/mca-logo.svg" alt="My Class Assist" style={{ width: 112, height: "auto", maxHeight: 72, objectFit: "contain" }} className={slim ? "lg:hidden" : ""} />
-                    <img src="/mca-mark.svg" alt="" className={`hidden size-8 ${slim ? "lg:block" : ""}`} />
-                  </>
-                )}
-              </div>
-              <button type="button" onClick={toggleSlim} aria-label={slim ? "Open sidebar" : "Close sidebar"} title={slim ? "Open sidebar" : "Close sidebar"} className="absolute -right-3.5 top-7 z-30 hidden size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-[#0294CE] lg:flex">{slim ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}</button>
-            </div>
+          <div className={`px-5 pb-3 pt-5 ${slim ? "lg:px-3" : ""}`}>
+            <SidebarBrand logo={ctx.school.logo} name={ctx.school.name} slim={slim} onToggle={toggleSlim} />
             <p className={`mt-2 truncate text-[13px] font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>{ctx.school.name}</p>
             <p className={`text-[11px] font-medium uppercase tracking-wide text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{ctx.user.roleDisplayName ?? ctx.user.role}</p>
           </div>
@@ -186,13 +149,14 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
         </aside>
         {navOpen && <div className="fixed inset-0 z-40 bg-black/35 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden="true" />}
         <div className={`min-w-0 flex-1 ${assistOpen ? "lg:pr-[var(--assist-w,460px)]" : ""}`}>
-          <header className="sticky top-0 z-30 flex items-center justify-end gap-3 border-b border-slate-200 bg-[#f3f5f7]/90 px-4 py-3 backdrop-blur sm:px-6">
+          <header className="sticky top-0 z-30 flex flex-wrap items-center justify-end gap-3 xl:flex-nowrap border-b border-slate-200 bg-[#f3f5f7]/90 px-4 py-3 backdrop-blur sm:px-6">
             <button type="button" aria-label="Open menu" aria-controls="portal-sidebar" aria-expanded={navOpen} className="mr-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-700 sm:mr-0 lg:hidden" onClick={() => setNavOpen(true)}><Menu className="size-4" aria-hidden="true" /></button>
+            <div id="header-title" className="order-last w-full min-w-0 empty:hidden xl:order-none xl:mr-auto xl:w-auto" />
             <SchoolQuickActionsButton />
             <SchoolSearch hasModule={ctx.hasModule} />
             {ctx.hasModule("school_assistant") && <Assist scope="school" push inline onOpenChange={setAssistOpen} />}
             <SchoolBell />
-            <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.user.roleDisplayName ?? ctx.user.role} placement="topbar" />
+            <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.user.roleDisplayName ?? ctx.user.role} />
           </header>
           <main className="mx-auto max-w-6xl p-6">{children}</main>
         </div>

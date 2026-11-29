@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AccountsQuickActions } from "./quick";
 import { renderPage as renderSchoolPage } from "../../school/s/registry";
 import { MyRequests, RaiseRequest } from "../../teacher/t/help-pages";
 import { ComingUp, MonthView } from "../../teacher/t/cal-pages";
@@ -20,7 +19,7 @@ type Go = (tab: string) => void;
 export function renderPage(module: string, section: string, page: MenuPage, go: Go, school?: [string, string]): ReactNode {
   const k = `${module}/${section}/${page.key}`;
   switch (k) {
-    case "dashboard/finance-dashboard/overview": return <div key={k}><AccountsQuickActions /><Overview /></div>;
+    case "dashboard/finance-dashboard/overview": return <div key={k}><Overview /></div>;
     case "dashboard/finance-dashboard/leadership-live": return <LeadershipLive key={k} />;
     case "dashboard/finance-dashboard/notifications": return <Notifications key={k} />;
     case "dashboard/finance-dashboard/sent-messages": return <SentMessages key={k} />;

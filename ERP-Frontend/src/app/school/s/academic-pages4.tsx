@@ -11,6 +11,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, useLoad } from "@/components/admin/ui";
 import { ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
@@ -51,8 +52,8 @@ export function RulesPages({ tab, bare }: { tab: RulesTab; bare?: boolean }) {
           <tbody>{BANDS[r.grading_scale].map(([m, g, p, rem, b]) => <tr key={g} className="border-t border-slate-100"><td className={`px-5 py-3 ${b ? "font-semibold" : "font-semibold"}`}>{m}</td><td className="px-3 py-3"><Chip tone="info">{g}</Chip></td><td className="px-3 py-3">{p}</td><td className="px-3 py-3">{rem}</td></tr>)}</tbody></table>
           : <p className="px-5 py-6 text-[13px] text-slate-500">Marks are shown as percentages. There are no grade bands.</p>}
         <div className={`${row} border-t`}><div><p className="text-[13px] text-slate-900">Scale</p><p className="text-[11px] text-[#026f9b]">{r.grading_scale.startsWith("CBSE") ? "CBSE 8-point scale for Classes 6 – 12" : r.grading_scale === "Percentage only" ? "Percentage marks for Classes 6 – 12" : "5-point scale for Classes 6 – 12"}</p></div>
-          <select className={sel} aria-label="Scale" value={r.grading_scale} onChange={(e) => set("grading_scale", e.target.value)}>{SCALES.map((x) => <option key={x}>{x}</option>)}</select></div>
-        <div className={row}><span className="text-[13px] text-slate-900">Classes 1 – 5</span><select className={sel} aria-label="Classes 1 – 5" value={r.primary_grading} onChange={(e) => set("primary_grading", e.target.value)}>{["Descriptive indicators + grades", "Descriptive indicators only", "Same as above"].map((x) => <option key={x}>{x}</option>)}</select></div>
+          <SearchSelect className={sel} aria-label="Scale" value={r.grading_scale} onChange={(e) => set("grading_scale", e.target.value)}>{SCALES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></div>
+        <div className={row}><span className="text-[13px] text-slate-900">Classes 1 – 5</span><SearchSelect className={sel} aria-label="Classes 1 – 5" value={r.primary_grading} onChange={(e) => set("primary_grading", e.target.value)}>{["Descriptive indicators + grades", "Descriptive indicators only", "Same as above"].map((x) => <option key={x}>{x}</option>)}</SearchSelect></div>
         {foot("Save grading")}
       </div>}
       {tab === "passing-marks" && r && <div className="rounded-2xl border border-slate-200 bg-white">
@@ -60,16 +61,16 @@ export function RulesPages({ tab, bare }: { tab: RulesTab; bare?: boolean }) {
         <Rl title="Pass mark per subject" hint="Theory and practical combined">{num("pass_mark", true)}</Rl>
         <Rl title="Pass mark in theory alone" hint="Classes 9 – 12">{num("pass_mark_theory", true)}</Rl>
         <Rl title="Grace marks allowed" hint="Per subject, principal's approval">{num("grace_marks", false)}</Rl>
-        <Rl title="Students failing in" hint="Get a re-test before results"><select className={sel} aria-label="Students failing in" value={r.retest_subjects} onChange={(e) => set("retest_subjects", Number(e.target.value))}>{[1, 2, 3].map((n) => <option key={n} value={n}>{n} subject{n > 1 ? "s" : ""}</option>)}</select></Rl>
+        <Rl title="Students failing in" hint="Get a re-test before results"><SearchSelect className={sel} aria-label="Students failing in" value={r.retest_subjects} onChange={(e) => set("retest_subjects", Number(e.target.value))}>{[1, 2, 3].map((n) => <option key={n} value={n}>{n} subject{n > 1 ? "s" : ""}</option>)}</SearchSelect></Rl>
         {foot("Save")}
       </div>}
       {tab === "promotion-rules" && r && <div className="rounded-2xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Promotion rules</h2></div>
         <Rl title="Promote automatically" hint="When the student passes all subjects"><Toggle checked={r.auto_promote} onChange={(v) => set("auto_promote", v)} label="Promote automatically" /></Rl>
         <Rl title="Minimum attendance to be promoted">{num("min_attendance", true)}</Rl>
-        <Rl title={`Students failing ${r.retest_subjects} subject${r.retest_subjects > 1 ? "s" : ""}`}><select className={sel} aria-label="Students failing" value={r.fail_one_action} onChange={(e) => set("fail_one_action", e.target.value)}>{["Re-test, then promote", "Detain", "Promote with support"].map((x) => <option key={x}>{x}</option>)}</select></Rl>
-        <Rl title="Classes 1 – 8" hint="No-detention policy"><select className={sel} aria-label="No-detention policy" value={r.no_detention_upto} onChange={(e) => set("no_detention_upto", e.target.value)}>{["Always promote", "Follow the rules"].map((x) => <option key={x}>{x}</option>)}</select></Rl>
-        <Rl title="Who approves detentions"><select className={sel} aria-label="Who approves detentions" value={r.detention_approver} onChange={(e) => set("detention_approver", e.target.value)}>{["Principal", "Vice Principal", "Class teacher"].map((x) => <option key={x}>{x}</option>)}</select></Rl>
+        <Rl title={`Students failing ${r.retest_subjects} subject${r.retest_subjects > 1 ? "s" : ""}`}><SearchSelect className={sel} aria-label="Students failing" value={r.fail_one_action} onChange={(e) => set("fail_one_action", e.target.value)}>{["Re-test, then promote", "Detain", "Promote with support"].map((x) => <option key={x}>{x}</option>)}</SearchSelect></Rl>
+        <Rl title="Classes 1 – 8" hint="No-detention policy"><SearchSelect className={sel} aria-label="No-detention policy" value={r.no_detention_upto} onChange={(e) => set("no_detention_upto", e.target.value)}>{["Always promote", "Follow the rules"].map((x) => <option key={x}>{x}</option>)}</SearchSelect></Rl>
+        <Rl title="Who approves detentions"><SearchSelect className={sel} aria-label="Who approves detentions" value={r.detention_approver} onChange={(e) => set("detention_approver", e.target.value)}>{["Principal", "Vice Principal", "Class teacher"].map((x) => <option key={x}>{x}</option>)}</SearchSelect></Rl>
         {foot("Save")}
       </div>}
     </div>
@@ -133,9 +134,9 @@ export function ClassPromotionPages({ tab }: { tab: PromoTab }) {
       <ErrorBanner message={error || act.error} />{okBox(msg)}
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
         <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Class
-          <select aria-label="Class" value={gid} onChange={(e) => { setGrade(e.target.value); setOff([]); setMsg(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!grades.length && <option value="">No classes</option>}{grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+          <SearchSelect aria-label="Class" value={gid} onChange={(e) => { setGrade(e.target.value); setOff([]); setMsg(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!grades.length && <option value="">No classes</option>}{grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
         </label>
-        <label className="inline-flex items-center gap-2 text-[13px] text-slate-600">Move to year<select aria-label="Next academic year" className={sel} value={tgt} onChange={(e) => setTarget(e.target.value)}>{!years.length && <option value="">Create the next year first</option>}{years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+        <label className="inline-flex items-center gap-2 text-[13px] text-slate-600">Move to year<SearchSelect aria-label="Next academic year" className={sel} value={tgt} onChange={(e) => setTarget(e.target.value)}>{!years.length && <option value="">Create the next year first</option>}{years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</SearchSelect></label>
       </div>
       <Panel title={`${cur?.name ?? "Class"}${next ? ` → ${next}` : ""}`} sub={`${kids.length} students`} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !ready.length || !tgt} onClick={() => void go()}>{act.busy ? "Working…" : "Promote"}</button>}>
         <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="w-10 px-4 py-2.5" /><th className="px-3 py-2.5 font-medium">Roll</th><th className="px-3 py-2.5 font-medium">Student</th><th className="px-3 py-2.5 font-medium">Result</th><th className="px-3 py-2.5 font-medium">Attendance</th><th className="px-3 py-2.5 font-medium">Promote to</th></tr></thead>

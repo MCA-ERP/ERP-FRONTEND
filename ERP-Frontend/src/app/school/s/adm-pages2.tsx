@@ -14,6 +14,7 @@ import type { Items } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
 import { AutoRegistrationPage } from "./adm-pages3";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const rejectCls = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50";
@@ -61,8 +62,8 @@ export function Documents({ type }: { type?: string } = {}) {
       <Modal open={!!view} title={view ? `${view.doc_type} · ${view.app?.child ?? ""}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Application" v={view.app?.code ?? "—"} /><Row k="Document" v={view.doc_type} /><Row k="File" v={view.file_name ?? "—"} /><Row k="Uploaded" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
       <Modal open={adding} title="Add a document" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Application"><select className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{apps.rows.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child}</option>)}</select></Field>
-          <Field label="Document"><select className={inputCls} value={f.doc_type} onChange={(e) => setF({ ...f, doc_type: e.target.value })}>{DOC_TYPES.map((x) => <option key={x}>{x}</option>)}</select></Field>
+          <Field label="Application"><SearchSelect className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{apps.rows.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child}</option>)}</SearchSelect></Field>
+          <Field label="Document"><SearchSelect className={inputCls} value={f.doc_type} onChange={(e) => setF({ ...f, doc_type: e.target.value })}>{DOC_TYPES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
           <Field label="File name (note only, uploading is not available yet)"><input className={inputCls} maxLength={150} value={f.file_name} onChange={(e) => setF({ ...f, file_name: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -216,7 +217,7 @@ function Marks({ readOnly }: { readOnly: boolean }) {
       <ErrorBanner message={tests.error || sheet.error || act.error} />
       <div className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
         <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Test
-          <select aria-label="Test" value={testId} onChange={(e) => setPick(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!tests.rows.length && <option value="">No tests yet</option>}{tests.rows.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
+          <SearchSelect aria-label="Test" value={testId} onChange={(e) => setPick(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!tests.rows.length && <option value="">No tests yet</option>}{tests.rows.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect>
         </label>
       </div>
       <Panel title="Entrance test marks" sub={`${s?.rows.length ?? 0} applicants`}>
@@ -278,7 +279,7 @@ function Interviews({ resultsOnly }: { resultsOnly: boolean }) {
         <Foot close={() => setView(null)} left={view.status !== "Completed" && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Completed")}>Mark completed</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Rescheduled")}>Reschedule</button></>} /></>}</Modal>
       <Modal open={adding} title="Schedule an interview" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2"><Field label="Application"><select className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{apps.rows.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child}</option>)}</select></Field></div>
+          <div className="sm:col-span-2"><Field label="Application"><SearchSelect className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{apps.rows.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child}</option>)}</SearchSelect></Field></div>
           <div className="sm:col-span-2"><Field label="Panel"><input className={inputCls} required list="panel-names" maxLength={120} value={f.panel_name} onChange={(e) => setF({ ...f, panel_name: e.target.value })} /><datalist id="panel-names">{panels.rows.map((p) => <option key={p.id} value={p.name} />)}</datalist></Field></div>
           <Field label="Date"><WheelDatePicker className={inputCls} required value={f.interview_date} onChange={(e) => setF({ ...f, interview_date: e.target.value })} /></Field>
           <Field label="Time"><input type="time" className={inputCls} value={f.interview_time} onChange={(e) => setF({ ...f, interview_time: e.target.value })} /></Field>
@@ -420,7 +421,7 @@ function FeeSetupPage() {
       {(error || act.error) && <div className="px-5 pt-4"><ErrorBanner message={error || act.error} /></div>}
       <SimpleTable head={[{ h: "Class group" }, { h: "Admission fee" }, { h: "Caution deposit (refundable)" }, { h: "Application form" }]} empty={loading ? "Loading…" : "No fee setup."} rows={rows.map((r, i) => [<b key="g" className="font-semibold text-slate-900">{r.class_group}</b>, money(i, "admission_fee"), money(i, "caution"), money(i, "form_fee")])} />
       <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Pay within</p><p className="text-xs text-slate-500">After approval</p></div>
-        <select aria-label="Pay within" className={`${inputCls} !w-auto`} value={days} onChange={(e) => { setDays(Number(e.target.value)); setSaved(false); }}>{[3, 7, 10, 15, 30].map((d) => <option key={d} value={d}>{d} days</option>)}</select></div>
+        <SearchSelect aria-label="Pay within" className={`${inputCls} !w-auto`} value={days} onChange={(e) => { setDays(Number(e.target.value)); setSaved(false); }}>{[3, 7, 10, 15, 30].map((d) => <option key={d} value={d}>{d} days</option>)}</SearchSelect></div>
       <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Offer online payment</p><p className="text-xs text-slate-500">Razorpay link sent with the approval</p></div><Toggle checked={online} onChange={(v) => { setOnline(v); setSaved(false); }} label="Offer online payment" /></div>
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { if (data) fresh(data); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !data}>{act.busy ? "Saving…" : "Save"}</button></div>
     </form>
@@ -451,8 +452,8 @@ function Payments({ tab }: { tab: FeeTab }) {
       <Modal open={adding} title="Collect admission fee" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
           {!due.length && <Note>No approved application is waiting for its admission fee.</Note>}
-          <Field label="Approved application"><select className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{due.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child} · {a.class_sought}</option>)}</select></Field>
-          <Field label="Paid by"><select className={inputCls} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>{["UPI", "Card", "Cash", "Cheque", "Net banking"].map((m) => <option key={m}>{m}</option>)}</select></Field>
+          <Field label="Approved application"><SearchSelect className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{due.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child} · {a.class_sought}</option>)}</SearchSelect></Field>
+          <Field label="Paid by"><SearchSelect className={inputCls} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}>{["UPI", "Card", "Cash", "Cheque", "Net banking"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Field>
           <p className="text-xs text-slate-500">The amounts come from Admission Fee Setup.</p>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy || !f.application_id}>Collect</button></div>
         </form>

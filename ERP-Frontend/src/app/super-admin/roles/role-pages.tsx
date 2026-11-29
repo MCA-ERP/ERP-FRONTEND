@@ -7,6 +7,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow } from "../schools/pages/shared";
 import { AREAS } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 // ═════════════ Role creation ═════════════
 export type CreationTab = "add" | "edit" | "copy";
@@ -30,7 +31,7 @@ function AddRole() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Labelled label="Role name"><input className={inputCls} required minLength={3} placeholder="e.g. Exam Coordinator" value={f.name} onChange={(e) => set("name", e.target.value)} /></Labelled>
         <Labelled label="Role for"><select className={inputCls} value={f.scope} onChange={(e) => set("scope", e.target.value)}><option value="school">Schools</option><option value="platform">Platform team</option></select></Labelled>
-        <Labelled label="Data scope"><select className={inputCls} value={f.data_scope} onChange={(e) => set("data_scope", e.target.value)}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Labelled>
+        <Labelled label="Data scope"><SearchSelect className={inputCls} value={f.data_scope} onChange={(e) => set("data_scope", e.target.value)}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect></Labelled>
       </div>
       <Labelled label="Description"><textarea className={`${inputCls} min-h-[6rem]`} value={f.description} onChange={(e) => set("description", e.target.value)} /></Labelled>
     </FormCard>
@@ -52,7 +53,7 @@ function EditRole() {
       {custom.length > 0 && (
         <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
           <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Role
-            <select aria-label="Role" value={role?.id ?? ""} onChange={(e) => setId(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{custom.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>
+            <SearchSelect aria-label="Role" value={role?.id ?? ""} onChange={(e) => setId(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{custom.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
           </label>
         </div>
       )}
@@ -61,7 +62,7 @@ function EditRole() {
           onSubmit={async (e) => { e.preventDefault(); if (await act.run(() => adminFetch(`/role-config/roles/${role.id}`, json("PATCH", { display_name: f.name, description: f.description || null, data_scope: f.data_scope })))) setSaved(true); }}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Labelled label="Role name"><input className={inputCls} required minLength={3} value={f.name} onChange={(e) => { setF({ ...f, name: e.target.value }); setSaved(false); }} /></Labelled>
-            <Labelled label="Data scope"><select className={inputCls} value={f.data_scope} onChange={(e) => { setF({ ...f, data_scope: e.target.value }); setSaved(false); }}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Labelled>
+            <Labelled label="Data scope"><SearchSelect className={inputCls} value={f.data_scope} onChange={(e) => { setF({ ...f, data_scope: e.target.value }); setSaved(false); }}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect></Labelled>
           </div>
           <Labelled label="Description"><textarea className={`${inputCls} min-h-[6rem]`} value={f.description} onChange={(e) => { setF({ ...f, description: e.target.value }); setSaved(false); }} /></Labelled>
         </FormCard>
@@ -89,9 +90,9 @@ function CopyRole() {
           if (await act.run(() => adminFetch("/role-config/roles", json("POST", { display_name: f.name, scope: from.scope, copy_from: from.id, institution_id: from.scope === "school" && f.school ? f.school : null, copy_permissions: f.perms, copy_approvals: f.approvals, copy_data_scope: f.scope })))) { setSaved(true); setF(blank); }
         }}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Labelled label="Copy from"><select className={inputCls} value={from?.id ?? ""} onChange={(e) => set("from", e.target.value)}>{roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select></Labelled>
+          <Labelled label="Copy from"><SearchSelect className={inputCls} value={from?.id ?? ""} onChange={(e) => set("from", e.target.value)}>{roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect></Labelled>
           <Labelled label="New role name"><input className={inputCls} required minLength={3} placeholder="e.g. Senior Teacher" value={f.name} onChange={(e) => set("name", e.target.value)} /></Labelled>
-          <Labelled label="Create for"><select className={inputCls} disabled={from?.scope === "platform"} value={f.school} onChange={(e) => set("school", e.target.value)}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Labelled>
+          <Labelled label="Create for"><SearchSelect className={inputCls} disabled={from?.scope === "platform"} value={f.school} onChange={(e) => set("school", e.target.value)}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
         </div>
         <ToggleRow label="Copy permissions" hint="Menus, pages and actions" checked={f.perms} onChange={(v) => set("perms", v)} />
         <ToggleRow label="Copy approval rights" hint="Approval chains this role is part of" checked={f.approvals} onChange={(v) => set("approvals", v)} disabled={!f.perms} />

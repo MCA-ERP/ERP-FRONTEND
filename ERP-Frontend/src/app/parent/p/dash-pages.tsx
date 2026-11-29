@@ -7,7 +7,6 @@ import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { ColumnChart, CountBars } from "@/components/admin/dash-ui";
-import { QuickActions } from "@/components/admin/quick-actions";
 import { ErrorBanner, Modal } from "@/components/admin/ui";
 import { Head, redBtn, whiteBtn } from "../../teacher/t/head";
 import { downloadIcs } from "../../teacher/t/cal-pages";
@@ -16,18 +15,6 @@ import { sectionHref } from "./menu-config";
 import { ChildBar, DataTable, Empty, Loaded, Note, Pairs, Status, Tiles, bluePill, bold, dm, dmy, initials, inr, pill, row, useChildPath, useGet, weekday } from "./kit";
 
 const DASH = (tab: string) => sectionHref("dashboard", "my-dashboard", tab);
-
-/** Quick actions and recent pages sit above every dashboard tab. */
-export function WithBar({ children }: { children: React.ReactNode }) {
-  const { hasModule } = useParent();
-  const all: [string, string, string, string[]][] = [
-    ["Pay fees", "₹", sectionHref("fees", "fee-status", "pay"), ["fees"]], ["Attendance", "✓", sectionHref("attendance", "attendance-record"), ["attendance"]], ["Homework", "H", sectionHref("homework", "homework"), ["homework"]],
-    ["Report cards", "R", sectionHref("academics", "academic-records", "report-cards"), ["exams"]], ["Subjects this year", "B", sectionHref("academics", "syllabus-progress"), ["academics"]], ["Message a teacher", "✉", sectionHref("communication", "messages", "write"), ["notifications", "school_diary", "chat", "sms_whatsapp", "whatsapp", "email"]],
-    ["School bus", "🚌", sectionHref("transport", "school-bus"), ["transport"]], ["Make a request", "+", sectionHref("requests", "my-requests", "new"), []], ["Help desk", "?", sectionHref("dashboard", "help-desk"), []],
-  ];
-  const actions = all.filter(([, , , needs]) => !needs.length || needs.some(hasModule)).map(([label, mark, href]) => ({ label, mark, href }));
-  return <><QuickActions portal="parent" actions={actions} chips />{children}</>;
-}
 
 const hello = () => { const h = Number(new Date().toLocaleTimeString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 

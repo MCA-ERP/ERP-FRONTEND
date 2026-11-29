@@ -17,7 +17,7 @@ export function useSignOut() {
     try {
       const { data: s } = await supabase.auth.getSession();
       if (s.session) {
-        await fetch(`${API_BASE}/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${s.session.access_token}` } }).catch(() => undefined);
+        await fetch(`${API_BASE}/auth/logout`, { method: "POST", headers: { Authorization: `Bearer ${s.session.access_token}` }, signal: AbortSignal.timeout(5_000) }).catch(() => undefined);
       }
       const { error: err } = await supabase.auth.signOut();
       if (err) {

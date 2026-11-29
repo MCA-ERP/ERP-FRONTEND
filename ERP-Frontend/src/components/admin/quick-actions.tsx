@@ -2,23 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Award, BarChart3, BedDouble, BookOpen, Briefcase, Bus, CalendarCheck, ClipboardCheck,
   ClipboardList, Clock, FileSpreadsheet, FileText, GraduationCap, HeartPulse, HelpCircle,
   IdCard, IndianRupee, Landmark, LayoutDashboard, Library, MessageSquare, Monitor, Package,
   PieChart, Settings, ShieldCheck, TrendingUp, Trophy, UserCheck, UserPlus, UserRound,
-  Users, UsersRound, Wallet,
+  Users, UsersRound, Wallet, Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { Modal } from "@/components/admin/ui";
 
-/** Quick actions and recent pages for the top of a portal's dashboard. Used by every admin portal. */
+/** Quick actions and recent pages, opened from the top bar. Used by every portal. */
 export interface QuickAction { label: string; mark: string; href: string }
 export interface Recent { href: string; label: string }
-interface UsageEntry { count: number; lastUsed: number; label: string }
+/** `since`: opens since the page last moved to the front; `promoted`: when it last did. */
+interface UsageEntry { since?: number; promoted?: number; label: string }
 type UsageMap = Record<string, UsageEntry>;
 
 const MAX_ITEMS = 4;
+/** Every time a page has been opened this many times it moves to the front of the quick actions. */
+export const MIN_OPENS = 3;
+// each portal's landing page: opened all day, so it never takes a quick action's place
+const LANDING = /^\/[a-z-]+\/dashboard\/(main-dashboard|my-dashboard|finance-dashboard|admissions-dashboard|application-status|overview|hr-dashboard|transport-dashboard)$/;
 const CHANGE_EVENT = "quick-actions-updated";
 const key = (portal: string) => `recent-pages:${portal}`;
 const usageKey = (portal: string) => `action-usage:${portal}`;
@@ -99,29 +105,39 @@ const bumpUsage = (portal: string, href: string, label?: string) => {
   try {
     const map = readUsage(portal);
     const prev = map[p];
-    map[p] = { count: (prev?.count ?? 0) + 1, lastUsed: Date.now(), label: label || prev?.label || labelOf(p) };
+    const since = (prev?.since ?? 0) + 1;
+    const due = since >= MIN_OPENS;
+    map[p] = { since: due ? 0 : since, promoted: due ? Date.now() : prev?.promoted, label: label || prev?.label || labelOf(p) };
     localStorage.setItem(usageKey(portal), JSON.stringify(map));
     window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: portal }));
   } catch { /* storage unavailable */ }
 };
 
+// the page already counted, so one visit is never counted twice
+let counted = "";
+
 /** Put once in a portal's layout: remembers the 4 latest pages and tracks page usage frequency in this browser. */
 export function RecordPage({ portal, home }: { portal: string; home: string }) {
   const path = usePathname();
   useEffect(() => {
-    if (!path || path === home) return;
+    if (!path || counted === `${portal}:${path}`) return;
+    counted = `${portal}:${path}`;
+    if (path === home) return;
     try {
       const label = labelOf(path);
       const list = read(portal).filter((r) => r.href !== path);
       localStorage.setItem(key(portal), JSON.stringify([{ href: path, label }, ...list].slice(0, MAX_ITEMS)));
-      bumpUsage(portal, path, label);
+      if (!LANDING.test(path)) bumpUsage(portal, path, label);
     } catch { /* storage unavailable */ }
   }, [path, portal, home]);
   return null;
 }
 
-/** Shared hook returning dynamically ranked quick actions, recent pages, and click tracker. */
-export function useQuickActions(portal: string, actions: QuickAction[], limit = MAX_ITEMS) {
+/**
+ * The quick actions in order, and the recent pages. The page that most recently reached MIN_OPENS opens comes first, then
+ * the ones that did so before it; everything else keeps the order it was listed in.
+ */
+export function useQuickActions(portal: string, actions: QuickAction[], limit: number) {
   const [recent, setRecent] = useState<Recent[]>([]);
   const [usage, setUsage] = useState<UsageMap>({});
 
@@ -143,47 +159,108 @@ export function useQuickActions(portal: string, actions: QuickAction[], limit = 
     };
   }, [portal]);
 
-  const rankedActions = useMemo(() => {
-    const seen = new Set(actions.map((a) => basePath(a.href)));
+  const topActions = useMemo(() => {
+    const listed = new Set(actions.map((a) => basePath(a.href)));
     const extras: QuickAction[] = Object.entries(usage)
-      .filter(([p, u]) => !seen.has(p) && u && u.count > 0 && p.startsWith(`/${portal}/`))
+      .filter(([p, u]) => !listed.has(p) && !LANDING.test(p) && u?.promoted && p.startsWith(`/${portal}/`))
       .map(([p, u]) => ({ label: u.label || labelOf(p), mark: "→", href: p }));
-    const pool = [...actions, ...extras];
-    const order = new Map(pool.map((a, i) => [basePath(a.href), i]));
-    return pool
-      .sort((a, b) => {
-        const ua = usage[basePath(a.href)];
-        const ub = usage[basePath(b.href)];
-        const countDiff = (ub?.count ?? 0) - (ua?.count ?? 0);
-        if (countDiff !== 0) return countDiff;
-        const timeDiff = (ub?.lastUsed ?? 0) - (ua?.lastUsed ?? 0);
-        if (timeDiff !== 0) return timeDiff;
-        return (order.get(basePath(a.href)) ?? 0) - (order.get(basePath(b.href)) ?? 0);
-      })
-      .slice(0, limit);
+    const taken = new Set<string>();
+    const ranked = [...actions, ...extras].map((a, i) => {
+      const p = basePath(a.href);
+      // two actions on the same page (different tabs): only the first moves up
+      const at = taken.has(p) ? 0 : usage[p]?.promoted ?? 0;
+      taken.add(p);
+      return { a, i, at };
+    });
+    ranked.sort((x, y) => {
+      return y.at - x.at || x.i - y.i;
+    });
+    return ranked.slice(0, limit).map((r) => r.a);
   }, [actions, usage, portal, limit]);
 
-  const onActionClick = useCallback((a: QuickAction) => {
-    bumpUsage(portal, a.href, a.label);
-    setUsage(readUsage(portal));
-  }, [portal]);
-
-  return { topActions: rankedActions, recent, onActionClick };
+  return { topActions, recent };
 }
 
-export function QuickActions({ portal, actions, chips = false }: { portal: string; actions: QuickAction[]; chips?: boolean }) {
-  const { topActions, recent, onActionClick } = useQuickActions(portal, actions, MAX_ITEMS);
+const ActionTile = ({ qa, onClick, boxed = false }: { qa: QuickAction; onClick: () => void; boxed?: boolean }) => {
+  const { Icon, bg, color } = iconForRoute(qa.href, qa.label);
+  return (
+    <Link href={qa.href} onClick={onClick} className={`flex flex-col items-center gap-1.5 rounded-xl text-center transition ${boxed ? "border border-slate-100 p-3 hover:border-[#41afda] hover:bg-[#f3f9fd]" : "p-2 hover:bg-slate-50"}`}>
+      <span className="grid size-10 place-items-center rounded-xl" style={{ background: bg }}><Icon className="size-5" style={{ color }} aria-hidden="true" /></span>
+      <span className={boxed ? "text-xs font-medium text-slate-800" : "text-[10.5px] font-medium leading-tight text-slate-700"}>{qa.label}</span>
+    </Link>
+  );
+};
+
+/** The top bar icon that opens Quick Actions and Recent pages. Give it only the actions the school's plan includes. */
+export function QuickActionsButton({ portal, actions }: { portal: string; actions: QuickAction[] }) {
+  const [open, setOpen] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const { topActions, recent } = useQuickActions(portal, actions, 8);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
 
   return (
-    <section className="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-label="Quick actions">
-      <div className="flex flex-wrap items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Quick actions</h2><span className="text-xs text-slate-500">Your everyday tasks, one tap away</span></div>
-      {chips
-        ? <div className="flex flex-wrap gap-2.5 p-4">{topActions.map((a) => { const { Icon, bg, color } = iconForRoute(a.href, a.label); return <Link key={a.href} href={a.href} onClick={() => onActionClick(a)} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-medium text-slate-900 hover:border-[#41afda] hover:bg-[#f3f9fd]"><span className="grid size-5 place-items-center rounded-full" style={{ background: bg }}><Icon className="size-3" style={{ color }} aria-hidden="true" /></span>{a.label}</Link>; })}</div>
-        : <div className="grid gap-3 p-4 sm:grid-cols-2">{topActions.map((a) => { const { Icon, bg, color } = iconForRoute(a.href, a.label); return <Link key={a.href} href={a.href} onClick={() => onActionClick(a)} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-[14px] font-medium text-slate-900 hover:border-[#41afda] hover:bg-[#f3f9fd]"><span className="grid size-8 shrink-0 place-items-center rounded-lg" style={{ background: bg }}><Icon className="size-4" style={{ color }} aria-hidden="true" /></span>{a.label}</Link>; })}</div>}
-      <div className="flex flex-wrap items-baseline gap-3 border-t border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Recent pages</h2><span className="text-xs text-slate-500">Where you were last</span></div>
-      {recent.length
-        ? <div className="flex flex-wrap gap-2 px-5 pb-4">{recent.map((r) => { const { Icon, bg, color } = iconForRoute(r.href, r.label); return <Link key={r.href} href={r.href} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1 text-[12.5px] text-slate-800 hover:border-[#41afda] hover:bg-[#f3f9fd]"><span className="grid size-4 place-items-center rounded-full" style={{ background: bg }}><Icon className="size-2.5" style={{ color }} aria-hidden="true" /></span>{r.label}</Link>; })}</div>
-        : <p className="px-5 pb-4 text-sm text-slate-500">Pages you open will show here.</p>}
-    </section>
+    <>
+      <div ref={ref} className="sm:relative print:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Quick Actions"
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          title="Quick Actions"
+          className={`flex size-9 items-center justify-center rounded-full border transition ${open ? "border-[#0294ce] bg-[#e0f2fe] text-[#026f9b]" : "border-slate-200 bg-white text-slate-700 hover:border-[#41afda] hover:text-[#026f9b]"}`}
+        >
+          <Zap className="size-4" aria-hidden="true" />
+        </button>
+
+        {open && (
+          <div role="dialog" aria-label="Quick Actions" className="absolute inset-x-3 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:left-auto sm:right-0 sm:w-[370px]">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <h3 className="text-sm font-bold text-slate-900">Quick Actions</h3>
+              <button type="button" onClick={() => { setOpen(false); setShowAll(true); }} className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-[#41afda] hover:text-[#026f9b]">View All →</button>
+            </div>
+            <div className="grid grid-cols-4 gap-2 p-3">
+              {topActions.map((qa) => <ActionTile key={qa.label} qa={qa} onClick={() => setOpen(false)} />)}
+            </div>
+            <div className="border-t border-slate-100 px-4 py-3">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Recent pages</p>
+              {recent.length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {recent.map((r) => {
+                    const { Icon, bg, color } = iconForRoute(r.href, r.label);
+                    return (
+                      <Link key={r.href} href={r.href} onClick={() => setOpen(false)} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11.5px] font-medium text-slate-700 hover:border-[#41afda] hover:bg-[#f3f9fd]">
+                        <span className="grid size-4 place-items-center rounded-full" style={{ background: bg }}><Icon className="size-2.5" style={{ color }} aria-hidden="true" /></span>
+                        {r.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="text-xs text-slate-400">Pages you open will show here.</p>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <Modal open={showAll} title="All Quick Actions" onClose={() => setShowAll(false)}>
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+          {actions.map((qa) => <ActionTile key={qa.label} qa={qa} boxed onClick={() => setShowAll(false)} />)}
+        </div>
+      </Modal>
+    </>
   );
 }

@@ -13,7 +13,6 @@ import { Row } from "../../school/s/dash-pages";
 import { Head, redBtn } from "../../teacher/t/head";
 import { AMBER, BLUE, BarRows, DataTable, Loading, Tile, dmy, has } from "../../admissions/m/ui";
 import { usePrincipal } from "../context";
-import { PrincipalQuickActions } from "./quick";
 
 const GREEN = "bg-[#d9efe8]", RED = "bg-[#fde3e1]";
 const crore = (n: number) => (n >= 10_000_000 ? `₹${(n / 10_000_000).toFixed(2)} Cr` : n >= 100_000 ? `₹${(n / 100_000).toFixed(n >= 1_000_000 ? 1 : 2).replace(/\.?0+$/, "")}L` : `₹${n.toLocaleString("en-IN")}`);
@@ -44,7 +43,6 @@ function useTab<T>(tab: string) {
 }
 const Frame = ({ name, d, yr, setYr, error, children, plain = false }: { name: string; d?: Base | null; yr: string; setYr: (y: string) => void; error: string; children: ReactNode; plain?: boolean }) => (
   <div data-report>
-    {!plain && <PrincipalQuickActions />}
     {!plain && <Bar name={name} years={d?.years ?? []} year={yr || d?.year?.id || ""} onYear={setYr} />}
     <ErrorBanner message={error} />
     {children}

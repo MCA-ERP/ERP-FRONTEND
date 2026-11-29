@@ -10,6 +10,7 @@ import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { ListPanel, has } from "../../school/s/fo-pages";
 import { inr } from "../../school/s/fee-pages";
 import { Head } from "../../teacher/t/head";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const pillBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400";
@@ -23,7 +24,7 @@ function Tile({ label, value, sub, bg, color }: { label: string; value: React.Re
 }
 const Tiles4 = ({ children }: { children: React.ReactNode }) => <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))" }}>{children}</div>;
 function TermPick({ terms, term, onPick, withDue }: { terms: Term[]; term: number; onPick: (t: number) => void; withDue?: boolean }) {
-  return <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Instalment<select aria-label="Instalment" value={term} onChange={(e) => onPick(Number(e.target.value))} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{terms.map((t) => <option key={t.term} value={t.term}>{t.name}{withDue ? ` · due ${dmy(t.due_date)}` : ""}</option>)}</select></label></div>;
+  return <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Instalment<SearchSelect aria-label="Instalment" value={term} onChange={(e) => onPick(Number(e.target.value))} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{terms.map((t) => <option key={t.term} value={t.term}>{t.name}{withDue ? ` · due ${dmy(t.due_date)}` : ""}</option>)}</SearchSelect></label></div>;
 }
 const yr = () => { const n = new Date(); const y = n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1; return y; };
 void yr;
@@ -50,7 +51,7 @@ export function DueList() {
         <Tile label="Overdue" value={x.tiles.overdue} sub="Late fee applies" bg="bg-[#fce0df]" color="text-[#ac2c28]" />
       </Tiles4>
       <div className="mt-5"><ListPanel title={`${name} dues`} noun="dues" search={q} onSearch={setQ} exportName="due-list" head={["Student", "Class", "Amount", "Late fee", "Due date", "Status"]}
-        extra={<select aria-label="Status" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Paid", "Unpaid", "Overdue"].map((o) => <option key={o}>{o}</option>)}</select>}
+        extra={<SearchSelect aria-label="Status" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Paid", "Unpaid", "Overdue"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
         exportRows={rows.map((m) => [m.student, m.class_label, m.amount, m.late_fee, dmy(m.due_date), m.status])} tableHead={["Student", "Amount", "Late fee", "Due date", "Status", ""]}
         rows={rows.map((m) => [person(m.student, m.class_label), inr(m.amount), m.late_fee ? <span key="l" className="text-[#ac2c28]">{inr(m.late_fee)}</span> : "—", dmy(m.due_date), <Chip key="s" tone={tone(m.status)}>{m.status}</Chip>, m.status === "Paid" ? null : <Link key="c" href="/accounts/fee-collection/fee-collection" className={pillBtn}>Collect</Link>])} empty="No dues for this instalment." /></div>
     </div>
@@ -80,7 +81,7 @@ export function Invoices() {
         <Tile label="Unpaid" value={inr(x.tiles.unpaid)} sub={`${x.tiles.overdue} overdue`} bg="bg-[#f8ecd6]" color="text-[#8a5a0b]" />
       </Tiles4>
       <div className="mt-5"><ListPanel title={`${name} invoices`} noun="invoices" search={q} onSearch={setQ} exportName="invoices" head={["Invoice", "Student", "Class", "Date", "Due", "Amount", "Status", "Sent"]}
-        extra={<select aria-label="Status" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Paid", "Unpaid", "Overdue"].map((o) => <option key={o}>{o}</option>)}</select>}
+        extra={<SearchSelect aria-label="Status" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Paid", "Unpaid", "Overdue"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
         exportRows={rows.map((m) => [m.number, m.student, m.class_label, dmy(m.date), dmy(m.due_date), m.amount, m.status, m.sent ? "Sent" : "Not sent"])} tableHead={["Invoice", "Student", "Date", "Due", "Amount", "Status", "Sent", ""]}
         rows={rows.map((m) => [m.number, person(m.student, m.class_label), dmy(m.date), dmy(m.due_date), inr(m.amount), <Chip key="s" tone={tone(m.status)}>{m.status}</Chip>, <Chip key="t" tone={m.sent ? "info" : "warn"}>{m.sent ? "Sent" : "Not sent"}</Chip>, <button key="v" type="button" className={pillBtn} onClick={() => setView(m)}>View</button>])} empty="No invoices for this instalment yet. Generate them from the next tab." /></div>
       <Modal open={!!view} title={view ? `Invoice ${view.number}` : ""} onClose={() => setView(null)}>
@@ -109,8 +110,8 @@ export function GenerateInvoices({ go }: { go: (tab: string) => void }) {
       {msg && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">{msg} <button type="button" className="font-semibold underline" onClick={() => go("invoices")}>View invoices</button></p>}
       <Panel title={`Generate invoices · ${name}`} sub={x.due_date ? `Due ${dmy(x.due_date)}` : ""}>
         <div className="grid gap-4 p-5 md:grid-cols-2">
-          <label className="text-[12px] text-slate-700">Instalment<select className={`${inputCls} mt-1`} value={x.term} onChange={(e) => setTerm(Number(e.target.value))}>{x.terms.map((t) => <option key={t.term} value={t.term}>{t.name} · due {dmy(t.due_date)}</option>)}</select></label>
-          <label className="text-[12px] text-slate-700">Classes<select className={`${inputCls} mt-1`} value={cls} onChange={(e) => setCls(e.target.value)}><option value="">All classes</option>{x.classes.map((c) => <option key={c}>{c}</option>)}</select></label>
+          <label className="text-[12px] text-slate-700">Instalment<SearchSelect className={`${inputCls} mt-1`} value={x.term} onChange={(e) => setTerm(Number(e.target.value))}>{x.terms.map((t) => <option key={t.term} value={t.term}>{t.name} · due {dmy(t.due_date)}</option>)}</SearchSelect></label>
+          <label className="text-[12px] text-slate-700">Classes<SearchSelect className={`${inputCls} mt-1`} value={cls} onChange={(e) => setCls(e.target.value)}><option value="">All classes</option>{x.classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect></label>
         </div>
         <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4"><p className="text-[14px] text-slate-700">{x.items.length} invoices · <b className="text-slate-900">{inr(x.total)}</b> <span className="text-[12px] text-slate-500">Invoice date {dmy(x.today)}</span></p><button type="button" className={blueBtn} disabled={act.busy || !x.items.length} onClick={() => void run()}>Generate {x.items.length} invoices</button></div>
       </Panel>

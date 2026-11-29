@@ -13,6 +13,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const SM = "/school/students-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -50,10 +51,10 @@ export function Picker({ roster, value, onChange }: { roster: RosterItem[]; valu
         className={`${inputCls} max-w-[16rem] !py-1.5 text-[13px]`}
       />
       <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
-        <select aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+        <SearchSelect aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
           {!filtered.length && <option value="">No matching students</option>}
           {filtered.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
-        </select>
+        </SearchSelect>
       </label>
       {cur && <Chip tone={cur.status === "Enrolled" ? "good" : "mute"}>{cur.status === "Enrolled" ? "Active" : cur.status}</Chip>}
       <Link href="/school/students/student-directory" className={`${small} ml-auto`}>Open full directory</Link>
@@ -81,7 +82,7 @@ interface Student {
   guardians: Guardian[];
 }
 const useStudent = (id: string) => useLoad(() => (id ? schoolFetch<Student>(`${SM}/${id}`) : Promise.resolve(null)), [id]);
-const sel = (v: string, set: (s: string) => void, opts: string[], label: string) => <select aria-label={label} className={inputCls} value={v} onChange={(e) => set(e.target.value)}><option value="">—</option>{[...new Set([...opts, ...(v && !opts.includes(v) ? [v] : [])])].map((o) => <option key={o}>{o}</option>)}</select>;
+const sel = (v: string, set: (s: string) => void, opts: string[], label: string) => <SearchSelect aria-label={label} className={inputCls} value={v} onChange={(e) => set(e.target.value)}><option value="">—</option>{[...new Set([...opts, ...(v && !opts.includes(v) ? [v] : [])])].map((o) => <option key={o}>{o}</option>)}</SearchSelect>;
 
 // ═════════════ Student profile ═════════════
 export type ProfileTab = "personal-details" | "academic-details" | "contact-details";
@@ -112,7 +113,7 @@ function ProfileForm({ s, tab, reload }: { s: Student; tab: ProfileTab; reload: 
   return (
     <FormCard title={title} onSubmit={submit} onDiscard={() => { setF({}); setSaved(false); }} busy={act.busy} error={act.error}>
       {tab === "personal-details" && <>
-        {inp("first_name", "First name", { req: true })}{inp("last_name", "Last name", { req: true })}{inp("date_of_birth", "Date of birth", { type: "date" })}
+        {inp("first_name", "First name", { req: true })}{inp("last_name", "Last name", { req: true })}<Field label="Date of birth"><WheelDatePicker className={inputCls} max={new Date().toLocaleDateString("en-CA")} value={v("date_of_birth").slice(0, 10)} onChange={(e) => set("date_of_birth", e.target.value)} /></Field>
         <Field label="Gender">{sel(v("gender"), (x) => set("gender", x), ["Male", "Female", "Other"], "Gender")}</Field>
         <Field label="Blood group">{sel(v("blood_group"), (x) => set("blood_group", x), ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"], "Blood group")}</Field>
         {inp("religion", "Religion", { max: 50 })}
@@ -170,12 +171,12 @@ function ParentForm({ s, tab, reload }: { s: Student; tab: ParentTab; reload: ()
   return (
     <FormCard title={`${t} details`} onSubmit={submit} onDiscard={() => { setF(base); setSaved(false); }} busy={act.busy} error={act.error}>
       <Field label={`${t} name`}><input className={inputCls} required maxLength={200} value={f.full_name} onChange={(e) => set("full_name", e.target.value)} /></Field>
-      {rel === "Guardian" && <Field label="Relation"><select className={inputCls} value={f.guardian_relation} onChange={(e) => set("guardian_relation", e.target.value)}>{["Grandparent", "Uncle", "Aunt", "Sibling", "Other"].map((o) => <option key={o}>{o}</option>)}</select></Field>}
+      {rel === "Guardian" && <Field label="Relation"><SearchSelect className={inputCls} value={f.guardian_relation} onChange={(e) => set("guardian_relation", e.target.value)}>{["Grandparent", "Uncle", "Aunt", "Sibling", "Other"].map((o) => <option key={o}>{o}</option>)}</SearchSelect></Field>}
       <Field label="Mobile"><input className={inputCls} maxLength={30} inputMode="tel" value={f.phone} onChange={(e) => set("phone", e.target.value)} /></Field>
       {rel !== "Guardian" && <><Field label="Occupation"><input className={inputCls} maxLength={100} value={f.occupation} onChange={(e) => set("occupation", e.target.value)} /></Field>
         <Field label="Email"><input type="email" className={inputCls} maxLength={255} value={f.email} onChange={(e) => set("email", e.target.value)} /></Field>
         <Field label="Qualification"><input className={inputCls} maxLength={100} value={f.qualification} onChange={(e) => set("qualification", e.target.value)} /></Field></>}
-      {rel === "Father" && <Field label="Annual income"><select className={inputCls} value={f.income} onChange={(e) => set("income", e.target.value)}>{INCOME.map((o) => <option key={o} value={o}>{o || "—"}</option>)}</select></Field>}
+      {rel === "Father" && <Field label="Annual income"><SearchSelect className={inputCls} value={f.income} onChange={(e) => set("income", e.target.value)}>{INCOME.map((o) => <option key={o} value={o}>{o || "—"}</option>)}</SearchSelect></Field>}
       {rel === "Guardian" && <label className="flex items-center gap-2 text-[12.5px] font-medium text-slate-900 sm:col-span-2 lg:col-span-5"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={f.can_pick_up} onChange={(e) => set("can_pick_up", e.target.checked)} />Allowed to pick up the student</label>}
       {saved && <p role="status" className="text-sm font-semibold text-emerald-700 sm:col-span-2 lg:col-span-5">Saved</p>}
     </FormCard>
@@ -216,7 +217,7 @@ export function StudentDocumentPages({ tab }: { tab: DocTab }) {
         <Foot close={() => setView(null)} left={<>{view.status !== "Verified" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Verified")}>Verify</button>}{view.status !== "Expired" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Expired")}>Mark expired</button>}{view.status !== "Missing" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Missing")}>Mark missing</button>}</>} /></>}</Modal>
       <Modal open={adding} title={`Add ${type.toLowerCase()}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><select className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</select></Field>
+          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
           <Field label="File name (note only; uploading is not available yet)"><input className={inputCls} maxLength={150} value={f.file_name} onChange={(e) => setF({ ...f, file_name: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -268,9 +269,9 @@ function IdDesign() {
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">ID card design</h2></div>
         {d && <div className="space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Template"><select className={inputCls} value={d.template} onChange={(e) => set({ template: e.target.value })}>{["Portrait, blue band", "Portrait, plain", "Landscape"].map((o) => <option key={o}>{o}</option>)}</select></Field>
+            <Field label="Template"><SearchSelect className={inputCls} value={d.template} onChange={(e) => set({ template: e.target.value })}>{["Portrait, blue band", "Portrait, plain", "Landscape"].map((o) => <option key={o}>{o}</option>)}</SearchSelect></Field>
             <Field label="Valid until"><WheelDatePicker className={inputCls} value={d.valid_until} onChange={(e) => set({ valid_until: e.target.value })} /></Field>
-            <Field label="Signature"><select className={inputCls} value={d.signature} onChange={(e) => set({ signature: e.target.value })}>{["Principal", "Vice principal", "Class teacher"].map((o) => <option key={o}>{o}</option>)}</select></Field>
+            <Field label="Signature"><SearchSelect className={inputCls} value={d.signature} onChange={(e) => set({ signature: e.target.value })}>{["Principal", "Vice principal", "Class teacher"].map((o) => <option key={o}>{o}</option>)}</SearchSelect></Field>
           </div>
           <div><p className="mb-2 text-[12.5px] font-medium text-slate-900">Show on the card</p><div className="flex flex-wrap gap-2">{SHOW.map((k) => <label key={k} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-[13px]"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={!!d.show[k]} onChange={(e) => set({ show: { ...d.show, [k]: e.target.checked } })} />{k}</label>)}</div></div>
         </div>}
@@ -345,8 +346,8 @@ export function StudentAssignPages({ tab }: { tab: AssignTab }) {
       <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={tab} head={["Student", "Admission no.", "Class", "Section", "Roll no."]} exportRows={items.map((r) => [r.name, r.registration_no, r.class_name, r.section, r.roll_no])}
         tableHead={["Student", "Admission no.", "Class", "Section", "Roll no.", ""]} empty={roster.loading ? "Loading…" : "No students yet."}
         rows={items.map((r) => { const v = val(r); return [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.registration_no,
-          <select key="g" aria-label="Class" className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.g} onChange={(e) => upd(r.id, "g", e.target.value)}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>,
-          <select key="s" aria-label="Section" className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.s} onChange={(e) => upd(r.id, "s", e.target.value)}>{!v.secs.length && <option value="">None</option>}{v.secs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>,
+          <SearchSelect key="g" aria-label="Class" className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.g} onChange={(e) => upd(r.id, "g", e.target.value)}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>,
+          <SearchSelect key="s" aria-label="Section" className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.s} onChange={(e) => upd(r.id, "s", e.target.value)}>{!v.secs.length && <option value="">None</option>}{v.secs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect>,
           <input key="r" aria-label="Roll number" className="w-20 rounded border border-slate-300 px-2 py-1 text-sm" maxLength={30} value={v.r} onChange={(e) => upd(r.id, "r", e.target.value)} />,
           <button key="b" type="button" className={primaryCls} disabled={act.busy || !v.s || !v.r.trim()} onClick={() => void save(r)}>Save</button>]; })} />
       <p className="mt-4 text-xs text-slate-500">Changes apply to this academic year ({roster.data?.year?.name ?? "—"}).</p>
@@ -386,8 +387,8 @@ export function PromotionPages({ tab }: { tab: PromoTab }) {
         <ErrorBanner message={error || act.error} />{note}
         {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-          <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Class<select aria-label="Class" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={gid} onChange={(e) => { setCls(e.target.value); setChosen({}); }}>{(data?.grades ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-          <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Into<select aria-label="Next academic year" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={targetId} onChange={(e) => setTarget(e.target.value)}>{next.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select></label>
+          <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Class<SearchSelect aria-label="Class" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={gid} onChange={(e) => { setCls(e.target.value); setChosen({}); }}>{(data?.grades ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></label>
+          <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Into<SearchSelect aria-label="Next academic year" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={targetId} onChange={(e) => setTarget(e.target.value)}>{next.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</SearchSelect></label>
         </div>
         <Panel title={`${g?.name ?? "Class"} → ${list[0]?.next_class ?? "next class"}`} sub={`${list.length} students`}>
           <SimpleTable head={["", "Roll", "Student", "Result", "Attendance", "Promote to"].map((h) => ({ h }))} empty={loading ? "Loading…" : "Nobody in this class is waiting to be promoted."}

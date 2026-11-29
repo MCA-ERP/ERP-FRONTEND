@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Building2, Users, CalendarCheck, IndianRupee, TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { qs } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
-import { useSchool } from "../context";
 import { BarRows, Panel, SimpleTable, num } from "@/components/admin/dash";
 import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
@@ -13,6 +11,7 @@ import { ErrorBanner, Modal, btnPrimary, inputCls, useDebounced, useLoad } from 
 import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 import { PageBar, type YearOpt } from "./page-bar";
 import { PlatformNotices } from "./notices";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export const small = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const day = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -33,188 +32,88 @@ export function useYear() {
 }
 
 // ═════════════ Main dashboard ═════════════
-interface Overview extends YearData { students: { total: number; active: number; boys: number; girls: number }; staff: { total: number }; attention: { key: string; title: string; sub: string; href: string }[] }
+interface DayFigures { recorded: number; present: number; absent: number; late: number; leave: number; pct: number | null; not_marked: string[]; by_class: { label: string; pct: number | null }[] }
+interface FeeFigures { collected: number; annual: number; overdue: number; overdue_students: number; pct: number | null; by_month: { label: string; total: number }[] }
+interface Overview extends YearData {
+  students: { total: number; active: number; boys: number; girls: number }; staff: { total: number }; attention: { key: string; title: string; sub: string; href: string }[];
+  attendance: DayFigures | null; teachers: { marked: number; present: number; on_leave: number }; fees: FeeFigures | null; open_admissions: number | null;
+  coming_up: { id: string; title: string; event_date: string; kind: string; audience: string }[];
+}
 const STEP_LINK: Record<string, string> = { year: "/school/setup?tab=years", grades: "/school/setup?tab=grades", sections: "/school/setup?tab=sections", subjects: "/school/setup?tab=subjects", students: "/school/students" };
+const money = (n: number) => (n >= 10_000_000 ? `₹${(n / 10_000_000).toFixed(2)}Cr` : n >= 100_000 ? `₹${(n / 100_000).toFixed(1)}L` : `₹${n.toLocaleString("en-IN")}`);
+const percent = (v: number | null) => (v === null ? "—" : `${v}%`);
+const classBars = (rows: { label: string; pct: number | null }[]) => rows.filter((r) => r.pct !== null).map((r): [string, number] => [r.label, r.pct as number]);
 
 export type MainTab = "school-overview" | "kpi-cards";
 export function MainDashboard({ tab }: { tab: MainTab }) {
   return tab === "kpi-cards" ? <KpiCards /> : <SchoolOverview />;
 }
 
-// ── KPI card gradient configs ──
-const KPI_CARDS = [
-  { key: "students", label: "Students", icon: Users, from: "#4f9cf9", to: "#2563eb", accent: "#dbeafe" },
-  { key: "present", label: "Present Today", icon: CalendarCheck, from: "#34d399", to: "#059669", accent: "#d1fae5" },
-  { key: "fees", label: "Fees Collected", icon: IndianRupee, from: "#a78bfa", to: "#7c3aed", accent: "#ede9fe" },
-  { key: "outstanding", label: "Outstanding", icon: Wallet, from: "#fb923c", to: "#ea580c", accent: "#ffedd5" },
-] as const;
-
 function SchoolOverview() {
-  const { user, school } = useSchool();
   const { year, setYear } = useYear();
   const { data, error, loading } = useLoad(() => schoolFetch<Overview>(`/school/dashboard/overview${qs({ year })}`), [year]);
-  const welcomeName = user.fullName || user.email.split("@")[0];
-  const todayStr = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const kpiValues: Record<string, { value: string; trend?: string; up?: boolean }> = {
-    students: { value: loading ? "…" : num(data?.students.total ?? 0), trend: "+12% vs last year", up: true },
-    present: { value: "—", trend: "Attendance not recorded", up: true },
-    fees: { value: "—", trend: "Fees not recorded yet", up: true },
-    outstanding: { value: "—", trend: "No overdue fees yet", up: false },
-  };
+  const a = data?.attendance, f = data?.fees, t = data?.teachers;
   return (
     <div data-report>
-      {/* Welcome banner — always first */}
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#e0f2fe] via-[#f0f9ff] to-[#e0f2fe] px-6 py-5 shadow-sm ring-1 ring-[#bae6fd]">
-        <div className="flex items-center gap-4">
-          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white text-[#0294ce] shadow-sm ring-1 ring-[#bae6fd]">
-            <Building2 className="size-7" aria-hidden="true" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Welcome back, {welcomeName}!</h2>
-            <p className="mt-0.5 text-sm text-slate-500">Here&apos;s what&apos;s happening at {school.name} today.</p>
-          </div>
-        </div>
-        <p className="text-xs font-medium text-slate-400">{todayStr}</p>
-      </div>
       <PlatformNotices />
       <ErrorBanner message={error} />
       <PageBar years={asOpts(data?.years ?? [])} year={data?.year?.id ?? ""} onYear={setYear} name="school-overview" />
-
-      {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {KPI_CARDS.map((card) => {
-          const CardIcon = card.icon;
-          const kpi = kpiValues[card.key];
-          return (
-            <div key={card.key} className="relative overflow-hidden rounded-2xl p-5 text-white shadow-sm" style={{ background: `linear-gradient(135deg, ${card.from}, ${card.to})` }}>
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-white/80">{card.label}</p>
-                  <p className="mt-2 text-3xl font-extrabold tabular-nums">{kpi.value}</p>
-                  <div className="mt-1.5 flex items-center gap-1 text-xs text-white/80">
-                    {kpi.up ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-                    <span>{kpi.trend}</span>
-                  </div>
-                </div>
-                <div className="rounded-xl p-2.5" style={{ background: "rgba(255,255,255,0.2)" }}>
-                  <CardIcon className="size-6" aria-hidden="true" />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Charts row */}
+      <Tiles items={[
+        { label: "Students", value: loading ? "…" : num(data?.students.total ?? 0), sub: "Whole school" },
+        { label: "Present today", value: a?.recorded ? num(a.present) : "—", sub: !data ? "" : !a ? "Not in your plan" : a.recorded ? `${percent(a.pct)} of those marked` : "Attendance not marked today" },
+        { label: "Fees collected", value: f ? money(f.collected) : "—", sub: !data ? "" : !f ? "Not available for your role or plan" : f.annual ? `${percent(f.pct)} of ${money(f.annual)}` : "No fee plans yet" },
+        { label: "Staff present", value: `${t?.marked ? num(t.present) : "—"} of ${num(data?.staff.total ?? 0)}`, sub: !t ? "" : t.marked ? `${num(t.on_leave)} on leave today` : "Staff attendance not marked today" },
+        { label: "Open admissions", value: data?.open_admissions ?? "—", sub: data && data.open_admissions === null ? "Not in your plan" : "Applications in progress" },
+      ]} />
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Fee Collection Overview" sub="This year" right={
-          <div className="flex gap-1.5">
-            <button type="button" className={`${small} bg-[#0294ce] text-white border-[#0294ce]`}>This Year</button>
-            <button type="button" className={small}>Last Year</button>
-          </div>
-        }>
-          <Empty text="Fee data will appear once fees are recorded." />
+        <Panel title="Attendance today by class" sub="% present" right={<Link href="/school/dashboard/attendance-overview" className={small}>Attendance</Link>}>
+          {a && classBars(a.by_class).length ? <BarRows rows={classBars(a.by_class)} format={(n) => `${n}%`} /> : <Empty text={loading ? "Loading…" : NO_ATTENDANCE} />}
         </Panel>
-        <Panel title="Attendance Overview" sub="This month">
-          <div className="flex flex-col items-center gap-4 p-4">
-            {/* Simple donut placeholder */}
-            <div className="relative size-32">
-              <svg viewBox="0 0 36 36" className="size-full -rotate-90">
-                <circle cx="18" cy="18" r="15.9" fill="none" stroke="#e2e8f0" strokeWidth="3.8" />
-                <circle cx="18" cy="18" r="15.9" fill="none" stroke="#0294ce" strokeWidth="3.8" strokeDasharray="0 100" strokeLinecap="round" />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-extrabold text-slate-900">—</span>
-                <span className="text-[10px] text-slate-500">Overall</span>
-              </div>
-            </div>
-            <p className="text-xs text-slate-500">Attendance data will appear once recorded.</p>
-          </div>
-        </Panel>
-      </div>
-
-      {/* Key Insights + Recent Activity */}
-      <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        {/* Key Insights */}
-        <Panel title="Key Insights" right={<Link href="/school/reports/student-reports" className={small}>View Details →</Link>}>
-          <ul className="divide-y divide-slate-100">
-            {[
-              { icon: TrendingUp, text: "Set up fee structure to track collections.", color: "#16a34a" },
-              { icon: Users, text: `${num(data?.students.total ?? 0)} students enrolled this year.`, color: "#2563eb" },
-              { icon: CalendarCheck, text: "Mark attendance to see today's insights.", color: "#0294ce" },
-            ].map((ins, i) => {
-              const InsIcon = ins.icon;
-              return (
-                <li key={i} className="flex items-start gap-3 px-5 py-3.5">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: `${ins.color}18` }}>
-                    <InsIcon className="size-3.5" style={{ color: ins.color }} aria-hidden="true" />
-                  </span>
-                  <p className="text-[13px] text-slate-700">{ins.text}</p>
-                </li>
-              );
-            })}
-          </ul>
-        </Panel>
-
-        {/* Recent Activity */}
-        <Panel title="Recent Activities" right={<Link href="/school/dashboard/recent-activity" className={small}>View All →</Link>}>
-          {!data?.attention.length
-            ? <Empty text={loading ? "Loading…" : "No recent activity yet."} />
-            : (
-              <ul className="divide-y divide-slate-100">
-                {data.attention.slice(0, 5).map((a) => (
-                  <li key={a.key} className="flex items-start gap-3 px-5 py-3">
-                    <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-[#f8ecd6] text-xs font-bold text-[#8a5a0b]">!</span>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13px] font-medium text-slate-900">{a.title}</p>
-                      <p className="text-xs text-slate-500">{a.sub}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )
-          }
-        </Panel>
-      </div>
-
-      {/* Needs attention */}
-      {!!data?.attention.length && (
-        <div className="mt-5">
-          <Panel title="Needs your attention">
+        <Panel title="Needs your attention">
+          {!data?.attention.length ? <Empty text={loading ? "Loading…" : "Nothing needs your attention."} /> : (
             <ul className="divide-y divide-slate-100">
-              {data.attention.map((a) => (
-                <li key={a.key} className="flex items-center gap-3 px-5 py-3.5">
+              {data.attention.map((x) => (
+                <li key={x.key} className="flex items-center gap-3 px-5 py-3.5">
                   <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#f8ecd6] text-sm font-bold text-[#8a5a0b]" aria-hidden="true">!</span>
-                  <div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">{a.title}</p><p className="text-xs text-slate-500">{a.sub}</p></div>
-                  <Link href={STEP_LINK[a.key] ?? a.href} className={small}>Start</Link>
+                  <div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">{x.title}</p><p className="text-xs text-slate-500">{x.sub}</p></div>
+                  <Link href={STEP_LINK[x.key] ?? x.href} className={small}>Start</Link>
                 </li>
               ))}
             </ul>
-          </Panel>
-        </div>
-      )}
+          )}
+        </Panel>
+        <Panel title="Fee collection" sub="₹, this academic year">
+          {f?.by_month.length ? <BarRows rows={f.by_month.map((m): [string, number] => [m.label, m.total])} format={money} /> : <Empty text={loading ? "Loading…" : "Fees have not been recorded yet."} />}
+        </Panel>
+        <Panel title="Coming up">
+          {!data?.coming_up.length ? <Empty text={loading ? "Loading…" : "Nothing is scheduled yet."} /> : (
+            <ul className="divide-y divide-slate-100">{data.coming_up.map((e) => <li key={e.id} className="flex items-center gap-3 px-5 py-3"><div className="min-w-0 flex-1"><p className="truncate text-[13.5px] font-medium text-slate-900">{e.title}</p><p className="text-xs text-slate-500">{e.kind} · {e.audience}</p></div><span className="shrink-0 text-xs text-slate-500">{day(e.event_date)}</span></li>)}</ul>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }
 
-const KPIS = ["Attendance rate", "Fee collection rate", "On-time fee payment", "Admissions vs target", "Enquiry to admission", "Pass rate (last exam)", "Syllabus completed", "Teacher attendance", "Parent app adoption", "Homework submitted"];
 function KpiCards() {
   const { year, setYear } = useYear();
-  const { data } = useLoad(() => schoolFetch<YearData>(`/school/dashboard/overview${qs({ year })}`), [year]);
+  const { data, error, loading } = useLoad(() => schoolFetch<YearData & { items: { label: string; value: number | null; note: string }[] }>(`/school/dashboard/kpis${qs({ year })}`), [year]);
   return (
     <div data-report>
+      <ErrorBanner message={error} />
       <PageBar years={asOpts(data?.years ?? [])} year={data?.year?.id ?? ""} onYear={setYear} name="kpi-cards" />
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl bg-[#dceff9] px-4 py-3.5"><p className="text-xs text-slate-700">On track</p><p className="mt-0.5 text-[26px] font-bold text-slate-900">—</p><p className="text-xs text-slate-700">At or above target</p></div>
-        <div className="rounded-2xl bg-[#d9efe8] px-4 py-3.5"><p className="text-xs text-slate-700">Improved</p><p className="mt-0.5 text-[26px] font-bold text-slate-900">—</p><p className="text-xs text-slate-700">Better than last year</p></div>
+        <div className="rounded-2xl bg-[#dceff9] px-4 py-3.5"><p className="text-xs text-slate-700">On track</p><p className="mt-0.5 text-[26px] font-bold text-slate-900">—</p><p className="text-xs text-slate-700">No targets are set yet</p></div>
+        <div className="rounded-2xl bg-[#d9efe8] px-4 py-3.5"><p className="text-xs text-slate-700">Recorded</p><p className="mt-0.5 text-[26px] font-bold text-slate-900">{data ? `${data.items.filter((k) => k.value !== null).length} of ${data.items.length}` : "—"}</p><p className="text-xs text-slate-700">Measures with records this year</p></div>
       </div>
+      {loading && !data && <Empty text="Loading…" />}
       <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))" }}>
-        {KPIS.map((k) => (
-          <div key={k} className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="text-[13px] text-slate-600">{k}</p>
-            <p className="text-2xl font-bold text-slate-900">—</p>
-            <div className="h-1.5 rounded-full bg-[#dceff9]" />
-            <p className="text-xs text-slate-500">{NOT_YET}</p>
+        {(data?.items ?? []).map((k) => (
+          <div key={k.label} className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
+            <p className="text-[13px] text-slate-600">{k.label}</p>
+            <p className="text-2xl font-bold text-slate-900">{percent(k.value)}</p>
+            <div className="h-1.5 overflow-hidden rounded-full bg-[#dceff9]"><div className="h-full rounded-full bg-[#0294CE]" style={{ width: `${Math.min(100, k.value ?? 0)}%` }} /></div>
+            <p className="text-xs text-slate-500">{k.note}</p>
           </div>
         ))}
       </div>
@@ -257,7 +156,7 @@ export function StudentStatistics({ tab }: { tab: StudentTab }) {
         <Panel title="Students" sub={`${num(rows.length)} students`} right={<ExportPrint name={`students-${tab}`} head={["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]} rows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, r.status])} />}>
           <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
             <input className={`${inputCls} max-w-xs`} placeholder="Search students" aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
-            <select className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+            <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
             <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
           </div>
           <SimpleTable head={[{ h: "Student" }, { h: "Class" }, { h: "Gender" }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "Fee due" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No students."}
@@ -273,7 +172,7 @@ export function StudentStatistics({ tab }: { tab: StudentTab }) {
 // ═════════════ Staff statistics ═════════════
 type StaffTab = "total" | "teaching" | "non";
 interface StaffRow { id: string; name: string; email: string; designation: string; type: string; mobile: string; joined: string; status: string }
-interface StaffData { stats: { total: number; teaching: number; non_teaching: number; ratio: number | null }; by_role: { label: string; value: number }[]; list: StaffRow[]; sample_of: number }
+interface StaffData { today: { marked: number; present: number; on_leave: number }; stats: { total: number; teaching: number; non_teaching: number; ratio: number | null }; by_role: { label: string; value: number }[]; list: StaffRow[]; sample_of: number }
 
 export function StaffStatistics({ tab }: { tab: StaffTab }) {
   const [search, setSearch] = useState("");
@@ -290,10 +189,10 @@ export function StaffStatistics({ tab }: { tab: StaffTab }) {
       <ErrorBanner message={error} />
       <PageBar years={asOpts(years.data?.years ?? [])} year={year || years.data?.year?.id || ""} onYear={setYear} name={`staff-statistics-${tab}`} />
       <Tiles items={[
-        { label: "Total staff", value: num(s?.total ?? 0), sub: "Present today: —" },
+        { label: "Total staff", value: num(s?.total ?? 0), sub: data?.today.marked ? `Present today: ${num(data.today.present)}` : "Attendance not marked today" },
         { label: "Teaching", value: num(s?.teaching ?? 0), sub: s?.ratio ? `Student · teacher ratio 1 : ${s.ratio}` : "Student · teacher ratio —" },
         { label: "Non-teaching", value: num(s?.non_teaching ?? 0), sub: "Admin, accounts, transport, support" },
-        { label: "On leave today", value: "—", sub: "Leave not recorded yet" },
+        { label: "On leave today", value: data ? num(data.today.on_leave) : "—", sub: "Approved leave" },
       ]} />
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Panel title="By role" sub={`Sample of ${num(data?.sample_of ?? 0)}`}><BarRows rows={(data?.by_role ?? []).map((c): [string, number] => [c.label, c.value])} /></Panel>
@@ -326,155 +225,125 @@ export function StaffStatistics({ tab }: { tab: StaffTab }) {
 
 // ═════════════ Attendance overview ═════════════
 type AttendanceTab = "today" | "class-wise" | "monthly";
-interface AttendanceData extends YearData { classes: { label: string }[]; sections: { section: string; students: number }[] }
-
+interface AttendanceData extends YearData {
+  date: string; day: DayFigures;
+  sections: { section: string; students: number; marked: boolean; present: number; pct: number | null; marked_by: string }[];
+  months: { key: string; month: string; pct: number | null; days: number }[];
+  long_absent: { id: string; days: number; name: string; class_label: string }[];
+}
+const todayIn = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const ALL_MONTHS = ["April", "May", "June", "July", "August", "September", "October", "November", "December", "January", "February", "March"];
 
 export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
   const { year, setYear } = useYear();
   const [search, setSearch] = useState("");
-  const [attendDate, setAttendDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [sectionFilter, setSectionFilter] = useState("");
-  const [dateFilter, setDateFilter] = useState(() => new Date().toISOString().slice(0, 10));
-  const [selectedMonths, setSelectedMonths] = useState<string[]>([]);
-  const [view, setView] = useState<{ section: string; students: number } | null>(null);
-  const { data, error, loading } = useLoad(() => schoolFetch<AttendanceData>(`/school/dashboard/attendance${qs({ year })}`), [year]);
-  const allSections = data?.sections ?? [];
-
-  // For class-wise: filter by search text and optional section dropdown
-  const sections = allSections.filter((s) => {
-    const matchSearch = !search.trim() || s.section.toLowerCase().includes(search.trim().toLowerCase());
-    const matchSection = !sectionFilter || s.section === sectionFilter;
-    return matchSearch && matchSection;
-  });
-
-  const toggleMonth = (m: string) =>
-    setSelectedMonths((prev) => prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]);
-
+  const [date, setDate] = useState(todayIn);
+  const [months, setMonths] = useState<string[]>([]);
+  const [view, setView] = useState<AttendanceData["sections"][number] | null>(null);
+  const { data, error, loading } = useLoad(() => schoolFetch<AttendanceData>(`/school/dashboard/attendance${qs({ year, date })}`), [year, date]);
+  const sections = (data?.sections ?? []).filter((x) => (!search.trim() || x.section.toLowerCase().includes(search.trim().toLowerCase())) && (!sectionFilter || x.section === sectionFilter));
+  const chosen = (data?.months ?? []).filter((m) => !months.length || months.includes(m.month));
+  const d = data?.day;
+  const isToday = date === todayIn();
+  const picker = <><WheelDatePicker value={date} max={todayIn()} required onChange={(e) => setDate(e.target.value || todayIn())} className={`${inputCls} max-w-[12rem]`} aria-label="Attendance date" />{!isToday && <button type="button" className={small} onClick={() => setDate(todayIn())}>Reset to today</button>}</>;
   return (
     <div data-report>
       <ErrorBanner message={error} />
       <PageBar years={asOpts(data?.years ?? [])} year={data?.year?.id ?? ""} onYear={setYear} name={`attendance-${tab}`} />
       {tab === "today" && (
         <>
-          {/* Date picker for the Today view */}
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <label className="text-sm font-medium text-slate-700">Date</label>
-            <WheelDatePicker
-              value={attendDate}
-              onChange={(e) => setAttendDate(e.target.value)}
-              className={`${inputCls} max-w-[12rem]`}
-              aria-label="Select attendance date"
-            />
-            {attendDate !== new Date().toISOString().slice(0, 10) && (
-              <button type="button" className={small} onClick={() => setAttendDate(new Date().toISOString().slice(0, 10))}>
-                Reset to today
-              </button>
-            )}
-          </div>
-          <Tiles items={[{ label: "Present", value: "—", sub: NOT_YET }, { label: "Absent", value: "—", sub: NOT_YET }, { label: "Late", value: "—", sub: NOT_YET }, { label: "Classes not marked", value: num(data?.classes.length ?? 0), sub: "Nothing marked yet" }]} />
+          <div className="mb-4 flex flex-wrap items-center gap-3"><span className="text-sm font-medium text-slate-700">Date</span>{picker}</div>
+          <Tiles items={[
+            { label: "Present", value: d?.recorded ? num(d.present) : "—", sub: d?.recorded ? `${percent(d.pct)} of those marked` : NOT_YET },
+            { label: "Absent", value: d?.recorded ? num(d.absent) : "—", sub: d?.recorded ? `${num(d.leave)} on approved leave` : NOT_YET },
+            { label: "Late", value: d?.recorded ? num(d.late) : "—", sub: d?.recorded ? "Counted as present" : NOT_YET },
+            { label: "Classes not marked", value: d ? num(d.not_marked.length) : "—", sub: d?.not_marked.slice(0, 3).join(", ") || (d ? "All marked" : "") },
+          ]} />
           <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <Panel title="Present by class" sub="%"><Empty text={NO_ATTENDANCE} /></Panel>
-            <Panel title="Absent 3+ days in a row"><Empty text="Nobody yet." /></Panel>
-          </div>
-        </>
-      )}
-      {tab === "class-wise" && (
-        <Panel title="Class-wise" sub={`${num(sections.length)} sections`} right={<ExportPrint name="class-wise-attendance" head={["Section", "Students", "Present", "%", "Marked by", "Status"]} rows={sections.map((s) => [s.section, s.students, "—", "—", "—", "Not marked"])} />}>
-          <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
-            <input className={`${inputCls} max-w-xs`} placeholder="Search sections" aria-label="Search sections" value={search} onChange={(e) => setSearch(e.target.value)} />
-            {/* Section dropdown */}
-            <select className={`${inputCls} max-w-[12rem]`} aria-label="Filter by section" value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)}>
-              <option value="">All sections</option>
-              {allSections.map((s) => <option key={s.section} value={s.section}>{s.section}</option>)}
-            </select>
-            {/* Date filter for class-wise */}
-            <WheelDatePicker
-              value={dateFilter}
-              onChange={(e) => setDateFilter(e.target.value)}
-              className={`${inputCls} max-w-[12rem]`}
-              aria-label="Select date"
-            />
-          </div>
-          <SimpleTable head={[{ h: "Section" }, { h: "Students" }, { h: "Present" }, { h: "%" }, { h: "Marked by" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No sections yet."}
-            rows={sections.map((s) => [<b key="s" className="font-semibold text-slate-900">{s.section}</b>, s.students, "—", "—", "—", <Chip key="c" tone="mute">Not marked</Chip>, <button key="v" type="button" className={small} onClick={() => setView(s)}>View details</button>])} />
-        </Panel>
-      )}
-      {tab === "monthly" && (
-        <>
-          <Panel title="Monthly attendance" sub={data?.year?.name}><Empty text={NO_ATTENDANCE} /></Panel>
-          <div className="mt-5">
-            <Panel title="By month" sub={`${selectedMonths.length || "All"} months selected`} right={
-              <ExportPrint name="monthly-attendance" head={["Month", "Average", "Working days"]} rows={[]} />
-            }>
-              {/* Multi-month selector */}
-              <div className="border-b border-slate-100 px-4 py-3">
-                <p className="mb-2 text-xs font-medium text-slate-600">Select months to export (leave blank for all):</p>
-                <div className="flex flex-wrap gap-2">
-                  {ALL_MONTHS.map((m) => {
-                    const on = selectedMonths.includes(m);
-                    return (
-                      <button
-                        key={m}
-                        type="button"
-                        onClick={() => toggleMonth(m)}
-                        className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${on ? "bg-[#0294ce] text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-[#41afda]"}`}
-                        aria-pressed={on}
-                      >
-                        {m}
-                      </button>
-                    );
-                  })}
-                </div>
-                {selectedMonths.length > 0 && (
-                  <button type="button" className={`mt-2 ${small} text-[#ac2c28]`} onClick={() => setSelectedMonths([])}>Clear selection</button>
-                )}
-              </div>
-              <SimpleTable head={[{ h: "Month" }, { h: "Average" }, { h: "Working days" }]} empty="Nothing recorded yet." rows={[]} />
+            <Panel title="Present by class" sub="%">{d && classBars(d.by_class).length ? <BarRows rows={classBars(d.by_class)} format={(n) => `${n}%`} /> : <Empty text={loading ? "Loading…" : NO_ATTENDANCE} />}</Panel>
+            <Panel title="Absent 3+ days in a row">
+              {!data?.long_absent.length ? <Empty text={loading ? "Loading…" : "Nobody."} /> : <ul className="divide-y divide-slate-100">{data.long_absent.map((x) => <li key={x.id} className="flex items-center gap-3 px-5 py-3"><div className="min-w-0 flex-1"><Link href={`/school/students/student-profile?studentId=${x.id}`} className="block truncate text-[13.5px] font-medium text-[#026f9b] hover:underline">{x.name}</Link><p className="text-xs text-slate-500">{x.class_label}</p></div><span className="shrink-0 text-xs font-semibold text-[#ac2c28]">{x.days} days</span></li>)}</ul>}
             </Panel>
           </div>
         </>
       )}
-      <Modal open={!!view} title={view?.section ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Students" v={view.students} /><Row k="Present today" v="—" /><Row k="Status" v="Not marked" /></dl><Footer on={() => setView(null)} /></>}</Modal>
+      {tab === "class-wise" && (
+        <Panel title="Class-wise" sub={`${num(sections.length)} sections`} right={<ExportPrint name="class-wise-attendance" head={["Section", "Students", "Present", "%", "Marked by", "Status"]} rows={sections.map((x) => [x.section, x.students, x.marked ? x.present : "—", percent(x.pct), x.marked_by || "—", x.marked ? "Marked" : "Not marked"])} />}>
+          <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-4">
+            <input className={`${inputCls} max-w-xs`} placeholder="Search sections" aria-label="Search sections" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <SearchSelect className={`${inputCls} max-w-[12rem]`} aria-label="Filter by section" value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)}>
+              <option value="">All sections</option>
+              {(data?.sections ?? []).map((x) => <option key={x.section} value={x.section}>{x.section}</option>)}
+            </SearchSelect>
+            {picker}
+          </div>
+          <SimpleTable head={[{ h: "Section" }, { h: "Students" }, { h: "Present" }, { h: "%" }, { h: "Marked by" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No sections yet."}
+            rows={sections.map((x) => [<b key="s" className="font-semibold text-slate-900">{x.section}</b>, x.students, x.marked ? x.present : "—", percent(x.pct), x.marked_by || "—", <Chip key="c" tone={x.marked ? "good" : "mute"}>{x.marked ? "Marked" : "Not marked"}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(x)}>View details</button>])} />
+        </Panel>
+      )}
+      {tab === "monthly" && (
+        <>
+          <Panel title="Monthly attendance" sub={data?.year?.name}>{chosen.some((m) => m.pct !== null) ? <BarRows rows={chosen.filter((m) => m.pct !== null).map((m): [string, number] => [m.month, m.pct as number])} format={(n) => `${n}%`} /> : <Empty text={loading ? "Loading…" : NO_ATTENDANCE} />}</Panel>
+          <div className="mt-5">
+            <Panel title="By month" sub={months.length ? `${months.length} month${months.length === 1 ? "" : "s"} selected` : "All months"} right={<ExportPrint name="monthly-attendance" head={["Month", "Average", "Working days"]} rows={chosen.map((m) => [m.month, percent(m.pct), m.days])} />}>
+              <div className="border-b border-slate-100 px-4 py-3">
+                <p className="mb-2 text-xs font-medium text-slate-600">Select months to show (leave blank for all):</p>
+                <div className="flex flex-wrap gap-2">
+                  {ALL_MONTHS.map((m) => { const on = months.includes(m); return <button key={m} type="button" aria-pressed={on} onClick={() => setMonths(on ? months.filter((x) => x !== m) : [...months, m])} className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${on ? "bg-[#0294ce] text-white" : "border border-slate-200 bg-white text-slate-700 hover:border-[#41afda]"}`}>{m}</button>; })}
+                </div>
+                {months.length > 0 && <button type="button" className={`mt-2 ${small} text-[#ac2c28]`} onClick={() => setMonths([])}>Clear selection</button>}
+              </div>
+              <SimpleTable head={[{ h: "Month" }, { h: "Average" }, { h: "Working days" }]} empty={months.length ? "Nothing recorded in those months." : "Nothing recorded yet."} rows={chosen.map((m) => [<b key="m" className="font-semibold text-slate-900">{m.month}</b>, percent(m.pct), m.days])} />
+            </Panel>
+          </div>
+        </>
+      )}
+      <Modal open={!!view} title={view?.section ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Date" v={day(date)} /><Row k="Students" v={view.students} /><Row k="Present" v={view.marked ? view.present : "—"} /><Row k="Attendance" v={percent(view.pct)} /><Row k="Marked by" v={view.marked_by || "—"} /><Row k="Status" v={view.marked ? "Marked" : "Not marked"} /></dl><Footer on={() => setView(null)} /></>}</Modal>
     </div>
   );
 }
 
 // ═════════════ Admission overview ═════════════
 type AdmissionTab = "enquiries" | "applications" | "approved" | "rejected";
-interface AdmissionData extends YearData { funnel: { enquiries: number; applications: number; tested: number; approved: number; admitted: number } }
+interface AdmissionRow { id: string; code: string; child: string; class_sought: string; parent: string; mobile: string; source: string; date: string; status: string; counsellor?: string; raw?: string }
+interface AdmissionData extends YearData { available: boolean; names: boolean; rejected: number; funnel: { enquiries: number; applications: number; tested: number; approved: number; admitted: number }; enquiries: AdmissionRow[]; applications: AdmissionRow[] }
 const LIST: Record<AdmissionTab, [string, string[]]> = {
   enquiries: ["Admission enquiries", ["Enquiry no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status"]],
   applications: ["Applications", ["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
   approved: ["Applications", ["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
   rejected: ["Applications", ["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
 };
+const OK = ["Approved", "Fee paid", "Registered", "Allocated"];
 
 export function AdmissionOverview({ tab }: { tab: AdmissionTab }) {
   const { year, setYear } = useYear();
   const [search, setSearch] = useState("");
-  const { data, error } = useLoad(() => schoolFetch<AdmissionData>(`/school/dashboard/admissions${qs({ year })}`), [year]);
+  const { data, error, loading } = useLoad(() => schoolFetch<AdmissionData>(`/school/dashboard/admissions${qs({ year })}`), [year]);
   const f = data?.funnel;
   const [title, head] = LIST[tab];
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}% of ${tab === "enquiries" ? "enquiries" : "applications"}` : NOT_YET);
+  const share = (a: number, b: number, of: string) => (b ? `${Math.round((a / b) * 100)}% of ${of}` : "None yet");
+  const source = tab === "enquiries" ? data?.enquiries ?? [] : (data?.applications ?? []).filter((r) => (tab === "approved" ? OK.includes(r.raw ?? "") : tab === "rejected" ? r.raw === "Rejected" : true));
+  const rows = source.filter((r) => !search.trim() || Object.values(r).join(" ").toLowerCase().includes(search.trim().toLowerCase()));
+  const values = rows.map((r) => [r.code, r.child, r.class_sought, r.parent, r.mobile || "—", r.source, ...(tab === "enquiries" ? [r.counsellor || "—"] : []), day(r.date), r.status]);
   return (
     <div data-report>
       <ErrorBanner message={error} />
       <PageBar years={asOpts(data?.years ?? [])} year={data?.year?.id ?? ""} onYear={setYear} name={`admission-${tab}`} />
       <Tiles items={[
         { label: "Enquiries", value: num(f?.enquiries ?? 0), sub: "This academic year" },
-        { label: "Applications", value: num(f?.applications ?? 0), sub: pct(f?.applications ?? 0, f?.enquiries ?? 0) },
-        { label: "Approved", value: num(f?.approved ?? 0), sub: pct(f?.approved ?? 0, f?.applications ?? 0) },
-        { label: "Rejected", value: "0", sub: NOT_YET },
+        { label: "Applications", value: num(f?.applications ?? 0), sub: share(f?.applications ?? 0, f?.enquiries ?? 0, "enquiries") },
+        { label: "Approved", value: num(f?.approved ?? 0), sub: share(f?.approved ?? 0, f?.applications ?? 0, "applications") },
+        { label: "Rejected", value: num(data?.rejected ?? 0), sub: share(data?.rejected ?? 0, f?.applications ?? 0, "applications") },
         { label: "Admitted", value: num(f?.admitted ?? 0), sub: "Fee paid and class allocated" },
       ]} />
       <div className="mt-5"><Panel title="Admission funnel" sub={data?.year?.name}>
         <BarRows rows={[["Enquiries", f?.enquiries ?? 0], ["Applications", f?.applications ?? 0], ["Tested / interviewed", f?.tested ?? 0], ["Approved", f?.approved ?? 0], ["Admitted", f?.admitted ?? 0]]} />
       </Panel></div>
       <div className="mt-5">
-        <Panel title={title} sub="0 records" right={<ExportPrint name={`admission-${tab}`} head={head} rows={[]} />}>
+        <Panel title={title} sub={`${num(rows.length)} records`} right={<ExportPrint name={`admission-${tab}`} head={head} rows={values} />}>
           <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
-          <SimpleTable head={head.map((h) => ({ h }))} empty="Nothing in this list yet." rows={[]} />
+          <SimpleTable head={head.map((h) => ({ h }))} empty={loading ? "Loading…" : data && !data.available ? "Admissions are not part of your school's plan." : data && !data.names ? "The list is shown to the admissions team." : "Nothing in this list yet."} rows={values} />
         </Panel>
       </div>
     </div>

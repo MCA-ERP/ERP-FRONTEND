@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, ListPanel, has } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { CalendarPages } from "./academic-pages3";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
@@ -37,7 +38,7 @@ export function AttendanceSettingsPages({ tab }: { tab: SettingsTab }) {
   const set = <K extends keyof Cfg>(k: K, v: Cfg[K]) => { setD((o) => ({ ...o, [k]: v })); setSaved(""); };
   const save = async () => { setSaved(""); if (await act.run(() => schoolFetch(`${S}/att-settings`, json("PUT", d)))) { setD({}); setSaved("Saved"); } };
   const time = (k: "closes_at" | "school_starts" | "late_after" | "half_day_after" | "sms_time" | "alert_principal_time") => <input type="time" aria-label={k} className="rounded border border-slate-300 bg-white px-2 py-1 text-[13px]" value={c?.[k] ?? ""} onChange={(e) => set(k, e.target.value)} />;
-  const pick = <K extends keyof Cfg>(k: K, opts: string[]) => <select className={sel} aria-label={k} value={String(c?.[k] ?? "")} onChange={(e) => set(k, e.target.value as Cfg[K])}>{opts.map((o) => <option key={o}>{o}</option>)}</select>;
+  const pick = <K extends keyof Cfg>(k: K, opts: string[]) => <SearchSelect className={sel} aria-label={k} value={String(c?.[k] ?? "")} onChange={(e) => set(k, e.target.value as Cfg[K])}>{opts.map((o) => <option key={o}>{o}</option>)}</SearchSelect>;
   const num = (k: "min_exam" | "below_pct", max = 100) => <span className="inline-flex items-center gap-1"><input type="number" aria-label={k} min={0} max={max} className="w-24 rounded border border-slate-300 bg-white px-2 py-1 text-right text-[13px]" value={c?.[k] ?? ""} onChange={(e) => set(k, Number(e.target.value))} /><span className="text-[13px] text-slate-600">%</span></span>;
   const tog = <K extends keyof Cfg>(k: K, label: string) => <Toggle checked={Boolean(c?.[k])} onChange={(v) => set(k, v as Cfg[K])} label={label} />;
   const title = { "attendance-rules": "Attendance rules", "late-rules": "Late rules", "notification-settings": "Notification settings" }[tab];
@@ -54,7 +55,7 @@ export function AttendanceSettingsPages({ tab }: { tab: SettingsTab }) {
           <Rl title="Lock attendance after" hint="Corrections need approval after this">{pick("lock_after", ["Same day", "1 day", "3 days", "7 days"])}</Rl></>}
         {tab === "late-rules" && <>
           <Rl title="School starts">{time("school_starts")}</Rl>
-          <Rl title="Grace period"><select className={sel} aria-label="Grace period" value={c.grace} onChange={(e) => set("grace", Number(e.target.value))}>{[0, 5, 10, 15].map((n) => <option key={n} value={n}>{n} minutes</option>)}</select></Rl>
+          <Rl title="Grace period"><SearchSelect className={sel} aria-label="Grace period" value={c.grace} onChange={(e) => set("grace", Number(e.target.value))}>{[0, 5, 10, 15].map((n) => <option key={n} value={n}>{n} minutes</option>)}</SearchSelect></Rl>
           <Rl title="Mark as late after">{time("late_after")}</Rl>
           <Rl title="Mark as half day after">{time("half_day_after")}</Rl>
           <Rl title={`${c.late_marks} late marks in a month count as`}>{pick("late_counts", ["1 absent", "0.5 absent", "No change"])}</Rl>
@@ -113,7 +114,7 @@ export type ClassTtTab = "create" | "edit" | "view" | "publish" | "ask-in-plain-
 const TH = "px-3 py-2.5 text-center text-[11px] font-medium uppercase tracking-wide text-slate-500";
 
 function SectionBar({ secs, value, onChange }: { secs: { id: string; label: string }[]; value: string; onChange: (v: string) => void }) {
-  return <div className="mb-5 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<select aria-label="Section" value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!secs.length && <option value="">No sections</option>}{secs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label></div>;
+  return <div className="mb-5 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={value} onChange={(e) => onChange(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!secs.length && <option value="">No sections</option>}{secs.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></label></div>;
 }
 
 export function ClassTimetablePages({ tab }: { tab: ClassTtTab }) {
@@ -148,7 +149,7 @@ export function ClassTimetablePages({ tab }: { tab: ClassTtTab }) {
         {g && <Panel title={g.label} sub={`Timetable · ${g.year}`} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !g.periods.length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save"}</button>}>
           {g.periods.length ? <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-[13px]"><thead><tr className="bg-[#f3f9fd]"><th className="px-4 py-2.5 text-left text-[11px] font-medium uppercase tracking-wide text-slate-500">Period</th>{DAYS.slice(0, g.days).map((d) => <th key={d} className={TH}>{d}</th>)}</tr></thead>
             <tbody>{g.periods.map((p) => p.kind === "Break" ? <tr key={p.id} className="border-t border-slate-100 bg-slate-50/60"><td className="px-4 py-2.5"><b>{p.label}</b> <span className="text-slate-500">{p.starts} – {p.ends}</span></td><td colSpan={g.days} className="px-3 py-2.5 text-center text-[#026f9b]">{p.label}</td></tr>
-              : <tr key={p.id} className="border-t border-slate-100"><td className="whitespace-nowrap px-4 py-2"><b>{p.label}</b> <span className="text-slate-500">{p.starts} – {p.ends}</span></td>{DAYS.slice(0, g.days).map((_, i) => <td key={i} className="px-2 py-1.5"><select aria-label={`${p.label} ${DAYS[i]}`} className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12.5px]" value={val(i + 1, p.id)} onChange={(e) => { setCells({ ...cells, [`${i + 1}|${p.id}`]: e.target.value }); setMsg(""); }}><option value="">—</option>{g.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></td>)}</tr>)}</tbody></table></div>
+              : <tr key={p.id} className="border-t border-slate-100"><td className="whitespace-nowrap px-4 py-2"><b>{p.label}</b> <span className="text-slate-500">{p.starts} – {p.ends}</span></td>{DAYS.slice(0, g.days).map((_, i) => <td key={i} className="px-2 py-1.5"><SearchSelect aria-label={`${p.label} ${DAYS[i]}`} className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12.5px]" value={val(i + 1, p.id)} onChange={(e) => { setCells({ ...cells, [`${i + 1}|${p.id}`]: e.target.value }); setMsg(""); }}><option value="">—</option>{g.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></td>)}</tr>)}</tbody></table></div>
             : <p className="p-6 text-center text-sm text-slate-400">Add the bell schedule in Timetable Setup first.</p>}
         </Panel>}
       </div>
@@ -239,8 +240,8 @@ export function ClassTimetablePages({ tab }: { tab: ClassTtTab }) {
         extra={<button type="button" className={small} onClick={() => setLim(true)}>+ Add limit</button>} tableHead={["Teacher", "When", "Why", ""]} empty="No limits yet." rows={(r?.limits ?? []).map((l) => [<b key="t" className="font-semibold text-slate-900">{l.teacher}</b>, l.when, l.reason || "—", <button key="d" type="button" className={small} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${S}/timetable/limits/${l.id}`, { method: "DELETE" }))}>Remove</button>])} />
       <p className="rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">Also: at most 6 periods a day per teacher; a subject no more than once a day (twice for subjects with 6 or more periods a week, never back to back).</p>
       <Modal open={lim} title="Add a limit" onClose={() => setLim(false)}><form onSubmit={addLimit} className="space-y-3">
-        <Field label="Teacher"><select className={inputCls} required value={lf.teacher_id || staff.data?.items[0]?.id || ""} onChange={(e) => setLf({ ...lf, teacher_id: e.target.value })}>{(staff.data?.items ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
-        <div className="grid grid-cols-2 gap-3"><Field label="Day"><select className={inputCls} value={lf.day} onChange={(e) => setLf({ ...lf, day: e.target.value })}><option value="">Every day</option>{DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</select></Field><Field label="Periods (blank = all day)"><input className={inputCls} placeholder="P7, P8" maxLength={100} value={lf.period_labels} onChange={(e) => setLf({ ...lf, period_labels: e.target.value.split(/[ ,]+/).filter(Boolean).join(",") })} /></Field></div>
+        <Field label="Teacher"><SearchSelect className={inputCls} required value={lf.teacher_id || staff.data?.items[0]?.id || ""} onChange={(e) => setLf({ ...lf, teacher_id: e.target.value })}>{(staff.data?.items ?? []).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect></Field>
+        <div className="grid grid-cols-2 gap-3"><Field label="Day"><SearchSelect className={inputCls} value={lf.day} onChange={(e) => setLf({ ...lf, day: e.target.value })}><option value="">Every day</option>{DAYS.map((d, i) => <option key={d} value={i + 1}>{d}</option>)}</SearchSelect></Field><Field label="Periods (blank = all day)"><input className={inputCls} placeholder="P7, P8" maxLength={100} value={lf.period_labels} onChange={(e) => setLf({ ...lf, period_labels: e.target.value.split(/[ ,]+/).filter(Boolean).join(",") })} /></Field></div>
         <Field label="Why"><input className={inputCls} maxLength={200} value={lf.reason} onChange={(e) => setLf({ ...lf, reason: e.target.value })} /></Field><FormFoot close={() => setLim(false)} busy={act.busy} /></form></Modal>
     </div>
   );

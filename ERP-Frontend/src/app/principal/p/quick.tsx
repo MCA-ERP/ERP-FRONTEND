@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 import { usePrincipal } from "../context";
 
 const ACTIONS: { label: string; mark: string; href: string; needs?: string[] }[] = [
@@ -14,8 +14,8 @@ const ACTIONS: { label: string; mark: string; href: string; needs?: string[] }[]
   { label: "Fee overview", mark: "₹", href: "/principal/dashboard/overview?tab=fees", needs: ["fees"] },
   { label: "Subjects by class", mark: "B", href: "/principal/academics/academic-overview?tab=subjects-by-class", needs: ["academics", "student_information"] },
 ];
-/** Quick actions and Recent pages above every tab of the Dashboard Overview. */
-export function PrincipalQuickActions() {
+/** The top bar quick actions. */
+export function PrincipalQuickActionsButton() {
   const a = usePrincipal();
-  return <QuickActions portal="principal" chips actions={ACTIONS.filter((x) => !x.needs || x.needs.some((m) => a.hasModule(m)))} />;
+  return <QuickActionsButton portal="principal" actions={ACTIONS.filter((x) => !x.needs || x.needs.some((m) => a.hasModule(m)))} />;
 }

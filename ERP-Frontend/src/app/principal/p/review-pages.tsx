@@ -11,13 +11,14 @@ import { printScope } from "../../school/s/page-bar";
 import { Row } from "../../school/s/dash-pages";
 import { Head, redBtn } from "../../teacher/t/head";
 import { AMBER, BLUE, BarRows, DataTable, Loading, Tile, dmy, has, phone } from "../../admissions/m/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const GREEN = "bg-[#d9efe8]", RED = "bg-[#fde3e1]";
 const pill = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
 const solid = "rounded-full bg-[#026f9b] px-3 py-1 text-[12px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const Tiles = ({ children }: { children: ReactNode }) => <div className="mb-5 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>{children}</div>;
 const Page = ({ children }: { children: ReactNode }) => <div data-report>{children}</div>;
-const Sel = ({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { id: string; label: string }[] }) => <select aria-label={label} className={`${inputCls} max-w-[11rem]`} value={value} onChange={(e) => onChange(e.target.value)}>{options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</select>;
+const Sel = ({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { id: string; label: string }[] }) => <SearchSelect aria-label={label} className={`${inputCls} max-w-[11rem]`} value={value} onChange={(e) => onChange(e.target.value)}>{options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}</SearchSelect>;
 /** A record's dialog: its fields and a Close button. */
 function Details({ title, rows, onClose }: { title: string; rows: [string, ReactNode][] | null; onClose: () => void }) {
   return <Modal open={!!rows} title={title} onClose={onClose}>{rows && <><dl>{rows.map(([k, v]) => <Row key={k} k={k} v={v} />)}</dl><div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={onClose}>Close</button></div></>}</Modal>;

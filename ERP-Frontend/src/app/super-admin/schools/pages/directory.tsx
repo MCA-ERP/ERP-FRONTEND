@@ -7,6 +7,7 @@ import { Panel, PlanTag, SimpleTable, StatusPill, fmtDay, num } from "@/componen
 import { Tag, Tiles, ViewButton } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { BOARDS, small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type DirectoryTab = "all" | "active" | "inactive" | "suspended";
 
@@ -45,14 +46,14 @@ export function SchoolDirectory({ tab }: { tab: DirectoryTab }) {
       <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} school${data?.total === 1 ? "" : "s"}`} right={<span className="flex gap-2"><button type="button" className={small} onClick={exportCsv}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (exportCsv)(); }}>Print</button></span>}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab === "all" ? "all" : tab} schools`} aria-label="Search schools" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select className={`${inputCls} max-w-[9rem]`} aria-label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
+          <SearchSelect className={`${inputCls} max-w-[9rem]`} aria-label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
             <option value="">All plans</option>
             {plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
-          </select>
-          <select className={`${inputCls} max-w-[9rem]`} aria-label="Board" value={board} onChange={(e) => setBoard(e.target.value)}>
+          </SearchSelect>
+          <SearchSelect className={`${inputCls} max-w-[9rem]`} aria-label="Board" value={board} onChange={(e) => setBoard(e.target.value)}>
             <option value="">All boards</option>
             {BOARDS.map((b) => <option key={b}>{b}</option>)}
-          </select>
+          </SearchSelect>
         </div>
         <SimpleTable
           head={[{ h: "School" }, { h: "Branch" }, { h: "Board" }, { h: "State" }, { h: "Plan" }, { h: "Students", right: true }, { h: "Campuses", right: true }, { h: "Status" }, { h: "Renews" }, { h: "" }]}

@@ -1,24 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import { usePoll } from "@/lib/use-poll";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
-import { Menu, X, PanelLeftClose, PanelLeftOpen, Bus, CalendarCheck, ChevronDown, GraduationCap, HeartPulse, IndianRupee, LayoutDashboard, Library, MessageSquare, MessagesSquare, MonitorCheck, MonitorPlay, Trophy, Users, Utensils } from "lucide-react";
+import { Menu, X, Bus, CalendarCheck, ChevronDown, GraduationCap, HeartPulse, IndianRupee, LayoutDashboard, Library, MessageSquare, MessagesSquare, MonitorCheck, MonitorPlay, Trophy, Users, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
 import { RecordPage } from "@/components/admin/quick-actions";
 import { MENU, allowedMenu, sectionHref } from "./p/menu-config";
 import { supabase } from "@/lib/supabase/client";
-import { API_BASE, fetchServerUser, getAuthHeaders, homePathFor, type ServerUser } from "@/lib/api";
+import { fetchServerUser, homePathFor, type ServerUser } from "@/lib/api";
 import { schoolFetch } from "@/lib/school-api";
 import { SchoolContext } from "../school/context";
 import { UserMenu } from "./user-menu";
 import { ParentContext, type ParentMe } from "./context";
 import { Breadcrumb, ParentSearch, ParentBell } from "./topbar";
+import { SidebarBrand } from "@/components/admin/sidebar-brand";
+import { WelcomeBoard } from "@/components/admin/welcome-board";
+import { ParentQuickActionsButton } from "./p/quick";
 
 const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: Users, academics: GraduationCap, attendance: CalendarCheck, fees: IndianRupee, requests: MessageSquare, communication: MessagesSquare, events: Trophy, homework: MonitorCheck, online: MonitorPlay, transport: Bus, health: HeartPulse, library: Library, mess: Utensils };
 
@@ -60,9 +64,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
         if (!live) return;
         if (me.mustChangePassword) return router.replace("/change-password");
         if (homePathFor(me) !== "/parent") return router.replace(homePathFor(me));
-        const res = await fetch(`${API_BASE}/institution`, { headers: await getAuthHeaders(), cache: "no-store" });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error || "Could not load your school.");
+        const body = await schoolFetch<{ institution: { name: string; code: string; logo?: string | null } }>("/institution");
         if (!live) return;
         setSchool({ name: body.institution.name, code: body.institution.code, logo: body.institution.logo ?? null });
         // the children this parent may see come from the server
@@ -76,7 +78,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
     })();
     return () => { live = false; };
   }, [router]);
-  useEffect(() => { const t = setInterval(refreshMe, 60_000); return () => clearInterval(t); }, [refreshMe]);
+  usePoll(refreshMe, 60_000);
   const ctx = useMemo(() => (user && school && me ? { user, school, me, child: me.children.find((c) => c.id === childId) ?? me.children[0] ?? null, setChild, refreshMe, hasModule: (m: string) => (user.modules ?? []).includes(m), can: (p: string) => (user.permissions ?? []).includes(p) } : null), [user, school, me, childId, setChild, refreshMe]);
 
   if (error) {
@@ -84,6 +86,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="max-w-sm text-center">
           <p className="mb-4 text-sm text-rose-700">{error}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mr-4 rounded-xl bg-mca-blue px-4 py-2 text-sm font-semibold text-white">Try again</button>
           <Link href="/login" className="text-sm font-semibold text-mca-blue">Back to sign in</Link>
         </div>
       </div>
@@ -104,8 +107,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
             <button type="button" aria-label="Close menu" className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-600 hover:bg-white/60 lg:hidden" onClick={() => setNavOpen(false)}><X className="h-5 w-5" aria-hidden="true" /></button>
             <div role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize" onPointerDown={beginSb} onDoubleClick={resetSb} className="absolute inset-y-0 -right-1 z-20 hidden w-2 cursor-col-resize hover:bg-[#0294CE]/30 lg:block" />
             <div className={`px-5 pb-3 pt-5 ${slim ? "lg:px-4" : ""}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <div className="flex items-start justify-between gap-2"><div className="leading-[0]"><img src={ctx.school.logo || "/mca-logo.svg"} alt={ctx.school.logo ? ctx.school.name : "My Class Assist"} style={{ width: 112, height: "auto", maxHeight: 72, objectFit: "contain" }} className={slim ? "lg:hidden" : ""} /><img src="/mca-mark.svg" alt="" className={`hidden h-8 w-8 ${slim ? "lg:block" : ""}`} /></div><button type="button" onClick={toggleSlim} aria-label={slim ? "Open sidebar" : "Close sidebar"} title={slim ? "Open sidebar" : "Close sidebar"} className="absolute -right-3.5 top-7 z-30 hidden h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-[#0294CE] lg:flex">{slim ? <PanelLeftOpen className="h-4 w-4" aria-hidden="true" /> : <PanelLeftClose className="h-4 w-4" aria-hidden="true" />}</button></div>
+              <SidebarBrand logo={ctx.school.logo} name={ctx.school.name} slim={slim} onToggle={toggleSlim} />
               <p className={`mt-2 truncate text-[13px] font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>{ctx.school.name}</p>
               <p className={`text-[11px] font-medium uppercase tracking-wide text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>Parent Portal</p>
             </div>
@@ -145,20 +147,21 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
                 {(modules.find(([k]) => k === fly.key)?.[1].sections ?? []).map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
               </div>
             )}
-            <UserMenu name={ctx.me.parent.name} email={ctx.me.parent.parent_id || ctx.user.email} role={ctx.me.line} compact={slim} />
           </aside>
           {navOpen && <div className="fixed inset-0 z-40 bg-black/35 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden="true" />}
           <div className={`min-w-0 flex-1 ${assistOpen ? "lg:pr-[var(--assist-w,460px)]" : ""}`}>
             <header className="sticky top-0 z-30 flex items-center justify-end gap-3 border-b border-slate-200 bg-[#f3f5f7]/90 px-4 py-3 backdrop-blur sm:px-6">
               <button type="button" aria-label="Open menu" aria-controls="portal-sidebar" aria-expanded={navOpen} className="mr-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-700 sm:mr-0 lg:hidden" onClick={() => setNavOpen(true)}><Menu className="h-4 w-4" aria-hidden="true" /></button>
               <Breadcrumb />
+              <ParentQuickActionsButton />
               <ParentSearch />
+              {ctx.hasModule("school_assistant") && <Assist scope="parent" push inline onOpenChange={setAssistOpen} nav={{ menu: Object.fromEntries(modules), href: sectionHref }} guide={guide} />}
               <ParentBell />
+              <UserMenu name={ctx.me.parent.name} email={ctx.me.parent.parent_id || ctx.user.email} role={ctx.me.line} />
             </header>
-            <main className="mx-auto max-w-6xl p-6">{children}</main>
+            <main className="mx-auto max-w-6xl p-6">{(pathname === "/parent" || pathname === "/parent/dashboard/my-dashboard") && <WelcomeBoard name={ctx.me.parent.name} school={ctx.school.name} />}{children}</main>
           </div>
         </div>
-        {ctx.hasModule("school_assistant") && <Assist scope="parent" push onOpenChange={setAssistOpen} nav={{ menu: Object.fromEntries(modules), href: sectionHref }} guide={guide} />}
         <RecordPage portal="parent" home="/parent" />
         <ReportHost />
       </SchoolContext.Provider>

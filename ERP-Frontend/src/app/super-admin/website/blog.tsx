@@ -6,6 +6,7 @@ import type { CmsItem } from "@/lib/admin-api";
 import { Panel } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, StatusBadge, createItem, dataText, deleteItem, small, updateItem, useItems } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export function BlogTab() {
   const [view, setView] = useState<"posts" | "categories" | "authors">("posts");
@@ -82,16 +83,16 @@ function Posts() {
           <Field label="Address" hint="The end of the web address. Leave blank to make it from the title."><input className={inputCls} value={f.slug} onChange={(e) => setF({ ...f, slug: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Category">
-              <select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
+              <SearchSelect className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>
                 <option value="">None</option>
                 {cats.items.map((c) => <option key={c.id}>{c.title}</option>)}
-              </select>
+              </SearchSelect>
             </Field>
             <Field label="Author">
-              <select className={inputCls} value={f.author} onChange={(e) => setF({ ...f, author: e.target.value })}>
+              <SearchSelect className={inputCls} value={f.author} onChange={(e) => setF({ ...f, author: e.target.value })}>
                 <option value="">None</option>
                 {authors.items.filter((a) => a.status === "published" || a.title === f.author).map((a) => <option key={a.id}>{a.title}</option>)}
-              </select>
+              </SearchSelect>
             </Field>
           </div>
           <Field label="Summary"><input className={inputCls} maxLength={300} value={f.excerpt} onChange={(e) => setF({ ...f, excerpt: e.target.value })} /></Field>

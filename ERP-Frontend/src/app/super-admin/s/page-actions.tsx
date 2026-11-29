@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { RefObject } from "react";
 import { CalendarDays, Search } from "lucide-react";
 import { PRESETS, useRangeControl, type Preset } from "@/components/admin/range";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /**
  * The bar above a Dashboard page: search this page, export what is on screen as a spreadsheet, and print or save the page as a report.
@@ -46,9 +47,9 @@ export function PageActions({ target, name }: { target: RefObject<HTMLElement | 
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3 pr-1.5 text-[#026f9b]">
             <CalendarDays className="size-4" aria-hidden="true" />
-            <select aria-label="Date range" value={ctl.range.preset} onChange={(e) => ctl.setPreset(e.target.value as Preset)} className="cursor-pointer bg-transparent py-1.5 text-[13px] font-semibold text-slate-900 outline-none">
+            <SearchSelect aria-label="Date range" value={ctl.range.preset} onChange={(e) => ctl.setPreset(e.target.value as Preset)} className="cursor-pointer bg-transparent py-1.5 text-[13px] font-semibold text-slate-900 outline-none">
               {PRESETS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
-            </select>
+            </SearchSelect>
           </label>
           {ctl.range.preset === "custom" ? (
             <span className="flex items-center gap-1.5 text-[12.5px]">

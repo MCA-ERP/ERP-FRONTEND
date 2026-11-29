@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, ListPanel, has, useStaff } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const C = "/school/competitive";
 const primaryCls = "rounded-full bg-[#026f9b] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -54,7 +55,7 @@ export function CompetitivePages({ tab }: { tab: CompTab }) {
   const progs = pr.data?.items ?? [];
   const pid = f.programme_id || progs[0]?.id || "";
   const kids = roster.data?.items ?? [];
-  const sel = (v: string, on: (x: string) => void, opts: { id: string; name: string }[], none = "") => <select className={inputCls} value={v} onChange={(e) => on(e.target.value)}>{none && <option value="">{none}</option>}{opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>;
+  const sel = (v: string, on: (x: string) => void, opts: { id: string; name: string }[], none = "") => <SearchSelect className={inputCls} value={v} onChange={(e) => on(e.target.value)}>{none && <option value="">{none}</option>}{opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SearchSelect>;
 
   if (tab === "programmes") {
     const rows = progs.filter((x) => has(x, search));

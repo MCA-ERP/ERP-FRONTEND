@@ -10,6 +10,7 @@ import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { Foot, FormFoot, okBox } from "./fee-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = "/school/lib";
 interface B { id: string; book_no: string; title: string; author: string; category: string; publisher: string; copies: number; available: number; status: string }
@@ -37,7 +38,7 @@ export function BookPages({ tab }: { tab: "add-book" | "book-list" | "edit-book"
   if (tab === "edit-book") {
     const cur = items.find((i) => i.id === (pick || items[0]?.id)); const v = (k: keyof B) => e[k] ?? String(cur?.[k] ?? "");
     const save = async (ev: FormEvent) => { ev.preventDefault(); setMsg(""); if (cur && await act.run(() => schoolFetch(`${L}/books/${cur.id}`, json("PUT", { title: v("title"), author: v("author"), category: v("category"), publisher: v("publisher"), copies: Number(v("copies")), available: Number(v("available")) })))) { setE({}); setMsg("Saved."); } };
-    return <div>{okBox(msg)}{lists}<div className="mb-5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Choose<select aria-label="Book" value={cur?.id ?? ""} onChange={(ev) => { setPick(ev.target.value); setE({}); setMsg(""); }} className="max-w-[28rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{items.map((i) => <option key={i.id} value={i.id}>{i.book_no} · {i.title}</option>)}</select></label></div>
+    return <div>{okBox(msg)}{lists}<div className="mb-5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Choose<SearchSelect aria-label="Book" value={cur?.id ?? ""} onChange={(ev) => { setPick(ev.target.value); setE({}); setMsg(""); }} className="max-w-[28rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{items.map((i) => <option key={i.id} value={i.id}>{i.book_no} · {i.title}</option>)}</SearchSelect></label></div>
       {cur ? <FormCard title={`Edit ${cur.book_no}`} submitLabel="Save changes" cols="lg:grid-cols-5" onSubmit={save} onDiscard={() => { setE({}); setMsg(""); }} busy={act.busy} error={err}>
         <Field label="Book no."><input className={inputCls} readOnly value={cur.book_no} /></Field>
         <Field label="Title"><input className={inputCls} required maxLength={200} value={v("title")} onChange={(ev) => setE({ ...e, title: ev.target.value })} /></Field>

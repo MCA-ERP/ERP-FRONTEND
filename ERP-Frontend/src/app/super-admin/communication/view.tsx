@@ -9,6 +9,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import {
   Badge, ErrorBanner, Field, Modal, PageHeader, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad,
 } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Tab = "announcements" | "email" | "sms" | "whatsapp" | "notifications" | "history";
 type Chan = "email" | "sms" | "whatsapp";
@@ -279,9 +280,9 @@ function Announcements({ alerts = false, view = "all" }: { alerts?: boolean; vie
             </select>
           </Field>
           {form.audience === "segment" && (
-            <select className={inputCls} aria-label="Group" value={form.segment} onChange={(e) => setForm({ ...form, segment: e.target.value as keyof typeof SEGMENT_LABEL })}>
+            <SearchSelect className={inputCls} aria-label="Group" value={form.segment} onChange={(e) => setForm({ ...form, segment: e.target.value as keyof typeof SEGMENT_LABEL })}>
               {(Object.keys(SEGMENT_LABEL) as (keyof typeof SEGMENT_LABEL)[]).map((k) => <option key={k} value={k}>{SEGMENT_LABEL[k]}</option>)}
-            </select>
+            </SearchSelect>
           )}
           {form.audience === "plans" && (
             <div className="flex flex-wrap gap-3">

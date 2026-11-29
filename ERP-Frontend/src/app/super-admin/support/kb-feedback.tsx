@@ -6,6 +6,7 @@ import { adminFetch, json, qs, type Paged } from "@/lib/admin-api";
 import { Panel, StatGrid, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { priorityTone } from "./tickets";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const small = "rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>;
@@ -61,7 +62,7 @@ export function KnowledgeBase() {
             <ErrorBanner message={act.error} />
             <Field label={type === "faq" ? "Question" : "Title"}><input className={inputCls} required minLength={3} maxLength={255} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Topic"><select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">None</option>{cats.data?.categories.map((c) => <option key={c.name}>{c.name}</option>)}</select></Field>
+              <Field label="Topic"><SearchSelect className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">None</option>{cats.data?.categories.map((c) => <option key={c.name}>{c.name}</option>)}</SearchSelect></Field>
               <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as "draft" | "published" })}><option value="draft">Draft</option><option value="published">Published</option></select></Field>
             </div>
             {type === "tutorial" && <Field label="Video link (optional)" hint="A full https:// address."><input className={inputCls} value={f.video_url} onChange={(e) => setF({ ...f, video_url: e.target.value })} /></Field>}
@@ -147,7 +148,7 @@ function Features() {
       <Modal open={!!open} title={open?.title ?? ""} onClose={() => setOpen(null)}>
         <form onSubmit={save} className="space-y-3">
           <ErrorBanner message={act.error} />
-          <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as Feat["status"] })}>{(Object.keys(featLabel) as Feat["status"][]).map((k) => <option key={k} value={k}>{featLabel[k]}</option>)}</select></Field>
+          <Field label="Status"><SearchSelect className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as Feat["status"] })}>{(Object.keys(featLabel) as Feat["status"][]).map((k) => <option key={k} value={k}>{featLabel[k]}</option>)}</SearchSelect></Field>
           <Field label="Reply to schools (optional)" hint="Schools see this next to the request."><textarea className={`${inputCls} min-h-[5rem]`} maxLength={1000} value={f.response} onChange={(e) => setF({ ...f, response: e.target.value })} /></Field>
           <div className="flex justify-end gap-2"><button type="button" className={btnGhost} onClick={() => setOpen(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

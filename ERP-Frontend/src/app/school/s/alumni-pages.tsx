@@ -10,6 +10,7 @@ import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Alum { id: string; full_name: string; batch_year: number; last_class: string | null; studied: string | null; now_at: string | null; email: string | null; phone: string | null; helps_as: "Active" | "Given" | "Upcoming" | null; given_amount: number; given_on: string | null }
 interface Ev { id: string; title: string; event_date: string; audience: string | null }
@@ -56,7 +57,7 @@ export function AlumniPages({ tab }: { tab: AlumniTab }) {
         <Modal open={!!invite} title={`Invite ${invite?.full_name ?? ""}`} onClose={() => setInvite(null)}>{invite && <>
           <dl><Row k="Email" v={invite.email || "—"} /><Row k="Phone" v={invite.phone || "—"} /></dl>
           <div className="mt-3 space-y-3">
-            <Field label="Event"><select className={inputCls} value={evPick || events[0]?.id || ""} onChange={(e) => { setEvPick(e.target.value); setCopied(false); }}>{!events.length && <option value="">No events yet</option>}{events.map((e) => <option key={e.id} value={e.id}>{e.title} · {day(e.event_date)}</option>)}</select></Field>
+            <Field label="Event"><SearchSelect className={inputCls} value={evPick || events[0]?.id || ""} onChange={(e) => { setEvPick(e.target.value); setCopied(false); }}>{!events.length && <option value="">No events yet</option>}{events.map((e) => <option key={e.id} value={e.id}>{e.title} · {day(e.event_date)}</option>)}</SearchSelect></Field>
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] text-slate-700">{text}</p>
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><button type="button" className={small} onClick={() => { void navigator.clipboard?.writeText(text); setCopied(true); }}>{copied ? "Copied" : "Copy invitation"}</button><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setInvite(null)}>Close</button></div></>}</Modal>

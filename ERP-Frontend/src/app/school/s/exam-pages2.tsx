@@ -12,6 +12,7 @@ import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const EX = "/school/exams";
@@ -49,8 +50,8 @@ export function ExamSetupPages({ tab }: { tab: SetupTab }) {
   const all = exams.data?.items ?? [];
   const tl = (types.data?.items ?? []).filter((t) => t.status === "Active");
   const err = <ErrorBanner message={exams.error || types.error || act.error} />;
-  const typeSel = (k: string, d: string) => <select className={inputCls} value={f[k] ?? d} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{!tl.length && <option value="">—</option>}{tl.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
-  const clsSel = (k: string, d: string) => <select className={inputCls} value={f[k] ?? d} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{CLASS_OPTIONS.map(([v, l]) => <option key={l} value={v}>{l}</option>)}</select>;
+  const typeSel = (k: string, d: string) => <SearchSelect className={inputCls} value={f[k] ?? d} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{!tl.length && <option value="">—</option>}{tl.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect>;
+  const clsSel = (k: string, d: string) => <SearchSelect className={inputCls} value={f[k] ?? d} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{CLASS_OPTIONS.map(([v, l]) => <option key={l} value={v}>{l}</option>)}</SearchSelect>;
   if (tab === "create-exam") {
     const submit = async (e: FormEvent) => { e.preventDefault(); setSaved(""); if (await act.run(() => schoolFetch(EX, json("POST", { name: f.name ?? "", exam_type_id: (f.exam_type_id ?? tl[0]?.id) || null, classes: f.classes ?? "1 – 12", starts_on: f.starts_on ?? todayIso(), ends_on: f.ends_on ?? todayIso() })))) { setSaved(`${f.name} created. It is in Exam List.`); setF(blank); } };
     return (
@@ -71,14 +72,14 @@ export function ExamSetupPages({ tab }: { tab: SetupTab }) {
     const submit = async (e: FormEvent) => { e.preventDefault(); if (!cur) return; setSaved(""); if (await act.run(() => schoolFetch(`${EX}/item/${cur.id}`, json("PUT", { name: v("name"), exam_type_id: v("exam_type_id") || null, classes: v("classes"), starts_on: v("starts_on"), ends_on: v("ends_on"), status: v("status") })))) { setF({}); setSaved("Saved"); } };
     return (
       <div>{err}{okBox(saved)}
-        <Bar><Pill label="Choose"><select aria-label="Exam" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setSaved(""); }} className={pillSel}>{!all.length && <option value="">No exams</option>}{all.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.type}</option>)}</select></Pill></Bar>
+        <Bar><Pill label="Choose"><SearchSelect aria-label="Exam" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setSaved(""); }} className={pillSel}>{!all.length && <option value="">No exams</option>}{all.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.type}</option>)}</SearchSelect></Pill></Bar>
         {cur && <FormCard title={`Edit ${cur.name}`} onSubmit={submit} onDiscard={() => { setF({}); setSaved(""); }} busy={act.busy} error="">
           <Field label="Exam"><input className={inputCls} required minLength={2} maxLength={100} value={v("name")} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Type">{typeSel("exam_type_id", cur.exam_type_id ?? "")}</Field>
-          <Field label="Classes"><select className={inputCls} value={v("classes")} onChange={(e) => setF({ ...f, classes: e.target.value })}>{[...CLASS_OPTIONS, ...(CLASS_OPTIONS.some(([x]) => x === cur.classes) ? [] : [[cur.classes, cur.classes] as [string, string]])].map(([x, l]) => <option key={l} value={x}>{l}</option>)}</select></Field>
+          <Field label="Classes"><SearchSelect className={inputCls} value={v("classes")} onChange={(e) => setF({ ...f, classes: e.target.value })}>{[...CLASS_OPTIONS, ...(CLASS_OPTIONS.some(([x]) => x === cur.classes) ? [] : [[cur.classes, cur.classes] as [string, string]])].map(([x, l]) => <option key={l} value={x}>{l}</option>)}</SearchSelect></Field>
           <Field label="Starts"><WheelDatePicker className={inputCls} required value={v("starts_on")} onChange={(e) => setF({ ...f, starts_on: e.target.value })} /></Field>
           <Field label="Ends"><WheelDatePicker className={inputCls} required min={v("starts_on")} value={v("ends_on")} onChange={(e) => setF({ ...f, ends_on: e.target.value })} /></Field>
-          <Field label="Status"><select className={inputCls} value={v("status")} onChange={(e) => setF({ ...f, status: e.target.value })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>
+          <Field label="Status"><SearchSelect className={inputCls} value={v("status")} onChange={(e) => setF({ ...f, status: e.target.value })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Field>
         </FormCard>}
       </div>
     );
@@ -123,7 +124,7 @@ export function ExamSchedulePages({ tab }: { tab: ScheduleTab }) {
   const [gs, setGs] = useState({ classes: "6 – 8", first_date: todayIso(), gap: "1", time: "09:30-12:30", saturdays: false, skip_events: true });
   const [pf, setPf] = useState({ grade_id: "", subject_id: "", paper_date: todayIso(), starts: "09:30", ends: "12:30", hall: "" });
   const err = <ErrorBanner message={exams.error || papers.error || sheet.error || seat.error || grades.error || subjects.error || act.error} />;
-  const examBar = <Bar><Pill label="Exam"><select aria-label="Exam" value={examId} onChange={(e) => { setExam(e.target.value); setSubj(""); setGen(null); setMsg(""); }} className={pillSel}>{!exams.data?.items.length && <option value="">No exams yet</option>}{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill></Bar>;
+  const examBar = <Bar><Pill label="Exam"><SearchSelect aria-label="Exam" value={examId} onChange={(e) => { setExam(e.target.value); setSubj(""); setGen(null); setMsg(""); }} className={pillSel}>{!exams.data?.items.length && <option value="">No exams yet</option>}{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill></Bar>;
 
   if (tab === "subject-schedule" || tab === "hall-allocation") {
     const all = papers.data?.items ?? [];
@@ -140,7 +141,7 @@ export function ExamSchedulePages({ tab }: { tab: ScheduleTab }) {
         <Modal open={!!view} title={view ? `${view.subject} · ${view.class_label}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Exam" v={view.exam} /><Row k="Date" v={day(view.date)} /><Row k="Time" v={`${view.starts} – ${view.ends}`} /><Row k="Hall" v={view.hall || "—"} /><Row k="Invigilator" v={view.invigilator || "—"} /><Row k="Status" v={view.status} /></dl>
           <Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={async () => { if (await act.run(() => schoolFetch(`${EX}/papers/${view.id}`, { method: "DELETE" }))) setView(null); }}>Remove</button>} /></>}</Modal>
         <Modal open={adding} title={`Add a paper to ${cur?.name ?? ""}`} onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3"><Field label="Class"><select className={inputCls} value={pf.grade_id || grades.data?.items[0]?.id || ""} onChange={(e) => setPf({ ...pf, grade_id: e.target.value })}>{grades.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field><Field label="Subject"><select className={inputCls} value={pf.subject_id || subjects.data?.items[0]?.id || ""} onChange={(e) => setPf({ ...pf, subject_id: e.target.value })}>{subjects.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field></div>
+          <div className="grid grid-cols-2 gap-3"><Field label="Class"><SearchSelect className={inputCls} value={pf.grade_id || grades.data?.items[0]?.id || ""} onChange={(e) => setPf({ ...pf, grade_id: e.target.value })}>{grades.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field><Field label="Subject"><SearchSelect className={inputCls} value={pf.subject_id || subjects.data?.items[0]?.id || ""} onChange={(e) => setPf({ ...pf, subject_id: e.target.value })}>{subjects.data?.items.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field></div>
           <div className="grid grid-cols-3 gap-3"><Field label="Date"><WheelDatePicker className={inputCls} required value={pf.paper_date} onChange={(e) => setPf({ ...pf, paper_date: e.target.value })} /></Field><Field label="Starts"><input type="time" className={inputCls} required value={pf.starts} onChange={(e) => setPf({ ...pf, starts: e.target.value })} /></Field><Field label="Ends"><input type="time" className={inputCls} required value={pf.ends} onChange={(e) => setPf({ ...pf, ends: e.target.value })} /></Field></div>
           <Field label="Hall"><input className={inputCls} maxLength={100} value={pf.hall} onChange={(e) => setPf({ ...pf, hall: e.target.value })} /></Field><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
       </div>
@@ -164,10 +165,10 @@ export function ExamSchedulePages({ tab }: { tab: ScheduleTab }) {
       <div className="space-y-5">{err}{okBox(msg)}
         <div className="rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Date sheet settings</h2></div>
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-            <Field label="Exam"><select className={inputCls} value={examId} onChange={(e) => { setExam(e.target.value); setGen(null); }}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
-            <Field label="Classes"><select className={inputCls} value={gs.classes} onChange={(e) => setGs({ ...gs, classes: e.target.value })}>{CLASS_OPTIONS.map(([v, l]) => <option key={l} value={v}>{v ? `Classes ${l}` : l}</option>)}</select></Field>
+            <Field label="Exam"><SearchSelect className={inputCls} value={examId} onChange={(e) => { setExam(e.target.value); setGen(null); }}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Field>
+            <Field label="Classes"><SearchSelect className={inputCls} value={gs.classes} onChange={(e) => setGs({ ...gs, classes: e.target.value })}>{CLASS_OPTIONS.map(([v, l]) => <option key={l} value={v}>{v ? `Classes ${l}` : l}</option>)}</SearchSelect></Field>
             <Field label="First exam on"><WheelDatePicker className={inputCls} value={gs.first_date} onChange={(e) => setGs({ ...gs, first_date: e.target.value })} /></Field>
-            <Field label="Days off between papers"><select className={inputCls} value={gs.gap} onChange={(e) => setGs({ ...gs, gap: e.target.value })}>{[0, 1, 2, 3].map((n) => <option key={n}>{n}</option>)}</select></Field>
+            <Field label="Days off between papers"><SearchSelect className={inputCls} value={gs.gap} onChange={(e) => setGs({ ...gs, gap: e.target.value })}>{[0, 1, 2, 3].map((n) => <option key={n}>{n}</option>)}</SearchSelect></Field>
             <Field label="Time"><select className={inputCls} value={gs.time} onChange={(e) => setGs({ ...gs, time: e.target.value })}><option value="09:30-12:30">9:30 am – 12:30 pm</option><option value="09:30-11:30">9:30 am – 11:30 am</option><option value="10:00-13:00">10:00 am – 1:00 pm</option></select></Field>
             <label className="flex items-center gap-2 text-[13px] text-slate-800"><input type="checkbox" className="h-4 w-4 accent-[#026f9b]" checked={gs.saturdays} onChange={(e) => setGs({ ...gs, saturdays: e.target.checked })} />Exams on Saturdays</label>
             <label className="flex items-center gap-2 text-[13px] text-slate-800 sm:col-span-2"><input type="checkbox" className="h-4 w-4 accent-[#026f9b]" checked={gs.skip_events} onChange={(e) => setGs({ ...gs, skip_events: e.target.checked })} />Skip holidays and events in the school calendar</label>
@@ -221,7 +222,7 @@ export function ExamRegistrationPages({ tab }: { tab: RegTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Elig["items"][number] | null>(null);
   const err = <ErrorBanner message={exams.error || el.error || tk.error} />;
-  const examBar = <Pill label="Exam"><select aria-label="Exam" value={examId} onChange={(e) => { setExam(e.target.value); setPick(""); }} className={pillSel}>{!exams.data?.items.length && <option value="">No exams yet</option>}{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill>;
+  const examBar = <Pill label="Exam"><SearchSelect aria-label="Exam" value={examId} onChange={(e) => { setExam(e.target.value); setPick(""); }} className={pillSel}>{!exams.data?.items.length && <option value="">No exams yet</option>}{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill>;
   if (tab === "student-eligibility") {
     const rows = (el.data?.items ?? []).filter((r) => has(r, search));
     return (
@@ -242,7 +243,7 @@ export function ExamRegistrationPages({ tab }: { tab: RegTab }) {
   };
   return (
     <div>{err}
-      <Bar>{examBar}<Pill label="Student"><select aria-label="Student" value={sid} onChange={(e) => setPick(e.target.value)} className={pillSel}>{!el.data?.items.length && <option value="">No students</option>}{el.data?.items.map((r) => <option key={r.student_id} value={r.student_id}>{r.name} · {r.class_label}</option>)}</select></Pill><Chip tone="good">Active</Chip><Link href="/school/students" className={`${small} ml-auto`}>Open full profile</Link></Bar>
+      <Bar>{examBar}<Pill label="Student"><SearchSelect aria-label="Student" value={sid} onChange={(e) => setPick(e.target.value)} className={pillSel}>{!el.data?.items.length && <option value="">No students</option>}{el.data?.items.map((r) => <option key={r.student_id} value={r.student_id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Pill><Chip tone="good">Active</Chip><Link href="/school/students" className={`${small} ml-auto`}>Open full profile</Link></Bar>
       <Panel title="Hall ticket" sub={t?.name} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={!examId} onClick={() => void printAll()}>Print all</button>}>
         {t ? <div className="p-5"><div className="mx-auto max-w-[520px] rounded-xl border border-slate-300 p-6 text-[13px]"><p className="text-center text-[16px] font-bold text-slate-900">{tk.data?.school}</p><p className="border-b border-slate-500 pb-2 text-center text-[11px] text-slate-500">{tk.data?.exam} · Hall ticket</p>
           <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-y-1.5"><dt className="text-slate-500">Student</dt><dd>{t.name}</dd><dt className="text-slate-500">Class</dt><dd>{t.class_label}</dd><dt className="text-slate-500">Roll no.</dt><dd>{t.roll_no || "—"}</dd><dt className="text-[#026f9b]">Exam hall</dt><dd>{t.hall}</dd></dl>

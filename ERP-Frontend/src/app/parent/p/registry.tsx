@@ -1,12 +1,18 @@
 import type { ReactNode } from "react";
 import { MyRequests, RaiseRequest } from "../../teacher/t/help-pages";
 import { ComingUp, MonthView } from "../../teacher/t/cal-pages";
-import { AcademicPerformance, AttendanceSummary, FeeStatusTab, HousePoints, Notifications, SchoolAnnouncements, StudentOverview, UpcomingEvents, WithBar } from "./dash-pages";
+import { AcademicPerformance, AttendanceSummary, FeeStatusTab, HousePoints, Notifications, SchoolAnnouncements, StudentOverview, UpcomingEvents } from "./dash-pages";
 import { LinkedStudents, MyConsents, ParentMaster } from "./profile-pages";
-import { AttendanceDaily, AttendanceMonthly, CoScholastic, Competitive, ExamSchedule, ExamSeat, HolisticCard, LeaveApplications, ProgressReports, ReportCards, SubjectMarks, Syllabus, Timetable } from "./academic-pages";
-import { Concessions, PayFees, Receipts } from "./fee-pages";
-import { Assignments, Circulars, ClassDiary, Gallery, Homework, Inbox, Materials, Meetings, NewRequest, OnlineClasses, RequestStatus, SchoolEvents, Tests, WriteMessage } from "./school-pages";
-import { Boarding, Books, Checkups, Fines, HealthRecord, MealPlan, Menu, SchoolBus } from "./care-pages";
+import { CoScholastic, ExamSchedule, ProgressReports, ReportCards, SubjectMarks } from "./academic-pages";
+import { Competitive, DailyTimetable, ExamSeat, HolisticCard, SubjectProgress, SubjectsThisYear, WeeklyTimetable } from "./academic-more";
+import { AttendancePercentage, DailyAttendance, LeaveHistory, LiveAlerts, MonthlySummary } from "./attendance-pages";
+import { FeeStructure, MyConcessions, OnlinePayment, PaidFees, PendingFees, Receipts, RequestConcession, SchoolStore } from "./fee-pages";
+import { DailyHomework, DueDates, OnlineClasses, OnlineTests, Projects, StudyMaterials, SubmissionStatus, SubmitWork } from "./study-pages";
+import { BloodGroup, BookDueDates, BusAlerts, BusRoute, DriverInfo, DriverUpdates, FineDetails, HeightWeight, IssuedBooks, MedicalNotes, PhotoGallery, Vaccinations, VehicleTracking } from "./care-more";
+import { BookSlot, Chats, Circulars, ClassDiary, FromSchool, MyBookings, Notifications as SmsNotifications, SharedFiles, Surveys, TeacherRemarks, TeacherThread } from "./comm-pages";
+import { MyRegistrations, UpcomingEvents as ComingEvents } from "./event-pages";
+import { Counselling, EarlyPickup, HostelApplication, MedicationConsent, MyOfficeRequests, TransportChange, WalletBalance, WalletTransactions } from "./wallet-requests";
+import { DailyMenu, WeeklyMenu } from "./care-pages";
 import { useParent } from "../context";
 
 type Go = (tab: string) => void;
@@ -19,13 +25,13 @@ function ParentRaise() {
 const CALENDAR = "Holidays, exams, parent–teacher meetings, events and fee due dates in one place.";
 
 const PAGES: Record<string, (go: Go) => ReactNode> = {
-  "dashboard/my-dashboard/student-overview": () => <WithBar><StudentOverview /></WithBar>,
-  "dashboard/my-dashboard/attendance-summary": () => <WithBar><AttendanceSummary /></WithBar>,
-  "dashboard/my-dashboard/academic-performance": () => <WithBar><AcademicPerformance /></WithBar>,
-  "dashboard/my-dashboard/fee-status": () => <WithBar><FeeStatusTab /></WithBar>,
-  "dashboard/my-dashboard/school-announcements": () => <WithBar><SchoolAnnouncements /></WithBar>,
-  "dashboard/my-dashboard/upcoming-events": () => <WithBar><UpcomingEvents /></WithBar>,
-  "dashboard/my-dashboard/notifications": () => <WithBar><Notifications /></WithBar>,
+  "dashboard/my-dashboard/student-overview": () => <StudentOverview />,
+  "dashboard/my-dashboard/attendance-summary": () => <AttendanceSummary />,
+  "dashboard/my-dashboard/academic-performance": () => <AcademicPerformance />,
+  "dashboard/my-dashboard/fee-status": () => <FeeStatusTab />,
+  "dashboard/my-dashboard/school-announcements": () => <SchoolAnnouncements />,
+  "dashboard/my-dashboard/upcoming-events": () => <UpcomingEvents />,
+  "dashboard/my-dashboard/notifications": () => <Notifications />,
   "dashboard/house-points/standings": () => <HousePoints />,
   "dashboard/help-desk/raise-a-request": () => <ParentRaise />,
   "dashboard/help-desk/my-requests": (go) => <MyRequests go={go} />,
@@ -41,37 +47,68 @@ const PAGES: Record<string, (go: Go) => ReactNode> = {
   "academics/academic-records/progress": () => <ProgressReports />,
   "academics/academic-records/holistic": () => <HolisticCard />,
   "academics/academic-records/exam-seat": () => <ExamSeat />,
-  "academics/syllabus-progress/syllabus": () => <Syllabus />,
-  "academics/class-timetable/timetable": () => <Timetable />,
+  "academics/syllabus-progress/syllabus": () => <SubjectProgress />,
+  "academics/syllabus-progress/subjects": () => <SubjectsThisYear />,
+  "academics/class-timetable/daily": () => <DailyTimetable />,
+  "academics/class-timetable/timetable": () => <WeeklyTimetable />,
   "academics/competitive-prep/competitive": () => <Competitive />,
-  "attendance/attendance-record/monthly": () => <AttendanceMonthly />,
-  "attendance/attendance-record/daily": () => <AttendanceDaily />,
-  "attendance/attendance-record/leave": () => <LeaveApplications />,
-  "fees/fee-status/pay": () => <PayFees />,
+  "attendance/attendance-record/daily": () => <DailyAttendance />,
+  "attendance/attendance-record/monthly": () => <MonthlySummary />,
+  "attendance/attendance-record/leave": () => <LeaveHistory />,
+  "attendance/attendance-record/percentage": () => <AttendancePercentage />,
+  "attendance/attendance-record/live": () => <LiveAlerts />,
+  "fees/fee-status/structure": () => <FeeStructure />,
+  "fees/fee-status/paid": () => <PaidFees />,
+  "fees/fee-status/pending": () => <PendingFees />,
   "fees/fee-status/receipts": () => <Receipts />,
-  "fees/fee-status/concessions": () => <Concessions />,
-  "requests/my-requests/new": () => <NewRequest />,
-  "requests/my-requests/list": (go) => <RequestStatus go={go} />,
-  "communication/messages/inbox": (go) => <Inbox go={(t) => go(t)} />,
-  "communication/messages/write": () => <WriteMessage />,
-  "communication/meetings/ptm": () => <Meetings />,
-  "communication/notices/announcements": () => <Circulars />,
+  "fees/fee-status/pay": () => <OnlinePayment />,
+  "fees/fee-status/store": () => <SchoolStore />,
+  "fees/fee-status/concessions": () => <RequestConcession />,
+  "fees/fee-status/my-concessions": () => <MyConcessions />,
+  "fees/canteen-wallet/balance": () => <WalletBalance />,
+  "fees/canteen-wallet/transactions": () => <WalletTransactions />,
+  "requests/my-requests/transport": () => <TransportChange />,
+  "requests/my-requests/hostel": () => <HostelApplication />,
+  "requests/my-requests/counselling": () => <Counselling />,
+  "requests/my-requests/medication": () => <MedicationConsent />,
+  "requests/my-requests/pickup": () => <EarlyPickup />,
+  "requests/my-requests/list": () => <MyOfficeRequests />,
+  "communication/messages/inbox": () => <FromSchool />,
+  "communication/messages/write": () => <TeacherThread />,
+  "communication/messages/announcements": () => <Circulars />,
+  "communication/messages/notifications": () => <SmsNotifications />,
   "communication/notices/class-diary": () => <ClassDiary />,
-  "events/events-gallery/events": () => <SchoolEvents />,
-  "events/events-gallery/gallery": () => <Gallery />,
-  "homework/homework/homework": () => <Homework />,
-  "homework/homework/assignments": () => <Assignments />,
+  "communication/notices/remarks": () => <TeacherRemarks />,
+  "communication/meetings/ptm": () => <BookSlot />,
+  "communication/meetings/bookings": () => <MyBookings />,
+  "communication/chat/chats": () => <Chats />,
+  "communication/chat/files": () => <SharedFiles />,
+  "communication/surveys/surveys": () => <Surveys />,
+  "events/events-gallery/events": () => <ComingEvents />,
+  "events/events-gallery/registrations": () => <MyRegistrations />,
+  "events/photo-gallery/gallery": () => <PhotoGallery />,
+  "homework/homework/homework": () => <DailyHomework />,
+  "homework/homework/assignments": () => <SubmissionStatus />,
+  "homework/homework/submit": () => <SubmitWork />,
+  "homework/homework/projects": () => <Projects />,
+  "homework/homework/due": () => <DueDates />,
   "online/online-learning/classes": () => <OnlineClasses />,
-  "online/online-learning/materials": () => <Materials />,
-  "online/online-learning/tests": () => <Tests />,
-  "transport/school-bus/bus": () => <SchoolBus />,
-  "transport/school-bus/boarding": () => <Boarding />,
-  "health/health-record/record": () => <HealthRecord />,
-  "health/health-record/checkups": () => <Checkups />,
-  "library/library/books": () => <Books />,
-  "library/library/fines": () => <Fines />,
-  "mess/mess/plan": () => <MealPlan />,
-  "mess/mess/menu": () => <Menu />,
+  "online/online-learning/tests": () => <OnlineTests />,
+  "online/online-learning/materials": () => <StudyMaterials />,
+  "transport/school-bus/bus": () => <BusRoute />,
+  "transport/school-bus/driver": () => <DriverInfo />,
+  "transport/school-bus/tracking": () => <VehicleTracking />,
+  "transport/school-bus/updates": () => <DriverUpdates />,
+  "transport/school-bus/alerts": () => <BusAlerts />,
+  "health/health-record/record": () => <HeightWeight />,
+  "health/health-record/blood": () => <BloodGroup />,
+  "health/health-record/notes": () => <MedicalNotes />,
+  "health/health-record/vaccines": () => <Vaccinations />,
+  "library/library/books": () => <IssuedBooks />,
+  "library/library/due": () => <BookDueDates />,
+  "library/library/fines": () => <FineDetails />,
+  "mess/mess/plan": () => <DailyMenu />,
+  "mess/mess/menu": () => <WeeklyMenu />,
 };
 
 /** The screen for one page (tab) of one submenu. */

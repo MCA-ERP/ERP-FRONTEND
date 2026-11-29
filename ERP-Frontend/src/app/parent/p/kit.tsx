@@ -8,6 +8,7 @@ import { Panel } from "@/components/admin/dash";
 import { downloadCsv } from "@/components/admin/csv";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { useParent } from "../context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export const pill = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const bluePill = "rounded-full bg-[#026f9b] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-60";
@@ -77,7 +78,7 @@ export function Select({ label, value, onChange, options }: { label: string; val
     <label className="flex items-center gap-2.5 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-1 pl-3 pr-2 text-[12.5px]">
       <span className="text-[#026f9b]">{label}</span>
       <span className="relative flex items-center">
-        <select value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none bg-transparent pr-5 font-semibold text-slate-900 outline-none">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        <SearchSelect value={value} onChange={(e) => onChange(e.target.value)} className="appearance-none bg-transparent pr-5 font-semibold text-slate-900 outline-none">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect>
         <ChevronDown className="pointer-events-none absolute right-0 h-3.5 w-3.5 text-slate-700" aria-hidden="true" />
       </span>
     </label>

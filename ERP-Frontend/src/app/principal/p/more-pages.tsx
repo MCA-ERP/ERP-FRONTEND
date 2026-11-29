@@ -12,6 +12,7 @@ import { Row } from "../../school/s/dash-pages";
 import { Head, redBtn } from "../../teacher/t/head";
 import { AMBER, BLUE, BarRows, DataTable, Loading, Tile, dmy, has } from "../../admissions/m/ui";
 import { usePrincipal } from "../context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const GREEN = "bg-[#d9efe8]", RED = "bg-[#fde3e1]";
 const pill = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
@@ -40,7 +41,7 @@ export function SchoolReportPage({ kind }: { kind: "academic" | "attendance" | "
       <Head title={TITLE[kind]} subtitle={TEXT[kind]} action={<button type="button" className={redBtn} onClick={() => printScope(document.querySelector<HTMLElement>("[data-report]"), `school-report-${kind}`)}>Generate report</button>} />
       <ErrorBanner message={r.error} />
       {!d ? <Loading /> : <>
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Class<select aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none"><option value="">All classes</option>{d.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label><span className="text-[11.5px] text-slate-500">{cls ? d.classes.find((c) => c.id === cls)?.name : "Whole school"} · {d.year}</span></div>
+        <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Class<SearchSelect aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none"><option value="">All classes</option>{d.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></label><span className="text-[11.5px] text-slate-500">{cls ? d.classes.find((c) => c.id === cls)?.name : "Whole school"} · {d.year}</span></div>
         {kind === "academic" && t && <>
           <Tiles><Tile label="Pass rate" value={pc(t.pass_rate)} sub={d.exam || "No marks yet"} bg={GREEN} tone="text-[#065740]" /><Tile label="School average" value={pc(t.average)} sub={d.exam || undefined} bg={BLUE} /><Tile label="Syllabus" value={pc(t.syllabus)} sub="Of planned periods" bg={AMBER} tone="text-[#8a5a0b]" /><Tile label="Attendance" value={pc(t.attendance)} sub="This year" bg={GREEN} tone="text-[#065740]" /></Tiles>
           <div className="mb-5"><Panel title="Average by class" sub={`${d.exam || "Latest exam"}, %`}><BarRows rows={d.rows.filter((x) => x.average !== null).map((x) => ({ label: String(x.class_label), value: Number(x.average), max: 100, text: `${x.average}%` }))} /></Panel></div>

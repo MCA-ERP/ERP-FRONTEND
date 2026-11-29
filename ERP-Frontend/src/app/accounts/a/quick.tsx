@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 
 const ACTIONS = [
   { label: "Collect fee", mark: "₹", href: "/accounts/fee-collection/fee-collection" },
@@ -12,4 +12,5 @@ const ACTIONS = [
   { label: "Expenses", mark: "E", href: "/accounts/expenses/expenses" },
   { label: "Reports", mark: "≡", href: "/accounts/reports/finance-reports" },
 ];
-export function AccountsQuickActions() { return <QuickActions portal="accounts" actions={ACTIONS} />; }
+/** The top bar quick actions. */
+export function AccountsQuickActionsButton() { return <QuickActionsButton portal="accounts" actions={ACTIONS} />; }

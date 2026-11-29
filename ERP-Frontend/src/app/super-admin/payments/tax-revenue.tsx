@@ -6,6 +6,7 @@ import { adminFetch, json, type Analytics } from "@/lib/admin-api";
 import { BarRows, Panel, StatGrid, TabBar, fmtDay, inr2, lakh, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { downloadCsv } from "../users/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const rs = (paise: number) => (paise / 100).toFixed(2);
 const monthName = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
@@ -78,9 +79,9 @@ function TaxReports() {
       <ErrorBanner message={months.error} />
       <Panel title="Tax reports" sub="GST collected each month, ready for filing. Based on invoices issued in the month, not voided ones.">
         <div className="flex flex-wrap items-center gap-3 p-4">
-          <select className={`${inputCls} max-w-[14rem]`} aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)}>
+          <SearchSelect className={`${inputCls} max-w-[14rem]`} aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)}>
             {months.data?.months.map((m) => <option key={m.month} value={m.month}>{monthName(m.month)} · {m.invoices} invoices</option>)}
-          </select>
+          </SearchSelect>
           <button type="button" className={btnGhost} disabled={!r?.rows.length} onClick={exportCsv}>Download CSV</button>
         </div>
         {rep.error && <div className="px-4 pb-4"><ErrorBanner message={rep.error} /></div>}

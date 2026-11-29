@@ -10,6 +10,7 @@ import { Panel, SimpleTable, num, useAction } from "@/components/admin/dash";
 import { Chip, Tiles, ViewButton } from "@/components/admin/dash-ui";
 import { Modal, ErrorBanner, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, small, useSchools } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type CampusTab = "add" | "list" | "details";
 
@@ -71,7 +72,7 @@ function AddCampus() {
     <div className="space-y-5">
       <FormCard title="New campus" saveLabel="Add campus" onSubmit={submit} onDiscard={() => setF({ ...f, name: "", address: "", head: "" })} busy={busy} error={error} saved={!!done} disabled={!school}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Labelled label="School"><select className={inputCls} value={school?.id ?? ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Labelled>
+          <Labelled label="School"><SearchSelect className={inputCls} value={school?.id ?? ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
           <Labelled label="Campus name"><input className={inputCls} required maxLength={255} placeholder="e.g. North campus" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labelled>
           <Labelled label="City"><input className={inputCls} placeholder={school?.city ?? ""} value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></Labelled>
         </div>
@@ -79,7 +80,7 @@ function AddCampus() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Labelled label="Campus head"><input className={inputCls} value={f.head} onChange={(e) => setF({ ...f, head: e.target.value })} /></Labelled>
           <Labelled label="Classes">
-            <select className={inputCls} value={f.classes} onChange={(e) => setF({ ...f, classes: e.target.value })}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</select>
+            <SearchSelect className={inputCls} value={f.classes} onChange={(e) => setF({ ...f, classes: e.target.value })}>{CLASSES.map((c) => <option key={c}>{c}</option>)}</SearchSelect>
           </Labelled>
         </div>
       </FormCard>
@@ -168,9 +169,9 @@ function CampusDetails() {
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
         <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
           Campus
-          <select aria-label="Campus" value={id} onChange={(e) => setPicked(e.target.value)} className="max-w-[22rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+          <SearchSelect aria-label="Campus" value={id} onChange={(e) => setPicked(e.target.value)} className="max-w-[22rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
             {list.map((x) => <option key={x.id} value={x.id}>{x.institutions?.name} · {x.name}</option>)}
-          </select>
+          </SearchSelect>
         </label>
       </div>
       <Tiles items={[

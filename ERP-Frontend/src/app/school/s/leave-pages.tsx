@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnPrimary, inputCls, useLoad } from "@/components/
 import { Row, day, small } from "./dash-pages";
 import { useSchool } from "../context";
 import { useGoTab } from "./tab-context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Balance { type: "Casual" | "Sick" | "Earned"; allowed: number; taken: number; pending: number; balance: number; details: string }
 interface Request { id: string; leave_type: "Casual" | "Sick" | "Earned"; from_date: string; to_date: string; half_day: boolean; days: number; reason: string; cover_note: string | null; status: "Pending" | "Approved" | "Rejected" | "Cancelled" }
@@ -60,7 +61,7 @@ function Apply({ data, loading, onApplied }: { data: Leave | null; loading: bool
         <div className="flex flex-wrap items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Apply for leave</h2>{data?.person && <span className="text-xs text-slate-500">{data.person.name} · {data.person.role}</span>}</div>
         {act.error && <div className="px-5 pt-4"><ErrorBanner message={act.error} /></div>}
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr_auto]">
-          <Field label="Leave type"><select className={inputCls} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })}>{(data?.balance ?? []).map((b) => <option key={b.type} value={b.type}>{label(b.type)}</option>)}</select></Field>
+          <Field label="Leave type"><SearchSelect className={inputCls} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })}>{(data?.balance ?? []).map((b) => <option key={b.type} value={b.type}>{label(b.type)}</option>)}</SearchSelect></Field>
           <Field label="From"><WheelDatePicker className={inputCls} required value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value, to_date: e.target.value > f.to_date ? e.target.value : f.to_date })} /></Field>
           <Field label="To"><WheelDatePicker className={inputCls} required min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Field>
           <label className="flex items-end gap-2 pb-2 text-[12.5px] font-medium text-slate-900"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={f.half_day} disabled={f.leave_type === "Earned" || f.from_date !== f.to_date} onChange={(e) => setF({ ...f, half_day: e.target.checked })} />Half day</label>

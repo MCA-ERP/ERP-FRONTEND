@@ -9,6 +9,7 @@ import { ErrorBanner, Modal, btnPrimary, inputCls, useLoad } from "@/components/
 import { Head } from "../../teacher/t/head";
 import { Empty, Loading, day } from "../../teacher/t/dash-pages";
 import { Table, Tile, Tiles, name, pill, share, solid } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** Staff attendance, biometric devices and geo-fencing, on the same records as the School Admin's attendance screens. */
 const S = "/school/attendance";
@@ -189,7 +190,7 @@ export function GeoSettings() {
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Rules</h2></div>
             <div className="space-y-3 p-5">
               <div className="grid gap-3 sm:grid-cols-[12rem_12rem]">
-                <label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">App check-in window</span><select className={inputCls} value={f.rules.window} onChange={(e) => change({ rules: { ...f.rules, window: e.target.value } })}>{data!.windows.map((w) => <option key={w}>{w}</option>)}</select></label>
+                <label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">App check-in window</span><SearchSelect className={inputCls} value={f.rules.window} onChange={(e) => change({ rules: { ...f.rules, window: e.target.value } })}>{data!.windows.map((w) => <option key={w}>{w}</option>)}</SearchSelect></label>
                 <label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Late after</span><input type="time" className={inputCls} value={f.late_after} onChange={(e) => change({ late_after: e.target.value })} /></label>
               </div>
               {tick("selfie", "Take a selfie with every app check-in and match it to the staff photo")}

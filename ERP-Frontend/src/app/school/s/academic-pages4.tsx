@@ -12,10 +12,11 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, useLoad } from "@/components/
 import { ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SuccessNote } from "@/components/admin/success-note";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
-const okBox = (m: string) => m && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{m}</p>;
+const okBox = (m: string) => m && <SuccessNote text={m} />;
 const Foot = ({ close }: { close: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
 
 // ═════════════ rules (grading, passing marks, promotion) ═════════════

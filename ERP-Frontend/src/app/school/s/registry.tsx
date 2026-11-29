@@ -32,6 +32,7 @@ import { CanteenPage, ChargesPage, HostelComplaintPages, DayMenuPage, HostelFeeP
 import { EmergencyPages, EntryExitPages, CampusGatePassPages, PassPages, VisitorRegistrationPages, SecurityReportPages, VerificationPages } from "./visitor-pages";
 import { CertTemplatePages, IssueCertificatePages } from "./cert-pages";
 import { SettingsApprovalPages, AuditPages, CommSettingsPages, DocumentSettingsPages, DpdpPages, IntegrationPage, NotificationPages, RolePages, UserPages } from "./settings-pages2";
+import { RoleCategoryPage } from "./role-pages";
 import { AcademicPages, SchoolAttendanceSettings, CampusPages, ClassConfigPages, ExamSettingsPages, FeeSettingsPages, TimingPages } from "./settings-pages";
 import { CustomReportPages, ExportCenterPages, LibraryBooksReport, SchoolProfilePages } from "./report-pages2";
 import { AcademicReports, AttendanceReports, ExamReports, FeeReports, HrReports, StudentReports } from "./report-pages";
@@ -349,7 +350,7 @@ const table: Record<string, Render> = {
   "settings/communication-settings": (p) => <CommSettingsPages tab={p === "email" ? "email" : p === "whatsapp" ? "whatsapp" : "sms"} key={p} />,
   "settings/integrations": () => <IntegrationPage />,
   "settings/user-management": (p) => <UserPages tab={p === "activate" ? "activate" : p === "deactivate" ? "deactivate" : "create-user"} key={p} />,
-  "settings/roles-and-permissions": (p) => <RolePages tab={p === "permission-assignment" ? "permission-assignment" : "role-setup"} key={p} />,
+  "hr/roles-and-permissions": (p) => (p === "role-category" ? <RoleCategoryPage key={p} /> : <RolePages tab={p === "permission-assignment" ? "permission-assignment" : "role-setup"} key={p} />),
   "settings/approval-workflow": (p) => <SettingsApprovalPages tab={p === "approval-routing" ? "approval-routing" : "approval-levels"} key={p} />,
   "settings/notification-settings": (p) => <NotificationPages tab={p === "trigger-rules" ? "trigger-rules" : "templates"} key={p} />,
   "settings/document-settings": (p) => <DocumentSettingsPages tab={p === "numbering" ? "numbering" : "certificate-templates"} key={p} />,

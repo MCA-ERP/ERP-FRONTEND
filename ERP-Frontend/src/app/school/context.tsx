@@ -8,6 +8,8 @@ export interface SchoolContextValue {
   school: { name: string; code: string };
   can: (permission: string) => boolean;
   hasModule: (code: string) => boolean;
+  /** The "module/section" pages of the person's role categories (School portal only); null or absent when in none. */
+  pages?: string[] | null;
 }
 
 export const SchoolContext = createContext<SchoolContextValue | null>(null);

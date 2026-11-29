@@ -43,15 +43,15 @@ export function LibraryMasterPages({ kind, tab }: { kind: Kind; tab: "list" | "a
 }
 
 // ═════════════ copies and barcodes ═════════════
-const P: Record<string, string> = { "0": "nnnwwnwnn", "1": "wnnwnnnnw", "2": "nnwwnnnnw", "3": "wnwwnnnnn", "4": "nnnwwnnnw", "5": "wnnwwnnnn", "6": "nnwwwnnnn", "7": "nnnwnnwnw", "8": "wnnwnnwnn", "9": "nnwwnnwnn", B: "nnwnnwnnw", G: "nnnnnwwnw", "*": "nwnnwnwnn" };
+const P: Record<string, string> = { "0": "nnnwwnwnn", "1": "wnnwnnnnw", "2": "nnwwnnnnw", "3": "wnwwnnnnn", "4": "nnnwwnnnw", "5": "wnnwwnnnn", "6": "nnwwwnnnn", "7": "nnnwnnwnw", "8": "wnnwnnwnn", "9": "nnwwnnwnn", A: "wnnnnwnnw", B: "nnwnnwnnw", C: "wnwnnwnnn", D: "nnnnwwnnw", E: "wnnnwwnnn", F: "nnwnwwnnn", G: "nnnnnwwnw", H: "wnnnnwwnn", I: "nnwnnwwnn", J: "nnnnwwwnn", K: "wnnnnnnww", L: "nnwnnnnww", M: "wnwnnnnwn", N: "nnnnwnnww", O: "wnnnwnnwn", P: "nnwnwnnwn", Q: "nnnnnnwww", R: "wnnnnnwwn", S: "nnwnnnwwn", T: "nnnnwnwwn", U: "wwnnnnnnw", V: "nwwnnnnnw", W: "wwwnnnnnn", X: "nwnnwnnnw", Y: "wwnnwnnnn", Z: "nwwnwnnnn", "-": "nwnnnnwnw", "*": "nwnnwnwnn" };
 /** A Code 39 barcode as SVG rects. */
 function bars(text: string) {
   let x = 0; const out: { x: number; w: number }[] = [];
   for (const ch of `*${text}*`) { const p = P[ch]; if (!p) continue; for (let i = 0; i < 9; i++) { const w = p[i] === "w" ? 3 : 1; if (i % 2 === 0) out.push({ x, w }); x += w; } x += 1; }
   return { rects: out, width: x };
 }
-const Barcode = ({ text }: { text: string }) => { const b = bars(text); return <svg viewBox={`0 0 ${b.width} 30`} preserveAspectRatio="none" className="h-9 w-full" aria-label={`Barcode ${text}`}>{b.rects.map((r, i) => <rect key={i} x={r.x} y={0} width={r.w} height={30} fill="#111" />)}</svg>; };
-const svgText = (text: string) => { const b = bars(text); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b.width} 30" preserveAspectRatio="none" style="width:100%;height:34px">${b.rects.map((r) => `<rect x="${r.x}" y="0" width="${r.w}" height="30" fill="#111"/>`).join("")}</svg>`; };
+export const Barcode = ({ text }: { text: string }) => { const b = bars(text); return <svg viewBox={`0 0 ${b.width} 30`} preserveAspectRatio="none" className="h-9 w-full" aria-label={`Barcode ${text}`}>{b.rects.map((r, i) => <rect key={i} x={r.x} y={0} width={r.w} height={30} fill="#111" />)}</svg>; };
+export const svgText = (text: string) => { const b = bars(text); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${b.width} 30" preserveAspectRatio="none" style="width:100%;height:34px">${b.rects.map((r) => `<rect x="${r.x}" y="0" width="${r.w}" height="30" fill="#111"/>`).join("")}</svg>`; };
 interface C { id: string; book_id: string; accession_no: string; barcode: string; shelf: string; call_no: string; status: string; title: string }
 export function CopyPages({ tab }: { tab: "accession-number" | "barcode" }) {
   const d = useLoad(() => schoolFetch<{ books: { id: string; title: string }[]; items: C[] }>(`${L}/copies`), []); const act = useAction(() => d.reload());

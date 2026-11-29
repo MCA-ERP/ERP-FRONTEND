@@ -59,15 +59,15 @@ export function SalaryStructurePages({ tab }: { tab: "assign-structure" | "emplo
     return (
       <div className="space-y-5" data-report>{err}{okBox(msg)}
         <FormCard title="Assign a structure" cols="lg:grid-cols-5" submitLabel="Assign structure" onSubmit={save} onDiscard={() => { setA({ ...a, basic: "" }); setMsg(""); }} busy={act.busy} error="">
-          <Field label="Employee"><SearchSelect className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setA({ ...a, staff_id: ev.target.value })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.emp_code}</option>)}</SearchSelect></Field>
+          <Field label="Staff"><SearchSelect className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setA({ ...a, staff_id: ev.target.value })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.emp_code}</option>)}</SearchSelect></Field>
           <Field label="Structure"><input className={inputCls} list="pay-struct" maxLength={40} placeholder={sel?.designation} value={a.structure} onChange={(ev) => setA({ ...a, structure: ev.target.value })} /><datalist id="pay-struct">{lists.data?.designations.map((d) => <option key={d} value={d} />)}</datalist></Field>
           <Field label="Basic pay (₹ a month)"><input type="number" min={1} required className={inputCls} value={a.basic} onChange={(ev) => setA({ ...a, basic: ev.target.value })} /></Field>
           <Field label="Allowances (% of basic)"><input type="number" min={0} max={500} className={inputCls} value={a.pct} onChange={(ev) => setA({ ...a, pct: ev.target.value })} /></Field>
           <Field label="Effective from"><input type="month" required className={inputCls} value={a.month} onChange={(ev) => setA({ ...a, month: ev.target.value })} /></Field>
           <p className="text-[13px] text-slate-600 sm:col-span-2 lg:col-span-5">Gross: <b>{inr(gross)}</b> a month</p>
         </FormCard>
-        <ListPanel title="Recently assigned" noun="assignments" search={search} onSearch={setSearch} exportName="assigned-structures" head={["Employee", "Structure", "Basic", "Allowances", "Gross", "From"]} exportRows={rows.map((x) => [`${x.name} · ${x.emp_code}`, x.structure, x.basic, `${x.allow_pct}%`, x.gross, x.effective_from ?? ""])}
-          tableHead={["Employee", "Structure", "Basic", "Allowances", "Gross", "From"]} empty={s.loading ? "Loading…" : "Nothing assigned yet."} rows={rows.map((x) => [`${x.name} · ${x.emp_code}`, x.structure || "—", inr(x.basic), `${x.allow_pct}%`, inr(x.gross), x.effective_from ? new Date(x.effective_from).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "—"])} />
+        <ListPanel title="Recently assigned" noun="assignments" search={search} onSearch={setSearch} exportName="assigned-structures" head={["Staff", "Structure", "Basic", "Allowances", "Gross", "From"]} exportRows={rows.map((x) => [`${x.name} · ${x.emp_code}`, x.structure, x.basic, `${x.allow_pct}%`, x.gross, x.effective_from ?? ""])}
+          tableHead={["Staff", "Structure", "Basic", "Allowances", "Gross", "From"]} empty={s.loading ? "Loading…" : "Nothing assigned yet."} rows={rows.map((x) => [`${x.name} · ${x.emp_code}`, x.structure || "—", inr(x.basic), `${x.allow_pct}%`, inr(x.gross), x.effective_from ? new Date(x.effective_from).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) : "—"])} />
       </div>
     );
   }
@@ -77,13 +77,13 @@ export function SalaryStructurePages({ tab }: { tab: "assign-structure" | "emplo
   return (
     <div className="space-y-5" data-report>{err}{okBox(msg)}
       <FormCard title="Assign department, designation and salary" cols="lg:grid-cols-5" submitLabel="Assign" onSubmit={save} onDiscard={() => setE({ ...e, gross: "" })} busy={act.busy} error="">
-        <Field label="Employee"><SearchSelect className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setE({ ...e, staff_id: ev.target.value, department: "", designation: "" })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Field>
+        <Field label="Staff"><SearchSelect className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setE({ ...e, staff_id: ev.target.value, department: "", designation: "" })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Field>
         <Field label="Department"><input className={inputCls} list="pay-dept" maxLength={60} value={e.department || sel?.department || ""} onChange={(ev) => setE({ ...e, department: ev.target.value })} /><datalist id="pay-dept">{lists.data?.departments.map((d) => <option key={d} value={d} />)}</datalist></Field>
         <Field label="Designation"><input className={inputCls} list="pay-des" maxLength={100} value={e.designation || sel?.designation || ""} onChange={(ev) => setE({ ...e, designation: ev.target.value })} /><datalist id="pay-des">{lists.data?.designations.map((d) => <option key={d} value={d} />)}</datalist></Field>
         <Field label="Monthly gross (₹)"><input type="number" min={1} required className={inputCls} value={e.gross} onChange={(ev) => setE({ ...e, gross: ev.target.value })} /></Field>
         <Field label="Effective from"><WheelDatePicker required className={inputCls} value={e.from} onChange={(ev) => setE({ ...e, from: ev.target.value })} /></Field>
       </FormCard>
-      <ListPanel title="Employee-wise structure" noun="staff" search={search} onSearch={setSearch} exportName="employee-wise-structure" head={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net"]} exportRows={rows.map((x) => [x.name, x.basic, x.allowances, x.gross, x.deductions, x.net])}
+      <ListPanel title="Staff-wise structure" noun="staff" search={search} onSearch={setSearch} exportName="staff-wise-structure" head={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net"]} exportRows={rows.map((x) => [x.name, x.basic, x.allowances, x.gross, x.deductions, x.net])}
         tableHead={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net", ""]} empty={s.loading ? "Loading…" : "No staff."}
         rows={rows.map((x) => [<span key="n"><b className="font-semibold text-slate-900">{x.name}</b><span className="block text-[11px] text-[#026f9b]">{x.designation}</span></span>, inr(x.basic), inr(x.allowances), inr(x.gross), inr(x.deductions), inr(x.net), <button key="v" type="button" className={small} onClick={() => setView(x)}>View details</button>])} />
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Department" v={view.department || "—"} /><Row k="Designation" v={view.designation || "—"} /><Row k="Basic" v={inr(view.basic)} /><Row k="Allowances" v={inr(view.allowances)} /><Row k="Gross" v={inr(view.gross)} /><Row k="Provident fund" v={inr(view.pf)} /><Row k="ESI" v={inr(view.esi)} /><Row k="Professional tax" v={inr(view.pt)} /><Row k="Other deductions" v={inr(view.other)} /><Row k="Net" v={inr(view.net)} /></dl><Foot close={() => setView(null)} /></>}</Modal>
@@ -122,7 +122,7 @@ export function PayDeductionPages({ tab }: { tab: "pf" | "esi" | "professional-t
   const total = rows.reduce((n, x) => n + x[key], 0);
   return (
     <div className="space-y-5" data-report><ErrorBanner message={s.error || act.error} /><p className="text-[13px] text-slate-600">{sub}</p>
-      <Tiles items={[{ label: "Staff covered", value: `${tab === "other-applicable-deductions" ? all.filter((x) => x.other > 0).length : all.length} shown`, sub: "" }, { label: "This month", value: inr(all.reduce((n, x) => n + x[key], 0)), sub: "Employee share" }]} />
+      <Tiles items={[{ label: "Staff covered", value: `${tab === "other-applicable-deductions" ? all.filter((x) => x.other > 0).length : all.length} shown`, sub: "" }, { label: "This month", value: inr(all.reduce((n, x) => n + x[key], 0)), sub: "Staff share" }]} />
       <ListPanel title={title} noun="staff" search={search} onSearch={setSearch} exportName={tab} head={["Staff", "Gross", title]} exportRows={rows.map((x) => [x.name, x.gross, x[key]])}
         tableHead={["Staff", "Gross", title, ""]} empty={s.loading ? "Loading…" : "Nobody is covered."}
         rows={rows.map((x) => [<span key="n"><b className="font-semibold text-slate-900">{x.name}</b><span className="block text-[11px] text-slate-500">{x.emp_code}</span></span>, inr(x.gross), inr(x[key]), tab === "other-applicable-deductions" ? <button key="e" type="button" className={small} onClick={() => setEdit({ id: x.id, name: x.name, v: String(x.other) })}>Set amount</button> : null])} />

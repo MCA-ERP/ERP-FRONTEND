@@ -28,7 +28,7 @@ export const MENU: Record<string, MenuModule> = {
   attendance: { label: "Attendance", group: "Teaching", sections: [
     { key: "daily-attendance", label: "Daily Attendance", pages: [{ key: "mark-attendance", title: "Mark Attendance" }, { key: "edit-request", title: "Edit Request" }] },
     { key: "attendance-history", label: "Attendance History", pages: [{ key: "daily", title: "Daily" }, { key: "monthly", title: "Monthly" }, { key: "yearly", title: "Yearly" }] },
-    { key: "student-leave", label: "Student Leave", pages: [{ key: "requests", title: "Requests" }, { key: "history", title: "History" }] },
+    { key: "student-leave", label: "Student Leave", pages: [{ key: "requests", title: "Requests" }, { key: "history", title: "History" }, { key: "gate-passes", title: "Gate Passes" }] },
   ] },
   timetable: { label: "Timetable", group: "Teaching", sections: [
     { key: "my-timetable", label: "My Timetable", pages: [{ key: "daily", title: "Daily" }, { key: "weekly", title: "Weekly" }] },

@@ -155,14 +155,14 @@ export function PayslipPreview() {
         <>
           {!m.slips.ready && <Banner lead="Draft." text="Finance has not approved this month, so these figures can still change." />}
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-            <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<SearchSelect aria-label="Employee" value={s.staff_id} onChange={(e) => setPick(e.target.value)} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{items.map((i) => <option key={i.staff_id} value={i.staff_id}>{i.name}{i.designation ? ` · ${i.designation}` : ""}</option>)}</SearchSelect></label>
+            <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Staff<SearchSelect aria-label="Staff" value={s.staff_id} onChange={(e) => setPick(e.target.value)} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{items.map((i) => <option key={i.staff_id} value={i.staff_id}>{i.name}{i.designation ? ` · ${i.designation}` : ""}</option>)}</SearchSelect></label>
             {person && <Chip tone={person.status === "Active" ? "good" : "warn"}>{person.status}</Chip>}
             <span className="ml-auto text-[12px] text-slate-500">{s.emp_code} · {s.department || "No department"}</span>
           </div>
           <Panel title="Payslip" sub={s.name} right={<button type="button" className={solid} onClick={() => printSlips(m.slips!.school, m.month, [s])}>Download PDF</button>}>
             <div className="mx-auto my-5 w-[min(34rem,calc(100%-2rem))] rounded-xl border border-slate-200 p-5 text-[12.5px]">
               <p className="text-center text-[15px] font-bold text-slate-900">{m.slips.school}</p><p className="mb-3 border-b-2 border-[#0294CE] pb-2 text-center text-[11px] text-slate-500">Payslip for {monthName(m.month)}</p>
-              <dl className="mb-3 space-y-1">{([["Employee", `${s.name} · ${s.emp_code}`], ["Designation", [s.designation, s.department].filter(Boolean).join(" · ")], ["Days paid", `${s.days_paid} of ${s.working_days}`]] as [string, string][]).map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3"><dt className="text-slate-500">{k}</dt><dd>{v}</dd></div>)}</dl>
+              <dl className="mb-3 space-y-1">{([["Staff", `${s.name} · ${s.emp_code}`], ["Designation", [s.designation, s.department].filter(Boolean).join(" · ")], ["Days paid", `${s.days_paid} of ${s.working_days}`]] as [string, string][]).map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3"><dt className="text-slate-500">{k}</dt><dd>{v}</dd></div>)}</dl>
               <div className="overflow-x-auto"><table className="w-full"><thead><tr className="bg-[#f3f9fd] text-left text-[10.5px] uppercase text-slate-500"><th className="px-2 py-1.5 font-medium">Earnings</th><th className="px-2 py-1.5 font-medium">₹</th><th className="px-2 py-1.5 font-medium">Deductions</th><th className="px-2 py-1.5 font-medium">₹</th></tr></thead>
                 <tbody>
                   {Array.from({ length: lines }, (_, i) => <tr key={i} className="border-b border-slate-100"><td className="px-2 py-1.5">{left[i]?.[0]}</td><td className="px-2 py-1.5">{left[i]?.[1]}</td><td className="px-2 py-1.5">{s.deductions[i]?.[0] === "TDS / other" ? "TDS" : s.deductions[i]?.[0]}</td><td className="px-2 py-1.5">{s.deductions[i] ? rupees(s.deductions[i][1]) : ""}</td></tr>)}
@@ -188,15 +188,15 @@ export function PayslipDownload() {
   const state = (i: Slip) => (i.paid ? "Paid" : statusName[x?.status ?? ""] ?? x?.status ?? "");
   return (
     <div data-report className="space-y-4">
-      <Head title="Download" subtitle="Download the payslip of any employee. Every employee can also download their own from their portal." action={<button type="button" className={redBtn} disabled={!all.length} onClick={() => printSlips(x!.school, m.month, all)}>Download all ({all.length})</button>} />
+      <Head title="Download" subtitle="Download the payslip of any staff member. Every staff member can also download their own from their portal." action={<button type="button" className={redBtn} disabled={!all.length} onClick={() => printSlips(x!.school, m.month, all)}>Download all ({all.length})</button>} />
       <ErrorBanner message={m.error} />
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5">
         <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<SearchSelect aria-label="Month" value={m.month} onChange={(e) => m.setMonth(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{m.months.map((v) => <option key={v} value={v}>{monthName(v)}</option>)}</SearchSelect></label>
         <label className="flex items-center gap-2 text-[13px] text-slate-600">Department<SearchSelect aria-label="Department" value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[13px] outline-none"><option value="">All departments</option>{depts.map((d) => <option key={d}>{d}</option>)}</SearchSelect></label>
-        {m.month && <span className="ml-auto text-[12px] text-slate-500">{rows.length} employees · {monthName(m.month)}</span>}
+        {m.month && <span className="ml-auto text-[12px] text-slate-500">{rows.length} staff · {monthName(m.month)}</span>}
       </div>
-      <Table title={`Payslips · ${m.month ? monthName(m.month) : ""}`} noun="employees" exportName={`payslips-${m.month}`} empty={m.loading ? "Loading…" : "No payslips yet. They appear once finance approves the month."}
-        head={[{ h: "Employee" }, { h: "Designation" }, { h: "Department" }, { h: "Net pay" }, { h: "Status" }, { h: "" }]}
+      <Table title={`Payslips · ${m.month ? monthName(m.month) : ""}`} noun="staff" exportName={`payslips-${m.month}`} empty={m.loading ? "Loading…" : "No payslips yet. They appear once finance approves the month."}
+        head={[{ h: "Staff" }, { h: "Designation" }, { h: "Department" }, { h: "Net pay" }, { h: "Status" }, { h: "" }]}
         rows={rows.map((i) => ({ key: i.staff_id, find: `${i.name} ${i.emp_code} ${i.designation} ${i.department}`, out: [i.name, i.designation, i.department, i.net, state(i)], cells: [name(i.name, i.emp_code), i.designation || "—", i.department || "—", rupees(i.net), <Chip key="s" tone={i.paid ? "good" : "info"}>{state(i)}</Chip>, <span key="a" className="flex gap-1.5"><button type="button" className={pill} onClick={() => router.push(`/hr/payslips/payslips?tab=preview&month=${m.month}&staff=${i.staff_id}`)}>View</button><button type="button" className={pill} onClick={() => printSlips(x!.school, m.month, [i])}>Download</button></span>] }))} />
     </div>
   );

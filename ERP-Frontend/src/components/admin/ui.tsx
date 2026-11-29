@@ -95,11 +95,14 @@ export function Modal({
   title,
   onClose,
   children,
+  wide = false,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: ReactNode;
+  /** A form with two columns, or a long table. */
+  wide?: boolean;
 }) {
   useEffect(() => {
     if (!open) return;
@@ -111,7 +114,7 @@ export function Modal({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center sm:p-8" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full ${wide ? "max-w-5xl" : "max-w-lg"} overflow-hidden rounded-2xl bg-white shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
           <h2 className="min-w-0 truncate text-base font-semibold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} className="flex-none rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400">Close</button>

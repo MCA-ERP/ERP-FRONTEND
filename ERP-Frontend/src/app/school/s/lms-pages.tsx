@@ -16,11 +16,12 @@ import { CurriculumPages } from "./academic-pages3";
 import { AcademicReportPages } from "./academic-pages4";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SuccessNote } from "@/components/admin/success-note";
 
 const L = "/school/lms";
 const primaryCls = "rounded-full bg-[#026f9b] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const Foot = ({ close, left }: { close: () => void; left?: ReactNode }) => <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex flex-wrap gap-1.5">{left}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
-const okBox = (m: string) => m && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{m}</p>;
+const okBox = (m: string) => m && <SuccessNote text={m} />;
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const names = (s: string) => s.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 5);
 const fileText = (a: string[]) => (a.length ? (a.length > 1 ? `${a[0]} +${a.length - 1} more` : a[0]) : "—");

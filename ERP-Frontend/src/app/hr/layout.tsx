@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
+import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
 import { Menu, X, Award, Briefcase, Building2, CalendarCheck, CalendarDays, ChartColumn, ChevronDown, ClipboardCheck, IndianRupee, LayoutDashboard, ReceiptText, Settings2, UserPlus, UserRound, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
@@ -29,6 +30,7 @@ const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile:
 export default function HrLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const category = useRoleCategory("hr", MENU);
   useScrollActive(pathname);
   const [user, setUser] = useState<ServerUser | null>(null);
   const [school, setSchool] = useState<{ name: string; code: string; logo?: string | null } | null>(null);
@@ -96,7 +98,7 @@ export default function HrLayout({ children }: { children: ReactNode }) {
   if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
 
   // a sidebar item and its links show when the school's plan has what they need
-  const modules: [string, (typeof MENU)[string]][] = Object.entries(MENU).map(([k, mod]): [string, (typeof MENU)[string]] => [k, { ...mod, sections: mod.sections.filter((x) => inPlan(`${k}/${x.key}`, ctx.hasModule)) }]).filter(([k, mod]) => inPlan(k, ctx.hasModule) && mod.sections.length > 0);
+  const modules: [string, (typeof MENU)[string]][] = Object.entries(MENU).map(([k, mod]): [string, (typeof MENU)[string]] => [k, { ...mod, sections: mod.sections.filter((x) => inPlan(`${k}/${x.key}`, ctx.hasModule) && category.show(k, x.key)) }]).filter(([k, mod]) => inPlan(k, ctx.hasModule) && mod.sections.length > 0);
   const flyMod = fly ? modules.find(([k]) => k === fly.key)?.[1] : undefined;
   return (
     <HrContext.Provider value={ctx}>
@@ -158,7 +160,7 @@ export default function HrLayout({ children }: { children: ReactNode }) {
               <HrBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
             </header>
-            <main key={epoch} className="mx-auto max-w-6xl p-6">{(pathname === "/hr" || pathname === "/hr/dashboard/hr-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}{children}</main>
+            <main key={epoch} className="mx-auto max-w-6xl p-6">{(pathname === "/hr" || pathname === "/hr/dashboard/hr-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="hr" home="/hr" />

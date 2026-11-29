@@ -51,8 +51,8 @@ export const MENU: Record<string, MenuModule> = {
     { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
   ] },
   mywork: { label: "My Work", group: "Overview", sections: [from("mywork", "my-leave", "My Leave")] },
-  employees: { label: "Employees", group: "People", sections: [from("hr", "employee-directory"), from("hr", "employee-registration"), ownTitles(from("hr", "employee-profile"))] },
-  organisation: { label: "Organisation", group: "People", sections: [from("hr", "department", "Departments"), from("hr", "designation", "Designations"), ownPages(titled(from("payroll", "salary-structure", "Salary Structure"), "assign-structure", ["Assign Structure", "Step 2: put an employee in a department, give them a designation and a salary structure. Payroll uses this from the next run."]), ["employee-wise"])] },
+  employees: { label: "Staff", group: "People", sections: [from("hr", "employee-directory"), from("hr", "employee-registration"), ownTitles(from("hr", "employee-profile"))] },
+  organisation: { label: "Organisation", group: "People", sections: [from("hr", "department", "Departments"), from("hr", "designation", "Designations"), ownPages(titled(from("payroll", "salary-structure", "Salary Structure"), "assign-structure", ["Assign Structure", "Step 2: put a staff member in a department, give them a designation and a salary structure. Payroll uses this from the next run."]), ["employee-wise"])] },
   attendance: { label: "Attendance", group: "Time & Leave", sections: [
     mine("staff-attendance", "Staff Attendance", [["daily", "Daily"], ["monthly", "Monthly"], ["department-wise", "Department-wise"]]),
     mine("biometric", "Biometric", [["sync-log", "Sync Log"], ["device-mapping", "Device Mapping"]]),
@@ -92,7 +92,7 @@ export const MENU: Record<string, MenuModule> = {
     ownPages(from("hr", "probation"), ["probation-review"]),
     { key: "staff-claims", label: "Staff Claims", hidden: true, pages: [{ key: "claims", title: "Claims" }] },
   ] },
-  reports: { label: "Reports", group: "Insights & Settings", sections: [ownPages(titled(from("hr", "hr-reports"), "employee-list", ["Employee List", "Everyone on staff."]), ["attendance", "leave", "recruitment"]), ownPages(from("payroll", "payroll-reports"), ["monthly-payroll", "annual-payroll", "deduction-report"])] },
+  reports: { label: "Reports", group: "Insights & Settings", sections: [ownPages(titled(from("hr", "hr-reports"), "employee-list", ["Staff List", "Everyone on staff."]), ["attendance", "leave", "recruitment"]), ownPages(from("payroll", "payroll-reports"), ["monthly-payroll", "annual-payroll", "deduction-report"])] },
   settings: { label: "Settings", group: "Insights & Settings", sections: [from("payroll", "payroll-settings")] },
 };
 

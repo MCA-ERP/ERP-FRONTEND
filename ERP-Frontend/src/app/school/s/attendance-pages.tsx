@@ -13,13 +13,14 @@ import { Row, day, small } from "./dash-pages";
 import { useParents } from "./parent-pages";
 import { useRoster } from "./student-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SuccessNote } from "@/components/admin/success-note";
 
 const S = "/school";
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const quietCls = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50";
 const Foot = ({ close, left }: { close: () => void; left?: ReactNode }) => <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex gap-1.5">{left}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
-const okBox = (m: string) => m && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{m}</p>;
+const okBox = (m: string) => m && <SuccessNote text={m} />;
 const initials = (n: string) => n.split(" ").map((x) => x[0]).slice(0, 2).join("").toUpperCase();
 
 interface SecRow { id: string; label: string }

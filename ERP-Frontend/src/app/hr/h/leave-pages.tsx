@@ -42,7 +42,7 @@ export function Approvals() {
       <ErrorBanner message={error} />
       {data && <Tiles>{data.levels.map((l) => <Tile key={l.label} label={l.label} value={l.count} sub={l.overdue ? `${l.overdue} overdue` : "None overdue"} />)}</Tiles>}
       <Table title="Leave waiting for approval" noun="requests" exportName="leave-approvals" empty={loading ? "Loading…" : "Nothing is waiting."}
-        head={[{ h: "Request" }, { h: "Employee" }, { h: "Leave" }, { h: "Route" }, { h: "Waiting" }, { h: "Status" }]}
+        head={[{ h: "Request" }, { h: "Staff" }, { h: "Leave" }, { h: "Route" }, { h: "Waiting" }, { h: "Status" }]}
         rows={rows.map((i) => ({ key: i.id, find: `${i.code} ${i.employee} ${i.leave} ${i.status}`, out: [i.code, i.employee, `${i.leave} · ${span(i.from, i.to)} · ${i.days} days`, i.route.join(" > "), i.waiting, i.status], cells: [i.code, name(i.employee, i.detail),
           <span key="l">{i.leave}<span className="block text-[11px] text-slate-500">{span(i.from, i.to)} · {i.days} {i.days === 1 ? "day" : "days"}</span></span>,
           <span key="r" className="flex flex-wrap items-center gap-1">{i.route.map((r, k) => <Fragment key={r}>{k > 0 && <span aria-hidden="true">→</span>}<span className={`rounded-full px-2 py-0.5 text-[11.5px] ${k + 1 < i.level ? "bg-[#d9efe8] text-[#065740]" : k + 1 === i.level ? "bg-[#dceff9] font-semibold text-[#026f9b]" : "bg-slate-100 text-slate-600"}`}>{r}</span></Fragment>)}</span>,
@@ -62,7 +62,7 @@ export function LeaveBalance() {
   const year = data ? `${data.year}–${String(Number(data.year) + 1).slice(2)}` : "";
   return (
     <div data-report>
-      <Head title="Leave Balance" subtitle="Leave left this year for each employee." />
+      <Head title="Leave Balance" subtitle="Leave left this year for each staff member." />
       <ErrorBanner message={error} />
       <Table title={`Leave balance · ${year}`} noun="staff" exportName="leave-balance" empty={loading ? "Loading…" : "No staff."}
         head={[{ h: "Staff" }, { h: `Casual${allowed("casual")}` }, { h: `Sick${allowed("sick")}` }, { h: `Earned${allowed("earned")}` }, { h: "Loss of pay this year" }, { h: "" }]}

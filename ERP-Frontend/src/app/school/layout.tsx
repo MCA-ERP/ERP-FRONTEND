@@ -12,7 +12,7 @@ import { schoolFetch } from "@/lib/school-api";
 import { ReportHost } from "@/components/admin/report-host";
 import { RecordPage } from "@/components/admin/quick-actions";
 import { Assist } from "@/components/admin/assist";
-import { BUILT, GROUP, MENU, MENU_MODULES, sectionHref } from "./s/menu-config";
+import { BUILT, GROUP, MENU, sectionHref, sectionsFor } from "./s/menu-config";
 import { supabase } from "@/lib/supabase/client";
 import { fetchServerUser, homePathFor, type ServerUser } from "@/lib/api";
 import { UserMenu } from "./user-menu";
@@ -29,6 +29,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
   useScrollActive(pathname);
   const [user, setUser] = useState<ServerUser | null>(null);
   const [allowed, setAllowed] = useState<string[] | null>(null);
+  const [own, setOwn] = useState<string[] | null>(null); // the pages of this person's role categories; null when in none
   const [school, setSchool] = useState<{ name: string; code: string; logo?: string | null } | null>(null);
   const [error, setError] = useState("");
   const moduleNow = pathname.split("/")[2] ?? "";
@@ -65,7 +66,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
         if (!live) return;
         setSchool({ name: body.institution.name, code: body.institution.code, logo: body.institution.logo ?? null });
         setUser(me);
-        schoolFetch<{ allowed: string[] | null }>("/school/my-menu").then((r) => live && setAllowed(r.allowed), () => undefined);
+        schoolFetch<{ allowed: string[] | null; pages?: string[] | null }>("/school/my-menu").then((r) => { if (live) { setAllowed(r.allowed); setOwn(r.pages ?? null); } }, () => undefined);
       } catch (e) {
         if (live) setError(e instanceof Error ? e.message : "Access check failed.");
       }
@@ -81,11 +82,12 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
         ? {
             user,
             school,
+            pages: own,
             can: (p: string) => user.role === "SuperAdmin" || (user.permissions ?? []).includes(p),
             hasModule: (m: string) => user.role === "SuperAdmin" || (user.modules ?? []).includes(m),
           }
         : null,
-    [user, school]
+    [user, school, own]
   );
 
   if (error) {
@@ -113,7 +115,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
             <p className={`text-[11px] font-medium uppercase tracking-wide text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{ctx.user.roleDisplayName ?? ctx.user.role}</p>
           </div>
           <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {Object.entries(MENU).filter(([k]) => BUILT.has(k) && (!allowed || allowed.includes(k)) && (!MENU_MODULES[k] || MENU_MODULES[k].some((m) => ctx.hasModule(m)))).map(([key, mod], idx, all) => {
+            {Object.entries(MENU).filter(([k]) => BUILT.has(k)).map(([k, m]): [string, (typeof MENU)[string]] => [k, { ...m, sections: sectionsFor(k, ctx.hasModule, own) }]).filter(([k, m]) => m.sections.length > 0 && (!allowed || allowed.includes(k))).map(([key, mod], idx, all) => {
               const inside = key === "dashboard" ? pathname === "/school" || pathname.startsWith("/school/dashboard") : pathname.startsWith(`/school/${key}`);
               const ModIcon = ICONS[key] ?? LayoutDashboard;
               const open = shut[key] === undefined ? inside : !shut[key];
@@ -140,10 +142,10 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          {slim && fly && MENU[fly.key] && (
-            <div data-fly="" role="menu" aria-label={MENU[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - MENU[fly.key].sections.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
+          {slim && fly && MENU[fly.key] && sectionsFor(fly.key, ctx.hasModule, own).length > 0 && (
+            <div data-fly="" role="menu" aria-label={MENU[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - sectionsFor(fly.key, ctx.hasModule, own).length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
               <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{MENU[fly.key].label}</p>
-              {MENU[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
+              {sectionsFor(fly.key, ctx.hasModule, own).map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
             </div>
           )}
         </aside>
@@ -153,7 +155,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
             <button type="button" aria-label="Open menu" aria-controls="portal-sidebar" aria-expanded={navOpen} className="mr-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-700 sm:mr-0 lg:hidden" onClick={() => setNavOpen(true)}><Menu className="size-4" aria-hidden="true" /></button>
             <div id="header-title" className="order-last w-full min-w-0 empty:hidden xl:order-none xl:mr-auto xl:w-auto" />
             <SchoolQuickActionsButton />
-            <SchoolSearch hasModule={ctx.hasModule} />
+            <SchoolSearch hasModule={ctx.hasModule} own={own} />
             {ctx.hasModule("school_assistant") && <Assist scope="school" push inline onOpenChange={setAssistOpen} />}
             <SchoolBell />
             <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.user.roleDisplayName ?? ctx.user.role} />

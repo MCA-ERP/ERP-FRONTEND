@@ -66,7 +66,7 @@ export function Journal() {
       <Head title="Journal" subtitle="Every accounting entry. Receipts, fines and expenses post here automatically; add a journal entry for anything else." action={<button type="button" className={redBtn} onClick={() => setAdding(true)}>New journal entry</button>} />
       <ErrorBanner message={r.error || act.error} />
       <ListPanel title="Journal" noun="entries" search={q} onSearch={setQ} exportName="journal" head={["Voucher", "Date", "Narration", "Source", "Amount"]}
-        extra={<SearchSelect aria-label="Source" value={src} onChange={(e) => setSrc(e.target.value)} className={`${inputCls} !w-auto`}>{["All sources", "Receipts", "Fines", "Refunds", "Expenses", "Claims", "Manual"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
+        extra={<SearchSelect aria-label="Source" value={src} onChange={(e) => setSrc(e.target.value)} className={`${inputCls} !w-auto`}>{["All sources", "Receipts", "Fines", "Refunds", "Expenses", "Claims", "Store", "Manual"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
         exportRows={rows.map((m) => [m.voucher, dmy(m.date), m.narration, m.source, m.amount])} tableHead={["Voucher", "Date", "Narration", "Source", "Amount", ""]}
         rows={rows.map((m) => [m.voucher, dmy(m.date), m.narration, m.source, inr(m.amount), <button key="v" type="button" className={pillBtn} onClick={() => setView(m)}>View</button>])} empty="No entries yet." />
       <Modal open={adding} title="New journal entry" onClose={() => setAdding(false)}>

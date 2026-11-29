@@ -122,7 +122,7 @@ export const MENU: Record<string, MenuModule> = {
   ] },
   approvals: { label: "Approvals", group: "Decisions", sections: [
     { key: "approval-centre", label: "Approval Centre", pages: [
-      { key: "admissions", title: "Admissions" }, { key: "leave", title: "Leave" }, { key: "fees", title: "Fees" }, { key: "results", title: "Results" }, { key: "increments", title: "Increments" }, { key: "claims", title: "Claims" }, { key: "decided", title: "Decided" },
+      { key: "admissions", title: "Admissions" }, { key: "leave", title: "Leave" }, { key: "fees", title: "Fees" }, { key: "results", title: "Results" }, { key: "increments", title: "Increments" }, { key: "claims", title: "Claims" }, { key: "watch-list", title: "Watch List" }, { key: "gate-passes", title: "Gate Passes" }, { key: "purchases", title: "Purchases" }, { key: "decided", title: "Decided" },
     ] },
   ] },
   settings: { label: "Settings", group: "Decisions", sections: [

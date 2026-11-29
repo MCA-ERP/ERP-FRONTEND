@@ -29,7 +29,7 @@ export function AttendanceReport() {
         rows={items.map((i) => ({ key: i.id, find: `${i.name} ${i.emp_code} ${i.department}`, out: [i.name, i.department, i.working_days, i.present, i.paid_leave, i.lop, i.late_marks], cells: [
           name(i.name, i.emp_code), i.department || "—", i.working_days, i.present, <span key="p" className={i.paid_leave ? "text-[#0b6b4f]" : ""}>{i.paid_leave}</span>, <span key="l" className={i.lop ? "text-[#ac2c28]" : ""}>{i.lop}</span>, i.late_marks,
           <span key="v" className="flex justify-end"><button type="button" className={pill} onClick={() => setView(i)}>View details</button></span>] }))} />
-      <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <KV rows={[["Employee ID", view.emp_code], ["Department", view.department || "—"], ["Working days", view.working_days], ["Present", view.present], ["Paid leave", view.paid_leave], ["Loss of pay", view.lop], ["Late marks", view.late_marks]]} />}</Modal>
+      <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <KV rows={[["Staff ID", view.emp_code], ["Department", view.department || "—"], ["Working days", view.working_days], ["Present", view.present], ["Paid leave", view.paid_leave], ["Loss of pay", view.lop], ["Late marks", view.late_marks]]} />}</Modal>
     </div>
   );
 }
@@ -86,7 +86,7 @@ export function DeductionReport() {
   const items = (p.data?.items ?? []).filter((i) => i.total > 0);
   return (
     <div data-report className="space-y-5"><Head title="Deduction Report" /><ErrorBanner message={p.error} />
-      <Tiles><Tile label="Staff covered" value={`${items.length} shown`} /><Tile label="This month" value={rupees(items.reduce((n, i) => n + i.total, 0))} sub="Employee share" /></Tiles>
+      <Tiles><Tile label="Staff covered" value={`${items.length} shown`} /><Tile label="This month" value={rupees(items.reduce((n, i) => n + i.total, 0))} sub="Staff share" /></Tiles>
       <Table title="Deduction Report" noun="staff" exportName="deduction-report" empty={p.loading ? "Loading…" : "Nobody has this deduction."}
         head={[{ h: "Staff" }, { h: "Gross" }, { h: "Deduction report" }, { h: "" }]}
         rows={items.map((i) => ({ key: i.id, find: `${i.name} ${i.emp_code}`, out: [i.name, i.gross, i.total], cells: [name(i.name, i.emp_code), rupees(i.gross), rupees(i.total), <span key="v" className="flex justify-end"><button type="button" className={pill} onClick={() => setView(i)}>View details</button></span>] }))} />

@@ -12,11 +12,12 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, FormCard, ListPanel, has, pct, useStaff } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { SuccessNote } from "@/components/admin/success-note";
 
 const S = "/school";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const Foot = ({ close, left }: { close: () => void; left?: ReactNode }) => <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex flex-wrap gap-1.5">{left}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
-const okBox = (m: string) => m && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{m}</p>;
+const okBox = (m: string) => m && <SuccessNote text={m} />;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const tone = (s: string): "good" | "warn" | "bad" | "info" | "mute" => (["Completed", "Approved", "Published"].includes(s) ? "good" : s === "In progress" ? "info" : s === "Submitted" ? "good" : s === "Returned" ? "warn" : "mute");

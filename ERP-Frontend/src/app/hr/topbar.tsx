@@ -23,7 +23,7 @@ export function Breadcrumb() {
 
 interface Hit { type: "page" | "staff"; id: string; title: string; subtitle: string; href: string }
 const ICON = { page: FileText, staff: User } as const;
-const LABEL = { staff: "Employees", page: "Pages" } as const;
+const LABEL = { staff: "Staff", page: "Pages" } as const;
 
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export function HrSearch({ modules }: { modules: [string, { label: string; secti
     <div ref={ref} className="relative hidden w-80 max-w-[40vw] md:block">
       <label className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] focus-within:border-[#41afda] focus-within:ring-2 focus-within:ring-[#41afda]/25">
         <Search className="size-3.5 shrink-0 text-slate-400" aria-hidden="true" />
-        <input type="search" value={q} placeholder="Search employees" aria-label="Search employees" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-400" onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) go(hits[0]); }} />
+        <input type="search" value={q} placeholder="Search staff" aria-label="Search staff" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-slate-400" onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={(e) => { if (e.key === "Enter" && hits[0]) go(hits[0]); }} />
       </label>
       {open && q.trim().length >= 2 && (
         <div role="listbox" aria-label="Search results" className="absolute right-0 top-full z-50 mt-1.5 max-h-[70vh] w-[26rem] max-w-[90vw] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

@@ -60,7 +60,7 @@ export function Deductions({ kind }: { kind: keyof typeof KINDS }) {
     <div data-report className="space-y-5">
       <Head title={title} subtitle={subtitle} />
       <ErrorBanner message={error || act.error} />
-      <Tiles><Tile label="Staff covered" value={`${rows.length} shown`} /><Tile label="This month" value={rupees(rows.reduce((n, s) => n + s[kind], 0))} sub="Employee share" /></Tiles>
+      <Tiles><Tile label="Staff covered" value={`${rows.length} shown`} /><Tile label="This month" value={rupees(rows.reduce((n, s) => n + s[kind], 0))} sub="Staff share" /></Tiles>
       {kind === "other" && all.length > 0 && <button type="button" className={pill} onClick={() => setAdding({ id: all[0].id, amount: amount(all[0].id) })}>Set an amount for a staff member</button>}
       <Table key={kind} title={title} noun="staff" exportName={kind} empty={loading ? "Loading…" : "Nobody has this deduction."}
         head={[{ h: "Staff" }, { h: "Gross" }, { h: title }, { h: "" }]}

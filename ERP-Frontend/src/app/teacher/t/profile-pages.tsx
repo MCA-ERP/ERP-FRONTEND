@@ -210,7 +210,7 @@ export function Payslips() {
               <Panel title="Payslip" sub={monthName(s.month)} right={<button type="button" className="rounded-full bg-[#026f9b] px-3 py-1 text-[12px] font-semibold text-white hover:bg-[#014a67]" onClick={printSlip}>Download PDF</button>}>
                 <div className="m-5 rounded-lg border border-slate-200 p-5 text-[12.5px]">
                   <p className="text-center text-[15px] font-bold text-slate-900">{s.school}</p><p className="mb-3 border-b-2 border-[#0294CE] pb-2 text-center text-[11px] text-slate-500">Payslip for {monthName(s.month)}</p>
-                  <KV rows={[["Employee", `${s.employee}${s.emp_code ? ` · ${s.emp_code}` : ""}`], ["Designation", s.designation], ["Bank", s.bank ?? "—"], ["Days paid", s.days_paid]]} />
+                  <KV rows={[["Staff", `${s.employee}${s.emp_code ? ` · ${s.emp_code}` : ""}`], ["Designation", s.designation], ["Bank", s.bank ?? "—"], ["Days paid", s.days_paid]]} />
                   <div className="mt-3 grid gap-4 sm:grid-cols-2">
                     <SimpleTable head={[{ h: "Earnings" }, { h: "₹", right: true }]} rows={[...s.earnings.map(([k, v]) => [k, rupees(v)]), [<b key="g">Gross</b>, <b key="gv">{rupees(s.gross)}</b>]]} />
                     <SimpleTable head={[{ h: "Deductions" }, { h: "₹", right: true }]} rows={[...s.deductions.map(([k, v]) => [k, rupees(v)]), [<b key="t">Total</b>, <b key="tv">{rupees(s.total_deductions)}</b>]]} />

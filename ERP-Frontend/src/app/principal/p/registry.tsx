@@ -66,6 +66,9 @@ export function renderPage(module: string, section: string, page: MenuPage, go: 
     case "approvals/approval-centre/results": return <Approvals key={k} kind="results" />;
     case "approvals/approval-centre/increments": return <Approvals key={k} kind="increment" />;
     case "approvals/approval-centre/claims": return <Approvals key={k} kind="claim" />;
+    case "approvals/approval-centre/watch-list": return <Approvals key={k} kind="watchlist" />;
+    case "approvals/approval-centre/gate-passes": return <Approvals key={k} kind="gatepass" />;
+    case "approvals/approval-centre/purchases": return <Approvals key={k} kind="purchase" />;
     case "approvals/approval-centre/decided": return <Decided key={k} />;
   }
   const from = page.src ?? (school ? ([school[0], school[1], page.key] as [string, string, string]) : null);

@@ -1,16 +1,17 @@
 "use client";
 
 import Image from "next/image";
+import { usePoll } from "@/lib/use-poll";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
-  BarChart3, Building2, ChevronDown, ChevronUp, Clock, FileBarChart, Headphones, HelpCircle, KeyRound, LayoutDashboard, LayoutTemplate, Landmark, Lock, LogOut, Menu,
+  BarChart3, Building2, ChevronDown, Clock, FileBarChart, Headphones, HelpCircle, KeyRound, LayoutDashboard, LayoutTemplate, Landmark, Lock, Menu,
   MessageSquare, Plug, Puzzle, Repeat, ShieldCheck, SlidersHorizontal, User as UserIcon, Users, X,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -19,10 +20,12 @@ import { adminFetch } from "@/lib/admin-api";
 import { ReportHost } from "@/components/admin/report-host";
 import { RecordPage } from "@/components/admin/quick-actions";
 import { setLocaleConfig } from "@/lib/locale-format";
-import { useSignOut } from "@/components/logout";
 import { GlobalSearch, NotificationBell } from "@/components/admin/topbar";
 import { Assist } from "@/components/admin/assist";
 import { MENU, sectionHref } from "./s/menu";
+import { AccountMenu } from "@/components/admin/account-menu";
+import { WelcomeBoard } from "@/components/admin/welcome-board";
+import { SuperAdminQuickActionsButton } from "./s/quick";
 
 /** `area` is the platform permission area; an item shows when the person may view it. */
 interface Child { href: string; label: string; area?: string }
@@ -65,12 +68,6 @@ function isPlatformStaff(u: ServerUser) {
   return u.role === "SuperAdmin" || (!u.institutionId && (u.permissions ?? []).some((p) => p.startsWith("platform.")));
 }
 
-const initials = (u: ServerUser) => {
-  const src = u.fullName?.trim() || u.email.split("@")[0].replace(/[._-]+/g, " ");
-  const parts = src.split(/\s+/).filter(Boolean);
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase() || "?";
-};
-
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -91,10 +88,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     document.addEventListener("mousedown", away); document.addEventListener("keydown", esc);
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [fly]);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [badges, setBadges] = useState<{ schools: number; support: number; alerts: number }>({ schools: 0, support: 0, alerts: 0 });
-  const menuRef = useRef<HTMLDivElement>(null);
-  const { signOut, busy: signingOut } = useSignOut();
   const [supportEmail, setSupportEmail] = useState("");
   useEffect(() => {
     fetch(`${API_BASE}/public/branding`).then((r) => r.json()).then((b) => { setSupportEmail(String(b.support_email ?? "")); setLocaleConfig(b.locale); }).catch(() => undefined);
@@ -132,33 +126,23 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const can = (area: string) => !!user && (user.role === "SuperAdmin" || (user.permissions ?? []).includes(`platform.${area}.view`));
 
   // counts shown next to Schools (waiting for approval) and Support (open tickets); refreshed every minute
-  useEffect(() => {
-    if (!user) return;
-    let live = true;
-    const load = async () => {
+  const loadBadges = async () => {
+      if (!user) return;
       const [s, t, al] = await Promise.all([
         can("schools") ? adminFetch<{ counts: { pending: number } }>("/schools?pageSize=1").catch(() => null) : null,
         can("support") ? adminFetch<{ counts: { open: number } }>("/support/tickets?pageSize=1").catch(() => null) : null,
         can("dashboard") ? adminFetch<{ counts: { open: number } }>("/dashboard/alerts").catch(() => null) : null,
       ]);
-      if (live) setBadges({ schools: s?.counts.pending ?? 0, support: t?.counts.open ?? 0, alerts: al?.counts.open ?? 0 });
-    };
-    void load();
-    const timer = setInterval(load, 60_000);
-    return () => { live = false; clearInterval(timer); };
+      setBadges({ schools: s?.counts.pending ?? 0, support: t?.counts.open ?? 0, alerts: al?.counts.open ?? 0 });
+  };
+  useEffect(() => {
+    void loadBadges();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+  usePoll(loadBadges, 60_000, !!user);
 
-  // close the mobile menu and the profile menu when moving around
-  useEffect(() => { setNavOpen(false); setMenuOpen(false); }, [pathname]);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const away = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false); };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    document.addEventListener("mousedown", away);
-    document.addEventListener("keydown", esc);
-    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
-  }, [menuOpen]);
+  // close the mobile menu when moving around
+  useEffect(() => { setNavOpen(false); }, [pathname]);
 
   const items = useMemo(
     () => (user ? NAV.filter((i) => can(i.area)).map((i) => ({ ...i, children: i.children?.filter((c) => can(c.area ?? i.area)) })) : []),
@@ -180,6 +164,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="max-w-sm text-center">
           <p className="mb-4 text-sm text-rose-700">{error}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mr-4 rounded-xl bg-mca-blue px-4 py-2 text-sm font-semibold text-white">Try again</button>
           <Link href="/login" className="text-sm font-semibold text-mca-blue">Back to sign in</Link>
         </div>
       </div>
@@ -199,9 +184,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       className={`fixed inset-y-0 left-0 z-50 flex w-[min(280px,86vw)] flex-col bg-[#dceff9] text-slate-900 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 ${slim ? "lg:w-[68px]" : "lg:w-[var(--sbw)]"} lg:translate-x-0 ${navOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}`}
     >
       <div role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize" onPointerDown={beginSb} onDoubleClick={resetSb} className="absolute inset-y-0 -right-1 z-20 hidden w-2 cursor-col-resize hover:bg-[#0294CE]/30 lg:block" />
-      <div className="flex items-start justify-between px-[18px] pb-3.5 pt-5">
-        <div className="flex flex-col gap-2.5">
-          <div className="flex items-start justify-between gap-2">
+      <div className="px-[18px] pb-3.5 pt-5">
+        <div className="flex flex-col items-center gap-2.5">
+          <div className="flex justify-center">
             <Link href="/super-admin" aria-label="My Class Assist, Super Admin home" className="inline-block leading-[0]">
               <Image src="/mca-logo.svg" alt="My Class Assist" width={112} height={63} priority style={{ width: "112px", height: "auto" }} className={slim ? "lg:hidden" : ""} />
               <Image src="/mca-mark.svg" alt="" width={32} height={32} priority className={`hidden size-8 ${slim ? "lg:block" : ""}`} />
@@ -210,7 +195,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
           <p className={`text-xs font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>Super Admin · Portal 01</p>
         </div>
-        <button type="button" aria-label="Close menu" className="rounded-lg p-1.5 text-slate-600 hover:bg-white/60 lg:hidden" onClick={() => setNavOpen(false)}><X className="size-5" aria-hidden="true" /></button>
+        <button type="button" aria-label="Close menu" className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-600 hover:bg-white/60 lg:hidden" onClick={() => setNavOpen(false)}><X className="size-5" aria-hidden="true" /></button>
       </div>
 
       <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -269,43 +254,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         );
       })()}
 
-      <div ref={menuRef} className={`relative border-t border-[#c0e4f3] py-3.5 ${slim ? "px-[18px] lg:px-3" : "px-[18px]"}`}>
-        {menuOpen && (
-          <div role="menu" aria-label="Your account" className={`absolute bottom-[calc(100%-4px)] max-h-[80vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl ${slim ? "left-3 right-3 lg:right-auto lg:w-64" : "inset-x-3"}`}>
-            <div className="flex items-center gap-3 px-3 py-2.5">
-              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#dceff9] text-xs font-bold text-[#026f9b]">{initials(user)}</span>
-              <span className="min-w-0"><b className="block truncate text-sm font-semibold text-slate-900">{user.fullName?.trim() || user.email.split("@")[0]}</b><span className="block truncate text-xs text-slate-500">{user.email}</span></span>
-            </div>
-            <div className="my-1 border-t border-slate-100" />
-            {[
-              { href: "/super-admin/account?tab=profile", label: "My profile", icon: UserIcon },
-              { href: "/super-admin/account?tab=password", label: "Change password", icon: KeyRound },
-              { href: "/super-admin/account?tab=2fa", label: "Two-factor authentication", icon: ShieldCheck },
-              { href: "/super-admin/account?tab=activity", label: "My login activity", icon: Clock },
-              ...(can("settings") ? [{ href: "/super-admin/settings", label: "System settings", icon: SlidersHorizontal }] : []),
-            ].map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} role="menuitem" className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-800 hover:bg-slate-50">
-                <Icon className="size-4 shrink-0 text-[#026f9b]" aria-hidden="true" />{label}
-              </Link>
-            ))}
-            <a role="menuitem" href={supportEmail ? `mailto:${supportEmail}` : undefined} className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-800 hover:bg-slate-50">
-              <HelpCircle className="size-4 shrink-0 text-[#026f9b]" aria-hidden="true" />Help &amp; support
-            </a>
-            <div className="my-1 border-t border-slate-100" />
-            <button type="button" role="menuitem" disabled={signingOut} onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#ac2c28] hover:bg-rose-50 disabled:opacity-60">
-              <LogOut className="size-4 shrink-0" aria-hidden="true" />{signingOut ? "Signing out…" : "Sign out"}
-            </button>
-          </div>
-        )}
-        <button type="button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((o) => !o)} className="flex w-full items-center gap-2.5 rounded-xl text-left text-[12.5px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#0294ce]/30">
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-xs font-bold text-[#026f9b]">{initials(user)}</span>
-          <span className={`min-w-0 flex-1 ${slim ? "lg:hidden" : ""}`}>
-            <b className="block truncate text-sm font-semibold text-slate-900">{user.fullName?.trim() || user.email.split("@")[0]}</b>
-            <span className="block truncate text-slate-800">{user.roleDisplayName ?? user.role}</span>
-          </span>
-          <ChevronUp className={`size-4 shrink-0 transition-transform ${slim ? "lg:hidden" : ""} ${menuOpen ? "" : "rotate-180"}`} aria-hidden="true" />
-        </button>
-      </div>
     </aside>
   );
 
@@ -320,14 +268,23 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <Menu className="size-4" aria-hidden="true" />
           </button>
           <div className="min-w-0 flex-1" />
+          <SuperAdminQuickActionsButton />
           <GlobalSearch />
+          <Assist push inline onOpenChange={setAssistOpen} />
           <NotificationBell />
+          <AccountMenu name={user.fullName?.trim() || user.email.split("@")[0]} email={user.email} role={user.roleDisplayName ?? user.role} items={[
+            { label: "My profile", icon: UserIcon, href: "/super-admin/account?tab=profile" },
+            { label: "Change password", icon: KeyRound, href: "/super-admin/account?tab=password" },
+            { label: "Two-factor authentication", icon: ShieldCheck, href: "/super-admin/account?tab=2fa" },
+            { label: "My login activity", icon: Clock, href: "/super-admin/account?tab=activity" },
+            ...(can("settings") ? [{ label: "System settings", icon: SlidersHorizontal, href: "/super-admin/settings" }] : []),
+            { label: "Help & support", icon: HelpCircle, href: supportEmail ? `mailto:${supportEmail}` : undefined },
+          ]} />
         </header>
-        <main className="mx-auto max-w-6xl p-4 sm:p-6">{children}</main>
+        <main className="mx-auto max-w-6xl p-4 sm:p-6">{(pathname === "/super-admin" || pathname === "/super-admin/dashboard/overview") && <WelcomeBoard name={user.fullName?.trim() || user.email.split("@")[0]} school="My Class Assist" />}{children}</main>
       </div>
       <RecordPage portal="super-admin" home="/super-admin" />
       <ReportHost />
-      <Assist push onOpenChange={setAssistOpen} />
     </div>
   );
 }

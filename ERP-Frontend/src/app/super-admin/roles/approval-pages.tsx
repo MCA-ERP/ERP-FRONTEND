@@ -6,6 +6,7 @@ import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { ToggleRow } from "../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type ApprovalTab = "admission" | "fees" | "payroll" | "results" | "leave" | "attcorr" | "lesson" | "mobile" | "mess" | "health" | "staffdocs";
 interface Level { level: number; approver_role: string; when_text: string; within_days: number }
@@ -65,9 +66,9 @@ export function ApprovalChain({ tab }: { tab: ApprovalTab }) {
         <SimpleTable head={[{ h: "Level" }, { h: "Approver role" }, { h: "When" }, { h: "Time to approve" }]} empty="No levels."
           rows={d.levels.map((l) => [
             l.level,
-            <select key="r" aria-label={`Level ${l.level} approver`} className={`${inputCls} max-w-[17rem]`} value={l.approver_role} onChange={(e) => level(l.level, { approver_role: e.target.value })}>{options.map((o) => <option key={o}>{o}</option>)}</select>,
+            <SearchSelect key="r" aria-label={`Level ${l.level} approver`} className={`${inputCls} max-w-[17rem]`} value={l.approver_role} onChange={(e) => level(l.level, { approver_role: e.target.value })}>{options.map((o) => <option key={o}>{o}</option>)}</SearchSelect>,
             l.when_text,
-            <select key="t" aria-label={`Level ${l.level} time`} className={`${inputCls} max-w-[7rem]`} value={l.within_days} onChange={(e) => level(l.level, { within_days: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 7, 10, 14].map((n) => <option key={n} value={n}>{day(n)}</option>)}</select>,
+            <SearchSelect key="t" aria-label={`Level ${l.level} time`} className={`${inputCls} max-w-[7rem]`} value={l.within_days} onChange={(e) => level(l.level, { within_days: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 7, 10, 14].map((n) => <option key={n} value={n}>{day(n)}</option>)}</SearchSelect>,
           ])} />
       </Panel>
     </div>

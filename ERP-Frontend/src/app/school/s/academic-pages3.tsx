@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -10,6 +11,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct, useStaff } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -58,13 +60,13 @@ export function CurriculumPages({ tab }: { tab: CurTab }) {
       <Modal open={adding} title="New chapter" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Class"><select className={inputCls} required value={f.grade_id || cl[0]?.id || ""} onChange={(e) => setF({ ...f, grade_id: e.target.value })}>{cl.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
-            <Field label="Subject"><select className={inputCls} required value={f.subject_id || sb[0]?.id || ""} onChange={(e) => setF({ ...f, subject_id: e.target.value })}>{sb.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
+            <Field label="Class"><SearchSelect className={inputCls} required value={f.grade_id || cl[0]?.id || ""} onChange={(e) => setF({ ...f, grade_id: e.target.value })}>{cl.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></Field>
+            <Field label="Subject"><SearchSelect className={inputCls} required value={f.subject_id || sb[0]?.id || ""} onChange={(e) => setF({ ...f, subject_id: e.target.value })}>{sb.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></Field>
           </div>
           <Field label="Chapter"><input className={inputCls} required minLength={2} maxLength={200} value={f.chapter} onChange={(e) => setF({ ...f, chapter: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Periods"><input type="number" min={1} max={200} className={inputCls} required value={f.periods} onChange={(e) => setF({ ...f, periods: e.target.value })} /></Field>
-            <Field label="Planned month"><select className={inputCls} value={f.planned_month} onChange={(e) => setF({ ...f, planned_month: e.target.value })}>{MONTHS.map((m) => <option key={m}>{m}</option>)}</select></Field>
+            <Field label="Planned month"><SearchSelect className={inputCls} value={f.planned_month} onChange={(e) => setF({ ...f, planned_month: e.target.value })}>{MONTHS.map((m) => <option key={m}>{m}</option>)}</SearchSelect></Field>
           </div>
           <Field label="Learning objective"><input className={inputCls} maxLength={300} value={f.objective} onChange={(e) => setF({ ...f, objective: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
@@ -120,14 +122,14 @@ export function LessonPlanPages({ tab }: { tab: LessonTab }) {
         <Foot close={() => setView(null)} left={<>{view.status === "Draft" || view.status === "Returned" ? <button type="button" className={small} disabled={act.busy} onClick={() => void patch(view, { status: "Submitted" })}>Submit</button> : null}{view.status === "Submitted" && <><button type="button" className={small} disabled={act.busy} onClick={() => void patch(view, { status: "Returned" })}>Return</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void patch(view, { status: "Approved" })}>Approve</button></>}</>} /></>}</Modal>
       <Modal open={adding} title="New lesson plan" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Teacher"><select className={inputCls} required value={f.teacher_id || ts[0]?.id || ""} onChange={(e) => setF({ ...f, teacher_id: e.target.value })}>{ts.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
+          <Field label="Teacher"><SearchSelect className={inputCls} required value={f.teacher_id || ts[0]?.id || ""} onChange={(e) => setF({ ...f, teacher_id: e.target.value })}>{ts.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Class"><select className={inputCls} required value={f.section_id || sc[0]?.id || ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{sc.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
-            <Field label="Subject"><select className={inputCls} required value={f.subject_id || sb[0]?.id || ""} onChange={(e) => setF({ ...f, subject_id: e.target.value })}>{sb.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+            <Field label="Class"><SearchSelect className={inputCls} required value={f.section_id || sc[0]?.id || ""} onChange={(e) => setF({ ...f, section_id: e.target.value })}>{sc.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></Field>
+            <Field label="Subject"><SearchSelect className={inputCls} required value={f.subject_id || sb[0]?.id || ""} onChange={(e) => setF({ ...f, subject_id: e.target.value })}>{sb.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
           </div>
           <Field label="Chapter / topic"><input className={inputCls} required minLength={2} maxLength={200} value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Week of"><input type="date" className={inputCls} required value={f.week_of} onChange={(e) => setF({ ...f, week_of: e.target.value })} /></Field>
+            <Field label="Week of"><WheelDatePicker className={inputCls} required value={f.week_of} onChange={(e) => setF({ ...f, week_of: e.target.value })} /></Field>
             <Field label="Periods"><input type="number" min={1} max={60} className={inputCls} required value={f.periods} onChange={(e) => setF({ ...f, periods: e.target.value })} /></Field>
           </div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
@@ -196,10 +198,10 @@ export function CalendarPages({ tab }: { tab: CalTab }) {
       <div>{err}{okBox(saved)}
         <FormCard title="Add to the school calendar" cols="lg:grid-cols-4" onSubmit={submit} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Title"><input className={inputCls} required minLength={2} maxLength={200} placeholder="For example, Diwali holiday" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field></div>
-          <Field label="From"><input type="date" className={inputCls} required value={f.event_date} onChange={(e) => setF({ ...f, event_date: e.target.value })} /></Field>
-          <Field label="To (leave blank for one day)"><input type="date" className={inputCls} min={f.event_date} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
-          <Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select></Field>
-          <Field label="Who sees it"><select className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{AUDIENCES.map((k) => <option key={k}>{k}</option>)}</select></Field>
+          <Field label="From"><WheelDatePicker className={inputCls} required value={f.event_date} onChange={(e) => setF({ ...f, event_date: e.target.value })} /></Field>
+          <Field label="To (leave blank for one day)"><WheelDatePicker className={inputCls} min={f.event_date} value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
+          <Field label="Type"><SearchSelect className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{KINDS.map((k) => <option key={k}>{k}</option>)}</SearchSelect></Field>
+          <Field label="Who sees it"><SearchSelect className={inputCls} value={f.audience} onChange={(e) => setF({ ...f, audience: e.target.value })}>{AUDIENCES.map((k) => <option key={k}>{k}</option>)}</SearchSelect></Field>
           <div className="sm:col-span-2 lg:col-span-4"><Field label="Note"><input className={inputCls} maxLength={300} placeholder="Time, venue or what to bring" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field></div>
         </FormCard>
       </div>

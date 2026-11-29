@@ -1,4 +1,5 @@
 import { supabase } from "./supabase/client";
+import { apiJson } from "./http";
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api/v1";
 const HEALTH_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:5000/health";
@@ -82,21 +83,12 @@ export interface ServerUser {
  * Resolve the signed-in user's ERP role from the backend (source of truth).
  */
 export async function fetchServerUser(accessToken: string): Promise<ServerUser> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/auth/me`, {
-      headers: { Authorization: `Bearer ${accessToken}` },
-      cache: "no-store",
-    });
-  } catch {
-    throw new Error("Cannot reach the ERP backend. Please try again shortly.");
-  }
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || `Access denied (${res.status}).`);
-  }
-  const data = await res.json();
-  return data.user as ServerUser;
+  const data = await apiJson<{ user: ServerUser }>(
+    `${API_BASE}/auth/me`,
+    { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" },
+    { unreachable: "Cannot reach the ERP backend. Please try again shortly.", failed: (status) => `Access denied (${status}).` }
+  );
+  return data.user;
 }
 
 /** The roles that sign in to the Teacher portal. */
@@ -114,6 +106,9 @@ export const HR_ROLES = ["HR"];
 /** The Transport Manager has their own Transport portal: vehicles, crew, routes, trips and transport fees. */
 export const TRANSPORT_ROLES = ["TransportManager"];
 
+/** A parent has the Parent portal, which shows only their own children. */
+export const PARENT_ROLES = ["Parent"];
+
 /** Where a signed-in user belongs: platform staff use the admin portal, teachers the Teacher portal, everyone else the school portal. */
 export function homePathFor(user: ServerUser): string {
   const staff = user.role === "SuperAdmin" || (!user.institutionId && (user.permissions ?? []).some((p) => p.startsWith("platform.")));
@@ -121,6 +116,7 @@ export function homePathFor(user: ServerUser): string {
   if (ACCOUNTS_ROLES.includes(user.role)) return "/accounts";
   if (ADMISSIONS_ROLES.includes(user.role)) return "/admissions";
   if (APPLICANT_ROLES.includes(user.role)) return "/applicant";
+  if (PARENT_ROLES.includes(user.role)) return "/parent";
   if (PRINCIPAL_ROLES.includes(user.role)) return "/principal";
   if (HR_ROLES.includes(user.role)) return "/hr";
   if (TRANSPORT_ROLES.includes(user.role)) return "/transport";

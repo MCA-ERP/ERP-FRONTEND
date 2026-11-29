@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import { Row, day, small } from "./dash-pages";
 import { Picker, useRoster, usePick } from "./student-pages2";
 import { useParents } from "./parent-pages";
 import type { RosterItem } from "./student-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const SM = "/school/students-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -118,11 +120,11 @@ export function StudentRecordPages({ tab }: { tab: string }) {
         <Foot close={() => setView(null)} left={<>{(cfg.actions?.(view) ?? []).map(([label, status, primary]) => <button key={status} type="button" className={primary ? primaryCls : status === "Rejected" ? rejectCls : small} disabled={act.busy} onClick={() => void set(view, status)}>{label}</button>)}</>} /></>}</Modal>
       <Modal open={adding} title={`New ${noun}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><select className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</select></Field>
-          {cfg.kind === "transfer_within" && <Field label="Move to"><select className={inputCls} required value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="">Choose a section</option>{yearSecs.map((s) => <option key={s.id} value={s.id}>{s.grade_name} {s.name}</option>)}</select></Field>}
-          {cfg.kind === "transfer_campus" && <Field label="Move to campus"><select className={inputCls} required value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="">Choose a campus</option>{(camps.data?.items ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>}
+          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+          {cfg.kind === "transfer_within" && <Field label="Move to"><SearchSelect className={inputCls} required value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="">Choose a section</option>{yearSecs.map((s) => <option key={s.id} value={s.id}>{s.grade_name} {s.name}</option>)}</SearchSelect></Field>}
+          {cfg.kind === "transfer_campus" && <Field label="Move to campus"><SearchSelect className={inputCls} required value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="">Choose a campus</option>{(camps.data?.items ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></Field>}
           <Field label={cfg.titleLabel}><input className={inputCls} required minLength={2} maxLength={300} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-          {cfg.kind.startsWith("ach_") && <Field label="Level"><select className={inputCls} value={f.extra} onChange={(e) => setF({ ...f, extra: e.target.value })}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</select></Field>}
+          {cfg.kind.startsWith("ach_") && <Field label="Level"><SearchSelect className={inputCls} value={f.extra} onChange={(e) => setF({ ...f, extra: e.target.value })}>{LEVELS.map((l) => <option key={l}>{l}</option>)}</SearchSelect></Field>}
           {cfg.extraLabel === "Recorded by" && <Field label="Recorded by"><input className={inputCls} maxLength={150} value={f.extra} onChange={(e) => setF({ ...f, extra: e.target.value })} /></Field>}
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -169,9 +171,9 @@ export function WithdrawalPages({ tab }: { tab: WithdrawTab }) {
         <Foot close={() => setView(null)} left={<>{view.status === "Approved" && view.dues > 0 && <button type="button" className={small} disabled={act.busy} onClick={async () => { if (await clear(view)) setView({ ...view, dues: 0 }); }}>Mark dues cleared</button>}{view.status === "Approved" && <button type="button" className={primaryCls} disabled={act.busy || view.dues > 0} onClick={() => void set(view, "Completed")}>Complete withdrawal</button>}</>} /></>}</Modal>
       <Modal open={adding} title="New withdrawal request" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><select className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</select></Field>
+          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
           <Field label="Reason"><input className={inputCls} required minLength={2} maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
-          <div className="grid grid-cols-2 gap-3"><Field label="Last day"><input type="date" className={inputCls} required value={f.last_day} onChange={(e) => setF({ ...f, last_day: e.target.value })} /></Field><Field label="Dues (₹)"><input type="number" min={0} className={inputCls} value={f.dues} onChange={(e) => setF({ ...f, dues: e.target.value })} /></Field></div>
+          <div className="grid grid-cols-2 gap-3"><Field label="Last day"><WheelDatePicker className={inputCls} required value={f.last_day} onChange={(e) => setF({ ...f, last_day: e.target.value })} /></Field><Field label="Dues (₹)"><input type="number" min={0} className={inputCls} value={f.dues} onChange={(e) => setF({ ...f, dues: e.target.value })} /></Field></div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>
@@ -232,7 +234,7 @@ export function CertificatePages({ tab }: { tab: CertTab }) {
           <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Certificate details</h2></div>
           <div className="space-y-4 p-5">
             <Field label="Purpose"><input className={inputCls} maxLength={150} value={purpose} onChange={(e) => setPurpose(e.target.value)} /></Field>
-            <div className="grid gap-4 sm:grid-cols-2"><Field label="Certificate no."><input className={inputCls} readOnly disabled value={d?.cert_no ?? ""} /></Field><Field label="Date of issue"><input type="date" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} /></Field></div>
+            <div className="grid gap-4 sm:grid-cols-2"><Field label="Certificate no."><input className={inputCls} readOnly disabled value={d?.cert_no ?? ""} /></Field><Field label="Date of issue"><WheelDatePicker className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} /></Field></div>
           </div>
           <div className="flex justify-end gap-2.5 border-t border-slate-100 px-5 py-3"><button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setPurpose("Passport application"); setWhen(todayIso()); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !p.id}>Issue certificate</button></div>
         </form>
@@ -263,7 +265,7 @@ export function StudentReportPages({ tab }: { tab: ReportsTab }) {
     return (
       <div className="space-y-5" data-report>{eb}
         <ListPanel title="Student list" noun="students" search={search} onSearch={setSearch} exportName="student-list" head={["Student", "Admission no.", "Class", "Gender", "Status"]} exportRows={list.map((r) => [r.name, r.registration_no, r.class_label, gOf(r), stat(r)])}
-          extra={<><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{classes.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option>Male</option><option>Female</option></select></>}
+          extra={<><SearchSelect className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{classes.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</SearchSelect><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option>Male</option><option>Female</option></select></>}
           tableHead={["Student", "Class", "Gender", "Roll no.", "Status", ""]} empty={roster.loading ? "Loading…" : "No students."}
           rows={list.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p><p className="text-xs text-slate-400">{r.registration_no}</p></div>, r.class_label, gOf(r), r.roll_no || "—", <Chip key="s" tone={r.status === "Enrolled" ? "good" : "mute"}>{stat(r)}</Chip>, <button key="v" type="button" className={small} onClick={() => setView({ title: r.name, rows: [["Admission no.", r.registration_no], ["Class", r.class_label], ["Gender", gOf(r)], ["Roll no.", r.roll_no || "—"], ["Status", stat(r)]] })}>View details</button>])} />
         <Detail view={view} close={() => setView(null)} />
@@ -300,7 +302,7 @@ export function StudentReportPages({ tab }: { tab: ReportsTab }) {
       <Tiles items={[{ label: "Active", value: n("Active").toLocaleString("en-IN"), sub: pct(n("Active"), all.length) }, { label: "Inactive", value: n("Inactive"), sub: "Suspended, transferred or graduated" }, { label: "Withdrawn", value: n("Withdrawn"), sub: "Left the school" }]} />
       <ListPanel title="Not active" noun="students" search={search} onSearch={setSearch} exportName="status-report" head={["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]}
         exportRows={gone.map((r) => [r.name, r.registration_no, r.class_label, gOf(r), father(r.id)?.name ?? "", father(r.id)?.mobile ?? "", stat(r)])}
-        extra={<><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{classes.map(([id, nm]) => <option key={id} value={id}>{nm}</option>)}</select><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option>Male</option><option>Female</option></select></>}
+        extra={<><SearchSelect className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{classes.map(([id, nm]) => <option key={id} value={id}>{nm}</option>)}</SearchSelect><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option>Male</option><option>Female</option></select></>}
         tableHead={["Student", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""]} empty={roster.loading ? "Loading…" : "Nobody is inactive or withdrawn."}
         rows={gone.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p><p className="text-xs text-slate-400">{r.registration_no}</p></div>, r.class_label, gOf(r), father(r.id)?.name ?? "—", father(r.id)?.mobile || "—", "—", "—", <Chip key="s" tone="mute">{stat(r)}</Chip>,
           <span key="a" className="flex gap-1.5"><Link href="/school/students/student-profile" className={small}>Profile</Link><button type="button" className={small} onClick={() => setView({ title: r.name, rows: [["Admission no.", r.registration_no], ["Class", r.class_label], ["Gender", gOf(r)], ["Father", father(r.id)?.name ?? "—"], ["Mobile", father(r.id)?.mobile || "—"], ["Status", stat(r)]] })}>View details</button></span>])} />

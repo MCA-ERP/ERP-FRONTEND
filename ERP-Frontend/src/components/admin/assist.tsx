@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUp, Download, ExternalLink, Loader2, Mic, Sparkles, X } from "lucide-react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
@@ -12,6 +13,7 @@ import { useDictation } from "./voice";
 import { useDragWidth } from "./use-drag-width";
 import { findNavigation, type NavConfig } from "@/app/super-admin/s/navigate";
 import { MENU as SCHOOL_MENU, BUILT as SCHOOL_BUILT, sectionHref as schoolHref } from "@/app/school/s/menu-config";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Cell = string | number | null;
 type Action = { kind: "export"; label: string; name: string; head: string[]; rows: Cell[][]; auto?: boolean } | { kind: "link"; label: string; href: string; go?: boolean };
@@ -52,15 +54,16 @@ const IDEAS = [
 ];
 
 /** The "Ask AI" button in the corner of the Super Admin portal, with its chat panel. */
-export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide }: { scope?: "admin" | "school" | "teacher" | "accounts" | "admissions" | "applicant" | "hr" | "transport"; push?: boolean; onOpenChange?: (open: boolean) => void; nav?: NavConfig; guide?: string }) {
+export function Assist({ scope = "admin", push = false, inline = false, onOpenChange, nav, guide }: { scope?: "admin" | "school" | "teacher" | "accounts" | "admissions" | "applicant" | "hr" | "transport" | "parent"; push?: boolean; inline?: boolean; onOpenChange?: (open: boolean) => void; nav?: NavConfig; guide?: string }) {
   const teacher = scope === "teacher";
   const acct = scope === "accounts";
   const adm = scope === "admissions";
   const fam = scope === "applicant";
   const hr = scope === "hr";
   const bus = scope === "transport";
-  const guided = teacher || acct || adm || fam || hr || bus;
-  const base = bus ? "/transport" : hr ? "/hr" : acct ? "/accounts" : adm ? "/admissions" : fam ? "/applicant" : "/teacher";
+  const par = scope === "parent";
+  const guided = teacher || acct || adm || fam || hr || bus || par;
+  const base = par ? "/parent" : bus ? "/transport" : hr ? "/hr" : acct ? "/accounts" : adm ? "/admissions" : fam ? "/applicant" : "/teacher";
   const school = scope === "school" || guided;
   const pathname = usePathname();
   const router = useRouter();
@@ -153,13 +156,15 @@ export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`fixed bottom-5 right-5 z-40 ${open && push ? "lg:hidden" : ""} inline-flex items-center gap-2 rounded-full bg-[#026f9b] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden`}
+        className={inline
+          ? "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#026f9b] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden"
+          : `fixed bottom-5 right-5 z-40 ${open && push ? "lg:hidden" : ""} inline-flex items-center gap-2 rounded-full bg-[#026f9b] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/25 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#026f9b] print:hidden`}
       >
-        <Sparkles className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+        <Sparkles className={inline ? "size-4" : "size-[18px]"} strokeWidth={2} aria-hidden="true" />
         Ask AI
       </button>
 
-      {open && (
+      {open && typeof document !== "undefined" && createPortal(
         <>
           <div className={`fixed inset-0 z-50 bg-slate-900/30 ${push ? "lg:hidden" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
           <aside role="dialog" aria-label="MCA Assist" style={{ width: `min(${panelW}px,100vw)` }} className="fixed inset-y-0 right-0 z-50 flex flex-col bg-white shadow-2xl">
@@ -167,7 +172,7 @@ export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-br from-[#dceff9] to-white px-5 py-4">
               <div className="flex min-w-0 items-start gap-2.5">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white"><Sparkles className="size-[18px]" aria-hidden="true" /></span>
-                <div className="min-w-0"><p className="font-semibold text-[#026f9b]">MCA Assist</p><p className="text-xs leading-snug text-slate-500">{bus ? "Ask about vehicles, drivers, routes, trips and students on the bus. I answer from your school's transport records and never change anything." : hr ? "Ask about staff, attendance, leave, hiring and payroll status. I answer from your school's HR records and never change anything." : fam ? "Ask about your application, documents, fees and the school's admission details. I answer only from your own records and the school's public information, and never change anything." : adm ? "Ask about enquiries, leads, applications and seats. I answer from your school's admission records and can add enquiries, make leads, log follow-ups and send applications when you ask." : acct ? "Ask about collections, dues, receipts and concessions. I answer from your school's fee records and never change anything." : teacher ? "Ask about your day, classes and students. I answer from your own records and never change anything." : school ? "Ask about your school. I answer from your school's live data and can export lists, but never change anything." : "Ask about your platform. I answer from live data and can export lists, but never change anything."}</p></div>
+                <div className="min-w-0"><p className="font-semibold text-[#026f9b]">MCA Assist</p><p className="text-xs leading-snug text-slate-500">{par ? "Ask about your children: attendance, results, fees, homework, the school bus and notices. I answer only from your own family's records and never change anything." : bus ? "Ask about vehicles, drivers, routes, trips and students on the bus. I answer from your school's transport records and never change anything." : hr ? "Ask about staff, attendance, leave, hiring and payroll status. I answer from your school's HR records and never change anything." : fam ? "Ask about your application, documents, fees and the school's admission details. I answer only from your own records and the school's public information, and never change anything." : adm ? "Ask about enquiries, leads, applications and seats. I answer from your school's admission records and can add enquiries, make leads, log follow-ups and send applications when you ask." : acct ? "Ask about collections, dues, receipts and concessions. I answer from your school's fee records and never change anything." : teacher ? "Ask about your day, classes and students. I answer from your own records and never change anything." : school ? "Ask about your school. I answer from your school's live data and can export lists, but never change anything." : "Ask about your platform. I answer from live data and can export lists, but never change anything."}</p></div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><X className="size-5" aria-hidden="true" /></button>
@@ -186,9 +191,9 @@ export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide
                 <p className="text-sm text-slate-500">Turn a few points into a notice for school administrators. You review it before it goes anywhere.</p>
                 <form onSubmit={makeDraft} className="space-y-3">
                   <label className="block text-sm font-medium text-slate-700">Type
-                    <select value={kind} onChange={(e) => setKind(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
+                    <SearchSelect value={kind} onChange={(e) => setKind(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm">
                       {KINDS.map((k) => <option key={k}>{k}</option>)}
-                    </select>
+                    </SearchSelect>
                   </label>
                   <label className="block text-sm font-medium text-slate-700">What it is about
                     <textarea value={points} onChange={(e) => setPoints(e.target.value)} rows={5} maxLength={2000} placeholder="One point per line: when, what changes, what schools need to do"
@@ -259,7 +264,8 @@ export function Assist({ scope = "admin", push = false, onOpenChange, nav, guide
               <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white shadow-sm shadow-sky-900/20 transition hover:bg-[#014a67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0294ce] disabled:bg-[#c0e4f3] disabled:shadow-none"><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></button>
             </form>}
           </aside>
-        </>
+        </>,
+        document.body
       )}
     </>
   );

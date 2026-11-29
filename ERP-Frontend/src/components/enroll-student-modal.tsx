@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import { enrollStudent, StudentRecord } from "@/lib/api";
@@ -202,8 +203,7 @@ export function EnrollStudentModal({
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">Date of Birth</label>
-                <input
-                  type="date"
+                <WheelDatePicker
                   value={dob}
                   onChange={(e) => setDob(e.target.value)}
                   className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-slate-900 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/10 outline-none bg-white"

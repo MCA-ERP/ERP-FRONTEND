@@ -7,6 +7,7 @@ import { Panel, SimpleTable, fmtDay, num, useAction } from "@/components/admin/d
 import { Chip, Tiles, ViewButton } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type DocTab = "registration" | "affiliation";
 type St = "verified" | "review" | "missing" | "expired" | "rejected";
@@ -47,10 +48,10 @@ export function SchoolDocuments({ tab }: { tab: DocTab }) {
         right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv(`${tab}-documents`, ["School", "Document", "File", "Uploaded", "Valid until", "Status"], items.map((r) => [r.school.name, r.doc_type, r.file_name ?? "", r.uploaded_at?.slice(0, 10) ?? "", r.valid_until ?? "", LABEL[r.status]]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv(`${tab}-documents`, ["School", "Document", "File", "Uploaded", "Valid until", "Status"], items.map((r) => [r.school.name, r.doc_type, r.file_name ?? "", r.uploaded_at?.slice(0, 10) ?? "", r.valid_until ?? "", LABEL[r.status]])))(); }}>Print</button></span>}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search school or document" aria-label="Search documents" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="">All statuses</option>
             {(Object.keys(LABEL) as St[]).map((s) => <option key={s} value={s}>{LABEL[s]}</option>)}
-          </select>
+          </SearchSelect>
         </div>
         <SimpleTable
           head={[{ h: "School" }, { h: "Document" }, { h: "File" }, { h: "Uploaded" }, ...(affiliation ? [{ h: "Valid until" }] : []), { h: "Status" }, { h: "" }]}

@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePoll } from "@/lib/use-poll";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
-import { Menu, X, PanelLeftClose, PanelLeftOpen, ChevronDown, CircleCheck, ClipboardList, FileText, IndianRupee, LayoutDashboard, MessageSquare, School, Upload, Landmark } from "lucide-react";
+import { Menu, X, ChevronDown, CircleCheck, ClipboardList, FileText, IndianRupee, LayoutDashboard, MessageSquare, School, Upload, Landmark } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -18,6 +19,9 @@ import { schoolFetch } from "@/lib/school-api";
 import { UserMenu } from "./user-menu";
 import { ApplicantContext, type FamilyApp } from "./context";
 import { ApplicantBell, ApplicantSearch, Breadcrumb } from "./topbar";
+import { SidebarBrand } from "@/components/admin/sidebar-brand";
+import { WelcomeBoard } from "@/components/admin/welcome-board";
+import { ApplicantQuickActionsButton } from "./m/quick";
 
 const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, school: School, enquiry: Landmark, application: FileText, documents: Upload, assessment: ClipboardList, fees: IndianRupee, messages: MessageSquare };
 void CircleCheck;
@@ -73,7 +77,7 @@ export default function ApplicantLayout({ children }: { children: ReactNode }) {
     })();
     return () => { live = false; };
   }, [router, reloadApps]);
-  useEffect(() => { const t = setInterval(refreshBadges, 60_000); return () => clearInterval(t); }, [refreshBadges]);
+  usePoll(refreshBadges, 60_000);
 
   const active = apps.find((a) => a.id === activeId) ?? apps.find((a) => !a.draft) ?? apps[0] ?? null;
   const setActive = useCallback((id: string) => { setActiveId(id); try { localStorage.setItem("applicant-active", id); } catch { /* storage unavailable */ } }, []);
@@ -85,6 +89,7 @@ export default function ApplicantLayout({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen items-center justify-center p-6">
         <div className="max-w-sm text-center">
           <p className="mb-4 text-sm text-rose-700">{error}</p>
+          <button type="button" onClick={() => window.location.reload()} className="mr-4 rounded-xl bg-mca-blue px-4 py-2 text-sm font-semibold text-white">Try again</button>
           <Link href="/login" className="text-sm font-semibold text-mca-blue">Back to sign in</Link>
         </div>
       </div>
@@ -101,8 +106,7 @@ export default function ApplicantLayout({ children }: { children: ReactNode }) {
           <button type="button" aria-label="Close menu" className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-600 hover:bg-white/60 lg:hidden" onClick={() => setNavOpen(false)}><X className="size-5" aria-hidden="true" /></button>
           <div role="separator" aria-orientation="vertical" aria-label="Resize sidebar" title="Drag to resize" onPointerDown={beginSb} onDoubleClick={resetSb} className="absolute inset-y-0 -right-1 z-20 hidden w-2 cursor-col-resize hover:bg-[#0294CE]/30 lg:block" />
           <div className={`px-5 pb-3 pt-5 ${slim ? "lg:px-4" : ""}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="flex items-start justify-between gap-2"><div className="leading-[0]"><img src={ctx.school.logo || "/mca-logo.svg"} alt={ctx.school.logo ? ctx.school.name : "My Class Assist"} style={{ width: 112, height: "auto", maxHeight: 72, objectFit: "contain" }} className={slim ? "lg:hidden" : ""} /><img src="/mca-mark.svg" alt="" className={`hidden size-8 ${slim ? "lg:block" : ""}`} /></div><button type="button" onClick={toggleSlim} aria-label={slim ? "Open sidebar" : "Close sidebar"} title={slim ? "Open sidebar" : "Close sidebar"} className="absolute -right-3.5 top-7 z-30 hidden size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-[#0294CE] lg:flex">{slim ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}</button></div>
+            <SidebarBrand logo={ctx.school.logo} name={ctx.school.name} slim={slim} onToggle={toggleSlim} />
             <p className={`mt-2 truncate text-[13px] font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>{ctx.school.name}</p>
             <p className={`text-[11px] font-medium uppercase tracking-wide text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>Applicant portal · Families</p>
           </div>
@@ -142,20 +146,21 @@ export default function ApplicantLayout({ children }: { children: ReactNode }) {
               {MENU[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
             </div>
           )}
-          <UserMenu name={ctx.name} email={ctx.user.email} role={ctx.line} compact={slim} />
         </aside>
         {navOpen && <div className="fixed inset-0 z-40 bg-black/35 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden="true" />}
         <div className={`min-w-0 flex-1 ${assistOpen ? "lg:pr-[var(--assist-w,460px)]" : ""}`}>
           <header className="sticky top-0 z-30 flex items-center justify-end gap-3 border-b border-slate-200 bg-[#f3f5f7]/90 px-4 py-3 backdrop-blur sm:px-6">
             <button type="button" aria-label="Open menu" aria-controls="portal-sidebar" aria-expanded={navOpen} className="mr-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-700 sm:mr-0 lg:hidden" onClick={() => setNavOpen(true)}><Menu className="size-4" aria-hidden="true" /></button>
             <Breadcrumb />
+            <ApplicantQuickActionsButton />
             <ApplicantSearch />
+            {ctx.hasModule("school_assistant") && <Assist scope="applicant" push inline onOpenChange={setAssistOpen} nav={{ menu: Object.fromEntries(modules), href: sectionHref }} guide={modules.map(([k, m]) => [m.label, ...m.sections.map((s) => `  ${s.label} (${sectionHref(k, s.key)}): ${s.pages.map((p) => p.title).join("; ")}`)].join(String.fromCharCode(10))).join(String.fromCharCode(10)).slice(0, 5800)} />}
             <ApplicantBell />
+            <UserMenu name={ctx.name} email={ctx.user.email} role={ctx.line} />
           </header>
-          <main className="mx-auto max-w-6xl p-6">{children}</main>
+          <main className="mx-auto max-w-6xl p-6">{(pathname === "/applicant" || pathname === "/applicant/dashboard/application-status") && <WelcomeBoard name={ctx.name} school={ctx.school.name} />}{children}</main>
         </div>
       </div>
-      {ctx.hasModule("school_assistant") && <Assist scope="applicant" push onOpenChange={setAssistOpen} nav={{ menu: Object.fromEntries(modules), href: sectionHref }} guide={modules.map(([k, m]) => [m.label, ...m.sections.map((s) => `  ${s.label} (${sectionHref(k, s.key)}): ${s.pages.map((p) => p.title).join("; ")}`)].join(String.fromCharCode(10))).join(String.fromCharCode(10)).slice(0, 5800)} />}
       <RecordPage portal="applicant" home="/applicant" />
       <ReportHost />
     </ApplicantContext.Provider>

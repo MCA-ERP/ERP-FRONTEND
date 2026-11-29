@@ -7,6 +7,7 @@ import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { BOARDS } from "../../admissions/m/sel-pages";
 import { useApplicant } from "../context";
 import { Chip, DataTable, Head, Loading, Note, dmy, has, inr, toneOf } from "./kit";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const yearLabel = (y: string) => y.replace(/^(\d{4})-(\d{4})$/, (_, a: string, b: string) => `${a}-${b.slice(2)}`);
 const classOnly = (c: string) => c.replace(/\s*·.*$/, "");
@@ -131,7 +132,7 @@ export function SubjectsByClass() {
           </Panel>
           <p className="my-4 text-[12.5px] text-slate-600">Moving from another board? Choose it below to see the subjects side by side.</p>
           <Panel title="Compare boards" sub="Same class, side by side">
-            <div className="space-y-3 p-5"><label className="block text-[12.5px] text-slate-700">Previous board<select className={`${inputCls} mt-1 block max-w-[12rem]`} value={prev} onChange={(e) => setPrev(e.target.value)}>{Object.keys(BOARDS).map((b) => <option key={b}>{b}</option>)}</select></label><span className="text-[12.5px] text-slate-600">compared with {other}</span></div>
+            <div className="space-y-3 p-5"><label className="block text-[12.5px] text-slate-700">Previous board<SearchSelect className={`${inputCls} mt-1 block max-w-[12rem]`} value={prev} onChange={(e) => setPrev(e.target.value)}>{Object.keys(BOARDS).map((b) => <option key={b}>{b}</option>)}</SearchSelect></label><span className="text-[12.5px] text-slate-600">compared with {other}</span></div>
             {ref(prev) || ref(other) ? <div className="grid border-t border-slate-100 lg:grid-cols-2">{[prev, other].map((b) => ref(b) ? <div key={b} className="min-w-0 border-slate-100 lg:border-r lg:last:border-r-0"><p className="px-5 pb-1 pt-3 text-[13.5px] font-semibold text-slate-900">{ref(b)!.title}</p><table className="w-full text-[12.5px]"><tbody className="divide-y divide-slate-100">{ref(b)!.rows.map((s) => <tr key={s[0]}><td className="px-4 py-2.5 font-semibold text-slate-900">{s[0]}</td><td className="px-4 py-2.5"><Chip tone={s[1] === "Compulsory" ? "info" : s[1] === "Choose" ? "good" : "mute"}>{s[1]}</Chip></td><td className="px-4 py-2.5 text-slate-700">{s[2]}</td></tr>)}</tbody></table></div> : null)}</div>
               : <p className="border-t border-slate-100 px-5 py-8 text-center text-sm text-slate-400">A side-by-side comparison for {cls || "this class"} is not available yet. It is shown for Class 9{own ? `, against ${x.board}` : ""}.</p>}
           </Panel>

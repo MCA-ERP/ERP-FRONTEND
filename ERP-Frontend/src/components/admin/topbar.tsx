@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePoll } from "@/lib/use-poll";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Building2, FileText, LifeBuoy, Search, User } from "lucide-react";
@@ -95,13 +96,9 @@ export function NotificationBell() {
   const [data, setData] = useState<{ alerts: Alert[]; total: number } | null>(null);
   const ref = useDismiss(open, () => setOpen(false));
 
-  useEffect(() => {
-    let live = true;
-    const load = () => adminFetch<{ alerts: Alert[]; total: number }>("/notifications").then((r) => live && setData(r), () => undefined);
-    void load();
-    const t = setInterval(load, 60_000);
-    return () => { live = false; clearInterval(t); };
-  }, []);
+  const load = () => adminFetch<{ alerts: Alert[]; total: number }>("/notifications").then(setData, () => undefined);
+  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  usePoll(load, 60_000);
 
   const total = data?.total ?? 0;
   return (

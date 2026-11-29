@@ -12,6 +12,7 @@ import {
   Card, EmptyRow, ErrorBanner, Field, Modal, PageHeader, Pagination, Th,
   btnGhost, btnPrimary, fmtDate, inputCls, useDebounced, useLoad,
 } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Tab = "all" | "pending" | "active" | "inactive" | "suspended";
 type Dialog =
@@ -176,14 +177,14 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
             className={`${inputCls} max-w-xs`} placeholder="Search name, code or city…" aria-label="Search schools"
             value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => { setPlan(e.target.value); setPage(1); }}>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => { setPlan(e.target.value); setPage(1); }}>
             <option value="">All plans</option>
             {plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
-          </select>
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Board" value={board} onChange={(e) => { setBoard(e.target.value); setPage(1); }}>
+          </SearchSelect>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Board" value={board} onChange={(e) => { setBoard(e.target.value); setPage(1); }}>
             <option value="">All boards</option>
             {["CBSE", "ICSE", "State Board", "IB", "Cambridge", "Montessori", "Play school"].map((b) => <option key={b}>{b}</option>)}
-          </select>
+          </SearchSelect>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -246,10 +247,10 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Board">
-              <select className={inputCls} value={form.board} onChange={set("board")}>
+              <SearchSelect className={inputCls} value={form.board} onChange={set("board")}>
                 <option value="">Not set</option>
                 {BOARDS.map((b) => <option key={b}>{b}</option>)}
-              </select>
+              </SearchSelect>
             </Field>
             <Field label="Type"><input className={inputCls} value={form.type} onChange={set("type")} /></Field>
           </div>
@@ -281,9 +282,9 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
           {dialog?.kind === "create" && (
             <div className="grid grid-cols-2 gap-3">
               <Field label="Plan">
-                <select className={inputCls} value={form.plan_code} onChange={set("plan_code")}>
+                <SearchSelect className={inputCls} value={form.plan_code} onChange={set("plan_code")}>
                   {plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name} · {inr(p.price_per_student_paise)}/student/yr</option>)}
-                </select>
+                </SearchSelect>
               </Field>
               <Field label="Starting status">
                 <select className={inputCls} value={form.status} onChange={set("status")}>

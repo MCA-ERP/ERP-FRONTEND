@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 import { useTeacher } from "../context";
 
 const ALL: { label: string; mark: string; href: string; needs?: string[] }[] = [
@@ -11,7 +11,8 @@ const ALL: { label: string; mark: string; href: string; needs?: string[] }[] = [
   { label: "Parent messages", mark: "M", href: "/teacher/communication/parent-messages", needs: ["school_diary", "notifications", "parent_app"] },
   { label: "Apply for leave", mark: "L", href: "/teacher/leave/leave-application", needs: ["employee_self_service"] },
 ];
-export function TeacherQuickActions() {
-  const t = useTeacher();
-  return <QuickActions portal="teacher" actions={ALL.filter((a) => !a.needs || a.needs.some((m) => t.hasModule(m)))} />;
+/** The top bar quick actions. */
+export function TeacherQuickActionsButton() {
+  const a = useTeacher();
+  return <QuickActionsButton portal="teacher" actions={ALL.filter((x) => !x.needs || x.needs.some((m) => a.hasModule(m)))} />;
 }

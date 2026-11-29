@@ -14,6 +14,7 @@ import { ApplicationList, NewApplication } from "./adm-pages";
 import { StatusBoard, useApps } from "./adm-pages2";
 import { EligibilityChecker } from "./adm-pages3";
 import type { App } from "./adm-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const Note = ({ children }: { children: React.ReactNode }) => <p className="rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">{children}</p>;
@@ -47,7 +48,7 @@ function MeritList() {
       <ErrorBanner message={error} />
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
         <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Programme
-          <select aria-label="Programme" value={p?.name ?? ""} onChange={(e) => setProg(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{(data?.programmes ?? []).map((x) => <option key={x}>{x}</option>)}</select>
+          <SearchSelect aria-label="Programme" value={p?.name ?? ""} onChange={(e) => setProg(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{(data?.programmes ?? []).map((x) => <option key={x}>{x}</option>)}</SearchSelect>
         </label>
         {p && <span className="text-[13px] text-slate-600">Score = {p.test_weight ? `test ${p.test_weight}% + ` : ""}interview {p.interview_weight}% · {p.seats_on_merit} seats on merit</span>}
       </div>

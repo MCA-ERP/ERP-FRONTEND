@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -11,6 +12,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection, Bars } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const pctText = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
 const good = (v: number | null | undefined) => (v === null || v === undefined ? "text-slate-500" : v >= 90 ? "text-[#065740]" : v < 85 ? "text-[#ac2c28]" : "text-slate-900");
@@ -45,8 +47,8 @@ export function MarkAttendance() {
       {regs.data && regs.data.sections.length > 0 && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<select aria-label="Section" value={sec} onChange={(e) => pick(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{regs.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></label>
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Date<input type="date" aria-label="Date" max={todayIso()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" /></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={sec} onChange={(e) => pick(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{regs.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Date<WheelDatePicker aria-label="Date" max={todayIso()} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" /></label>
             <button type="button" disabled={!s?.students.length} className={`${whiteBtn} ml-auto`} onClick={() => s && setMarks(Object.fromEntries(s.students.map((x) => [x.id, "P"])))}>Mark everyone present</button>
           </div>
           {s && (
@@ -100,13 +102,13 @@ export function EditRequest() {
             <div className="space-y-4 p-5">
               {act.error && <ErrorBanner message={act.error} />}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <L label="Date"><input type="date" className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
-                <L label="Student"><select className={inputCls} value={stu} onChange={(e) => setF({ ...f, student: e.target.value })}>{sheet.data?.students.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</select></L>
+                <L label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
+                <L label="Student"><SearchSelect className={inputCls} value={stu} onChange={(e) => setF({ ...f, student: e.target.value })}>{sheet.data?.students.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</SearchSelect></L>
                 <L label="Marked as"><input className={inputCls} readOnly disabled value={marked.data?.marked ?? "—"} /></L>
-                <L label="Should be"><select className={inputCls} value={f.should} onChange={(e) => setF({ ...f, should: e.target.value })}>{STATUS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></L>
+                <L label="Should be"><SearchSelect className={inputCls} value={f.should} onChange={(e) => setF({ ...f, should: e.target.value })}>{STATUS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</SearchSelect></L>
               </div>
               <L label="Reason"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={300} placeholder="For example, the student was at the sports trials" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></L>
-              {regs.data.sections.length > 1 && <L label="Class"><select className={`${inputCls} w-auto`} value={sec} onChange={(e) => pick(e.target.value)}>{regs.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></L>}
+              {regs.data.sections.length > 1 && <L label="Class"><SearchSelect className={`${inputCls} w-auto`} value={sec} onChange={(e) => pick(e.target.value)}>{regs.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></L>}
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, reason: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !stu} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send request</button></div>
           </form>

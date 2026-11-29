@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, type RoleRow } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export function MenuAccess() {
   const [part, setPart] = useState<"modules" | "menus" | "pages">("modules");
@@ -57,7 +58,7 @@ function ModuleAccess() {
       <div className="space-y-4 p-5">
         <ErrorBanner message={error || act.error} />
         <div className="flex flex-wrap items-center gap-3">
-          <select className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => setRoleId(e.target.value)}>{roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => setRoleId(e.target.value)}>{roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-mca-blue" checked={limited} onChange={(e) => setLimited(e.target.checked)} />Limit this role to chosen modules</label>
         </div>
         {loading && !data && <p className="text-sm text-slate-400">Loading…</p>}
@@ -96,7 +97,7 @@ function PageAccess() {
     <Panel title="Page access" sub="Choose which pages inside a menu a role can open. Tick a page to allow it.">
       <div className="space-y-4 p-5">
         <ErrorBanner message={error || act.error} />
-        <select className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => setRoleId(e.target.value)}>{data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>
+        <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => setRoleId(e.target.value)}>{data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
         <table className="w-full text-sm">
           <thead className="bg-slate-50"><tr><Th>Menu</Th><Th>Page</Th><Th>Can open</Th></tr></thead>
           <tbody className="divide-y divide-slate-100">

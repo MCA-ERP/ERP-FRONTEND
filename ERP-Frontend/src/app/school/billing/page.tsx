@@ -7,6 +7,7 @@ import { schoolFetch } from "@/lib/school-api";
 import { fmtDay, inr2 } from "@/components/admin/dash";
 import { InvoiceView, invoiceTone } from "@/components/admin/invoice-view";
 import { Badge, Card, EmptyRow, ErrorBanner, Field, Modal, PageHeader, Pagination, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Checkout {
   key_id: string;
@@ -96,10 +97,10 @@ function PlanCard() {
         <form onSubmit={submit} className="space-y-3">
           <ErrorBanner message={err} />
           <Field label="New plan">
-            <select className={inputCls} required value={plan} onChange={(e) => setPlan(e.target.value)}>
+            <SearchSelect className={inputCls} required value={plan} onChange={(e) => setPlan(e.target.value)}>
               <option value="">Choose a plan</option>
               {data.plans.filter((x) => x.code !== p.code).map((x) => <option key={x.code} value={x.code}>{x.name} — {inr2(x.price_per_student_paise)} per student a year</option>)}
-            </select>
+            </SearchSelect>
           </Field>
           <Field label="Anything we should know? (optional)"><textarea className={inputCls + " min-h-[4rem]"} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
           <p className="text-xs text-slate-500">Our team reviews every request. Nothing changes until it is approved.</p>

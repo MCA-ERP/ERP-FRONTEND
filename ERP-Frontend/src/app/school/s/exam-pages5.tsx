@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -10,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, ListPanel, has, useStaff } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const C = "/school/competitive";
 const primaryCls = "rounded-full bg-[#026f9b] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -53,7 +55,7 @@ export function CompetitivePages({ tab }: { tab: CompTab }) {
   const progs = pr.data?.items ?? [];
   const pid = f.programme_id || progs[0]?.id || "";
   const kids = roster.data?.items ?? [];
-  const sel = (v: string, on: (x: string) => void, opts: { id: string; name: string }[], none = "") => <select className={inputCls} value={v} onChange={(e) => on(e.target.value)}>{none && <option value="">{none}</option>}{opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>;
+  const sel = (v: string, on: (x: string) => void, opts: { id: string; name: string }[], none = "") => <SearchSelect className={inputCls} value={v} onChange={(e) => on(e.target.value)}>{none && <option value="">{none}</option>}{opts.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</SearchSelect>;
 
   if (tab === "programmes") {
     const rows = progs.filter((x) => has(x, search));
@@ -86,7 +88,7 @@ export function CompetitivePages({ tab }: { tab: CompTab }) {
         {detail}
         <Modal open={open === "test"} title="New test" onClose={close}><form onSubmit={send("tests", { programme_id: pid, name: f.name, test_date: f.test_date, questions: Number(f.questions), minutes: Number(f.minutes) })} className="space-y-3">
           <Field label="Programme">{sel(pid, (x) => setF({ ...f, programme_id: x }), progs)}</Field><Field label="Test"><input className={inputCls} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-          <div className="grid grid-cols-3 gap-3"><Field label="Date"><input type="date" className={inputCls} required value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></Field><Field label="Questions"><input type="number" min={1} className={inputCls} value={f.questions} onChange={(e) => setF({ ...f, questions: e.target.value })} /></Field><Field label="Minutes"><input type="number" min={5} className={inputCls} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} /></Field></div><FormFoot close={close} busy={act.busy} /></form></Modal>
+          <div className="grid grid-cols-3 gap-3"><Field label="Date"><WheelDatePicker className={inputCls} required value={f.test_date} onChange={(e) => setF({ ...f, test_date: e.target.value })} /></Field><Field label="Questions"><input type="number" min={1} className={inputCls} value={f.questions} onChange={(e) => setF({ ...f, questions: e.target.value })} /></Field><Field label="Minutes"><input type="number" min={5} className={inputCls} value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} /></Field></div><FormFoot close={close} busy={act.busy} /></form></Modal>
         <Modal open={open === "score"} title="Enter a score" onClose={close}><form onSubmit={send("results", { test_id: mark?.id, results: [{ student_id: f.student_id || kids[0]?.id, score_pct: Number(f.score) }] }, "POST", "Score saved.")} className="space-y-3">
           <Field label="Test">{sel(mark?.id ?? "", (x) => setF({ ...f, test_id: x }), all.filter((x) => x.status === "Done").map((x) => ({ id: x.id, name: x.name })))}</Field><Field label="Student">{sel(f.student_id || kids[0]?.id || "", (x) => setF({ ...f, student_id: x }), kids.map((k) => ({ id: k.id, name: `${k.name} · ${k.class_label}` })))}</Field>
           <Field label="Score (%)"><input type="number" min={0} max={100} step="0.1" required className={inputCls} value={f.score} onChange={(e) => setF({ ...f, score: e.target.value })} /></Field><p className="text-xs text-slate-500">The student must already be in the programme.</p><FormFoot close={close} busy={act.busy} /></form></Modal>
@@ -133,7 +135,7 @@ export function CompetitivePages({ tab }: { tab: CompTab }) {
       {detail}
       <Modal open={open === "reg"} title="New registration" onClose={close}><form onSubmit={send("registrations", { student_id: f.student_id || kids[0]?.id, exam: f.exam, exam_date: f.exam_date, fee: Number(f.fee) })} className="space-y-3">
         <Field label="Student">{sel(f.student_id || kids[0]?.id || "", (x) => setF({ ...f, student_id: x }), kids.map((k) => ({ id: k.id, name: `${k.name} · ${k.class_label}` })))}</Field><Field label="Exam"><input className={inputCls} required minLength={2} maxLength={100} value={f.exam} onChange={(e) => setF({ ...f, exam: e.target.value })} /></Field>
-        <div className="grid grid-cols-2 gap-3"><Field label="Exam date"><input type="date" className={inputCls} required value={f.exam_date} onChange={(e) => setF({ ...f, exam_date: e.target.value })} /></Field><Field label="Fee (₹)"><input type="number" min={0} className={inputCls} value={f.fee} onChange={(e) => setF({ ...f, fee: e.target.value })} /></Field></div><FormFoot close={close} busy={act.busy} /></form></Modal>
+        <div className="grid grid-cols-2 gap-3"><Field label="Exam date"><WheelDatePicker className={inputCls} required value={f.exam_date} onChange={(e) => setF({ ...f, exam_date: e.target.value })} /></Field><Field label="Fee (₹)"><input type="number" min={0} className={inputCls} value={f.fee} onChange={(e) => setF({ ...f, fee: e.target.value })} /></Field></div><FormFoot close={close} busy={act.busy} /></form></Modal>
     </div>
   );
 }

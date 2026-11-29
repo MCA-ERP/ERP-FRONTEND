@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -51,8 +52,8 @@ export function LessonPlans() {
             {!data.sections.length ? <Empty text="You have no classes with a subject yet, so there is nothing to plan." /> : (
               <div className="space-y-4 p-5">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value, topic: null })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
-                  <L label="Week"><select className={inputCls} value={f.week_of || data.weeks[2]?.value || data.weeks[0]?.value} onChange={(e) => setF({ ...f, week_of: e.target.value })}>{data.weeks.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}</select></L>
+                  <L label="Section"><SearchSelect className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value, topic: null })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
+                  <L label="Week"><SearchSelect className={inputCls} value={f.week_of || data.weeks[2]?.value || data.weeks[0]?.value} onChange={(e) => setF({ ...f, week_of: e.target.value })}>{data.weeks.map((w) => <option key={w.value} value={w.value}>{w.label}</option>)}</SearchSelect></L>
                   <L label="Chapter / topic"><input className={inputCls} required minLength={3} maxLength={200} value={topic} onChange={(e) => setF({ ...f, topic: e.target.value })} /></L>
                   <L label="Periods"><input type="number" className={inputCls} required min={1} max={60} value={f.periods} onChange={(e) => setF({ ...f, periods: e.target.value })} /></L>
                 </div>

@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -10,6 +11,7 @@ import {
   btnGhost, btnPrimary, inputCls, useDebounced, useLoad,
 } from "@/components/admin/ui";
 import { useSchool } from "../context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const PAGE_SIZE = 20;
 
@@ -149,20 +151,20 @@ export default function StudentsPage() {
                 <option value="">Not specified</option><option>Female</option><option>Male</option><option>Other</option>
               </select>
             </Field>
-            <Field label="Date of birth"><input type="date" className={inputCls} value={form.date_of_birth} onChange={set("date_of_birth")} /></Field>
+            <Field label="Date of birth"><WheelDatePicker className={inputCls} value={form.date_of_birth} onChange={set("date_of_birth")} /></Field>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Grade">
-              <select className={inputCls} required value={form.grade_id} onChange={set("grade_id")}>
+              <SearchSelect className={inputCls} required value={form.grade_id} onChange={set("grade_id")}>
                 <option value="" disabled>Select grade…</option>
                 {setup.data?.grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
+              </SearchSelect>
             </Field>
             <Field label="Section">
-              <select className={inputCls} value={form.section} onChange={set("section")} disabled={!form.grade_id}>
+              <SearchSelect className={inputCls} value={form.section} onChange={set("section")} disabled={!form.grade_id}>
                 <option value="">No section yet</option>
                 {sectionsForGrade.map((s) => <option key={s.id} value={s.name}>{s.name} ({s.enrolled}/{s.capacity})</option>)}
-              </select>
+              </SearchSelect>
             </Field>
           </div>
           <fieldset className="rounded-xl border border-slate-200 p-3">

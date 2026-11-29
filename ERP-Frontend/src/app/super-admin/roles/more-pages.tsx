@@ -10,6 +10,7 @@ import { FormCard, Labelled, small, smallPrimary } from "../schools/pages/shared
 import { AREAS } from "./shared";
 import menuJson from "../s/menu.json";
 import { SCHOOL_PAGES, slug } from "./school-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface R { id: string; name: string; display_name: string; description: string | null; scope: "platform" | "school"; data_scope: "school" | "campus"; user_count: number; is_system_default: boolean; school_name: string | null }
 const useRoles = () => useLoad(() => adminFetch<{ roles: R[] }>("/role-config/roles"), []);
@@ -17,7 +18,7 @@ const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.tr
 const when = (iso: string) => { const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const picker = (label: string, value: string, onChange: (v: string) => void, options: [string, string][]) => (
   <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">{label}
-    <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[16rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+    <SearchSelect aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} className="max-w-[16rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect>
   </label>
 );
 
@@ -295,8 +296,8 @@ function Assign() {
       <ErrorBanner message={roles.error || people.error || recent.error || act.error} />
       <FormCard title="Assign a role" saveLabel="Assign role" busy={act.busy} saved={saved} disabled={!person || !role} onDiscard={() => { setPersonId(""); setRoleId(""); setSaved(false); }}
         onSubmit={async (e) => { e.preventDefault(); if (person && role && (await act.run(() => adminFetch(`/role-config/roles/${role.id}/assign`, json("POST", { user_ids: [person.id] }))))) setSaved(true); }}>
-        <Labelled label="Person"><select className={inputCls} value={person?.id ?? ""} onChange={(e) => { setPersonId(e.target.value); setSaved(false); }}>{list.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name} · {p.institutions?.name ?? "Platform team"}</option>)}</select></Labelled>
-        <Labelled label="Role"><select className={`${inputCls} max-w-[16rem]`} value={role?.id ?? ""} onChange={(e) => { setRoleId(e.target.value); setSaved(false); }}>{allowed.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select></Labelled>
+        <Labelled label="Person"><SearchSelect className={inputCls} value={person?.id ?? ""} onChange={(e) => { setPersonId(e.target.value); setSaved(false); }}>{list.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name} · {p.institutions?.name ?? "Platform team"}</option>)}</SearchSelect></Labelled>
+        <Labelled label="Role"><SearchSelect className={`${inputCls} max-w-[16rem]`} value={role?.id ?? ""} onChange={(e) => { setRoleId(e.target.value); setSaved(false); }}>{allowed.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect></Labelled>
       </FormCard>
       <Panel title="Recent assignments" sub={`${items.length} assignments`} right={<ExportPrint name="recent-assignments" head={["Role", "Details", "Date", "Assigned by"]} rows={items.map((c) => [c.roles?.display_name ?? c.role_name, c.summary, when(c.created_at), c.actor_name])} />}>
         <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search recent assignments" aria-label="Search recent assignments" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
@@ -328,7 +329,7 @@ function Reassign() {
             const to = pick[u.id] ?? school.find((r) => r.name === u.roles?.name)?.id ?? "";
             const same = school.find((r) => r.id === to)?.name === u.roles?.name;
             return [<div key="p"><p className="font-semibold text-slate-900">{u.first_name} {u.last_name}</p><p className="text-xs text-slate-400">{u.email}</p></div>, u.institutions?.name, <Tag key="c">{u.roles?.display_name}</Tag>,
-              <select key="n" aria-label={`New role for ${u.first_name}`} className={`${inputCls} max-w-[12rem]`} value={to} onChange={(e) => setPick({ ...pick, [u.id]: e.target.value })}>{school.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>,
+              <SearchSelect key="n" aria-label={`New role for ${u.first_name}`} className={`${inputCls} max-w-[12rem]`} value={to} onChange={(e) => setPick({ ...pick, [u.id]: e.target.value })}>{school.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>,
               <button key="a" type="button" className={smallPrimary} disabled={act.busy || same || !to} onClick={() => act.run(() => adminFetch(`/role-config/roles/${to}/assign`, json("POST", { user_ids: [u.id] })))}>Reassign</button>];
           })} />
       </Panel>

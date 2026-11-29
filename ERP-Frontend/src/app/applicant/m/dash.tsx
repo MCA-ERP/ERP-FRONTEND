@@ -9,7 +9,7 @@ import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { useApplicant } from "../context";
 import { sectionHref } from "./menu-config";
 import { AMBERTILE, BLUETILE } from "./tiles";
-import { Chip, FamilyQuickActions, GREEN, Head, Loading, Tile, brandBtn, dmy, inr, pillBtn, toneOf, whiteBtn } from "./kit";
+import { Chip, GREEN, Head, Loading, Tile, brandBtn, dmy, inr, pillBtn, toneOf, whiteBtn } from "./kit";
 
 export interface Step { n: number; label: string; state: "done" | "current" | "todo" }
 interface Overview {
@@ -45,12 +45,11 @@ export function Status() {
   const x = r.data;
   const first = a.name || "there";
   const sub = x?.application ? `Hello ${first}. Here's where ${x.application.child.split(" ")[0]}'s application for ${x.application.class_sought.replace(/\s*·.*$/, "")}, ${yearLabel(x.application.year)} stands.` : `Hello ${first}. Start an application for your child below.`;
-  if (!x) return <><Head title="My Application" subtitle={sub} /><FamilyQuickActions /><ErrorBanner message={r.error} /><Loading /></>;
+  if (!x) return <><Head title="My Application" subtitle={sub} /><ErrorBanner message={r.error} /><Loading /></>;
   const app = x.application;
   return (
     <div>
       <Head title="My Application" subtitle={sub} />
-      <FamilyQuickActions />
       {!app ? (
         <Panel title="No application yet" sub="Check eligibility, then apply">
           <div className="space-y-3 p-5 text-[13px] text-slate-700"><p>You have not started an application. Check which programme your child is eligible for, then fill in the form. Your answers are saved as a draft as you go.</p>
@@ -100,7 +99,6 @@ export function Notifications() {
   return (
     <div>
       <Head title="Notifications" subtitle="Updates on your application from the admissions office." action={<button type="button" className={whiteBtn} disabled={!x?.unread} onClick={() => void mark((x?.items ?? []).filter((n) => n.unread).map((n) => n.key))}>Mark all as read</button>} />
-      <FamilyQuickActions />
       <ErrorBanner message={r.error} />
       <Panel title="All notifications" sub={x ? `${x.unread} unread` : ""}>
         {!x ? <Loading /> : !x.items.length ? <p className="p-6 text-center text-sm text-slate-400">Nothing yet. Updates from the admissions office appear here.</p> : (

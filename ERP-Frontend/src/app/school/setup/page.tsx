@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -9,6 +10,7 @@ import {
 import { Panel, TabBar, fmtDay, num } from "@/components/admin/dash";
 import { Badge, ErrorBanner, PageHeader, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { useSchool } from "../context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Tab = "years" | "grades" | "sections" | "subjects";
 
@@ -85,8 +87,8 @@ function Years({ editable }: { editable: boolean }) {
         <form onSubmit={add}>
           <Row>
             <Labeled label="Name"><input className={inputCls} required placeholder="2026-2027" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labeled>
-            <Labeled label="Starts"><input type="date" className={inputCls} required value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Labeled>
-            <Labeled label="Ends"><input type="date" className={inputCls} required value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Labeled>
+            <Labeled label="Starts"><WheelDatePicker className={inputCls} required value={f.start_date} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Labeled>
+            <Labeled label="Ends"><WheelDatePicker className={inputCls} required value={f.end_date} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Labeled>
             <button type="submit" className={btnPrimary} disabled={busy}>Add year</button>
           </Row>
         </form>
@@ -202,19 +204,19 @@ function Sections({ editable }: { editable: boolean }) {
       <ErrorBanner message={years.error || grades.error || error || actionError} />
       <Row>
         <Labeled label="Academic year">
-          <select className={`${inputCls} min-w-[10rem]`} value={yearId} onChange={(e) => setYearId(e.target.value)}>
+          <SearchSelect className={`${inputCls} min-w-[10rem]`} value={yearId} onChange={(e) => setYearId(e.target.value)}>
             {years.data?.years.map((y) => <option key={y.id} value={y.id}>{y.name}{y.is_current ? " (current)" : ""}</option>)}
-          </select>
+          </SearchSelect>
         </Labeled>
       </Row>
       {editable && yearId && (
         <form onSubmit={add}>
           <Row>
             <Labeled label="Grade">
-              <select className={inputCls} required value={f.grade_id} onChange={(e) => setF({ ...f, grade_id: e.target.value })}>
+              <SearchSelect className={inputCls} required value={f.grade_id} onChange={(e) => setF({ ...f, grade_id: e.target.value })}>
                 <option value="" disabled>Select grade…</option>
                 {grades.data?.grades.filter((g) => g.is_active).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
+              </SearchSelect>
             </Labeled>
             <Labeled label="Section" className="w-28"><input className={inputCls} required placeholder="C" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labeled>
             <Labeled label="Capacity" className="w-28"><input type="number" min={1} max={500} className={inputCls} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} /></Labeled>

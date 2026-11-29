@@ -8,6 +8,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, Pagination, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { small } from "../schools/pages/shared";
 import { deviceName, reasonLabel } from "../users/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -78,7 +79,7 @@ export function AuditLogs({ tab }: { tab: AuditTab }) {
       <Panel title={changes ? "Data changes" : "User activity"} sub={`${items.length} events`} right={<ExportPrint name={changes ? "data-changes" : "user-activity"} head={["Time", "User", "Action", "Record", "IP"]} rows={items.map((l) => [l.created_at, l.actor_email ?? "System", nice(l.action), l.entity_name, l.ip_address])} />}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={changes ? "Search data changes" : "Search user activity"} aria-label="Search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="User" value={user} onChange={(e) => setUser(e.target.value)}><option value="">All users</option>{users.map((u) => <option key={u}>{u}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="User" value={user} onChange={(e) => setUser(e.target.value)}><option value="">All users</option>{users.map((u) => <option key={u}>{u}</option>)}</SearchSelect>
         </div>
         <SimpleTable head={changes ? [{ h: "Time" }, { h: "User" }, { h: "Record" }, { h: "What changed" }, { h: "" }] : [{ h: "Time" }, { h: "User" }, { h: "Action" }, { h: "Record" }, { h: "IP" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing recorded yet."}
           rows={items.map((l) => changes

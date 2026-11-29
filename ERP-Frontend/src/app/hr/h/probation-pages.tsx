@@ -9,6 +9,7 @@ import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { Field } from "../../school/s/fo-pages";
 import { Head } from "../../teacher/t/head";
 import { pill, solid } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** The monthly or end-of-probation review. It records a recommendation; HR confirms, extends or ends on the On Probation tab. */
 const AREAS = ["Subject knowledge / job skills", "Planning and preparation", "Classroom management / quality of work", "Relationship with students and parents", "Punctuality and attendance", "Follows school policies"];
@@ -33,7 +34,7 @@ export function ProbationReview() {
       <Panel title="Probation review">
         <div className="space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Staff"><select className={inputCls} value={id} onChange={(e) => setF({ ...f, id: e.target.value })}>{!open.length && <option value="">{p.loading ? "Loading…" : "Nobody is on probation"}</option>}{open.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
+            <Field label="Staff"><SearchSelect className={inputCls} value={id} onChange={(e) => setF({ ...f, id: e.target.value })}>{!open.length && <option value="">{p.loading ? "Loading…" : "Nobody is on probation"}</option>}{open.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</SearchSelect></Field>
             <Field label="Review"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option>Monthly</option><option>End of probation</option></select></Field>
           </div>
           <ul className="divide-y divide-slate-100 border-b border-slate-100">{AREAS.map((a, k) => <li key={a} className="flex items-center justify-between gap-3 py-2.5 text-[13px] text-slate-900"><span>{a}</span><span className="flex gap-0.5" role="group" aria-label={a}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" aria-label={`${a}: ${n} of 5`} aria-pressed={stars[k] === n} onClick={() => setStars(stars.map((v, i) => (i === k ? n : v)))} className={`text-lg leading-none ${n <= stars[k] ? "text-[#d9902f]" : "text-slate-400"}`}>★</button>)}</span></li>)}</ul>

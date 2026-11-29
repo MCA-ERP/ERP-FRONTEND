@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { usePoll } from "@/lib/use-poll";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, FileText, Search, User, UserRound } from "lucide-react";
@@ -93,13 +94,9 @@ export function SchoolBell() {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<{ alerts: Alert[]; total: number } | null>(null);
   const ref = useDismiss(open, () => setOpen(false));
-  useEffect(() => {
-    let live = true;
-    const load = () => schoolFetch<{ alerts: Alert[]; total: number }>("/school/topbar/notifications").then((r) => live && setData(r), () => undefined);
-    void load();
-    const t = setInterval(load, 60_000);
-    return () => { live = false; clearInterval(t); };
-  }, []);
+  const load = () => schoolFetch<{ alerts: Alert[]; total: number }>("/school/topbar/notifications").then(setData, () => undefined);
+  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  usePoll(load, 60_000);
   const total = data?.total ?? 0;
   return (
     <div ref={ref} className="relative">

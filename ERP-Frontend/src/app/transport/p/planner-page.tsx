@@ -9,6 +9,7 @@ import { Head, redBtn } from "../../teacher/t/head";
 import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { Tiles, pill } from "../../hr/h/ui";
 import { Done, FILE, Filtered, L, Note } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Pt { lat: number; lng: number }
 interface Route { name: string; areas: string[]; students: number; ride: number; km: number; stops: (Pt & { name: string; area: string; homes: number })[] }
@@ -60,7 +61,7 @@ export function PlannerPage() {
     let text = "";
     if (await act.run(async () => { const r = await schoolFetch<{ saved: number; unknown_count: number }>("/transport/planner/homes", json("POST", { rows })); text = `${r.saved} home locations saved.${r.unknown_count ? ` ${r.unknown_count} admission numbers were not found.` : ""}`; })) setDone(text);
   };
-  const sel = (k: "seats" | "longest" | "walk", label: string, options: number[]) => <L label={label}><select className={inputCls} value={rules[k]} onChange={(e) => setRules({ ...rules, [k]: e.target.value })}>{options.map((o) => <option key={o}>{o}</option>)}</select></L>;
+  const sel = (k: "seats" | "longest" | "walk", label: string, options: number[]) => <L label={label}><SearchSelect className={inputCls} value={rules[k]} onChange={(e) => setRules({ ...rules, [k]: e.target.value })}>{options.map((o) => <option key={o}>{o}</option>)}</SearchSelect></L>;
   return (
     <div data-report>
       <Head title="Plan Routes" subtitle="Plans bus routes from where students live. It groups homes into stops within walking distance, then builds routes that keep each bus within its seats and the longest ride within your limit." action={<button type="button" className={redBtn} disabled={!p || act.busy} onClick={() => setConfirm(true)}>Apply this plan</button>} />

@@ -12,6 +12,7 @@ import { armPrint, downloadCsv } from "@/components/admin/csv";
 import { Field, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const tiles = (items: [string, ReactNode, string?][]) => <Tiles items={items.map(([label, value, sub]) => ({ label, value, sub: sub ?? "" }))} />;
@@ -43,10 +44,10 @@ export function CustomReportPages({ tab }: { tab: "report-builder" | "saved-repo
     const body = { dataset: cur?.key, columns: use, filter_value: flt || undefined, group_by: grp || undefined };
     const run = async (e: FormEvent) => { e.preventDefault(); setMsg(""); setOut(null); await act.run(async () => { setOut(await schoolFetch<Out>(`${S}/custom/run`, json("POST", body))); if (name.trim()) { await schoolFetch(`${S}/custom/saved`, json("POST", { ...body, name })); setMsg("Saved. It appears in Saved Reports."); setName(""); } }); };
     return <div className="space-y-5">{okBox(msg)}<form onSubmit={run} className="rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Report builder</h2></div>{err && <div className="px-5 pt-4"><ErrorBanner message={err} /></div>}
-      <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5"><Field label="Data"><select className={inputCls} value={cur?.key ?? ""} onChange={(e) => { setDs(e.target.value); setCols(null); setFlt(""); setGrp(""); }}>{o.data?.datasets.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}</select></Field>
+      <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5"><Field label="Data"><SearchSelect className={inputCls} value={cur?.key ?? ""} onChange={(e) => { setDs(e.target.value); setCols(null); setFlt(""); setGrp(""); }}>{o.data?.datasets.map((d) => <option key={d.key} value={d.key}>{d.label}</option>)}</SearchSelect></Field>
         <Field label="Columns"><div className="flex flex-wrap gap-x-3 gap-y-1">{cur?.columns.map((c) => <label key={c} className="flex items-center gap-1 text-[12px]"><input type="checkbox" className="accent-[#0294ce]" checked={use.includes(c)} onChange={(e) => setCols(e.target.checked ? [...use, c] : use.filter((x) => x !== c))} />{c}</label>)}</div></Field>
         <Field label={`Filter · ${cur?.filter ?? ""} starts with`}><input className={inputCls} maxLength={60} placeholder="For example, Class 9" value={flt} onChange={(e) => setFlt(e.target.value)} /></Field>
-        <Field label="Group by"><select className={inputCls} value={grp} onChange={(e) => setGrp(e.target.value)}><option value="">No grouping</option>{cur?.columns.map((c) => <option key={c}>{c}</option>)}</select></Field>
+        <Field label="Group by"><SearchSelect className={inputCls} value={grp} onChange={(e) => setGrp(e.target.value)}><option value="">No grouping</option>{cur?.columns.map((c) => <option key={c}>{c}</option>)}</SearchSelect></Field>
         <Field label="Save as (optional)"><input className={inputCls} maxLength={100} placeholder="For example, Board classes – fee due" value={name} onChange={(e) => setName(e.target.value)} /></Field></div>
       <div className="flex justify-end gap-2.5 border-t border-slate-100 px-5 py-3"><button type="button" onClick={() => { setCols(null); setFlt(""); setGrp(""); setName(""); setOut(null); setMsg(""); }} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700">Discard</button><button type="submit" disabled={act.busy || !use.length} className={primaryCls}>{name.trim() ? "Run and save" : "Run"}</button></div></form>
       {out && <Result out={out} title={`${cur?.label ?? "Report"} · ${out.total} rows`} />}</div>;

@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -9,6 +10,7 @@ import { Chip } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { NOT_YET, day } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export interface Profile {
   name: string; email: string; mobile: string | null; designation: string; joined_on: string; campus: string | null; school: string | null;
@@ -66,11 +68,11 @@ export function ContactForm({ p, onSaved }: { p: Profile; onSaved: () => void })
         <Field label="Alternate mobile"><input className={inputCls} maxLength={30} value={f.alt_phone} onChange={(e) => set("alt_phone", e.target.value)} /></Field>
         <Field label="Official email" hint="Set by the school"><input className={inputCls} readOnly disabled value={p.email} /></Field>
         <Field label="Personal email"><input type="email" className={inputCls} maxLength={255} value={f.personal_email} onChange={(e) => set("personal_email", e.target.value)} /></Field>
-        <Field label="Date of birth"><input type="date" className={inputCls} value={f.date_of_birth} onChange={(e) => set("date_of_birth", e.target.value)} /></Field>
-        <Field label="Blood group"><select className={inputCls} value={f.blood_group} onChange={(e) => set("blood_group", e.target.value)}>{BLOOD.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</select></Field>
+        <Field label="Date of birth"><WheelDatePicker className={inputCls} value={f.date_of_birth} onChange={(e) => set("date_of_birth", e.target.value)} /></Field>
+        <Field label="Blood group"><SearchSelect className={inputCls} value={f.blood_group} onChange={(e) => set("blood_group", e.target.value)}>{BLOOD.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</SearchSelect></Field>
         <div className="sm:col-span-2 lg:col-span-5"><Field label="Home address"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={f.home_address} onChange={(e) => set("home_address", e.target.value)} /></Field></div>
         <Field label="Emergency contact"><input className={inputCls} maxLength={150} value={f.emergency_name} onChange={(e) => set("emergency_name", e.target.value)} /></Field>
-        <Field label="Relationship"><select className={inputCls} value={f.emergency_relation} onChange={(e) => set("emergency_relation", e.target.value)}>{RELATION.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</select></Field>
+        <Field label="Relationship"><SearchSelect className={inputCls} value={f.emergency_relation} onChange={(e) => set("emergency_relation", e.target.value)}>{RELATION.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</SearchSelect></Field>
         <Field label="Emergency mobile"><input className={inputCls} maxLength={30} value={f.emergency_phone} onChange={(e) => set("emergency_phone", e.target.value)} /></Field>
       </div>
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">

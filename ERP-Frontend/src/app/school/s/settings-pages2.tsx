@@ -15,6 +15,7 @@ import type { R } from "./report-pages";
 import { KvForm, Line, Shell, STORED, sw } from "./settings-pages";
 import { MENU } from "./menu-config";
 import { TemplateList } from "./comm-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const KV = "/settings2/kv";
@@ -52,7 +53,7 @@ export function UserPages({ tab }: { tab: "create-user" | "activate" | "deactiva
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${S}/hr/employees`, json("POST", { name: f.name, email: f.email, mobile: f.mobile || undefined, staff_type: f.staff_type, role: f.role })))) { setF(blank); setMsg("Saved. The user appears in Activate / Deactivate."); } };
     return <Shell title="Create User" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={act.error} msg={msg}><div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
       <label className="text-[12px] text-slate-600">Name<input className={inputCls} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label><label className="text-[12px] text-slate-600">Login (email)<input type="email" className={inputCls} required value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
-      <label className="text-[12px] text-slate-600">Mobile<input className={inputCls} maxLength={30} value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></label><label className="text-[12px] text-slate-600">Role<select className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{ROLE_OPTS.map((o) => <option key={o}>{o}</option>)}</select></label>
+      <label className="text-[12px] text-slate-600">Mobile<input className={inputCls} maxLength={30} value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></label><label className="text-[12px] text-slate-600">Role<SearchSelect className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}>{ROLE_OPTS.map((o) => <option key={o}>{o}</option>)}</SearchSelect></label>
       <label className="text-[12px] text-slate-600">Staff type<select className={inputCls} value={f.staff_type} onChange={(e) => setF({ ...f, staff_type: e.target.value })}><option>Teaching</option><option>Non-teaching</option></select></label></div></Shell>;
   }
   const all = (d.data?.items ?? []).filter((u) => (tab === "activate" ? u.status !== "Active" : u.status === "Active")); const st = ["Inactive", "Locked", "Active"].filter((s) => all.some((u) => u.status === s));
@@ -81,7 +82,7 @@ export function RolePages({ tab }: { tab: "role-setup" | "permission-assignment"
         <form onSubmit={create} className="space-y-3">
           <label className="block text-[12px] text-slate-700">Role name<input className={`${inputCls} mt-1`} required minLength={3} maxLength={100} placeholder="For example, Exam Coordinator" value={nf.display_name} onChange={(e) => setNf({ ...nf, display_name: e.target.value })} /></label>
           <label className="block text-[12px] text-slate-700">What it does<input className={`${inputCls} mt-1`} maxLength={500} placeholder="One line for the role list" value={nf.description} onChange={(e) => setNf({ ...nf, description: e.target.value })} /></label>
-          <label className="block text-[12px] text-slate-700">Start from<select className={`${inputCls} mt-1`} value={nf.copy} onChange={(e) => setNf({ ...nf, copy: e.target.value })}><option value="">Dashboard only</option>{["Principal", "Accountant", "Receptionist", "Teacher", "Librarian", "Transport Manager"].map((x) => <option key={x}>{x}</option>)}</select></label>
+          <label className="block text-[12px] text-slate-700">Start from<SearchSelect className={`${inputCls} mt-1`} value={nf.copy} onChange={(e) => setNf({ ...nf, copy: e.target.value })}><option value="">Dashboard only</option>{["Principal", "Accountant", "Receptionist", "Teacher", "Librarian", "Transport Manager"].map((x) => <option key={x}>{x}</option>)}</SearchSelect></label>
           <p className="text-[11px] text-slate-500">The role appears in Permission Assignment straight away. Staff are given the role in HR, then see only the menus you tick.</p>
           <div className="flex justify-end gap-2"><button type="button" className={small} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={primaryCls} disabled={act.busy}>Add role</button></div>
         </form>

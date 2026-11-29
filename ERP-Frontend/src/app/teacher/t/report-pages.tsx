@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnPrimary, inputCls, useLoad } from "@/components/
 import { Head, redBtn, whiteBtn } from "./head";
 import { Empty, Loading } from "./dash-pages";
 import { Bars, PillSelect, SearchBox, smallBtn, usePickedSection } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
 const pctText = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
@@ -114,8 +115,8 @@ export function ReportStudent() {
       {reg.data && reg.data.sections.length > 0 && (
         <div className="space-y-5">
           <div className="flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<select aria-label="Section" value={sec} onChange={(e) => { pick(e.target.value); setStu(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{reg.data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student<select aria-label="Student" value={stu} onChange={(e) => setStu(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</select></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={sec} onChange={(e) => { pick(e.target.value); setStu(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{reg.data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student<SearchSelect aria-label="Student" value={stu} onChange={(e) => setStu(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</SearchSelect></label>
           </div>
           {data && (
             <>

@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 import { useHr } from "../context";
 import { inPlan } from "./menu-config";
 
@@ -14,8 +14,8 @@ const ACTIONS: { label: string; mark: string; href: string }[] = [
   { label: "Candidates", mark: "C", href: "/hr/recruitment/candidates" },
   { label: "HR reports", mark: "≡", href: "/hr/reports/hr-reports" },
 ];
-/** Quick actions and Recent pages above every tab of the HR Dashboard. */
-export function HrQuickActions() {
+/** The top bar quick actions. */
+export function HrQuickActionsButton() {
   const a = useHr();
-  return <QuickActions portal="hr" chips actions={ACTIONS.filter((x) => inPlan(x.href.split("?")[0].replace("/hr/", ""), a.hasModule))} />;
+  return <QuickActionsButton portal="hr" actions={ACTIONS.filter((x) => inPlan(x.href.split("?")[0].replace("/hr/", ""), a.hasModule))} />;
 }

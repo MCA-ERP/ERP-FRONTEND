@@ -10,6 +10,7 @@ import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { Labelled } from "../schools/pages/shared";
 import { CATEGORIES, Switch, small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Mod { code: string; name: string; description: string | null; category: string; is_core: boolean; is_enabled: boolean; version: string | null; min_plan: string | null; schools_with_access: number; build_status: string }
 interface Detail {
@@ -64,7 +65,7 @@ function AllModules() {
       <Panel title="Modules" sub={`${shown.length} modules`} right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv("modules", ["Module", "Group", "Included from", "Schools using", "Share", "Version", "Available"], shown.map((m) => [m.name, m.category, m.is_core ? "All plans" : m.min_plan ?? "—", m.schools_with_access, pct(m.schools_with_access, live) + "%", m.version ?? "", m.is_enabled ? "Yes" : "No"]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv("modules", ["Module", "Group", "Included from", "Schools using", "Share", "Version", "Available"], shown.map((m) => [m.name, m.category, m.is_core ? "All plans" : m.min_plan ?? "—", m.schools_with_access, pct(m.schools_with_access, live) + "%", m.version ?? "", m.is_enabled ? "Yes" : "No"])))(); }}>Print</button></span>}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search modules" aria-label="Search modules" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Group" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">All groups</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Group" value={group} onChange={(e) => setGroup(e.target.value)}><option value="">All groups</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</SearchSelect>
         </div>
         <SimpleTable
           head={[{ h: "Module" }, { h: "Group" }, { h: "Included from" }, { h: "Schools using" }, { h: "Version" }, { h: "Available" }, { h: "" }]}
@@ -104,9 +105,9 @@ function AddModule({ open, onClose, plans, onDone }: { open: boolean; onClose: (
         <ErrorBanner message={act.error} />
         <div className="grid grid-cols-2 gap-3">
           <Labelled label="Module name"><input className={inputCls} required minLength={2} placeholder="e.g. Canteen" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labelled>
-          <Labelled label="Included from plan"><select className={inputCls} value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })}><option value="">No plan (add-on only)</option>{plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</select></Labelled>
+          <Labelled label="Included from plan"><SearchSelect className={inputCls} value={f.plan} onChange={(e) => setF({ ...f, plan: e.target.value })}><option value="">No plan (add-on only)</option>{plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</SearchSelect></Labelled>
         </div>
-        <Labelled label="Group"><select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></Labelled>
+        <Labelled label="Group"><SearchSelect className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</SearchSelect></Labelled>
         <Labelled label="What it does"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Labelled>
         <p className="text-xs text-slate-500">A new module starts as “not built yet”: it can be listed and sold, but schools find nothing in it until it is built.</p>
         <div className="flex justify-end gap-2 pt-1"><button type="button" className={btnGhost} onClick={onClose}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Add module</button></div>
@@ -128,9 +129,9 @@ function PickedModule() {
         <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
           <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
             Module
-            <select aria-label="Module" value={chosen?.code ?? ""} onChange={(e) => setCode(e.target.value)} className="max-w-[18rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+            <SearchSelect aria-label="Module" value={chosen?.code ?? ""} onChange={(e) => setCode(e.target.value)} className="max-w-[18rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
               {mods.map((m) => <option key={m.code} value={m.code}>{m.category} · {m.name}</option>)}
-            </select>
+            </SearchSelect>
           </label>
         </div>
       )}

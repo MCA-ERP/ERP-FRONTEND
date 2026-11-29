@@ -9,6 +9,7 @@ import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { Head } from "../../teacher/t/head";
 import { rupees } from "../../teacher/t/dash-pages";
 import { Table, Tile, Tiles, name, pill, solid } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** How this month's attendance and leave affect pay, and each statutory deduction. */
 const P = "/school/pay";
@@ -73,7 +74,7 @@ export function Deductions({ kind }: { kind: keyof typeof KINDS }) {
       {adding && (
         <Modal open title="Other deduction a month" onClose={() => setAdding(null)}>
           <form onSubmit={save} className="space-y-3">
-            <label className="block"><span className="mb-1 block text-[12.5px] font-medium">Staff member</span><select className={inputCls} value={adding.id} onChange={(e) => setAdding({ id: e.target.value, amount: amount(e.target.value) })}>{all.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.emp_code}</option>)}</select></label>
+            <label className="block"><span className="mb-1 block text-[12.5px] font-medium">Staff member</span><SearchSelect className={inputCls} value={adding.id} onChange={(e) => setAdding({ id: e.target.value, amount: amount(e.target.value) })}>{all.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.emp_code}</option>)}</SearchSelect></label>
             <label className="block"><span className="mb-1 block text-[12.5px] font-medium">Monthly amount (₹)</span><input type="number" min={0} required className={inputCls} value={adding.amount} onChange={(e) => setAdding({ ...adding, amount: e.target.value })} /></label>
             <ErrorBanner message={act.error} />
             <div className="flex justify-end"><button type="submit" className={solid} disabled={act.busy}>Save</button></div>

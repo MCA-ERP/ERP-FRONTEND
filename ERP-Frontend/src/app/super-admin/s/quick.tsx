@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 
 const ACTIONS = [
   { label: "Schools", mark: "S", href: "/super-admin/schools/directory" },
@@ -10,4 +10,5 @@ const ACTIONS = [
   { label: "Users", mark: "U", href: "/super-admin/users/directory" },
   { label: "Payments", mark: "₹", href: "/super-admin/payments/transactions" },
 ];
-export function SuperAdminQuickActions() { return <QuickActions portal="super-admin" actions={ACTIONS} />; }
+/** The top bar quick actions. */
+export function SuperAdminQuickActionsButton() { return <QuickActionsButton portal="super-admin" actions={ACTIONS} />; }

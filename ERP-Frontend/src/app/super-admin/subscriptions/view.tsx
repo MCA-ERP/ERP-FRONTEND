@@ -10,6 +10,7 @@ import { BillingSection, DiscountsSection } from "./discounts";
 import { RenewModal } from "./renew-modal";
 import { limitText, rupees, small, type PlanFull, type SubRow } from "./shared";
 import type { SchoolStatus } from "@/lib/admin-api";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Tab = "plans" | "list" | "renewals" | "changes" | "trials" | "discounts" | "billing";
 const TABS: [Tab, string][] = [["plans", "Plans"], ["list", "Subscriptions"], ["renewals", "Renewals"], ["changes", "Upgrades & downgrades"], ["trials", "Trials"], ["discounts", "Discounts"], ["billing", "Billing"]];
@@ -167,9 +168,9 @@ function SubscriptionList() {
       <Card>
         <div className="flex flex-wrap items-center gap-3 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search school or code…" aria-label="Search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => { setPlan(e.target.value); setPage(1); }}>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => { setPlan(e.target.value); setPage(1); }}>
             <option value="">All plans</option>{plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
-          </select>
+          </SearchSelect>
           <span className="text-xs text-slate-500">{desc[group]}</span>
         </div>
         <div className="overflow-x-auto">
@@ -288,12 +289,12 @@ function Changes() {
     <>
       <Panel title="Change a school's plan" sub="Moves the school now. A downgrade is refused if the school is bigger than the new plan allows.">
         <div className="flex flex-wrap items-end gap-3 p-4">
-          <select className={`${inputCls} max-w-xs`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}>
             <option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-          <select className={`${inputCls} max-w-xs`} aria-label="New plan" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
+          </SearchSelect>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="New plan" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
             <option value="">Choose a plan</option>{plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
-          </select>
+          </SearchSelect>
           <button type="button" className={btnPrimary} disabled={act.busy || !school || !planCode}
             onClick={() => act.run(async () => { await adminFetch(`/subscriptions/schools/${school}/change-plan`, json("POST", { plan_code: planCode })); setDone("Plan changed."); })}>Change plan</button>
           {done && <span role="status" className="text-sm font-semibold text-mca-green">{done}</span>}

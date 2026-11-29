@@ -9,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../schools/pages/shared";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { TicketPanel, type SupportTicket } from "./tickets";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const raised = (iso: string) => { const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -25,7 +26,7 @@ function TicketTable({ items, loading, extra, search, setSearch, priority, setPr
     <>
       <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
         <input className={`${inputCls} max-w-xs`} placeholder={placeholder} aria-label={placeholder} value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)}><option value="">All priorities</option>{["Urgent", "High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}</select>
+        <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)}><option value="">All priorities</option>{["Urgent", "High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}</SearchSelect>
       </div>
       <SimpleTable head={[{ h: "Ticket" }, { h: "Subject" }, { h: "Category" }, { h: "Priority" }, { h: "Status" }, { h: "Agent" }, { h: "Raised" }, { h: "" }]} empty={loading ? "Loading…" : "No tickets here."}
         rows={items.map((t) => [t.code, <div key="s"><p className="font-semibold text-slate-900">{t.subject}</p><p className="text-xs text-slate-400">{t.institutions?.name ?? "No school"}</p></div>, <Tag key="c">{t.category}</Tag>, <Chip key="p" tone={PRI[t.priority] ?? "mute"}>{t.priority}</Chip>,
@@ -67,9 +68,9 @@ export function CategoryPages({ tab }: { tab: CatTab }) {
           onSubmit={async (e) => { e.preventDefault(); if (await act.run(() => adminFetch(`/support/categories/${cat.id}`, json("PATCH", { default_agent_id: d.agent || null, default_priority: d.priority, is_active: d.show })))) setSaved(true); }}>
           <div className="-mx-5 -mt-4">
             <div className="flex items-center gap-4 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Default agent</p><p className="text-xs text-slate-500">New tickets go to this person</p></div>
-              <select aria-label="Default agent" className={`${inputCls} max-w-[12rem]`} value={d.agent} onChange={(e) => { setD({ ...d, agent: e.target.value }); setSaved(false); }}><option value="">Nobody</option>{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+              <SearchSelect aria-label="Default agent" className={`${inputCls} max-w-[12rem]`} value={d.agent} onChange={(e) => { setD({ ...d, agent: e.target.value }); setSaved(false); }}><option value="">Nobody</option>{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</SearchSelect></div>
             <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><p className="min-w-0 flex-1 text-[13.5px] font-medium text-slate-900">Default priority</p>
-              <select aria-label="Default priority" className={`${inputCls} max-w-[10rem]`} value={d.priority} onChange={(e) => { setD({ ...d, priority: e.target.value }); setSaved(false); }}>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</select></div>
+              <SearchSelect aria-label="Default priority" className={`${inputCls} max-w-[10rem]`} value={d.priority} onChange={(e) => { setD({ ...d, priority: e.target.value }); setSaved(false); }}>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</SearchSelect></div>
             <div className="px-5"><ToggleRow label="Show in the school's help form" checked={d.show} onChange={(v) => { setD({ ...d, show: v }); setSaved(false); }} /></div>
           </div>
         </FormCard>
@@ -95,7 +96,7 @@ export function AssignmentPages({ tab }: { tab: AssignTab }) {
   const go = (t: SupportTicket) => { const to = pick[t.id] ?? t.assigned_to; if (to) void act.run(() => adminFetch("/support/assign", json("POST", { ticket_ids: [t.id], agent_id: to }))); };
   const sel = (t: SupportTicket) => (
     <span key="a" className="flex items-center gap-2">
-      <select aria-label={`Agent for ${t.code}`} className={`${inputCls} max-w-[10rem]`} value={pick[t.id] ?? t.assigned_to ?? ""} onChange={(e) => setPick({ ...pick, [t.id]: e.target.value })}>{tab === "assign" && <option value="">Choose agent</option>}{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+      <SearchSelect aria-label={`Agent for ${t.code}`} className={`${inputCls} max-w-[10rem]`} value={pick[t.id] ?? t.assigned_to ?? ""} onChange={(e) => setPick({ ...pick, [t.id]: e.target.value })}>{tab === "assign" && <option value="">Choose agent</option>}{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</SearchSelect>
       <button type="button" className={tab === "assign" ? smallPrimary : small} disabled={act.busy || !(pick[t.id] ?? t.assigned_to)} onClick={() => go(t)}>{tab === "assign" ? "Assign" : "Reassign"}</button>
     </span>
   );
@@ -223,7 +224,7 @@ function FeatureRequests() {
       </Panel>
       <Modal open={!!view} title={view?.title ?? ""} onClose={() => setView(null)}>
         {view && <div className="space-y-3 text-sm"><p className="text-slate-800">{view.description ?? "No description."}</p>
-          <Labelled label="Status"><select className={`${inputCls} max-w-[12rem]`} value={status} onChange={(e) => setStatus(e.target.value)}>{Object.entries(FS).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</select></Labelled>
+          <Labelled label="Status"><SearchSelect className={`${inputCls} max-w-[12rem]`} value={status} onChange={(e) => setStatus(e.target.value)}>{Object.entries(FS).map(([k, v]) => <option key={k} value={k}>{v[0]}</option>)}</SearchSelect></Labelled>
           <div className="flex justify-end gap-2"><button type="button" className={btnGhost} onClick={() => setView(null)}>Close</button><button type="button" className={btnPrimary} disabled={act.busy} onClick={async () => { if (await act.run(() => adminFetch(`/support/features/${view.id}`, json("PATCH", { status })))) setView(null); }}>Save status</button></div></div>}
       </Modal>
     </div>
@@ -266,8 +267,8 @@ function ServiceLevels() {
         <SimpleTable head={[{ h: "Priority" }, { h: "First response" }, { h: "Resolve within" }, { h: "Escalate to" }]} empty={sla.loading ? "Loading…" : "No service levels."}
           rows={(sla.data?.policies ?? []).map((p) => { const x = d[p.priority] ?? { first: p.first_response_hours, fix: p.resolution_hours }; return [
             <Chip key="p" tone={PRI[p.priority] ?? "mute"}>{p.priority}</Chip>,
-            <select key="f" aria-label={`${p.priority} first response`} className={`${inputCls} max-w-[9rem]`} value={x.first} onChange={(e) => change(p.priority, "first", Number(e.target.value))}>{opts(x.first).map((h) => <option key={h} value={h}>{dur(h)}</option>)}</select>,
-            <select key="r" aria-label={`${p.priority} resolution`} className={`${inputCls} max-w-[9rem]`} value={x.fix} onChange={(e) => change(p.priority, "fix", Number(e.target.value))}>{opts(x.fix).map((h) => <option key={h} value={h}>{dur(h)}</option>)}</select>,
+            <SearchSelect key="f" aria-label={`${p.priority} first response`} className={`${inputCls} max-w-[9rem]`} value={x.first} onChange={(e) => change(p.priority, "first", Number(e.target.value))}>{opts(x.first).map((h) => <option key={h} value={h}>{dur(h)}</option>)}</SearchSelect>,
+            <SearchSelect key="r" aria-label={`${p.priority} resolution`} className={`${inputCls} max-w-[9rem]`} value={x.fix} onChange={(e) => change(p.priority, "fix", Number(e.target.value))}>{opts(x.fix).map((h) => <option key={h} value={h}>{dur(h)}</option>)}</SearchSelect>,
             <span key="e" className="text-[13px] text-slate-800">{NEXT[p.priority] ? `Raised to ${NEXT[p.priority]} after ${dur(x.first)} without a reply, or ${dur(x.fix)} without a fix` : "Already the highest priority"}</span>]; })} />
         <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">A ticket that misses a target goes up one priority level automatically. Time is counted on the clock and pauses while a ticket waits on the school.</p>
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">

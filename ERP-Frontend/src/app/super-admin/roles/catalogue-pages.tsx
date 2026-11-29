@@ -8,6 +8,7 @@ import { Chip, Tag } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, small } from "../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type RoleTab = "default" | "custom";
 interface Role {
@@ -89,8 +90,8 @@ export function RoleCatalogue({ tab }: { tab: RoleTab }) {
           <Labelled label="Role name"><input className={inputCls} required minLength={3} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labelled>
           <Labelled label="What they can do"><input className={inputCls} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Labelled>
           <div className="grid grid-cols-2 gap-3">
-            <Labelled label="Start from"><select className={inputCls} value={f.copy} onChange={(e) => setF({ ...f, copy: e.target.value })}><option value="">Blank</option>{roles.filter((r) => r.name !== "SuperAdmin").map((r) => <option key={r.id} value={r.id}>Copy of {r.display_name}</option>)}</select></Labelled>
-            <Labelled label="For"><select className={inputCls} disabled={!!f.copy && roles.find((r) => r.id === f.copy)?.scope === "platform"} value={f.school} onChange={(e) => setF({ ...f, school: e.target.value, scope: "school" })}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Labelled>
+            <Labelled label="Start from"><SearchSelect className={inputCls} value={f.copy} onChange={(e) => setF({ ...f, copy: e.target.value })}><option value="">Blank</option>{roles.filter((r) => r.name !== "SuperAdmin").map((r) => <option key={r.id} value={r.id}>Copy of {r.display_name}</option>)}</SearchSelect></Labelled>
+            <Labelled label="For"><SearchSelect className={inputCls} disabled={!!f.copy && roles.find((r) => r.id === f.copy)?.scope === "platform"} value={f.school} onChange={(e) => setF({ ...f, school: e.target.value, scope: "school" })}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
           </div>
           <div className="flex justify-end gap-2 pt-1"><button type="button" className={btnGhost} onClick={() => setAdd(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Add role</button></div>
         </form>

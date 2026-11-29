@@ -6,6 +6,7 @@ import { adminFetch, json, type SchoolRow } from "@/lib/admin-api";
 import { useAction } from "@/components/admin/dash";
 import { inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, SchoolBar, STATES, ToggleRow } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type ConfigTab = "academic" | "regional" | "language";
 
@@ -57,9 +58,9 @@ function ConfigForm({ school, tab }: { school: SchoolRow; tab: ConfigTab }) {
   const setR = (patch: Partial<Config["regional"]>) => { setC({ ...c, regional: { ...re, ...patch } }); setSaved(false); };
   const setL = (patch: Partial<Config["language"]>) => { setC({ ...c, language: { ...la, ...patch } }); setSaved(false); };
   const sel = (value: string | number, onChange: (v: string) => void, options: (string | [string | number, string])[]) => (
-    <select className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
+    <SearchSelect className={inputCls} value={value} onChange={(e) => onChange(e.target.value)}>
       {options.map((o) => (typeof o === "string" ? <option key={o}>{o}</option> : <option key={o[0]} value={o[0]}>{o[1]}</option>))}
-    </select>
+    </SearchSelect>
   );
 
   if (tab === "academic") {

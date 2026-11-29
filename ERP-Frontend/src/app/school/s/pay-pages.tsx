@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -10,6 +11,7 @@ import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const P = "/school/pay";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -34,7 +36,7 @@ export function SalaryConfigPages({ tab }: { tab: "salary-heads" | "allowances" 
         extra={<button type="button" className={small} onClick={() => setAdding(true)}>+ Add head</button>} tableHead={["Head", "Type", "Calculation", "Taxable", "Status", ""]} empty={h.loading ? "Loading…" : "No heads."}
         rows={rows.map((x) => [<b key="n" className="font-semibold text-slate-900">{x.name}</b>, x.htype, x.calc || "—", x.taxable, <Chip key="s" tone={x.status === "Active" ? "good" : "mute"}>{x.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(x)}>View details</button>])} />
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Type" v={view.htype} /><Row k="Calculation" v={view.calc || "—"} /><Row k="Taxable" v={view.taxable} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${P}/heads/${view.id}`, json("PATCH", { status: view.status === "Active" ? "Inactive" : "Active" }))).then((ok) => ok && setView(null))}>{view.status === "Active" ? "Make inactive" : "Make active"}</button>} /></>}</Modal>
-      <Modal open={adding} title="Add a salary head" onClose={() => setAdding(false)}><form onSubmit={add} className="space-y-3"><Field label="Head"><input className={inputCls} required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><div className="grid grid-cols-3 gap-3"><Field label="Type"><select className={inputCls} value={f.htype} onChange={(e) => setF({ ...f, htype: e.target.value })}>{["Earning", "Allowance", "Deduction"].map((t) => <option key={t}>{t}</option>)}</select></Field><Field label="Calculation"><input className={inputCls} maxLength={120} value={f.calc} onChange={(e) => setF({ ...f, calc: e.target.value })} /></Field><Field label="Taxable"><select className={inputCls} value={f.taxable} onChange={(e) => setF({ ...f, taxable: e.target.value })}>{["Yes", "No", "Partly", "—"].map((t) => <option key={t}>{t}</option>)}</select></Field></div><p className="text-xs text-slate-500">The statutory rules (PF, ESI, professional tax, loss of pay) are built in. A head you add is listed but does not change payroll amounts.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
+      <Modal open={adding} title="Add a salary head" onClose={() => setAdding(false)}><form onSubmit={add} className="space-y-3"><Field label="Head"><input className={inputCls} required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><div className="grid grid-cols-3 gap-3"><Field label="Type"><SearchSelect className={inputCls} value={f.htype} onChange={(e) => setF({ ...f, htype: e.target.value })}>{["Earning", "Allowance", "Deduction"].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field><Field label="Calculation"><input className={inputCls} maxLength={120} value={f.calc} onChange={(e) => setF({ ...f, calc: e.target.value })} /></Field><Field label="Taxable"><SearchSelect className={inputCls} value={f.taxable} onChange={(e) => setF({ ...f, taxable: e.target.value })}>{["Yes", "No", "Partly", "—"].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field></div><p className="text-xs text-slate-500">The statutory rules (PF, ESI, professional tax, loss of pay) are built in. A head you add is listed but does not change payroll amounts.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
 }
@@ -57,7 +59,7 @@ export function SalaryStructurePages({ tab }: { tab: "assign-structure" | "emplo
     return (
       <div className="space-y-5" data-report>{err}{okBox(msg)}
         <FormCard title="Assign a structure" cols="lg:grid-cols-5" submitLabel="Assign structure" onSubmit={save} onDiscard={() => { setA({ ...a, basic: "" }); setMsg(""); }} busy={act.busy} error="">
-          <Field label="Employee"><select className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setA({ ...a, staff_id: ev.target.value })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.emp_code}</option>)}</select></Field>
+          <Field label="Employee"><SearchSelect className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setA({ ...a, staff_id: ev.target.value })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.emp_code}</option>)}</SearchSelect></Field>
           <Field label="Structure"><input className={inputCls} list="pay-struct" maxLength={40} placeholder={sel?.designation} value={a.structure} onChange={(ev) => setA({ ...a, structure: ev.target.value })} /><datalist id="pay-struct">{lists.data?.designations.map((d) => <option key={d} value={d} />)}</datalist></Field>
           <Field label="Basic pay (₹ a month)"><input type="number" min={1} required className={inputCls} value={a.basic} onChange={(ev) => setA({ ...a, basic: ev.target.value })} /></Field>
           <Field label="Allowances (% of basic)"><input type="number" min={0} max={500} className={inputCls} value={a.pct} onChange={(ev) => setA({ ...a, pct: ev.target.value })} /></Field>
@@ -75,11 +77,11 @@ export function SalaryStructurePages({ tab }: { tab: "assign-structure" | "emplo
   return (
     <div className="space-y-5" data-report>{err}{okBox(msg)}
       <FormCard title="Assign department, designation and salary" cols="lg:grid-cols-5" submitLabel="Assign" onSubmit={save} onDiscard={() => setE({ ...e, gross: "" })} busy={act.busy} error="">
-        <Field label="Employee"><select className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setE({ ...e, staff_id: ev.target.value, department: "", designation: "" })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+        <Field label="Employee"><SearchSelect className={inputCls} value={sel?.id ?? ""} onChange={(ev) => setE({ ...e, staff_id: ev.target.value, department: "", designation: "" })}>{items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Field>
         <Field label="Department"><input className={inputCls} list="pay-dept" maxLength={60} value={e.department || sel?.department || ""} onChange={(ev) => setE({ ...e, department: ev.target.value })} /><datalist id="pay-dept">{lists.data?.departments.map((d) => <option key={d} value={d} />)}</datalist></Field>
         <Field label="Designation"><input className={inputCls} list="pay-des" maxLength={100} value={e.designation || sel?.designation || ""} onChange={(ev) => setE({ ...e, designation: ev.target.value })} /><datalist id="pay-des">{lists.data?.designations.map((d) => <option key={d} value={d} />)}</datalist></Field>
         <Field label="Monthly gross (₹)"><input type="number" min={1} required className={inputCls} value={e.gross} onChange={(ev) => setE({ ...e, gross: ev.target.value })} /></Field>
-        <Field label="Effective from"><input type="date" required className={inputCls} value={e.from} onChange={(ev) => setE({ ...e, from: ev.target.value })} /></Field>
+        <Field label="Effective from"><WheelDatePicker required className={inputCls} value={e.from} onChange={(ev) => setE({ ...e, from: ev.target.value })} /></Field>
       </FormCard>
       <ListPanel title="Employee-wise structure" noun="staff" search={search} onSearch={setSearch} exportName="employee-wise-structure" head={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net"]} exportRows={rows.map((x) => [x.name, x.basic, x.allowances, x.gross, x.deductions, x.net])}
         tableHead={["Staff", "Basic", "Allowances", "Gross", "Deductions", "Net", ""]} empty={s.loading ? "Loading…" : "No staff."}

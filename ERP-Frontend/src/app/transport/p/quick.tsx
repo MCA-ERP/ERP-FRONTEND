@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 import { goTo } from "./menu-config";
 
 const ACTIONS: { label: string; mark: string; href: string }[] = [
@@ -13,5 +13,5 @@ const ACTIONS: { label: string; mark: string; href: string }[] = [
   { label: "Transport fees", mark: "₹", href: goTo("fees") },
   { label: "Parent updates", mark: "✉", href: goTo("parents") },
 ];
-/** Quick actions and Recent pages above every tab of the Transport Dashboard. */
-export const TransportQuickActions = () => <QuickActions portal="transport" chips actions={ACTIONS} />;
+/** The top bar quick actions. */
+export const TransportQuickActionsButton = () => <QuickActionsButton portal="transport" actions={ACTIONS} />;

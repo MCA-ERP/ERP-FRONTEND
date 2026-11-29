@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -12,6 +13,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useDebounced, useLo
 import { Field, FormCard, ListPanel } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const Foot = ({ close }: { close: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
 const mask = (m: string) => { const d = (m ?? "").replace(/\D/g, ""); return d.length >= 10 ? `+91 ${d.slice(-10, -5)} ${d.slice(-5)}` : m || "—"; };
@@ -39,12 +41,12 @@ export function StudentDirectoryPages({ tab }: { tab: DirTab }) {
       <Panel title={TITLE[tab]} sub={`${rows.length} students`} right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv(`students-${tab}`, ["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"], rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, status(r)]))}>Export</button></span>}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${TITLE[tab].toLowerCase()}`} aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
           <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
         </div>
         <SimpleTable head={["Student", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""].map((h) => ({ h }))} empty={loading ? "Loading…" : "No students."}
-          rows={rows.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p><p className="text-xs text-slate-400">{r.registration_no}</p></div>, r.class_section, r.gender, r.father, mask(r.mobile), "—", "—", <Chip key="s" tone={r.raw_status === "Active" ? "good" : "mute"}>{status(r)}</Chip>,
-            <span key="a" className="flex gap-1.5"><Link href="/school/students" className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
+          rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="block group"><p className="font-semibold text-[#026f9b] group-hover:underline">{r.name}</p><p className="text-xs text-slate-400 group-hover:text-[#026f9b]">{r.registration_no}</p></Link>, r.class_section, r.gender, r.father, mask(r.mobile), "—", "—", <Chip key="s" tone={r.raw_status === "Active" ? "good" : "mute"}>{status(r)}</Chip>,
+            <span key="a" className="flex gap-1.5"><Link href={`/school/students/student-profile?studentId=${r.id}`} className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       </Panel>
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Admission no." v={view.registration_no} /><Row k="Class" v={view.class_section} /><Row k="Gender" v={view.gender} /><Row k="Category" v={view.category} /><Row k="Father" v={view.father} /><Row k="Mobile" v={view.mobile} /><Row k="Admitted" v={day(view.admission_date)} /><Row k="Status" v={status(view)} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
@@ -87,10 +89,10 @@ function AddStudent() {
     <FormCard title="New student" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error || setup.error}>
       <Field label="First name"><input className={inputCls} required maxLength={100} value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} /></Field>
       <Field label="Last name"><input className={inputCls} required maxLength={100} value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></Field>
-      <Field label="Date of birth"><input type="date" className={inputCls} value={f.date_of_birth} onChange={(e) => setF({ ...f, date_of_birth: e.target.value })} /></Field>
+      <Field label="Date of birth"><WheelDatePicker className={inputCls} value={f.date_of_birth} onChange={(e) => setF({ ...f, date_of_birth: e.target.value })} /></Field>
       <Field label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option>Female</option><option>Male</option><option>Other</option></select></Field>
-      <Field label="Class"><select className={inputCls} value={gradeId} onChange={(e) => setF({ ...f, grade_id: e.target.value, section: "" })}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field>
-      <Field label="Section"><select className={inputCls} value={f.section || secs[0]?.name || ""} onChange={(e) => setF({ ...f, section: e.target.value })}>{!secs.length && <option value="">No section</option>}{secs.map((s) => <option key={s.id}>{s.name}</option>)}</select></Field>
+      <Field label="Class"><SearchSelect className={inputCls} value={gradeId} onChange={(e) => setF({ ...f, grade_id: e.target.value, section: "" })}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field>
+      <Field label="Section"><SearchSelect className={inputCls} value={f.section || secs[0]?.name || ""} onChange={(e) => setF({ ...f, section: e.target.value })}>{!secs.length && <option value="">No section</option>}{secs.map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
       <Field label="Father's name"><input className={inputCls} maxLength={200} value={f.guardian_name} onChange={(e) => setF({ ...f, guardian_name: e.target.value })} /></Field>
       <Field label="Parent mobile"><input className={inputCls} maxLength={30} inputMode="tel" placeholder="+91" value={f.guardian_phone} onChange={(e) => setF({ ...f, guardian_phone: e.target.value })} /></Field>
       <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field></div>
@@ -179,7 +181,7 @@ function RegistrationList() {
       <ListPanel title="Registrations" noun="students" search={search} onSearch={setSearch} exportName="registrations" head={["Student", "Admission no.", "Class", "Father", "Mobile", "Registered"]}
         exportRows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.father, r.mobile, day(r.admission_date)])}
         tableHead={["Student", "Admission no.", "Class", "Father", "Mobile", "Registered"]} empty={loading ? "Loading…" : "Nobody registered this year yet."}
-        rows={rows.map((r) => [<b key="n" className="font-semibold text-slate-900">{r.name}</b>, r.registration_no, r.class_section, r.father, mask(r.mobile), day(r.admission_date)])} />
+        rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="font-semibold text-[#026f9b] hover:underline">{r.name}</Link>, <Link key="id" href={`/school/students/student-profile?studentId=${r.id}`} className="font-medium text-[#026f9b] hover:underline">{r.registration_no}</Link>, r.class_section, r.father, mask(r.mobile), day(r.admission_date)])} />
     </div>
   );
 }

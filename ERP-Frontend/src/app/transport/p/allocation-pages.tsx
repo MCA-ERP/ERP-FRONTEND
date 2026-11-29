@@ -15,6 +15,7 @@ import { StepStrip } from "./strip";
 import { docTone } from "./vehicle-pages";
 import { Bar, Filtered, L, PillSelect } from "./ui";
 import { Foot } from "../../school/s/fee-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 // ═════════════ step 5: students to stops ═════════════
 interface Student { id: string; name: string; class_label: string; admission_no: string; route_id: string; route: string; stop_id: string; stop: string; pickup: string; drop: string }
@@ -58,7 +59,7 @@ function AssignStudents({ find, student }: { find?: string; student?: string }) 
       <Modal open={!!who} title={who ? `Route and stop · ${who.name}` : ""} onClose={close}>
         {who && x && <form onSubmit={save} className="space-y-3">
           <ErrorBanner message={act.error} />
-          <L label="Route and stop"><select className={inputCls} value={chosen} onChange={(e) => setValue(e.target.value)}><option value="">No transport</option>{who.route && !x.options.some((o) => o.route_id === who.route_id && o.stop_id === who.stop_id) && <option value={key(who.route_id, who.stop_id)}>{`${who.route} · ${who.stop || "No stop yet"}`}</option>}{x.options.map((o) => <option key={key(o.route_id, o.stop_id)} value={key(o.route_id, o.stop_id)} disabled={o.seats_left === 0 && o.route_id !== who.route_id}>{optionLabel(o)}</option>)}</select></L>
+          <L label="Route and stop"><SearchSelect className={inputCls} value={chosen} onChange={(e) => setValue(e.target.value)}><option value="">No transport</option>{who.route && !x.options.some((o) => o.route_id === who.route_id && o.stop_id === who.stop_id) && <option value={key(who.route_id, who.stop_id)}>{`${who.route} · ${who.stop || "No stop yet"}`}</option>}{x.options.map((o) => <option key={key(o.route_id, o.stop_id)} value={key(o.route_id, o.stop_id)} disabled={o.seats_left === 0 && o.route_id !== who.route_id}>{optionLabel(o)}</option>)}</SearchSelect></L>
           <div className="flex justify-end"><button type="submit" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Save</button></div>
           <Foot close={close} />
         </form>}
@@ -98,7 +99,7 @@ function Requests() {
         {choose && <form onSubmit={save} className="space-y-3">
           <ErrorBanner message={act.error} />
           {choose.asked && <p className="text-[13px] text-slate-600">Asked for: <b className="text-slate-900">{choose.asked}</b></p>}
-          <L label="Route and stop"><select className={inputCls} required value={value} onChange={(e) => setValue(e.target.value)}><option value="">Choose</option>{(board.data?.options ?? []).map((o) => <option key={key(o.route_id, o.stop_id)} value={key(o.route_id, o.stop_id)}>{optionLabel(o)}</option>)}</select></L>
+          <L label="Route and stop"><SearchSelect className={inputCls} required value={value} onChange={(e) => setValue(e.target.value)}><option value="">Choose</option>{(board.data?.options ?? []).map((o) => <option key={key(o.route_id, o.stop_id)} value={key(o.route_id, o.stop_id)}>{optionLabel(o)}</option>)}</SearchSelect></L>
           <div className="flex justify-end"><button type="submit" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Approve</button></div>
         </form>}
       </Modal>

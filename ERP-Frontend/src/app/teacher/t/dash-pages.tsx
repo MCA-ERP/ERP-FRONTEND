@@ -11,6 +11,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnPrimary, useLoad } from "@/components/admin/ui";
 import { useTeacher } from "../context";
 import { Head, redBtn, whiteBtn } from "./head";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export const day = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 export const dayShort = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
@@ -182,7 +183,7 @@ export function Notifications() {
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3">
             {([["all", `All (${data.total})`], ["unread", `Unread (${data.unread})`], ["read", `Read (${data.total - data.unread})`]] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setFilter(k)} className={`rounded-full border px-3 py-1 text-[12px] font-semibold ${filter === k ? "border-[#026f9b] bg-[#026f9b] text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"}`}>{l}</button>)}
             <label className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-[12px] text-slate-500">Type
-              <select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} className="bg-transparent font-semibold text-slate-900 outline-none"><option value="">All types</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</select>
+              <SearchSelect aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} className="bg-transparent font-semibold text-slate-900 outline-none"><option value="">All types</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</SearchSelect>
             </label>
             <span className="ml-auto text-xs text-slate-500">{shown.length} shown</span>
           </div>

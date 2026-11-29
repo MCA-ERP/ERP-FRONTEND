@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -13,6 +14,7 @@ import { useSchool } from "../context";
 import { Field, ListPanel, has, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, primaryCls } from "./fee-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const H = "/school/hr";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -66,7 +68,7 @@ export function ProbationPages() {
         rows={rows.map((i) => [<span key="n"><b className="font-semibold text-slate-900">{i.name}</b><span className="block text-[11px] text-slate-500">{i.detail}</span></span>, day(i.started_on), day(i.ends_on), `${i.reviews} done`, i.rating !== null ? <span key="r"><span className="text-[#d9902f]">{stars(i.rating)}</span> {i.rating}</span> : "—", i.reviewer || "—", <Chip key="s" tone={i.shown === "Confirmed" ? "good" : i.shown === "Due for decision" ? "warn" : i.shown === "Ended" ? "bad" : "info"}>{i.shown}</Chip>,
           <span key="b" className="flex gap-1.5">{["On probation", "Extended"].includes(i.status) ? <><button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => dec(i, "confirm")}>Confirm</button><button type="button" className={small} disabled={act.busy} onClick={() => dec(i, "extend")}>Extend 3 months</button><button type="button" className={small} disabled={act.busy} onClick={() => dec(i, "end")}>End</button></> : i.status === "Confirmed" ? <button type="button" className={small} onClick={() => letter(i)}>Letter</button> : null}</span>])} />
       {x?.note && <p className="rounded-xl border border-[#f1dcae] bg-[#fdf6e7] px-4 py-2.5 text-[13px] text-slate-800">{x.note}</p>}
-      <Modal open={adding} title="Add to probation" onClose={() => setAdding(false)}><form onSubmit={add} className="space-y-3"><Field label="Staff"><select className={inputCls} value={f.staff_id || x?.staff[0]?.id || ""} onChange={(e) => setF({ ...f, staff_id: e.target.value })}>{x?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field><div className="grid grid-cols-3 gap-3"><Field label="Started on"><input type="date" required className={inputCls} value={f.started_on} onChange={(e) => setF({ ...f, started_on: e.target.value })} /></Field><Field label="Months"><select className={inputCls} value={f.months} onChange={(e) => setF({ ...f, months: e.target.value })}>{[3, 6, 9, 12].map((m) => <option key={m}>{m}</option>)}</select></Field><Field label="Reviewer"><input className={inputCls} maxLength={100} value={f.reviewer} onChange={(e) => setF({ ...f, reviewer: e.target.value })} /></Field></div><p className="text-xs text-slate-500">Reviews and ratings come from the “Reviews” tab in Staff Performance.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
+      <Modal open={adding} title="Add to probation" onClose={() => setAdding(false)}><form onSubmit={add} className="space-y-3"><Field label="Staff"><SearchSelect className={inputCls} value={f.staff_id || x?.staff[0]?.id || ""} onChange={(e) => setF({ ...f, staff_id: e.target.value })}>{x?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field><div className="grid grid-cols-3 gap-3"><Field label="Started on"><WheelDatePicker required className={inputCls} value={f.started_on} onChange={(e) => setF({ ...f, started_on: e.target.value })} /></Field><Field label="Months"><SearchSelect className={inputCls} value={f.months} onChange={(e) => setF({ ...f, months: e.target.value })}>{[3, 6, 9, 12].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Field><Field label="Reviewer"><input className={inputCls} maxLength={100} value={f.reviewer} onChange={(e) => setF({ ...f, reviewer: e.target.value })} /></Field></div><p className="text-xs text-slate-500">Reviews and ratings come from the “Reviews” tab in Staff Performance.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
 }

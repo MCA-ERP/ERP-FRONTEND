@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import { adminFetch, json, type Announcement, type Audience, type MessageTemplate, type Plan } from "@/lib/admin-api";
@@ -8,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, small, smallPrimary } from "../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const CHANNEL: [string, string, string[]][] = [["inapp", "In-app", ["in_app"]], ["email", "Email", ["email"]], ["both", "Email + In-app", ["email", "in_app"]], ["emailsms", "Email + SMS", ["email", "sms"]], ["all", "Email + In-app + SMS", ["email", "in_app", "sms"]]];
@@ -44,7 +46,7 @@ export function AnnouncementPages({ tab }: { tab: AnnTab }) {
     const ch = <Tag key="c">{chanLabel(a.channels)}</Tag>;
     if (tab === "schedule") return [t, au, ch, <Chip key="s" tone={a.status === "scheduled" ? "info" : "mute"}>{a.status === "scheduled" ? "Scheduled" : "Draft"}</Chip>, a.scheduled_for ? fmtDay(a.scheduled_for.slice(0, 10)) : "—",
       <span key="a" className="flex items-center gap-1.5">{a.status === "scheduled" ? <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/communication/announcements/${a.id}/unschedule`, json("POST", {})))}>Unschedule</button>
-        : <><input type="date" aria-label={`Send ${a.title} on`} min={tomorrow} className={`${inputCls} !w-36 !py-1`} value={date[a.id] ?? ""} onChange={(e) => setDate({ ...date, [a.id]: e.target.value })} /><button type="button" className={smallPrimary} disabled={act.busy || !date[a.id]} onClick={() => schedule(a)}>Schedule</button></>}{detail(a)}</span>];
+        : <><WheelDatePicker aria-label={`Send ${a.title} on`} min={tomorrow} className={`${inputCls} !w-36 !py-1`} value={date[a.id] ?? ""} onChange={(e) => setDate({ ...date, [a.id]: e.target.value })} /><button type="button" className={smallPrimary} disabled={act.busy || !date[a.id]} onClick={() => schedule(a)}>Schedule</button></>}{detail(a)}</span>];
     if (tab === "publish") return [t, au, ch, <span key="a" className="flex gap-1.5"><button type="button" className={smallPrimary} disabled={act.busy} onClick={() => publish(a)}>Publish now</button>{detail(a)}</span>];
     return [t, au, ch, a.sent_at ? fmtDay(a.sent_at.slice(0, 10)) : "—", a.delivered ? `${Math.round((a.read_by / a.delivered) * 100)}%` : "—", detail(a)];
   });
@@ -72,8 +74,8 @@ function Create({ plans, onDone }: { plans: Plan[]; onDone: () => void }) {
       onSubmit={async (e) => { e.preventDefault(); if (await act.run(() => adminFetch("/communication/announcements", json("POST", { title: f.title, body: f.body, audience: audience(), channels: CHANNEL.find(([k]) => k === f.channels)?.[2] ?? ["in_app"], kind: "announcement" })))) { setSaved(true); setF(blank); } }}>
       <Labelled label="Title"><input className={inputCls} required placeholder="e.g. Fee module update" value={f.title} onChange={(e) => set("title", e.target.value)} /></Labelled>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Labelled label="Send to"><select className={inputCls} value={f.send} onChange={(e) => set("send", e.target.value)}><option value="all">All schools</option>{Object.entries(SEGMENT).map(([k, l]) => <option key={k} value={`seg:${k}`}>{l}</option>)}{plans.map((p) => <option key={p.id} value={`plan:${p.code}`}>{p.name} plan</option>)}</select></Labelled>
-        <Labelled label="Channels"><select className={inputCls} value={f.channels} onChange={(e) => set("channels", e.target.value)}>{CHANNEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Labelled>
+        <Labelled label="Send to"><SearchSelect className={inputCls} value={f.send} onChange={(e) => set("send", e.target.value)}><option value="all">All schools</option>{Object.entries(SEGMENT).map(([k, l]) => <option key={k} value={`seg:${k}`}>{l}</option>)}{plans.map((p) => <option key={p.id} value={`plan:${p.code}`}>{p.name} plan</option>)}</SearchSelect></Labelled>
+        <Labelled label="Channels"><SearchSelect className={inputCls} value={f.channels} onChange={(e) => set("channels", e.target.value)}>{CHANNEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect></Labelled>
       </div>
       <Labelled label="Message"><textarea className={`${inputCls} min-h-[7rem]`} required placeholder="What school admins will read" value={f.body} onChange={(e) => set("body", e.target.value)} /></Labelled>
     </FormCard>

@@ -1,6 +1,6 @@
 "use client";
 
-import { QuickActions } from "@/components/admin/quick-actions";
+import { QuickActionsButton } from "@/components/admin/quick-actions";
 import { useAdmissions } from "../context";
 
 const ACTIONS = [
@@ -13,7 +13,8 @@ const ACTIONS = [
   { label: "Offers", mark: "O", href: "/admissions/approval/offers", needs: ["online_admissions"] },
   { label: "Seat matrix", mark: "S", href: "/admissions/approval/seat-matrix", needs: ["online_admissions"] },
 ];
-export function AdmissionsQuickActions() {
+/** The top bar quick actions. */
+export function AdmissionsQuickActionsButton() {
   const a = useAdmissions();
-  return <QuickActions portal="admissions" chips actions={ACTIONS.filter((x) => !x.needs || x.needs.some((m) => a.hasModule(m)))} />;
+  return <QuickActionsButton portal="admissions" actions={ACTIONS.filter((x) => !x.needs || x.needs.some((m) => a.hasModule(m)))} />;
 }

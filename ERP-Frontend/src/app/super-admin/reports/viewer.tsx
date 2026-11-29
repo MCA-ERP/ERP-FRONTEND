@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import { adminFetch, qs, type ReportColumn, type ReportInfo, type ReportResult } from "@/lib/admin-api";
@@ -74,10 +75,10 @@ export function ReportViewer({ report, range, setRange }: { report: ReportInfo; 
         {report.usesRange ? (
           <div className="flex flex-wrap items-end gap-3">
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">From
-              <input type="date" className={`${inputCls} mt-1`} value={range.from} max={range.to} onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
+              <WheelDatePicker className={`${inputCls} mt-1`} value={range.from} max={range.to} onChange={(e) => e.target.value && setRange({ ...range, from: e.target.value })} />
             </label>
             <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">To
-              <input type="date" className={`${inputCls} mt-1`} value={range.to} min={range.from} onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />
+              <WheelDatePicker className={`${inputCls} mt-1`} value={range.to} min={range.from} onChange={(e) => e.target.value && setRange({ ...range, to: e.target.value })} />
             </label>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => <button key={p.label} type="button" className={`${btnGhost} !px-3 !py-1.5 text-xs`} onClick={() => setRange({ from: p.from(), to: iso(new Date()) })}>{p.label}</button>)}

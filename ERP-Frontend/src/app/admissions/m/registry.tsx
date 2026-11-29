@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AdmissionsQuickActions } from "./quick";
 import { renderPage as renderSchoolPage } from "../../school/s/registry";
 import { MyRequests, RaiseRequest } from "../../teacher/t/help-pages";
 import { ComingUp, MonthView } from "../../teacher/t/cal-pages";
@@ -14,7 +13,7 @@ import type { MenuPage } from "./menu-config";
 
 type Go = (tab: string) => void;
 /** The Quick actions card and Recent pages sit above every tab of the Admissions Dashboard. */
-const Dash = ({ children }: { children: ReactNode }) => <div><AdmissionsQuickActions />{children}</div>;
+const Dash = ({ children }: { children: ReactNode }) => <div>{children}</div>;
 
 /** The screen for one page (tab) of one submenu. Pages that come from the School Admin portal are drawn by its own screens. */
 export function renderPage(module: string, section: string, page: MenuPage, go: Go, school?: [string, string]): ReactNode {

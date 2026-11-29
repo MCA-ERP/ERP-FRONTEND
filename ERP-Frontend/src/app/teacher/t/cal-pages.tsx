@@ -16,7 +16,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
 /** Downloads the dates as a calendar file that opens in the phone's calendar app. */
-function downloadIcs(items: Ev[]) {
+export function downloadIcs(items: (Pick<Ev, "id" | "title" | "event_date" | "end_date" | "kind" | "note">)[]) {
   const esc = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
   const compact = (s: string) => s.replace(/-/g, "");
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//My Class Assist//School Calendar//EN"];
@@ -34,9 +34,14 @@ function downloadIcs(items: Ev[]) {
 
 const Add = ({ items }: { items: Ev[] }) => <button type="button" disabled={!items.length} className={whiteBtn} onClick={() => downloadIcs(items)}>Add all to my phone calendar</button>;
 
-export function MonthView() {
-  const [cursor, setCursor] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
+/** `bare` draws only the calendar (no page heading); `month` ("2026-10") and `onMonth` let the page choose the month, and
+ *  `marks` writes a word on a date, such as the child's attendance. */
+export function MonthView({ subtitle = "Holidays, exams, PTMs, events, fee due dates and staff dates in one place. The School Admin keeps it up to date.", bare = false, month, onMonth, marks }: { subtitle?: string; bare?: boolean; month?: string; onMonth?: (m: string) => void; marks?: Record<string, string> } = {}) {
+  const [own, setOwn] = useState(() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), 1); });
+  const cursor = month ? new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)) - 1, 1) : own;
+  const setCursor = (d: Date) => { setOwn(d); onMonth?.(iso(d).slice(0, 7)); };
   const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries(KINDS.map((k) => [k, true])));
+  const at = cursor.getTime();
   const gridFrom = addDays(cursor, -((cursor.getDay() + 6) % 7));
   const gridTo = addDays(gridFrom, 41);
   const { data, error, loading } = useLoad(() => schoolFetch<{ items: Ev[] }>(`/teacher/calendar?from=${iso(gridFrom)}&to=${iso(gridTo)}`), [iso(gridFrom)]);
@@ -46,10 +51,10 @@ export function MonthView() {
     const last = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
     const weeks = Math.ceil((((cursor.getDay() + 6) % 7) + last.getDate()) / 7);
     return Array.from({ length: weeks * 7 }, (_, i) => addDays(gridFrom, i));
-  }, [cursor]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [at]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div data-report>
-      <Head title="Month View" subtitle="Holidays, exams, PTMs, events, fee due dates and staff dates in one place. The School Admin keeps it up to date." action={<Add items={data?.items ?? []} />} />
+      {!bare && <Head title="Month View" subtitle={subtitle} action={<Add items={data?.items ?? []} />} />}
       <ErrorBanner message={error} />
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -71,6 +76,7 @@ export function MonthView() {
             return (
               <div key={k} className={`min-h-[4.5rem] rounded-lg border p-1.5 text-[11px] ${k === today ? "border-[#0294CE] ring-1 ring-[#0294CE]" : "border-slate-200"} ${inMonth ? "bg-white" : "bg-slate-50 text-slate-400"}`}>
                 <p className={`font-semibold ${inMonth ? "text-slate-900" : ""}`}>{d.getDate()}</p>
+                {inMonth && marks?.[k] && <p className={`mt-0.5 truncate rounded px-1 py-0.5 font-semibold ${marks[k] === "Present" ? "bg-[#d9efe8] text-[#065740]" : marks[k] === "Absent" ? "bg-[#fce0df] text-[#ac2c28]" : marks[k] === "On leave" ? "bg-[#dceff9] text-[#026f9b]" : "bg-[#f8ecd6] text-[#8a5a0b]"}`}>{marks[k]}</p>}
                 {here.slice(0, 2).map((e) => <p key={e.id} title={`${e.title}${e.note ? ` — ${e.note}` : ""}`} className={`mt-0.5 truncate rounded px-1 py-0.5 ${CHIP[e.kind] ?? CHIP.Staff}`}>{e.title}</p>)}
                 {here.length > 2 && <p className="mt-0.5 text-slate-500">+{here.length - 2} more</p>}
               </div>

@@ -5,6 +5,7 @@ import { adminFetch, json, qs, type Paged, type SchoolRow } from "@/lib/admin-ap
 import { Panel, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { downloadCsv, small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Cred { student_id?: string; guardian_id?: string; name: string; login_id: string; temporary_password: string }
 interface Stu {
@@ -43,7 +44,7 @@ function Filters({ school, setSchool, account, setAccount, search, setSearch }: 
   const schools = useLoad(() => adminFetch<Paged<SchoolRow>>("/schools?pageSize=100"), []);
   return (
     <div className="flex flex-wrap gap-3 p-4">
-      <select className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+      <SearchSelect className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect>
       <select className={`${inputCls} max-w-[12rem]`} aria-label="Account" value={account} onChange={(e) => setAccount(e.target.value)}><option value="">With or without</option><option value="with">Has an account</option><option value="without">No account yet</option></select>
       <input className={`${inputCls} max-w-xs`} placeholder="Search…" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
     </div>

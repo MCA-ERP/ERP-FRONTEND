@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -9,6 +10,7 @@ import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Alum { id: string; full_name: string; batch_year: number; last_class: string | null; studied: string | null; now_at: string | null; email: string | null; phone: string | null; helps_as: "Active" | "Given" | "Upcoming" | null; given_amount: number; given_on: string | null }
 interface Ev { id: string; title: string; event_date: string; audience: string | null }
@@ -55,7 +57,7 @@ export function AlumniPages({ tab }: { tab: AlumniTab }) {
         <Modal open={!!invite} title={`Invite ${invite?.full_name ?? ""}`} onClose={() => setInvite(null)}>{invite && <>
           <dl><Row k="Email" v={invite.email || "—"} /><Row k="Phone" v={invite.phone || "—"} /></dl>
           <div className="mt-3 space-y-3">
-            <Field label="Event"><select className={inputCls} value={evPick || events[0]?.id || ""} onChange={(e) => { setEvPick(e.target.value); setCopied(false); }}>{!events.length && <option value="">No events yet</option>}{events.map((e) => <option key={e.id} value={e.id}>{e.title} · {day(e.event_date)}</option>)}</select></Field>
+            <Field label="Event"><SearchSelect className={inputCls} value={evPick || events[0]?.id || ""} onChange={(e) => { setEvPick(e.target.value); setCopied(false); }}>{!events.length && <option value="">No events yet</option>}{events.map((e) => <option key={e.id} value={e.id}>{e.title} · {day(e.event_date)}</option>)}</SearchSelect></Field>
             <p className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] text-slate-700">{text}</p>
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3"><button type="button" className={small} onClick={() => { void navigator.clipboard?.writeText(text); setCopied(true); }}>{copied ? "Copied" : "Copy invitation"}</button><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setInvite(null)}>Close</button></div></>}</Modal>
@@ -78,7 +80,7 @@ export function AlumniPages({ tab }: { tab: AlumniTab }) {
       <Modal open={evOpen} title="New alumni event" onClose={() => setEvOpen(false)}>
         <form onSubmit={addEvent} className="space-y-3">
           <Field label="Event"><input className={inputCls} required minLength={2} maxLength={200} value={ef.title} onChange={(e) => setEf({ ...ef, title: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} required value={ef.event_date} onChange={(e) => setEf({ ...ef, event_date: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={ef.event_date} onChange={(e) => setEf({ ...ef, event_date: e.target.value })} /></Field>
           <Field label="Audience"><input className={inputCls} maxLength={150} value={ef.audience} onChange={(e) => setEf({ ...ef, audience: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setEvOpen(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { Pills } from "@/components/admin/pills";
 import { Badge, ErrorBanner, Th, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type View = "password" | "mfa" | "sessions";
 type Item =
@@ -87,9 +88,9 @@ function Group({ view }: { view: View }) {
             {i.type === "bool" ? (
               <input type="checkbox" role="switch" className="size-5 accent-mca-blue" aria-label={i.label} checked={draft[i.key] === true} onChange={(e) => setDraft({ ...draft, [i.key]: e.target.checked })} />
             ) : i.type === "select" ? (
-              <select className={`${inputCls} w-40`} aria-label={i.label} value={String(draft[i.key] ?? "")} onChange={(e) => setDraft({ ...draft, [i.key]: e.target.value })}>
+              <SearchSelect className={`${inputCls} w-40`} aria-label={i.label} value={String(draft[i.key] ?? "")} onChange={(e) => setDraft({ ...draft, [i.key]: e.target.value })}>
                 {i.options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-              </select>
+              </SearchSelect>
             ) : (
               <input type="number" min={i.min} max={i.max} className={`${inputCls} w-32`} aria-label={i.label} value={String(draft[i.key] ?? "")} onChange={(e) => setDraft({ ...draft, [i.key]: e.target.value })} />
             )}

@@ -10,6 +10,7 @@ import { ErrorBanner, Modal, Pagination, btnGhost, btnPrimary, inputCls, useDebo
 import { FormCard, Labelled, ToggleRow, STATES, small } from "../schools/pages/shared";
 import { useBillingForm } from "../subscriptions/pages/billing";
 import { InvoicePanel, NewInvoice } from "./invoices";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const cr = (p: number) => "₹" + (p / 100 / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " Cr";
@@ -176,8 +177,8 @@ function Gst() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <Labelled label="GSTIN"><input className={inputCls} value={t("general.gst_number")} onChange={(e) => f.set("general.gst_number", e.target.value)} /></Labelled>
         <Labelled label="Legal name"><input className={inputCls} value={t("billing.billed_by")} onChange={(e) => f.set("billing.billed_by", e.target.value)} /></Labelled>
-        <Labelled label="State of registration"><select className={inputCls} value={state} onChange={(e) => f.set("billing.supplier_state", e.target.value)}><option value="">Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}</select></Labelled>
-        <Labelled label="Rate"><select className={inputCls} value={t("billing.gst_rate_percent")} onChange={(e) => f.set("billing.gst_rate_percent", Number(e.target.value))}>{[0, 5, 12, 18, 28].map((n) => <option key={n} value={n}>{n}%</option>)}</select></Labelled>
+        <Labelled label="State of registration"><SearchSelect className={inputCls} value={state} onChange={(e) => f.set("billing.supplier_state", e.target.value)}><option value="">Choose</option>{STATES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Labelled>
+        <Labelled label="Rate"><SearchSelect className={inputCls} value={t("billing.gst_rate_percent")} onChange={(e) => f.set("billing.gst_rate_percent", Number(e.target.value))}>{[0, 5, 12, 18, 28].map((n) => <option key={n} value={n}>{n}%</option>)}</SearchSelect></Labelled>
         <Labelled label="SAC code" hint="Confirm the right code with your CA"><input className={inputCls} value={t("billing.sac_code")} onChange={(e) => f.set("billing.sac_code", e.target.value)} /></Labelled>
       </div>
       <ToggleRow label={`CGST + SGST for ${state || "registered-state"} schools`} hint={`${Number(d["billing.gst_rate_percent"]) / 2}% + ${Number(d["billing.gst_rate_percent"]) / 2}%`} checked={d["billing.split_gst"] === true} onChange={(v) => f.set("billing.split_gst", v)} />

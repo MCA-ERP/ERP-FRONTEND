@@ -8,6 +8,7 @@ import { Panel, StatusPill, fmtDay, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, PageHeader, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { RenewModal } from "../renew-modal";
 import { PricingBadge, UsageBar, rupees, small, type Quote } from "../shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Detail {
   school: { id: string; code: string; name: string; status: SchoolStatus; students: number; arr_paise: number };
@@ -89,9 +90,9 @@ export function SchoolSubscription({ schoolId }: { schoolId?: string }) {
               <p className="text-xs text-slate-400">Storage: {p.storage_gb ? p.storage_gb + " GB included" : "unlimited"}.</p>
               {data.pending_request && <p className="rounded-lg bg-mca-blue-sky/60 px-3 py-2 text-sm text-mca-blue-dark">The school asked for a <b>{data.pending_request.kind}</b> to {data.pending_request.to_plan.name}. <Link className="font-semibold underline" href="/super-admin/subscriptions?tab=changes">Decide</Link></p>}
               <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
-                <select className={`${inputCls} max-w-[12rem]`} aria-label="Move to plan" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
+                <SearchSelect className={`${inputCls} max-w-[12rem]`} aria-label="Move to plan" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
                   <option value="">Move to…</option>{plans.data?.plans.filter((x) => x.code !== p.code).map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
-                </select>
+                </SearchSelect>
                 <button type="button" className={btnGhost} disabled={act.busy || !planCode} onClick={() => window.confirm("Move this school to the new plan now?") && act.run(() => adminFetch(`/subscriptions/schools/${id}/change-plan`, json("POST", { plan_code: planCode })).then(() => setPlanCode(""))) }>Change plan</button>
               </div>
             </div>

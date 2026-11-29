@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -14,6 +15,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
 import { parseCsv } from "./student-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const PM = "/school/parents-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -80,11 +82,11 @@ function AddParent() {
       {done && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
       <FormCard title="New parent" onSubmit={submit} onDiscard={() => { setF(blank); setDone(""); }} busy={act.busy} error={act.error}>
         <Field label="Full name"><input className={inputCls} required minLength={2} maxLength={200} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></Field>
-        <Field label="Relation"><select className={inputCls} value={f.relation} onChange={(e) => setF({ ...f, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+        <Field label="Relation"><SearchSelect className={inputCls} value={f.relation} onChange={(e) => setF({ ...f, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>
         <Field label="Mobile"><input className={inputCls} required inputMode="tel" placeholder="+91" maxLength={30} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
         <Field label="Email"><input type="email" className={inputCls} maxLength={255} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
         <Field label="Occupation"><input className={inputCls} maxLength={100} value={f.occupation} onChange={(e) => setF({ ...f, occupation: e.target.value })} /></Field>
-        <div className="sm:col-span-2 lg:col-span-5"><Field label="Link to student"><select className={`${inputCls} max-w-xs`} required value={sid} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{!kids.length && <option value="">No students</option>}{kids.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</select></Field></div>
+        <div className="sm:col-span-2 lg:col-span-5"><Field label="Link to student"><SearchSelect className={`${inputCls} max-w-xs`} required value={sid} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{!kids.length && <option value="">No students</option>}{kids.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field></div>
         <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-20`} maxLength={400} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field></div>
         <div className="flex items-center justify-between border-t border-slate-100 pt-4 sm:col-span-2 lg:col-span-5"><div><p className="text-[13px] font-medium text-slate-900">Create a parent app login</p><p className="text-[11px] text-slate-500">The one-time password goes out when SMS is connected.</p></div><Toggle checked={f.create_login} onChange={(v) => setF({ ...f, create_login: v })} label="Create a parent app login" /></div>
       </FormCard>
@@ -147,16 +149,61 @@ export function ParentRegistrationPages({ tab }: { tab: "add-parent" | "bulk-imp
 // ═════════════ profile ═════════════
 export type ProfTab = "personal-details" | "contact-details" | "address";
 const BANDS = ["Below ₹5 lakh", "₹5–10 lakh", "₹10–20 lakh", "Above ₹20 lakh"];
+/** Chooses the parent on the profile pages: a search box, narrowed by the class and section of their children. */
+function ParentPicker({ parents, value, onPick }: { parents: Parent[]; value: Parent | null; onPick: (id: string) => void }) {
+  const roster = useRoster().data?.items ?? [];
+  const [query, setQuery] = useState(""); const [grade, setGrade] = useState(""); const [section, setSection] = useState(""); const [open, setOpen] = useState(false);
+  const byId = new Map(roster.map((r) => [r.id, r]));
+  const grades = [...new Map([...roster].sort((a, b) => a.sort - b.sort).map((r) => [r.grade_id, r.class_name])).entries()].filter(([id]) => id);
+  const sections = [...new Set(roster.filter((r) => !grade || r.grade_id === grade).map((r) => r.section).filter(Boolean))].sort();
+  // one child has to be in both the chosen class and the chosen section
+  const inClass = (g: string, s: string) => parents.filter((p) => (!g && !s) || p.students.some((k) => { const r = byId.get(k.id); return !!r && (!g || r.grade_id === g) && (!s || r.section === s); }));
+  const needle = query.trim().toLowerCase();
+  const found = inClass(grade, section).filter((p) => !needle || [p.name, p.spouse?.name, p.mobile, p.parent_code, ...p.students.flatMap((k) => [k.name, byId.get(k.id)?.registration_no])].join(" ").toLowerCase().includes(needle));
+  const choose = (id: string) => { onPick(id); setQuery(""); setOpen(false); };
+  // changing the class or section moves to the first parent in it
+  const narrow = (g: string, s: string) => { setGrade(g); setSection(s); onPick(inClass(g, s)[0]?.id ?? "none"); };
+  const pill = "inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]";
+  const select = "cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none";
+  return (
+    <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
+      <div className="relative w-full sm:w-80" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false); }}>
+        <input type="search" aria-label="Search parent" placeholder="Search parent by name, child, mobile or ID…" className={`${inputCls} !py-1.5 text-[13px]`} value={query}
+          onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+          onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); if (e.key === "Enter" && found[0]) { e.preventDefault(); choose(found[0].id); } }} />
+        {open && (
+          <ul className="absolute left-0 right-0 top-full z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
+            {!found.length && <li className="px-3 py-2 text-[13px] text-slate-500">No parent matches.</li>}
+            {found.slice(0, 50).map((p) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => choose(p.id)} className={`block w-full px-3 py-1.5 text-left hover:bg-slate-50 ${p.id === value?.id ? "bg-[#f3f9fd]" : ""}`}>
+                  <span className="block text-[13px] font-semibold text-slate-900">{p.name}</span>
+                  <span className="block text-xs text-slate-500">{[p.students.map((k) => `${k.name} (${k.class_label || "—"})`).join(", "), p.mobile, p.parent_code].filter(Boolean).join(" · ")}</span>
+                </button>
+              </li>
+            ))}
+            {found.length > 50 && <li className="px-3 py-2 text-xs text-slate-500">Showing 50 of {found.length}. Type to narrow the list.</li>}
+          </ul>
+        )}
+      </div>
+      <label className={pill}>Class<SearchSelect aria-label="Class" value={grade} onChange={(e) => narrow(e.target.value, "")} className={select}><option value="">All classes</option>{grades.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</SearchSelect></label>
+      <label className={pill}>Section<SearchSelect aria-label="Section" value={section} onChange={(e) => narrow(grade, e.target.value)} className={select}><option value="">All sections</option>{sections.map((x) => <option key={x} value={x}>{x}</option>)}</SearchSelect></label>
+      {value && <span className="ml-auto flex flex-wrap items-center gap-2 text-[13px]"><span className="font-semibold text-slate-900">{value.name}</span>{value.students[0] && <span className="text-slate-500">parent of {value.students[0].name}</span>}<Chip tone={tone(value.login)}>{loginLabel(value)}</Chip></span>}
+    </div>
+  );
+}
+
 export function ParentProfilePages({ tab }: { tab: ProfTab }) {
   const list = useParents();
   const [pick, setPick] = useState("");
   const parents = list.data?.items ?? [];
-  const id = pick || parents[0]?.id || "";
+  const id = pick === "none" ? "" : pick || parents[0]?.id || "";
   const one = useLoad(() => (id ? schoolFetch<Full>(`${PM}/${id}`) : Promise.resolve(null)), [id]);
-  const act = useAction(() => one.reload());
+  const act = useAction(() => { one.reload(); list.reload(); });
   const [f, setF] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
-  const p = one.data;
+  // while the next parent loads, the last one's details are not shown under the new name
+  const p = one.data?.id === id ? one.data : null;
   const v = (k: string, d = "") => f[k] ?? ((p as unknown as Record<string, string> | null)?.[k] || d);
   const set = (k: string, x: string) => { setF((o) => ({ ...o, [k]: x })); setSaved(false); };
   const inp = (k: string, label: string, o: { max?: number; type?: string; ro?: boolean; value?: string } = {}) => <Field label={label}><input type={o.type ?? "text"} className={inputCls} maxLength={o.max ?? 150} readOnly={o.ro} disabled={o.ro} value={o.value ?? v(k)} onChange={(e) => set(k, e.target.value)} /></Field>;
@@ -167,24 +214,19 @@ export function ParentProfilePages({ tab }: { tab: ProfTab }) {
   return (
     <div>
       <ErrorBanner message={list.error || one.error} />
-      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Parent
-          <select aria-label="Parent" value={id} onChange={(e) => { setPick(e.target.value); setF({}); setSaved(false); }} className="max-w-[24rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!parents.length && <option value="">No parents</option>}{parents.map((x) => <option key={x.id} value={x.id}>{x.name}{x.students[0] ? ` · parent of ${x.students[0].name}` : ""}</option>)}</select>
-        </label>
-        {cur && <Chip tone={tone(cur.login)}>{loginLabel(cur)}</Chip>}
-      </div>
+      <ParentPicker parents={parents} value={cur ?? null} onPick={(next) => { setPick(next); setF({}); setSaved(false); }} />
       {p && <FormCard title={title} onSubmit={submit} onDiscard={() => { setF({}); setSaved(false); }} busy={act.busy} error={act.error}>
         {tab === "personal-details" && <>
-          {inp("full_name", "Name", { max: 200 })}
-          <Field label="Relation"><select className={inputCls} disabled value={p.relation}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+          {inp("full_name", "Name", { max: 200, value: f.full_name ?? p.name })}
+          <Field label="Relation"><SearchSelect className={inputCls} disabled value={p.relation}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>
           {inp("occupation", "Occupation", { max: 100 })}{inp("qualification", "Qualification", { max: 100 })}
           <div><Field label="Parent ID"><input className={inputCls} disabled readOnly value={p.parent_code} /></Field><p className="mt-1 text-[11px] text-slate-500">Set by the system. Parents see it in their portal.</p></div>
           {p.spouse && <>{inp("spouse_name", `${sp}'s name`, { max: 200, value: f.spouse_name ?? p.spouse.name })}{inp("spouse_occupation", `${sp}'s occupation`, { max: 100, value: f.spouse_occupation ?? p.spouse.occupation })}</>}
-          <Field label="Annual income (optional)"><select className={inputCls} value={v("income_band")} onChange={(e) => set("income_band", e.target.value)}><option value="">—</option>{[...new Set([...BANDS, ...(p.income_band ? [p.income_band] : [])])].map((b) => <option key={b}>{b}</option>)}</select></Field>
+          <Field label="Annual income (optional)"><SearchSelect className={inputCls} value={v("income_band")} onChange={(e) => set("income_band", e.target.value)}><option value="">—</option>{[...new Set([...BANDS, ...(p.income_band ? [p.income_band] : [])])].map((b) => <option key={b}>{b}</option>)}</SearchSelect></Field>
         </>}
         {tab === "contact-details" && <>
           {inp("phone", "Mobile", { max: 30, value: v("phone", p.mobile) })}{inp("email", "Email", { max: 255, type: "email" })}{inp("whatsapp", "WhatsApp", { max: 30 })}
-          <Field label="Preferred language"><select className={inputCls} value={v("language")} onChange={(e) => set("language", e.target.value)}><option value="">—</option>{["English", "Hindi", "Telugu"].map((l) => <option key={l}>{l}</option>)}</select></Field>
+          <Field label="Preferred language"><SearchSelect className={inputCls} value={v("language")} onChange={(e) => set("language", e.target.value)}><option value="">—</option>{["English", "Hindi", "Telugu"].map((l) => <option key={l}>{l}</option>)}</SearchSelect></Field>
           {inp("emergency_name", "Emergency contact name")}{inp("emergency_phone", "Emergency contact number", { max: 30 })}
           <Note>Parents can&apos;t change their mobile number themselves. They request it, and you approve it in Parent Requests › Mobile Number Changes.</Note>
         </>}
@@ -194,7 +236,7 @@ export function ParentProfilePages({ tab }: { tab: ProfTab }) {
         </>}
         {saved && <p role="status" className="text-sm font-semibold text-emerald-700 sm:col-span-2 lg:col-span-5">Saved</p>}
       </FormCard>}
-      {!p && !one.loading && <p className="py-8 text-center text-sm text-slate-400">No parents yet.</p>}
+      {!p && !one.loading && !list.loading && <p className="py-8 text-center text-sm text-slate-400">{parents.length ? "No parent in this class and section." : "No parents yet."}</p>}
     </div>
   );
 }
@@ -227,8 +269,8 @@ export function FamilyMappingPages({ tab }: { tab: FamTab }) {
         <ParentModal p={view} close={() => setView(null)} />
         <Modal open={!!link} title={`Link a student to ${link?.name ?? ""}`} onClose={() => setLink(null)}>
           <form onSubmit={save} className="space-y-3">
-            <Field label="Student"><select className={inputCls} required value={lf.student_id || kids[0]?.id || ""} onChange={(e) => setLf({ ...lf, student_id: e.target.value })}>{kids.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</select></Field>
-            <Field label="Relation"><select className={inputCls} value={lf.relation} onChange={(e) => setLf({ ...lf, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+            <Field label="Student"><SearchSelect className={inputCls} required value={lf.student_id || kids[0]?.id || ""} onChange={(e) => setLf({ ...lf, student_id: e.target.value })}>{kids.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+            <Field label="Relation"><SearchSelect className={inputCls} value={lf.relation} onChange={(e) => setLf({ ...lf, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setLink(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Link</button></div>
           </form>
         </Modal>
@@ -267,7 +309,7 @@ export function ParentAccessPages({ tab }: { tab: AccessTab }) {
   const all = data?.items ?? [];
   const base = tab === "create-login" ? all.filter((p) => p.login === "Not installed") : all;
   const rows = base.filter((p) => has({ n: p.name, s: p.students.map((k) => k.name), m: p.mobile }, search));
-  const go = async (p: Parent, action: string, ok: string) => { setMsg(""); if (await act.run(() => schoolFetch(`${PM}/${p.id}/login`, json("PUT", { action })))) setMsg(ok); };
+  const go = async (p: Parent, action: string, ok: string) => { setMsg(""); let made = ""; if (await act.run(async () => { const r = await schoolFetch<{ credential?: { login_id: string; temporary_password: string } }>(`${PM}/${p.id}/login`, json("PUT", { action })); if (r.credential) made = ` Sign in with ${r.credential.login_id} and the temporary password ${r.credential.temporary_password} (shown once; it is changed at first sign-in).`; })) setMsg(ok + made); };
   const title = { "create-login": "Create Login", "reset-password": "Reset Password", "activate-deactivate": "Activate / Deactivate" }[tab];
   return (
     <div data-report>
@@ -321,10 +363,10 @@ export function ParentCommunicationPages({ tab }: { tab: CommTab }) {
         <Foot close={() => setView(null)} left={<>{(NEXT[view.status] ?? []).filter(([, s]) => (data?.statuses ?? []).includes(s)).map(([label, s]) => <button key={s} type="button" className={s === "Cancelled" ? quietCls : primaryCls} disabled={act.busy} onClick={() => void set(view, s)}>{label}</button>)}</>} /></>}</Modal>
       <Modal open={adding} title={`New ${kind === "meeting" ? "meeting" : kind}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Parent"><select className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-          <Field label="Student"><select className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
+          <Field label="Parent"><SearchSelect className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></Field>
+          <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
           <Field label="Subject"><input className={inputCls} required minLength={2} maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Field>
-          <Field label="Date"><input type="date" className={inputCls} required value={f.sent_on} onChange={(e) => setF({ ...f, sent_on: e.target.value })} /></Field>
+          <Field label="Date"><WheelDatePicker className={inputCls} required value={f.sent_on} onChange={(e) => setF({ ...f, sent_on: e.target.value })} /></Field>
           <Field label="Details"><textarea className={`${inputCls} min-h-20`} maxLength={2000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

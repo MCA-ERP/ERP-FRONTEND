@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePoll } from "@/lib/use-poll";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
@@ -110,7 +111,7 @@ export function LeadershipLive() {
   const [at, setAt] = useState("");
   const r = useLoad(async () => { const d = await schoolFetch<Live>("/accounts/leadership"); setFirst((f) => (f < 0 ? d.tiles.today.receipts : f)); setAt(new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true }).toLowerCase()); return d; }, []);
   const reload = r.reload;
-  useEffect(() => { const t = window.setInterval(() => reload(), 30000); return () => window.clearInterval(t); }, [reload]);
+  usePoll(reload, 30_000);
   const x = r.data;
   if (!x) return <><Head title="Leadership Live" /><Loading e={r.error} /></>;
   const fresh = Math.max(0, x.tiles.today.receipts - (first < 0 ? x.tiles.today.receipts : first));

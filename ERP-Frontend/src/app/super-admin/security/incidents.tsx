@@ -7,6 +7,7 @@ import { Panel, useAction } from "@/components/admin/dash";
 import { Pills } from "@/components/admin/pills";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { small } from "../users/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Severity = "Low" | "Medium" | "High";
 type Status = "Open" | "Investigating" | "Mitigated" | "Resolved";
@@ -74,8 +75,8 @@ export function Incidents() {
           <ErrorBanner message={formError} />
           <Field label="What happened"><input className={inputCls} required minLength={3} maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Severity"><select className={inputCls} value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as Severity })}>{(["Low", "Medium", "High"] as Severity[]).map((s) => <option key={s}>{s}</option>)}</select></Field>
-            {open !== "new" && <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as Status })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></Field>}
+            <Field label="Severity"><SearchSelect className={inputCls} value={f.severity} onChange={(e) => setF({ ...f, severity: e.target.value as Severity })}>{(["Low", "Medium", "High"] as Severity[]).map((s) => <option key={s}>{s}</option>)}</SearchSelect></Field>
+            {open !== "new" && <Field label="Status"><SearchSelect className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as Status })}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Field>}
           </div>
           <Field label="Notes" hint="What you found and what was done."><textarea className={`${inputCls} min-h-[7rem]`} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 pt-2">

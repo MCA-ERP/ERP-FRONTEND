@@ -68,14 +68,13 @@ import { ParentPages, PromotionPages, StudentAssignPages, StudentDocumentPages, 
 import { StudentDirectoryPages, StudentRegistrationPages } from "./student-pages";
 import { AdmissionCommunicationPages, AdmissionDocumentPages, AdmissionReportPages, AutoRegistrationPage, ClassAllocationPages } from "./adm-pages3";
 import { AdmissionFeePages, ApprovalPages, EntrancePages, InterviewPages, ProcessingPages, RegistrationPages } from "./adm-pages2";
-import { SchoolQuickActions } from "./quick";
 import { AdmissionOverview, AttendanceOverview, MainDashboard, StaffStatistics, StudentStatistics } from "./dash-pages";
 
 type Render = (page: string) => ReactNode;
 
 /** The working screen of each submenu, by "module/section". A page is the tab inside it. */
 const table: Record<string, Render> = {
-  "dashboard/main-dashboard": (p) => <div key={p}>{p === "kpi-cards" ? null : <SchoolQuickActions />}<MainDashboard tab={p === "kpi-cards" ? "kpi-cards" : "school-overview"} /></div>,
+  "dashboard/main-dashboard": (p) => <MainDashboard tab={p === "kpi-cards" ? "kpi-cards" : "school-overview"} key={p} />,
   "dashboard/student-statistics": (p) => <StudentStatistics tab={p === "new-admissions" ? "new" : p === "active" ? "active" : p === "inactive" ? "inactive" : "total"} key={p} />,
   "dashboard/staff-statistics": (p) => <StaffStatistics tab={p === "teaching" ? "teaching" : p === "non-teaching" ? "non" : "total"} key={p} />,
   "dashboard/attendance-overview": (p) => <AttendanceOverview tab={p === "class-wise" ? "class-wise" : p === "monthly" ? "monthly" : "today"} key={p} />,
@@ -128,7 +127,7 @@ const table: Record<string, Render> = {
   "students/alumni": (p) => <AlumniPages tab={p === "add-and-events" ? "add-and-events" : "alumni-directory"} key={p} />,
   "parents/parent-directory": (p) => <ParentDirectoryPages tab={p === "active-parents" ? "active-parents" : p === "inactive-parents" ? "inactive-parents" : "all-parents"} key={p} />,
   "parents/parent-registration": (p) => <ParentRegistrationPages tab={p === "bulk-import" ? "bulk-import" : "add-parent"} key={p} />,
-  "parents/parent-profile": (p) => <ParentProfilePages tab={p === "contact-details" ? "contact-details" : p === "address" ? "address" : "personal-details"} key={p} />,
+  "parents/parent-profile": (p) => <ParentProfilePages tab={p === "contact-details" ? "contact-details" : p === "address" ? "address" : "personal-details"} />,
   "parents/family-mapping": (p) => <FamilyMappingPages tab={p === "sibling-mapping" ? "sibling-mapping" : p === "guardian-mapping" ? "guardian-mapping" : "link-students"} key={p} />,
   "parents/parent-access": (p) => <ParentAccessPages tab={p === "reset-password" ? "reset-password" : p === "activate-deactivate" ? "activate-deactivate" : "create-login"} key={p} />,
   "parents/parent-communication": (p) => <ParentCommunicationPages tab={p === "notifications" ? "notifications" : p === "meeting-history" ? "meeting-history" : "messages"} key={p} />,

@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +19,7 @@ import { Row } from "../../school/s/dash-pages";
 import { useTransport } from "../context";
 import { goTo } from "./menu-config";
 import { StepStrip } from "./strip";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Vehicle { id: string; name: string; reg_no: string; model: string; seats: number; year: number | null; route: string; gps: string; status: string; documents: string; block: string }
 interface Doc { id: string | null; vehicle_id: string; vehicle: string; reg_no: string; doc_type: string; file_name: string; valid_until: string | null; state: string }
@@ -133,7 +135,7 @@ function AddVehicle({ go }: { go: (tab: string) => void }) {
         </div>
         <div className="flex items-baseline gap-2 border-y border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Documents</h2><span className="text-xs text-slate-500">Expiry dates · upload a scan of each</span></div>
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">
-          {DATES.map(([t, label]) => <L key={t} label={label}><input type="date" className={inputCls} value={dates[t] ?? ""} onChange={(e) => setDates({ ...dates, [t]: e.target.value })} /></L>)}
+          {DATES.map(([t, label]) => <L key={t} label={label}><WheelDatePicker className={inputCls} value={dates[t] ?? ""} onChange={(e) => setDates({ ...dates, [t]: e.target.value })} /></L>)}
           <div className="sm:col-span-2 lg:col-span-5">
             <span className="mb-1 block text-[12.5px] font-medium text-slate-900">Scans</span>
             <div className="flex flex-wrap items-center gap-2">
@@ -143,7 +145,7 @@ function AddVehicle({ go }: { go: (tab: string) => void }) {
             {fileErr && <p role="alert" className="mt-1.5 text-[12px] text-[#ac2c28]">{fileErr}</p>}
             {scans.length > 0 && <ul className="mt-2 space-y-1.5">{scans.map((s, i) => (
               <li key={`${s.file.name}-${i}`} className="flex flex-wrap items-center gap-2 text-[12.5px]"><span className="min-w-0 truncate text-slate-900">{s.file.name}</span>
-                <select aria-label={`Document for ${s.file.name}`} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[12.5px]" value={s.doc} onChange={(e) => setScans(scans.map((y, k) => (k === i ? { ...y, doc: e.target.value } : y)))}>{DATES.map(([t]) => <option key={t}>{t}</option>)}</select>
+                <SearchSelect aria-label={`Document for ${s.file.name}`} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[12.5px]" value={s.doc} onChange={(e) => setScans(scans.map((y, k) => (k === i ? { ...y, doc: e.target.value } : y)))}>{DATES.map(([t]) => <option key={t}>{t}</option>)}</SearchSelect>
                 <button type="button" className="font-semibold text-[#ac2c28]" onClick={() => setScans(scans.filter((_, k) => k !== i))}>Remove</button></li>
             ))}</ul>}
           </div>
@@ -188,7 +190,7 @@ function DocumentsPage() {
         <Panel title="Vehicle documents" sub={`${rows.length} document${rows.length === 1 ? "" : "s"}`} right={<ExportPrint name="vehicle-documents" head={["Vehicle", "Registration", "Document", "Valid till", "Status"]} rows={rows.map((d) => [d.vehicle, d.reg_no, d.doc_type, d.valid_until ? day(d.valid_until) : "", d.state])} />}>
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
             <label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="h-4 w-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search vehicle documents" aria-label="Search vehicle documents" className="w-full bg-transparent outline-none" /></label>
-            <select aria-label="Status" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px]" value={filter} onChange={(e) => setFilter(e.target.value)}>{["All", "Expired", "Expiring", "Valid", "No date"].map((s) => <option key={s}>{s}</option>)}</select>
+            <SearchSelect aria-label="Status" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px]" value={filter} onChange={(e) => setFilter(e.target.value)}>{["All", "Expired", "Expiring", "Valid", "No date"].map((s) => <option key={s}>{s}</option>)}</SearchSelect>
           </div>
           <SimpleTable head={[{ h: "Vehicle" }, { h: "Document" }, { h: "Valid till" }, { h: "Status" }, { h: "" }]} empty="No documents yet." rows={rows.map((d) => {
             const due = d.state === "Expired" || d.state === "Expiring";
@@ -202,7 +204,7 @@ function DocumentsPage() {
           <form onSubmit={save} className="space-y-3">
             <ErrorBanner message={act.error} />
             <dl><Row k="Registration" v={open.doc.reg_no} /><Row k="Valid till" v={open.doc.valid_until ? day(open.doc.valid_until) : "—"} /><Row k="Status" v={open.doc.state} /><Row k="Scan" v={open.doc.file_name && open.doc.file_name !== "No scan yet" ? open.doc.file_name : "No scan yet"} /></dl>
-            {known && open.renew && <L label="New valid till date"><input type="date" required className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={till} onChange={(e) => setTill(e.target.value)} /></L>}
+            {known && open.renew && <L label="New valid till date"><WheelDatePicker required className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={till} onChange={(e) => setTill(e.target.value)} /></L>}
             {known && <L label={open.renew ? "Scan of the new document (PDF or photo, up to 5 MB)" : "Upload a scan (PDF or photo, up to 5 MB)"}><input type="file" accept=".pdf,.jpg,.jpeg,.png" className={FILE} onChange={(e) => { const f = e.target.files?.[0] ?? null; const bad = f ? fileProblem(f) : ""; setFileErr(bad); setFile(bad ? null : f); if (bad) e.target.value = ""; }} /></L>}
             {fileErr && <p role="alert" className="text-[12px] text-[#ac2c28]">{fileErr}</p>}
             <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 pt-3">

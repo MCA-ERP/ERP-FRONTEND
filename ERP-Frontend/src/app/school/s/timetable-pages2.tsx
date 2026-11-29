@@ -12,6 +12,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SubjectAllocationPages } from "./academic-pages2";
 import { ClassTimetablePages } from "./timetable-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const T = "/school/timetable";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -49,7 +50,7 @@ export function AvailabilityPage() {
   const teaching = (w?.periods ?? []).filter((p) => p.kind === "Teaching");
   return (
     <div className="space-y-5"><ErrorBanner message={list.error || week.error} />
-      <Bar label="Teacher"><select aria-label="Teacher" value={id} onChange={(e) => setPick(e.target.value)} className={selCls}>{!list.data?.items.length && <option value="">No teachers have subjects yet</option>}{list.data?.items.map((t) => <option key={t.id} value={t.id}>{t.name}{t.subject ? ` · ${t.subject}` : ""}</option>)}</select></Bar>
+      <Bar label="Teacher"><SearchSelect aria-label="Teacher" value={id} onChange={(e) => setPick(e.target.value)} className={selCls}>{!list.data?.items.length && <option value="">No teachers have subjects yet</option>}{list.data?.items.map((t) => <option key={t.id} value={t.id}>{t.name}{t.subject ? ` · ${t.subject}` : ""}</option>)}</SearchSelect></Bar>
       <Tiles items={[{ label: "Periods a week", value: w?.per_week ?? 0, sub: `Limit ${w?.limit ?? 40}` }, { label: "Free periods", value: w?.free ?? 0 }, { label: "Classes", value: w?.classes ?? 0 }]} />
       <Panel title={w?.name ?? ""} sub={cur?.subject}>
         {w && teaching.length ? <div className="overflow-x-auto"><table className="w-full min-w-[720px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-[11px] uppercase tracking-wide text-slate-500"><th className="px-4 py-2.5 text-left font-medium">Period</th>{DAYS.slice(0, w.days).map((d) => <th key={d} className="px-3 py-2.5 font-medium">{d}</th>)}</tr></thead>
@@ -80,7 +81,7 @@ export function RoomPages({ tab }: { tab: RoomTab }) {
   if (tab !== "classroom-list") {
     return (
       <div><ErrorBanner message={error || grid.error} />
-        <Bar label="Room"><select aria-label="Room" value={room?.id ?? ""} onChange={(e) => setPick(e.target.value)} className={selCls}>{!rooms.length && <option value="">No rooms yet</option>}{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></Bar>
+        <Bar label="Room"><SearchSelect aria-label="Room" value={room?.id ?? ""} onChange={(e) => setPick(e.target.value)} className={selCls}>{!rooms.length && <option value="">No rooms yet</option>}{rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</SearchSelect></Bar>
         {room && !room.section_id ? <p className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-400">This room isn&apos;t allocated to a class yet. Allocate it in Classroom List.</p> : grid.data ? <ReadGrid g={grid.data} /> : <p className="p-6 text-center text-sm text-slate-400">{loading || grid.loading ? "Loading…" : "Add a room first."}</p>}
       </div>
     );
@@ -96,7 +97,7 @@ export function RoomPages({ tab }: { tab: RoomTab }) {
       <Modal open={!!view} title={`Room ${view?.name ?? ""}`} onClose={() => setView(null)}>{view && <><dl><Row k="Block" v={view.block || "—"} /><Row k="Capacity" v={view.capacity} /><Row k="Allocated to" v={view.allocated_to || "—"} /><Row k="Projector" v={view.projector ? "Yes" : "No"} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={<button type="button" className={small} onClick={() => open(view)}>Edit</button>} /></>}</Modal>
       <Modal open={!!form} title={form === "new" ? "Add a room" : "Edit room"} onClose={() => setForm(null)}><form onSubmit={save} className="space-y-3">
         <div className="grid grid-cols-2 gap-3"><Field label="Room"><input className={inputCls} required maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field><Field label="Block"><input className={inputCls} maxLength={40} value={f.block} onChange={(e) => setF({ ...f, block: e.target.value })} /></Field></div>
-        <div className="grid grid-cols-2 gap-3"><Field label="Capacity"><input type="number" min={1} className={inputCls} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} /></Field><Field label="Allocated to"><select className={inputCls} value={f.section_id} onChange={(e) => setF({ ...f, section_id: e.target.value })}><option value="">—</option>{data?.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field></div>
+        <div className="grid grid-cols-2 gap-3"><Field label="Capacity"><input type="number" min={1} className={inputCls} required value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} /></Field><Field label="Allocated to"><SearchSelect className={inputCls} value={f.section_id} onChange={(e) => setF({ ...f, section_id: e.target.value })}><option value="">—</option>{data?.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></Field></div>
         <div className="grid grid-cols-2 gap-3"><Field label="Projector"><select className={inputCls} value={f.projector ? "Yes" : "No"} onChange={(e) => setF({ ...f, projector: e.target.value === "Yes" })}><option>Yes</option><option>No</option></select></Field><Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Available</option><option>Occupied</option><option>Maintenance</option></select></Field></div>
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setForm(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div></form></Modal>
     </div>
@@ -187,7 +188,7 @@ export function SubstitutionPages({ tab }: { tab: SubTab }) {
       <div data-report>{err}{okBox(msg)}
         <ListPanel title="Periods to cover" noun="periods" search={search} onSearch={setSearch} exportName="periods-to-cover" head={["Absent teacher", "Period", "Class", "Subject"]} exportRows={rows.map((i) => [i.absent, i.period, i.class_label, i.subject])}
           tableHead={["Absent teacher", "Period", "Class", "Subject", ""]} empty={today.loading ? "Loading…" : "No teacher is absent today, or every period is covered."}
-          rows={rows.map((i) => { const pick = choice[key(i)] ?? i.candidates[0]?.id ?? ""; return [<b key="a" className="font-semibold text-slate-900">{i.absent}</b>, <span key="p" className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-600">{i.period}</span>, i.class_label, i.subject || "—", <span key="s" className="flex items-center gap-2"><select aria-label={`Substitute for ${i.absent} ${i.period}`} className={sel} value={pick} onChange={(e) => setChoice({ ...choice, [key(i)]: e.target.value })}>{!i.candidates.length && <option value="">Nobody is free</option>}{i.candidates.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select><button type="button" className={primaryCls} disabled={act.busy || !pick} onClick={() => void assign(i, pick)}>Assign</button></span>]; })} />
+          rows={rows.map((i) => { const pick = choice[key(i)] ?? i.candidates[0]?.id ?? ""; return [<b key="a" className="font-semibold text-slate-900">{i.absent}</b>, <span key="p" className="rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-600">{i.period}</span>, i.class_label, i.subject || "—", <span key="s" className="flex items-center gap-2"><SearchSelect aria-label={`Substitute for ${i.absent} ${i.period}`} className={sel} value={pick} onChange={(e) => setChoice({ ...choice, [key(i)]: e.target.value })}>{!i.candidates.length && <option value="">Nobody is free</option>}{i.candidates.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect><button type="button" className={primaryCls} disabled={act.busy || !pick} onClick={() => void assign(i, pick)}>Assign</button></span>]; })} />
       </div>
     );
   }
@@ -199,11 +200,11 @@ export function SubstitutionPages({ tab }: { tab: SubTab }) {
     return (
       <div data-report>{err}{okBox(msg)}
         <ListPanel title={`Free now · ${f?.period?.label ?? ""}`} noun="teachers" search={search} onSearch={setSearch} exportName="free-periods" head={["Teacher", "Subject", "Periods today", "Next class"]} exportRows={items.map((x) => [x.name, x.subject, x.periods_today, x.next])}
-          extra={<select className={sel} aria-label="Period" value={f?.period?.id ?? ""} onChange={(e) => setPeriod(e.target.value)}>{(f?.periods ?? []).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select>}
+          extra={<SearchSelect className={sel} aria-label="Period" value={f?.period?.id ?? ""} onChange={(e) => setPeriod(e.target.value)}>{(f?.periods ?? []).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</SearchSelect>}
           tableHead={["Teacher", "Periods today", "Next class", ""]} empty={free.loading ? "Loading…" : "Nobody is free in this period."}
           rows={items.map((x) => [<div key="n"><p className="font-semibold text-slate-900">{x.name}</p><p className="text-xs text-slate-400">{x.subject}</p></div>, x.periods_today, x.next, <button key="a" type="button" className={primaryCls} onClick={() => { setCover({ id: x.id, name: x.name }); setCoverPick(""); }}>Assign substitution</button>])} />
         <Modal open={!!cover} title={`Assign ${cover?.name ?? ""}`} onClose={() => setCover(null)}>
-          {pend.length ? <div className="space-y-3"><Field label={`Which period in ${f?.period?.label}?`}><select className={inputCls} value={coverPick || key(pend[0])} onChange={(e) => setCoverPick(e.target.value)}>{pend.map((i) => <option key={key(i)} value={key(i)}>{i.class_label} · {i.subject} (for {i.absent})</option>)}</select></Field><div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setCover(null)}>Cancel</button><button type="button" className={btnPrimary} disabled={act.busy} onClick={() => void go()}>Assign</button></div></div>
+          {pend.length ? <div className="space-y-3"><Field label={`Which period in ${f?.period?.label}?`}><SearchSelect className={inputCls} value={coverPick || key(pend[0])} onChange={(e) => setCoverPick(e.target.value)}>{pend.map((i) => <option key={key(i)} value={key(i)}>{i.class_label} · {i.subject} (for {i.absent})</option>)}</SearchSelect></Field><div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setCover(null)}>Cancel</button><button type="button" className={btnPrimary} disabled={act.busy} onClick={() => void go()}>Assign</button></div></div>
             : <><p className="text-[13px] text-slate-600">No absent teacher has a period to cover in {f?.period?.label} today.</p><Foot close={() => setCover(null)} /></>}
         </Modal>
       </div>

@@ -6,6 +6,7 @@ import { adminFetch, json, type SchoolRow } from "@/lib/admin-api";
 import { useAction } from "@/components/admin/dash";
 import { inputCls, useLoad } from "@/components/admin/ui";
 import { BOARDS, FormCard, Labelled, SchoolBar, STATES, ToggleRow } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type ProfileTab = "basic" | "contact" | "branding";
 
@@ -82,12 +83,12 @@ function ProfileForm({ school, tab }: { school: SchoolRow; tab: ProfileTab }) {
         <Labelled label="School name">{text("name")}</Labelled>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Labelled label="School code">{text("code", { readOnly: true })}</Labelled>
-          <Labelled label="Board"><select className={inputCls} value={d.board ?? ""} onChange={set("board")}><option value="">—</option>{BOARDS.map((b) => <option key={b}>{b}</option>)}</select></Labelled>
+          <Labelled label="Board"><SearchSelect className={inputCls} value={d.board ?? ""} onChange={set("board")}><option value="">—</option>{BOARDS.map((b) => <option key={b}>{b}</option>)}</SearchSelect></Labelled>
           <Labelled label="Affiliation number">{text("affiliation_number")}</Labelled>
           <Labelled label="UDISE+ code">{text("udise_code")}</Labelled>
           <Labelled label="Year established">{text("established_year", { type: "number" })}</Labelled>
-          <Labelled label="School type"><select className={inputCls} value={d.type ?? ""} onChange={set("type")}>{[...new Set([d.type, ...TYPES].filter(Boolean))].map((t) => <option key={t}>{t}</option>)}</select></Labelled>
-          <Labelled label="Medium"><select className={inputCls} value={d.medium_of_instruction ?? ""} onChange={set("medium_of_instruction")}><option value="">—</option>{MEDIUMS.map((m) => <option key={m}>{m}</option>)}</select></Labelled>
+          <Labelled label="School type"><SearchSelect className={inputCls} value={d.type ?? ""} onChange={set("type")}>{[...new Set([d.type, ...TYPES].filter(Boolean))].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Labelled>
+          <Labelled label="Medium"><SearchSelect className={inputCls} value={d.medium_of_instruction ?? ""} onChange={set("medium_of_instruction")}><option value="">—</option>{MEDIUMS.map((m) => <option key={m}>{m}</option>)}</SearchSelect></Labelled>
           <Labelled label="Students" hint="Enrolled students, counted automatically."><input className={inputCls} readOnly value={school.students} /></Labelled>
           <Labelled label="Classes offered">{text("classes_offered", { placeholder: "Nursery – Class 10" })}</Labelled>
         </div>
@@ -101,7 +102,7 @@ function ProfileForm({ school, tab }: { school: SchoolRow; tab: ProfileTab }) {
         <Labelled label="Address"><textarea className={`${inputCls} min-h-[5rem]`} value={d.address ?? ""} onChange={set("address")} /></Labelled>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Labelled label="City">{text("city")}</Labelled>
-          <Labelled label="State"><select className={inputCls} value={d.state ?? ""} onChange={set("state")}><option value="">—</option>{[...new Set([d.state, ...STATES].filter(Boolean))].map((s) => <option key={s}>{s}</option>)}</select></Labelled>
+          <Labelled label="State"><SearchSelect className={inputCls} value={d.state ?? ""} onChange={set("state")}><option value="">—</option>{[...new Set([d.state, ...STATES].filter(Boolean))].map((s) => <option key={s}>{s}</option>)}</SearchSelect></Labelled>
           <Labelled label="PIN code">{text("postal_code")}</Labelled>
           <Labelled label="Office phone">{text("contact_phone")}</Labelled>
           <Labelled label="Office email">{text("contact_email", { type: "email" })}</Labelled>

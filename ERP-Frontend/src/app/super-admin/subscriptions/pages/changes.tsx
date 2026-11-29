@@ -8,6 +8,7 @@ import { Chip, ViewButton } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, SchoolBar, small, smallPrimary } from "../../schools/pages/shared";
 import { usePlans } from "./plans";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type ChangeTab = "change" | "upgrade" | "downgrade";
 interface Req {
@@ -41,7 +42,7 @@ function ChangePlan({ id, name, current, students }: { id: string; name: string;
           if (await act.run(() => adminFetch(`/subscriptions/schools/${id}/change-plan`, json("POST", { plan_code: to.code, reason: reason.trim() || undefined })))) setDone(true);
         }}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Labelled label="New plan"><select className={inputCls} value={to?.code ?? ""} onChange={(e) => { setPlan(e.target.value); setDone(false); }}>{list.filter((p) => p.code !== current).map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</select></Labelled>
+          <Labelled label="New plan"><SearchSelect className={inputCls} value={to?.code ?? ""} onChange={(e) => { setPlan(e.target.value); setDone(false); }}>{list.filter((p) => p.code !== current).map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</SearchSelect></Labelled>
           <Labelled label="Takes effect" hint="The change applies as soon as you save"><select className={inputCls} disabled><option>Immediately</option></select></Labelled>
         </div>
         <Labelled label="Reason"><input className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Kept in the school's history" /></Labelled>

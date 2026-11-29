@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="break-all font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -66,8 +67,8 @@ export function UploadMaterial({ kind }: { kind: Kind }) {
               <div className="space-y-4 p-5">
                 <L label="Title"><input className={inputCls} required minLength={2} maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></L>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <L label="Section"><select className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value, chapter: null })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></L>
-                  <L label="Chapter"><select className={inputCls} value={chapter} onChange={(e) => setF({ ...f, chapter: e.target.value })}>{!sec?.chapters.length && <option value="">No chapters set up</option>}{sec?.chapters.map((c) => <option key={c}>{c}</option>)}</select></L>
+                  <L label="Section"><SearchSelect className={inputCls} value={sec?.id ?? ""} onChange={(e) => setF({ ...f, section_id: e.target.value, chapter: null })}>{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
+                  <L label="Chapter"><SearchSelect className={inputCls} value={chapter} onChange={(e) => setF({ ...f, chapter: e.target.value })}>{!sec?.chapters.length && <option value="">No chapters set up</option>}{sec?.chapters.map((c) => <option key={c}>{c}</option>)}</SearchSelect></L>
                   <L label="File" hint={fileErr || meta.hint}><input key={fileKey} type="file" accept={meta.accept} className={FILE} onChange={(e) => { const x = e.target.files?.[0] ?? null; if (x && x.size > meta.limit * 1024 * 1024) { setFileErr(`That file is over ${meta.limit} MB.`); e.target.value = ""; setFile(null); } else { setFileErr(""); setFile(x); } }} /></L>
                   {kind === "Video" && <L label="Or a YouTube link"><input className={inputCls} type="url" maxLength={300} placeholder="https://youtube.com/…" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} /></L>}
                 </div>

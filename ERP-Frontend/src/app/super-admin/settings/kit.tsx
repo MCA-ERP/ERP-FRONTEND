@@ -5,6 +5,7 @@ import type { FormEvent, ReactNode } from "react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type SVal = string | number | boolean | string[];
 
@@ -82,9 +83,9 @@ export const withCurrent = (opts: Opt[], v: SVal | undefined, label?: (v: SVal) 
 export function Select({ value, onChange, options, label, className = "" }: { value: SVal; onChange: (v: string | number | boolean) => void; options: Opt[]; label: string; className?: string }) {
   const opts = withCurrent(options, value);
   return (
-    <select aria-label={label} className={`${inputCls} ${className}`} value={String(value)} onChange={(e) => onChange(opts.find((o) => String(o[0]) === e.target.value)![0])}>
+    <SearchSelect aria-label={label} className={`${inputCls} ${className}`} value={String(value)} onChange={(e) => onChange(opts.find((o) => String(o[0]) === e.target.value)![0])}>
       {opts.map(([v, text]) => <option key={String(v)} value={String(v)}>{text}</option>)}
-    </select>
+    </SearchSelect>
   );
 }
 

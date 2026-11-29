@@ -1,4 +1,5 @@
 import { API_BASE, getAuthHeaders } from "./api";
+import { apiJson } from "./http";
 
 export interface AcademicYear {
   id: string;
@@ -44,7 +45,7 @@ export interface SetupStatus {
 /** The staff self-service screens (help desk, calendar, claims, payslips) are shared by several portals: they ask for
  *  /teacher/..., and inside another portal that means that portal's own path. Fee & Finance also draws the School Admin's
  *  payroll approval and salary payment screens, which become its own /accounts/pay/... paths. */
-const SHARED_PORTALS = ["accounts", "admissions", "principal", "hr", "transport"];
+const SHARED_PORTALS = ["accounts", "admissions", "principal", "hr", "transport", "parent"];
 const portalPath = (path: string) => {
   if (typeof window === "undefined") return path;
   const portal = window.location.pathname.split("/")[1];
@@ -58,13 +59,5 @@ const portalPath = (path: string) => {
 export async function schoolFetch<T>(rawPath: string, init: RequestInit = {}): Promise<T> {
   const path = portalPath(rawPath);
   const headers = await getAuthHeaders();
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
-  } catch {
-    throw new Error("Cannot reach the ERP backend.");
-  }
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status}).`);
-  return body as T;
+  return apiJson<T>(`${API_BASE}${path}`, { ...init, headers, cache: "no-store" });
 }

@@ -10,6 +10,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small } from "../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type ConfigTab = "settings" | "dependencies" | "flags";
 interface ModFlags { code: string; name: string; category: string; min_plan: string | null; is_core: boolean; show_in_parent_app: boolean; show_in_teacher_app: boolean; offline_mode: boolean }
@@ -145,7 +146,7 @@ function Flags() {
           <ErrorBanner message={act.error} />
           <Labelled label="Name"><input className={inputCls} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labelled>
           <Labelled label="Key" hint="Lowercase, used by the code. e.g. exams.new_report_cards"><input className={`${inputCls} font-mono`} required value={f.key} onChange={(e) => setF({ ...f, key: e.target.value.toLowerCase() })} /></Labelled>
-          <Labelled label="Module (optional)"><select className={inputCls} value={f.module_code} onChange={(e) => setF({ ...f, module_code: e.target.value })}><option value="">None</option>{mods.data?.modules.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</select></Labelled>
+          <Labelled label="Module (optional)"><SearchSelect className={inputCls} value={f.module_code} onChange={(e) => setF({ ...f, module_code: e.target.value })}><option value="">None</option>{mods.data?.modules.map((m) => <option key={m.code} value={m.code}>{m.name}</option>)}</SearchSelect></Labelled>
           <Labelled label={`Start with ${f.rollout_percent}% of schools`}><input type="range" min={0} max={100} step={5} className="w-full accent-[#0294ce]" value={f.rollout_percent} onChange={(e) => setF({ ...f, rollout_percent: Number(e.target.value) })} /></Labelled>
           <Labelled label="What it does"><input className={inputCls} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Labelled>
           <div className="flex justify-end gap-2 pt-1"><button type="button" className={btnGhost} onClick={() => setOpen(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Create flag</button></div>

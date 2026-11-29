@@ -9,6 +9,7 @@ import { Panel, SimpleTable, num, useAction } from "@/components/admin/dash";
 import { Chip, ViewButton } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small } from "../../schools/pages/shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type PlanTab = "create" | "edit" | "list";
 
@@ -94,9 +95,9 @@ function PlanForm({ mode, plans, reload, loadError }: { mode: "create" | "edit";
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
           <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
             Plan
-            <select aria-label="Plan" value={plan?.code ?? ""} onChange={(e) => setPicked(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+            <SearchSelect aria-label="Plan" value={plan?.code ?? ""} onChange={(e) => setPicked(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
               {plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
-            </select>
+            </SearchSelect>
           </label>
         </div>
       )}
@@ -107,9 +108,9 @@ function PlanForm({ mode, plans, reload, loadError }: { mode: "create" | "edit";
           <Labelled label="Price per student per year (₹)"><input type="number" min={0} step="0.01" required className={inputCls} value={f.price} onChange={set("price")} /></Labelled>
           <Labelled label="Student limit" hint="Empty: unlimited"><input type="number" min={1} className={inputCls} value={f.student_limit} onChange={set("student_limit")} /></Labelled>
           <Labelled label="Staff accounts" hint="Empty: unlimited"><input type="number" min={1} className={inputCls} value={f.staff_limit} onChange={set("staff_limit")} /></Labelled>
-          <Labelled label="Storage"><select className={inputCls} value={f.storage_gb} onChange={set("storage_gb")}><option value="">Unlimited</option>{storageOptions.map((n) => <option key={n} value={n}>{GB(n)}</option>)}</select></Labelled>
+          <Labelled label="Storage"><SearchSelect className={inputCls} value={f.storage_gb} onChange={set("storage_gb")}><option value="">Unlimited</option>{storageOptions.map((n) => <option key={n} value={n}>{GB(n)}</option>)}</SearchSelect></Labelled>
           {mode === "create"
-            ? <Labelled label="Start from" hint="Copies its limits"><select className={inputCls} value={f.from} onChange={(e) => copyFrom(e.target.value)}><option value="">Nothing (blank plan)</option>{plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</select></Labelled>
+            ? <Labelled label="Start from" hint="Copies its limits"><SearchSelect className={inputCls} value={f.from} onChange={(e) => copyFrom(e.target.value)}><option value="">Nothing (blank plan)</option>{plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}</SearchSelect></Labelled>
             : <Labelled label="SMS a year" hint="Empty: not limited"><input type="number" min={0} className={inputCls} value={f.sms_per_year} onChange={set("sms_per_year")} /></Labelled>}
         </div>
         {mode === "edit" && <Labelled label="Support"><input className={inputCls} placeholder="Priority + onboarding" value={f.support} onChange={set("support")} /></Labelled>}

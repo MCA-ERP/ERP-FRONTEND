@@ -11,6 +11,7 @@ import { Head } from "../../teacher/t/head";
 import { useAdmissions } from "../context";
 import { PipelineStrip } from "./strip";
 import { AMBER, BLUE, BarRows, ChildCell, DataTable, Tile, blueBtn, dmy, has } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const GREEN = "bg-[#d9efe8]";
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -40,7 +41,7 @@ export function AssignFees() {
 function PayDialog({ row, onClose, onDone }: { row: { application_id: string; child: string; total: number }; onClose: () => void; onDone: () => void }) {
   const [mode, setMode] = useState("UPI"); const act = useAction(() => undefined);
   const go = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/admission/fee-collect", json("POST", { application_id: row.application_id, mode })))) onDone(); };
-  return <Modal open title={`Record payment · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} /><p className="text-[13px] text-slate-700">Amount due: <b>{inr(row.total)}</b> (admission fee and caution deposit)</p><Label label="Paid by"><select className={inputCls} value={mode} onChange={(e) => setMode(e.target.value)}>{["UPI", "Card", "Cash", "Cheque", "Net banking"].map((m) => <option key={m}>{m}</option>)}</select></Label><Actions onCancel={onClose} busy={act.busy} label="Record payment" /></form></Modal>;
+  return <Modal open title={`Record payment · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} /><p className="text-[13px] text-slate-700">Amount due: <b>{inr(row.total)}</b> (admission fee and caution deposit)</p><Label label="Paid by"><SearchSelect className={inputCls} value={mode} onChange={(e) => setMode(e.target.value)}>{["UPI", "Card", "Cash", "Cheque", "Net banking"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Label><Actions onCancel={onClose} busy={act.busy} label="Record payment" /></form></Modal>;
 }
 
 export function FeeStructure() {
@@ -111,7 +112,7 @@ function AllocateDialog({ data, row, onClose, onDone }: { data: Alloc; row: Allo
   return (
     <Modal open title={`Allocate · ${row.child}`} onClose={onClose}><form onSubmit={go} className="space-y-3"><ErrorBanner message={act.error} />
       {!options.length ? <p className="text-sm text-slate-700">There is no section for {row.class_sought} in {data.year?.name}. Add one in School Admin › Academics first.</p> : <>
-        <Label label="Section"><select className={inputCls} value={section} onChange={(e) => setSection(e.target.value)}>{options.map((s) => <option key={s.id} value={s.id}>{s.class_name} {s.name} ({s.students}/{s.capacity})</option>)}</select></Label>
+        <Label label="Section"><SearchSelect className={inputCls} value={section} onChange={(e) => setSection(e.target.value)}>{options.map((s) => <option key={s.id} value={s.id}>{s.class_name} {s.name} ({s.students}/{s.capacity})</option>)}</SearchSelect></Label>
         <Label label="Roll number"><input className={inputCls} maxLength={30} placeholder={String((chosen?.students ?? 0) + 1)} value={roll} onChange={(e) => setRoll(e.target.value)} /></Label></>}
       <Actions onCancel={onClose} busy={act.busy || !options.length} label="Allocate" /></form></Modal>
   );
@@ -178,7 +179,7 @@ export function AdmissionReports({ tab }: { tab: ReportTab }) {
           <div className="grid gap-3 sm:grid-cols-3"><Tile label="Collected" value={inr(x.fees.collected)} sub={`${x.fees.families} families`} bg={GREEN} /><Tile label="Pending" value={inr(x.fees.pending)} sub={`${x.fees.pending_families} families`} bg={AMBER} tone="text-[#8a5a0b]" /><Tile label="Waived" value={x.fees.waived} sub="families" bg={BLUE} /></div>
           <div className="grid gap-5 lg:grid-cols-2"><Panel title="Collected by class group"><BarRows rows={x.fees.by_group.map((g) => ({ label: g.label, value: g.total, max: Math.max(1, ...x.fees.by_group.map((y) => y.total)), text: inr(g.total) }))} /></Panel><Panel title="Collected by source"><BarRows rows={x.fees.by_source.map((g) => ({ label: g.label, value: g.total, max: Math.max(1, ...x.fees.by_source.map((y) => y.total)), text: inr(g.total) }))} /></Panel></div>
           <DataTable title="Application fee register" noun="families" search={search} onSearch={setSearch} exportName="application-fee-register" exportHead={["Child", "Class", "Application no.", "Status", "Amount", "Paid on", "Mode or reason"]}
-            filter={<select aria-label="Filter by status" className={`${inputCls} max-w-[8rem]`} value={state} onChange={(e) => setState(e.target.value)}><option value="">All</option>{["Paid", "Pending", "Waived"].map((s) => <option key={s}>{s}</option>)}</select>}
+            filter={<SearchSelect aria-label="Filter by status" className={`${inputCls} max-w-[8rem]`} value={state} onChange={(e) => setState(e.target.value)}><option value="">All</option>{["Paid", "Pending", "Waived"].map((s) => <option key={s}>{s}</option>)}</SearchSelect>}
             exportRows={x.fees.register.filter((i) => has(i, search) && (!state || i.status === state)).map((i) => [i.child, i.class_sought, i.code, i.status, i.amount, dmy(i.paid_on), i.how])}
             head={["Child", "Status", "Amount", "Paid on", "Mode / reason"]} empty="No applications yet."
             rows={x.fees.register.filter((i) => has(i, search) && (!state || i.status === state)).map((i) => [<ChildCell key="c" name={i.child} sub={`${i.class_sought} · ${i.code}`} />, <Chip key="s" tone={i.status === "Paid" ? "good" : i.status === "Waived" ? "info" : "warn"}>{i.status}</Chip>, inr(i.amount), dmy(i.paid_on), i.how || "—"])} />

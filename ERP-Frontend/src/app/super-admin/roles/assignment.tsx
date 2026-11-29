@@ -5,6 +5,7 @@ import { adminFetch, json, qs, type Paged } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { Empty, type RoleRow } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface U { id: string; email: string; first_name: string; last_name: string; status: string; institutions: { name: string } | null; roles: { name: string; display_name: string } | null }
 
@@ -45,9 +46,9 @@ function Assign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
         <ErrorBanner message={act.error} />
         {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
         <div className="flex flex-wrap gap-3">
-          <select className={`${inputCls} max-w-xs`} aria-label="Role to give" value={roleId} onChange={(e) => setRoleId(e.target.value)}>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Role to give" value={roleId} onChange={(e) => setRoleId(e.target.value)}>
             <option value="">Choose the role to give</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}{r.school_name ? ` (${r.school_name})` : ""}</option>)}
-          </select>
+          </SearchSelect>
           <input className={`${inputCls} max-w-xs`} placeholder="Search people (2+ letters)…" aria-label="Search people" value={search} onChange={(e) => setSearch(e.target.value)} />
           <button type="button" className={btnPrimary} disabled={act.busy || !roleId || !picked.size} onClick={go}>Assign to {picked.size || ""} {picked.size === 1 ? "person" : "people"}</button>
         </div>
@@ -96,9 +97,9 @@ function Reassign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
         <ErrorBanner message={act.error} />
         {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <select className={`${inputCls} max-w-xs`} aria-label="From role" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move people from…</option>{roles.filter((r) => r.user_count > 0).map((r) => <option key={r.id} value={r.id}>{r.display_name} ({r.user_count})</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="From role" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move people from…</option>{roles.filter((r) => r.user_count > 0).map((r) => <option key={r.id} value={r.id}>{r.display_name} ({r.user_count})</option>)}</SearchSelect>
           <span className="text-slate-400">→</span>
-          <select className={`${inputCls} max-w-xs`} aria-label="To role" value={to} onChange={(e) => setTo(e.target.value)}><option value="">…to</option>{roles.filter((r) => r.id !== from && (!fromRole || r.scope === fromRole.scope)).map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="To role" value={to} onChange={(e) => setTo(e.target.value)}><option value="">…to</option>{roles.filter((r) => r.id !== from && (!fromRole || r.scope === fromRole.scope)).map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
           <button type="button" className={btnPrimary} disabled={act.busy || !from || !to || !people.data?.users.length} onClick={go}>Reassign {people.data?.users.length ?? ""}</button>
         </div>
         {people.data && (

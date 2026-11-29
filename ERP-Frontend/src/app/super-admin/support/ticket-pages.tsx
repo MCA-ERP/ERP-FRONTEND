@@ -9,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, Pagination, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { Labelled, small } from "../schools/pages/shared";
 import { TicketPanel, type SupportTicket } from "./tickets";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type TicketTab = "all" | "open" | "pending" | "resolved";
 interface Res { items: SupportTicket[]; total: number; page: number; pageSize: number; counts: { all: number; open: number; pending: number; resolved: number } }
@@ -51,7 +52,7 @@ export function TicketPages({ tab }: { tab: TicketTab }) {
       <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} tickets`} right={<ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "School", "Category", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.institutions?.name, t.category, t.priority, t.status, t.assignee ? `${t.assignee.first_name} ${t.assignee.last_name}` : "Unassigned", raised(t.created_at)])} />}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab === "all" ? "all" : tab} tickets`} aria-label="Search tickets" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}><option value="">All priorities</option>{["Urgent", "High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}><option value="">All priorities</option>{["Urgent", "High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}</SearchSelect>
         </div>
         <SimpleTable head={[{ h: "Ticket" }, { h: "Subject" }, { h: "Category" }, { h: "Priority" }, { h: "Status" }, { h: "Agent" }, { h: "Raised" }, { h: "" }]} empty={loading ? "Loading…" : "No tickets here."}
           rows={items.map((t) => [t.code, <div key="s"><p className="font-semibold text-slate-900">{t.subject}</p><p className="text-xs text-slate-400">{t.institutions?.name ?? "No school"}</p></div>, <Tag key="c">{t.category}</Tag>,
@@ -83,10 +84,10 @@ function NewTicket({ open, onClose, onDone }: { open: boolean; onClose: () => vo
       <form onSubmit={submit} className="space-y-3">
         <ErrorBanner message={act.error || schools.error || cats.error} />
         <div className="grid grid-cols-2 gap-3">
-          <Labelled label="School"><select className={inputCls} value={f.school || schools.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Labelled>
-          <Labelled label="Category"><select className={inputCls} value={f.category || list[0]?.name || ""} onChange={(e) => setF({ ...f, category: e.target.value })}>{list.map((c) => <option key={c.name}>{c.name}</option>)}</select></Labelled>
+          <Labelled label="School"><SearchSelect className={inputCls} value={f.school || schools.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
+          <Labelled label="Category"><SearchSelect className={inputCls} value={f.category || list[0]?.name || ""} onChange={(e) => setF({ ...f, category: e.target.value })}>{list.map((c) => <option key={c.name}>{c.name}</option>)}</SearchSelect></Labelled>
         </div>
-        <Labelled label="Priority"><select className={`${inputCls} max-w-[10rem]`} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</select></Labelled>
+        <Labelled label="Priority"><SearchSelect className={`${inputCls} max-w-[10rem]`} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</SearchSelect></Labelled>
         <Labelled label="Subject"><input className={inputCls} required minLength={3} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Labelled>
         <Labelled label="Description"><textarea className={`${inputCls} min-h-[6rem]`} required value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Labelled>
         <div className="flex justify-end gap-2 pt-1"><button type="button" className={btnGhost} onClick={onClose}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Create ticket</button></div>

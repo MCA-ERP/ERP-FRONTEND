@@ -13,6 +13,7 @@ import { ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useExams } from "./exam-pages2";
 import { useRoster } from "./student-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const EX = "/school/exams";
@@ -64,7 +65,7 @@ function useExamSection() {
   const [e, setE] = useState(""); const [s, setS] = useState("");
   const examId = e || exams.data?.items.find((x) => x.status !== "Draft")?.id || exams.data?.items[0]?.id || "";
   const sectionId = s || secs.data?.items[0]?.id || "";
-  const bar = (extra?: ReactNode) => <Bar><Pill label="Exam"><select aria-label="Exam" value={examId} onChange={(x) => setE(x.target.value)} className={pillSel}>{!exams.data?.items.length && <option value="">No exams</option>}{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill><Pill label="Class"><select aria-label="Section" value={sectionId} onChange={(x) => setS(x.target.value)} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</select></Pill>{extra}</Bar>;
+  const bar = (extra?: ReactNode) => <Bar><Pill label="Exam"><SearchSelect aria-label="Exam" value={examId} onChange={(x) => setE(x.target.value)} className={pillSel}>{!exams.data?.items.length && <option value="">No exams</option>}{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill><Pill label="Class"><SearchSelect aria-label="Section" value={sectionId} onChange={(x) => setS(x.target.value)} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></Pill>{extra}</Bar>;
   return { examId, sectionId, bar, error: exams.error || secs.error };
 }
 
@@ -132,7 +133,7 @@ export function StudentCard({ heading }: { heading?: string }) {
   const d = card.data;
   return (
     <div><ErrorBanner message={exams.error || roster.error || card.error} />
-      <Bar><Pill label="Exam"><select aria-label="Exam" value={examId} onChange={(x) => setE(x.target.value)} className={pillSel}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill><Pill label="Student"><select aria-label="Student" value={sid} onChange={(x) => setS(x.target.value)} className={pillSel}>{roster.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.class_label}</option>)}</select></Pill><Chip tone="good">Active</Chip><Link href="/school/students" className={`${small} ml-auto`}>Open full profile</Link></Bar>
+      <Bar><Pill label="Exam"><SearchSelect aria-label="Exam" value={examId} onChange={(x) => setE(x.target.value)} className={pillSel}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill><Pill label="Student"><SearchSelect aria-label="Student" value={sid} onChange={(x) => setS(x.target.value)} className={pillSel}>{roster.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.class_label}</option>)}</SearchSelect></Pill><Chip tone="good">Active</Chip><Link href="/school/students" className={`${small} ml-auto`}>Open full profile</Link></Bar>
       <Panel title={heading ?? "Report card"} sub={d?.name} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={!d} onClick={() => d && printCard(d)}>Print</button>}>
         <div className="p-5">{d ? <CardView d={d} /> : <p className="p-8 text-center text-sm text-slate-400">{card.loading ? "Loading…" : "Choose an exam and a student."}</p>}</div>
       </Panel>
@@ -175,7 +176,7 @@ export function ReportCardPages({ tab }: { tab: CardTab }) {
   }
   const rows = (runs.data?.items ?? []).filter((x) => has(x, search) && (tab !== "publish" || x.run !== "Not started"));
   const call = async (path: string, x: Run, text: string) => { setMsg(""); if (await act.run(() => schoolFetch(`${EX}/report-cards/${path}`, json("POST", { exam_id: examId, section_id: x.section_id })))) setMsg(text); };
-  const pick = <Bar><Pill label="Exam"><select aria-label="Exam" value={examId} onChange={(x) => setE(x.target.value)} className={pillSel}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Pill></Bar>;
+  const pick = <Bar><Pill label="Exam"><SearchSelect aria-label="Exam" value={examId} onChange={(x) => setE(x.target.value)} className={pillSel}>{exams.data?.items.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Pill></Bar>;
   return (
     <div data-report>{err}{okBox(msg)}{pick}
       <ListPanel title={tab === "generate" ? "Classes" : "Ready to publish"} noun="sections" search={search} onSearch={setSearch} exportName={tab} head={tab === "generate" ? ["Section", "Marks", "Report cards"] : ["Section", "Report cards", "Status"]} exportRows={rows.map((x) => (tab === "generate" ? [x.label, x.marks, x.run] : [x.label, "Generated", x.run === "Published" ? "Published" : "Draft"]))}

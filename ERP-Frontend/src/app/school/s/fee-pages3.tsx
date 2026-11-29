@@ -1,6 +1,8 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
+import { usePoll } from "@/lib/use-poll";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
@@ -13,6 +15,7 @@ import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls, printReceipt, tone } from "./fee-pages";
 import type { Rcpt } from "./fee-pages";
 import { PendingList } from "./fee-pages2";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const F = "/school/fees";
 const redBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-[#ac2c28] disabled:opacity-50";
@@ -43,12 +46,12 @@ export function ExpensePages({ tab }: { tab: "expense-categories" | "add-expense
       <div>{okBox(msg)}
         <FormCard title="Add Expense" cols="lg:grid-cols-5" onSubmit={save} onDiscard={() => { setF({ voucher: "", category_id: "", paid_to: "", amount: "", mode: "", spent_on: nowIst(), raised_by: "" }); setMsg(""); }} busy={act.busy} error={cats.error || ex.error || act.error}>
           <Field label="Voucher"><input className={inputCls} maxLength={30} placeholder="Automatic if empty" value={f.voucher} onChange={(e) => setF({ ...f, voucher: e.target.value })} /></Field>
-          <Field label="Category"><select className={inputCls} required value={f.category_id || ex.data?.categories[0]?.id || ""} onChange={(e) => setF({ ...f, category_id: e.target.value })}>{!ex.data?.categories.length && <option value="">Add a category first</option>}{ex.data?.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></Field>
+          <Field label="Category"><SearchSelect className={inputCls} required value={f.category_id || ex.data?.categories[0]?.id || ""} onChange={(e) => setF({ ...f, category_id: e.target.value })}>{!ex.data?.categories.length && <option value="">Add a category first</option>}{ex.data?.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></Field>
           <Field label="Paid to"><input className={inputCls} required minLength={2} maxLength={120} value={f.paid_to} onChange={(e) => setF({ ...f, paid_to: e.target.value })} /></Field>
           <Field label="Amount"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
-          <Field label="Mode"><select className={inputCls} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="">—</option>{["Cash", "UPI", "Card", "Cheque", "Bank"].map((m) => <option key={m}>{m}</option>)}</select></Field>
-          <Field label="Date"><input type="date" required className={inputCls} value={f.spent_on} onChange={(e) => setF({ ...f, spent_on: e.target.value })} /></Field>
-          <Field label="Raised by"><select className={inputCls} value={f.raised_by} onChange={(e) => setF({ ...f, raised_by: e.target.value })}><option value="">Me</option>{ex.data?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
+          <Field label="Mode"><SearchSelect className={inputCls} value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })}><option value="">—</option>{["Cash", "UPI", "Card", "Cheque", "Bank"].map((m) => <option key={m}>{m}</option>)}</SearchSelect></Field>
+          <Field label="Date"><WheelDatePicker required className={inputCls} value={f.spent_on} onChange={(e) => setF({ ...f, spent_on: e.target.value })} /></Field>
+          <Field label="Raised by"><SearchSelect className={inputCls} value={f.raised_by} onChange={(e) => setF({ ...f, raised_by: e.target.value })}><option value="">Me</option>{ex.data?.staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
         </FormCard>
       </div>
     );
@@ -80,7 +83,7 @@ export function ExpensePages({ tab }: { tab: "expense-categories" | "add-expense
       <Modal open={!!view} title={view && "monthly_budget" in view ? view.name : ""} onClose={() => setView(null)}>{view && "monthly_budget" in view && <><dl><Row k="Monthly budget" v={inr(view.monthly_budget)} /><Row k="Spent this month" v={inr(view.spent)} /><Row k="Approver" v={view.approver} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={() => void toggle(view)}>{view.status === "Active" ? "Make inactive" : "Make active"}</button>} /></>}</Modal>
       <Modal open={adding} title="Add an expense category" onClose={() => setAdding(false)}><form onSubmit={submit} className="space-y-3">
         <Field label="Name"><input className={inputCls} required minLength={2} maxLength={80} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} /></Field>
-        <div className="grid grid-cols-2 gap-3"><Field label="Monthly budget (₹)"><input type="number" min={0} className={inputCls} value={c.monthly_budget} onChange={(e) => setC({ ...c, monthly_budget: e.target.value })} /></Field><Field label="Approver"><select className={inputCls} value={c.approver} onChange={(e) => setC({ ...c, approver: e.target.value })}>{APPROVERS.map((x) => <option key={x}>{x}</option>)}</select></Field></div>
+        <div className="grid grid-cols-2 gap-3"><Field label="Monthly budget (₹)"><input type="number" min={0} className={inputCls} value={c.monthly_budget} onChange={(e) => setC({ ...c, monthly_budget: e.target.value })} /></Field><Field label="Approver"><SearchSelect className={inputCls} value={c.approver} onChange={(e) => setC({ ...c, approver: e.target.value })}>{APPROVERS.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field></div>
         <FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
@@ -175,7 +178,7 @@ export function TallyPages({ tab }: { tab: "export-vouchers" | "ledger-mapping" 
   return (
     <div className="space-y-5" data-report>{err}{okBox(msg)}
       <div className="rounded-2xl border border-slate-200 bg-white"><div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Export vouchers</h2><span className="text-xs text-slate-500">Tally Prime · company “{v.data?.company ?? ""}”</span></div>
-        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"><Field label="From"><input type="date" className={inputCls} value={p.from} max={p.to} onChange={(e) => setP({ ...p, from: e.target.value })} /></Field><Field label="To"><input type="date" className={inputCls} value={p.to} min={p.from} onChange={(e) => setP({ ...p, to: e.target.value })} /></Field><Field label="Voucher types"><select className={inputCls} value={p.type} onChange={(e) => setP({ ...p, type: e.target.value })}>{["All", "Receipt", "Payment"].map((t) => <option key={t}>{t}</option>)}</select></Field><Field label="Format"><select className={inputCls} defaultValue="Tally XML"><option>Tally XML</option></select></Field></div>
+        <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4"><Field label="From"><WheelDatePicker className={inputCls} value={p.from} max={p.to} onChange={(e) => setP({ ...p, from: e.target.value })} /></Field><Field label="To"><WheelDatePicker className={inputCls} value={p.to} min={p.from} onChange={(e) => setP({ ...p, to: e.target.value })} /></Field><Field label="Voucher types"><SearchSelect className={inputCls} value={p.type} onChange={(e) => setP({ ...p, type: e.target.value })}>{["All", "Receipt", "Payment"].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field><Field label="Format"><select className={inputCls} defaultValue="Tally XML"><option>Tally XML</option></select></Field></div>
         <div className="flex justify-end border-t border-slate-100 px-5 py-3.5"><button type="button" className={btnPrimary} disabled={act.busy || v.loading} onClick={() => void go()}>Export</button></div></div>
       <Panel title="Preview" sub="First voucher in the file"><pre className="overflow-x-auto p-5 text-[11px] leading-relaxed text-slate-700">{vs[0] ? xml1(vs[0]) : "No vouchers in this period."}</pre></Panel>
       <ListPanel title="Export history" noun="exports" hideSearch search="" onSearch={() => undefined} exportName="tally-export-history" head={["When", "Period", "Types", "Vouchers", "Status"]} exportRows={hrows.map((x) => [when(x.exported_at), `${x.from_date} to ${x.to_date}`, x.types, x.vouchers, x.status])}
@@ -202,7 +205,7 @@ export function CanteenPages() {
           <tbody>{x.daily.map((d) => <tr key={d.date} className="border-t border-slate-100"><td className="px-5 py-3">{day(d.date)}</td><td className="px-3 py-3">{inr(d.topups)}</td><td className="px-3 py-3">{inr(d.purchases)}</td><td className="px-3 py-3">{d.journal}</td></tr>)}{!x.daily.length && <tr><td colSpan={4} className="p-6 text-center text-slate-400">No wallet activity yet.</td></tr>}</tbody></table></div>
       </Panel>
       <Modal open={adding} title="Add a wallet transaction" onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
-        <Field label="Student"><select className={inputCls} value={sel} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label} · {inr(s.balance)}</option>)}</select></Field>
+        <Field label="Student"><SearchSelect className={inputCls} value={sel} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label} · {inr(s.balance)}</option>)}</SearchSelect></Field>
         <div className="grid grid-cols-2 gap-3"><Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option>Top-up</option><option>Purchase</option></select></Field><Field label="Amount (₹)"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field></div>
         <FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
@@ -216,7 +219,7 @@ function Live() {
   const [meta, setMeta] = useState({ first: -1, stamp: "" });
   const r = useLoad(async () => { const d = await schoolFetch<Rep & { day: Rep["day"] & { total: number; receipts: number }; month: Rep["month"] & { receipts: number } }>(`${F}/reports`); setMeta((m) => ({ first: m.first < 0 ? d.day.receipts : m.first, stamp: new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" }) })); return d; }, []);
   const reload = r.reload;
-  useEffect(() => { const t = window.setInterval(() => reload(), 30000); return () => window.clearInterval(t); }, [reload]);
+  usePoll(reload, 30_000);
   const x = r.data;
   if (!x) return <Loading e={r.error} />;
   const fresh = Math.max(0, x.day.receipts - (meta.first < 0 ? x.day.receipts : meta.first));
@@ -276,7 +279,7 @@ function Schedule() {
       <div className="rounded-2xl border border-slate-200 bg-white"><div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Reminder schedule</h2><span className="text-xs text-slate-500">For every instalment, transport and hostel fee</span></div>
         {steps.map((s) => <div key={s.key} className={`grid gap-4 border-b border-slate-100 px-5 py-4 md:grid-cols-[10rem_1fr] ${s.on ? "" : "opacity-60"}`}>
           <div><p className="text-[13px] font-semibold text-slate-900">{s.title}</p><p className="text-[11px] text-slate-500">{s.note}</p></div>
-          <div className="space-y-2"><div className="flex flex-wrap items-center gap-3"><select aria-label={`${s.title} channel`} className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px]" value={s.channel} onChange={(e) => set(s.key, { channel: e.target.value })}>{c.channels.map((ch) => <option key={ch}>{ch}</option>)}</select><label className="inline-flex items-center gap-1.5 text-[13px]"><Cb checked={s.on} label={`${s.title} on`} onChange={(v) => set(s.key, { on: v })} />On</label></div>
+          <div className="space-y-2"><div className="flex flex-wrap items-center gap-3"><SearchSelect aria-label={`${s.title} channel`} className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-[13px]" value={s.channel} onChange={(e) => set(s.key, { channel: e.target.value })}>{c.channels.map((ch) => <option key={ch}>{ch}</option>)}</SearchSelect><label className="inline-flex items-center gap-1.5 text-[13px]"><Cb checked={s.on} label={`${s.title} on`} onChange={(v) => set(s.key, { on: v })} />On</label></div>
             <textarea aria-label={`${s.title} message`} rows={2} maxLength={500} className="w-full rounded-md border border-slate-300 px-3 py-2 text-[13px]" value={s.text} onChange={(e) => set(s.key, { text: e.target.value })} />
             <p className="rounded-md bg-slate-50 px-3 py-2 text-[11px] text-slate-600"><b>Preview:</b> {fillT(s.text)}</p></div></div>)}
         <div className="border-b border-slate-100 px-5 py-3.5"><h3 className="text-[14px] font-semibold text-slate-900">Rules</h3></div>

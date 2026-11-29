@@ -11,6 +11,7 @@ import { Head, redBtn } from "../../teacher/t/head";
 import { day, rupees } from "../../teacher/t/dash-pages";
 import { PayrollSteps, statusName } from "./dash-pages";
 import { Table, Tile, Tiles, name, pill, share } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** Step 5 of the workflow, and every payroll run, on the same runs Finance approves. */
 const P = "/school/pay";
@@ -47,7 +48,7 @@ export function GeneratePayroll() {
       {msg && <p role="status" className="rounded-2xl border border-[#bfe3d5] bg-[#eef8f3] px-4 py-3 text-[13px] text-slate-800">{msg}</p>}
       <PayrollSteps status={status} />
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5">
-        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<select aria-label="Month" value={month} onChange={(e) => { setMonth(e.target.value); setMsg(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{months.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}</select></label>
+        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<SearchSelect aria-label="Month" value={month} onChange={(e) => { setMonth(e.target.value); setMsg(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{months.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}</SearchSelect></label>
         {x && <span className="ml-auto text-[12px] text-slate-500">{x.working_days} working days · attendance and leave counted up to {day(x.counted_to)}</span>}
       </div>
       {month === nowMonth() && waiting > 0 && (

@@ -9,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, Pagination, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small } from "../schools/pages/shared";
 import { deviceName, reasonLabel } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const hm = (d: Date) => d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
 const dayWord = (iso: string) => { const d = new Date(iso); const y = new Date(Date.now() - 86_400_000); return d.toDateString() === new Date().toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
@@ -167,13 +168,13 @@ function CreateAccount() {
       {cred && <Credential text={cred} onClose={() => setCred("")} />}
       <FormCard title="New account" saveLabel="Create" busy={act.busy} error={act.error} onDiscard={() => setF(blank)} onSubmit={submit}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Labelled label="Account type"><select className={inputCls} value={f.type} onChange={(e) => pickType(e.target.value)}>{TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select></Labelled>
-          <Labelled label="School"><select className={inputCls} disabled={type.platform} value={type.platform ? "" : school} onChange={(e) => set("school", e.target.value)}>{type.platform ? <option value="">Platform team</option> : schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Labelled>
+          <Labelled label="Account type"><SearchSelect className={inputCls} value={f.type} onChange={(e) => pickType(e.target.value)}>{TYPES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</SearchSelect></Labelled>
+          <Labelled label="School"><SearchSelect className={inputCls} disabled={type.platform} value={type.platform ? "" : school} onChange={(e) => set("school", e.target.value)}>{type.platform ? <option value="">Platform team</option> : schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
           <Labelled label="Full name"><input className={inputCls} required value={f.name} onChange={(e) => set("name", e.target.value)} /></Labelled>
           <Labelled label="Email or login ID"><input type="email" className={inputCls} required value={f.email} onChange={(e) => set("email", e.target.value)} /></Labelled>
           <Labelled label="Mobile"><input className={inputCls} placeholder="+91" value={f.mobile} onChange={(e) => set("mobile", e.target.value)} /></Labelled>
         </div>
-        <Labelled label="Role"><select className={`${inputCls} max-w-[16rem]`} value={f.role} onChange={(e) => set("role", e.target.value)}>{type.roles.map((r) => <option key={r} value={r}>{roles.data?.roles.find((x) => x.name === r)?.display_name ?? r}</option>)}</select></Labelled>
+        <Labelled label="Role"><SearchSelect className={`${inputCls} max-w-[16rem]`} value={f.role} onChange={(e) => set("role", e.target.value)}>{type.roles.map((r) => <option key={r} value={r}>{roles.data?.roles.find((x) => x.name === r)?.display_name ?? r}</option>)}</SearchSelect></Labelled>
         <ToggleRow label="Send sign-in details now" hint="By email, or SMS for parents and students" checked={f.send} onChange={(v) => set("send", v)} />
         <ToggleRow label="Ask to change password at first sign-in" checked={f.change} onChange={(v) => set("change", v)} />
       </FormCard>
@@ -186,9 +187,9 @@ function usePicker() {
   return users;
 }
 const UserSelect = ({ users, value, onChange, label }: { users: U[]; value: string; onChange: (v: string) => void; label: string }) => (
-  <select aria-label={label} className={`${inputCls} max-w-xl`} value={value} onChange={(e) => onChange(e.target.value)}>
+  <SearchSelect aria-label={label} className={`${inputCls} max-w-xl`} value={value} onChange={(e) => onChange(e.target.value)}>
     {users.map((u) => <option key={u.id} value={u.id}>{u.first_name} {u.last_name} · {typeOfUser(u)}{u.institutions ? ` · ${u.institutions.name}` : " · Platform team"}</option>)}
-  </select>
+  </SearchSelect>
 );
 
 function EditAccount() {

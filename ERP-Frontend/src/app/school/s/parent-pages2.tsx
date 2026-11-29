@@ -10,6 +10,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useParents } from "./parent-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const PM = "/school/parents-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -18,7 +19,7 @@ const Foot = ({ close, left }: { close: () => void; left?: ReactNode }) => <div 
 const tone = (s: string): "good" | "warn" | "bad" | "info" | "mute" => (["Approved", "Resolved", "Booked", "Pass issued", "Read"].includes(s) ? "good" : ["Pending", "Open"].includes(s) ? "warn" : ["Rejected", "Declined"].includes(s) ? "bad" : ["Number verified", "Code sent", "Sent", "In progress"].includes(s) ? "info" : "mute");
 const Who = ({ name, sub }: { name: string; sub?: string }) => <div><p className="font-semibold text-slate-900">{name}</p>{sub && <p className="text-xs text-slate-400">{sub}</p>}</div>;
 
-interface Req { id: string; code: string; req_type: string; details: string; current_number: string; new_number: string; reason: string; raised_on: string; status: string; parent: string; student: string; student_id: string | null; class_label: string }
+interface Req { document?: string; id: string; code: string; req_type: string; details: string; current_number: string; new_number: string; reason: string; raised_on: string; status: string; parent: string; student: string; student_id: string | null; class_label: string }
 interface ReqData { items: Req[]; statuses: string[] }
 
 function NewRequest({ open, close, kind, types, mobile, onSaved }: { open: boolean; close: () => void; kind: string; types?: string[]; mobile?: boolean; onSaved: () => void }) {
@@ -33,9 +34,9 @@ function NewRequest({ open, close, kind, types, mobile, onSaved }: { open: boole
     <Modal open={open} title="New request" onClose={close}>
       <form onSubmit={save} className="space-y-3">
         <ErrorBanner message={act.error} />
-        <Field label="Parent"><select className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-        {!mobile && <Field label="Student"><select className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>}
-        {types && <Field label="Type"><select className={inputCls} value={f.req_type || types[0]} onChange={(e) => setF({ ...f, req_type: e.target.value })}>{types.map((t) => <option key={t}>{t}</option>)}</select></Field>}
+        <Field label="Parent"><SearchSelect className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></Field>
+        {!mobile && <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>}
+        {types && <Field label="Type"><SearchSelect className={inputCls} value={f.req_type || types[0]} onChange={(e) => setF({ ...f, req_type: e.target.value })}>{types.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field>}
         {mobile ? <>
           <Field label="New number"><input className={inputCls} required inputMode="tel" placeholder="+91" maxLength={30} value={f.new_number} onChange={(e) => setF({ ...f, new_number: e.target.value })} /></Field>
           <Field label="Reason"><input className={inputCls} maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
@@ -69,6 +70,8 @@ export function ParentRequestPages({ tab }: { tab: ReqTab }) {
   const set = async (r: Req, status: string) => { if (await act.run(() => schoolFetch(`${PM}/requests/${r.id}`, json("PATCH", { status })))) setView(null); };
   const open = (s: string) => ["Pending", "Code sent", "Number verified", "Sent"].includes(s);
   const addBtn = <button type="button" className={small} onClick={() => setAdding(true)}>+ New request</button>;
+  // a parent's attachment opens in a new tab through a link that expires after two minutes
+  const openDoc = (id: string) => void act.run(async () => { const r = await schoolFetch<{ url: string }>(`${PM}/requests/${id}/document`); window.open(r.url, "_blank", "noopener,noreferrer"); });
   const err = <ErrorBanner message={error || act.error} />;
 
   if (kind === "mobile") {
@@ -99,7 +102,7 @@ export function ParentRequestPages({ tab }: { tab: ReqTab }) {
         <ListPanel title="All requests from the parent and student apps" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request", "Type", "Child", "Parent", "Details", "Sent", "Status"]} exportRows={rows.map((r) => [r.code, r.req_type, r.student, r.parent, r.details, day(r.raised_on), r.status])}
           extra={addBtn} tableHead={["Request", "Type", "Child", "Details", "Sent", "Status", ""]} empty={loading ? "Loading…" : "Nothing from the apps yet."}
           rows={rows.map((r) => { const [label, to] = APP_ACTION(r.req_type); return [r.code, r.req_type, <Who key="c" name={r.student ? `${r.student} · ${r.class_label.replace(/^Class /, "")}` : "—"} sub={r.parent} />, r.details, day(r.raised_on), <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>,
-            <span key="a" className="flex gap-1.5">{r.status === "Sent" && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, to)}>{label}</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(r, "Declined")}>Decline</button></>}{r.status !== "Sent" && <button type="button" className={small} onClick={() => setView(r)}>View details</button>}</span>]; })} />
+            <span key="a" className="flex gap-1.5">{r.document && <button type="button" className={small} title={r.document} onClick={() => openDoc(r.id)}>Prescription</button>}{r.status === "Sent" && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, to)}>{label}</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(r, "Declined")}>Decline</button></>}{r.status !== "Sent" && <button type="button" className={small} onClick={() => setView(r)}>View details</button>}</span>]; })} />
         <Detail r={view} close={() => setView(null)} />
         <NewRequest open={adding} close={() => setAdding(false)} kind="app" types={APP_TYPES} onSaved={reload} />
       </div>
@@ -163,9 +166,9 @@ export function ParentFeedbackPages({ tab }: { tab: FbTab }) {
         <Foot close={() => setView(null)} left={view.status !== "Resolved" ? <>{view.status === "Open" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "In progress")}>Mark in progress</button>}<button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Resolved", note)}>Mark resolved</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="New feedback" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Parent"><select className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-          <Field label="Student"><select className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</select></Field>
-          <div className="grid grid-cols-2 gap-3"><Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="feedback">Feedback</option><option value="complaint">Complaint</option></select></Field><Field label="Rating"><select className={inputCls} value={f.rating} onChange={(e) => setF({ ...f, rating: e.target.value })}>{[1, 2, 3, 4, 5].map((v) => <option key={v}>{v}</option>)}</select></Field></div>
+          <Field label="Parent"><SearchSelect className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></Field>
+          <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
+          <div className="grid grid-cols-2 gap-3"><Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="feedback">Feedback</option><option value="complaint">Complaint</option></select></Field><Field label="Rating"><SearchSelect className={inputCls} value={f.rating} onChange={(e) => setF({ ...f, rating: e.target.value })}>{[1, 2, 3, 4, 5].map((v) => <option key={v}>{v}</option>)}</SearchSelect></Field></div>
           <Field label="About"><input className={inputCls} required minLength={2} maxLength={150} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></Field>
           <Field label="Comment"><textarea className={`${inputCls} min-h-16`} maxLength={2000} value={f.comment} onChange={(e) => setF({ ...f, comment: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>

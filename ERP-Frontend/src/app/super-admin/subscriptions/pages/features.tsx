@@ -7,6 +7,7 @@ import { Chip, ViewButton } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, smallPrimary } from "../../schools/pages/shared";
 import { limitText, usePlans, type PlanFull } from "./plans";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type FeatureTab = "modules" | "users" | "storage";
 interface Matrix { modules: ModuleRow[]; plans: { id: string; code: string; name: string; sort_order: number; module_codes: string[] }[] }
@@ -98,7 +99,7 @@ function Limits({ tab }: { tab: "users" | "storage" }) {
           </Panel>
           <Panel title="When a school reaches a limit" sub="Applies to students, staff accounts and campuses">
             <div className="flex flex-wrap items-end gap-3 p-5">
-              <Labelled label="Rule"><select className={`${inputCls} min-w-[16rem]`} value={policy} onChange={(e) => { setPolicy(e.target.value); setSaved(false); }}>{POLICY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></Labelled>
+              <Labelled label="Rule"><SearchSelect className={`${inputCls} min-w-[16rem]`} value={policy} onChange={(e) => { setPolicy(e.target.value); setSaved(false); }}>{POLICY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect></Labelled>
               <button type="button" className={smallPrimary} disabled={act.busy} onClick={save}>Save</button>
               {saved && <span role="status" className="text-sm font-semibold text-emerald-700">Saved</span>}
             </div>

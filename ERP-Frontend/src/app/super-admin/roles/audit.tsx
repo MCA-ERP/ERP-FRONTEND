@@ -5,6 +5,7 @@ import { adminFetch, json, qs, type Paged } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Pagination, Th, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, small, type RoleRow } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Change { id: string; role_id: string | null; role_name: string; change_type: string; summary: string; added: string[]; removed: string[]; actor_name: string | null; created_at: string; roles: { display_name: string } | null }
 interface Version { id: string; change_type: string; summary: string; added: string[]; removed: string[]; snapshot: { permissions: string[]; modules: string[]; denied_pages: string[]; data_scope: string }; actor_name: string | null; created_at: string }
@@ -30,7 +31,7 @@ function Changes() {
   return (
     <Panel title="Changes" sub="Every change to roles and permissions: who, what and when.">
       <div className="flex flex-wrap gap-3 p-4">
-        <select className={`${inputCls} max-w-[12rem]`} aria-label="Role" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }}><option value="">All roles</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>
+        <SearchSelect className={`${inputCls} max-w-[12rem]`} aria-label="Role" value={role} onChange={(e) => { setRole(e.target.value); setPage(1); }}><option value="">All roles</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
         <select className={`${inputCls} max-w-[12rem]`} aria-label="Type" value={type} onChange={(e) => { setType(e.target.value); setPage(1); }}>
           <option value="">All changes</option><option value="permissions">Permissions</option><option value="modules">Module access</option><option value="pages">Page access</option><option value="data_scope">Data scope</option><option value="assigned">Assignments</option><option value="created">Created</option><option value="deleted">Deleted</option>
         </select>
@@ -86,7 +87,7 @@ function History() {
       <div className="space-y-4 p-5">
         <ErrorBanner message={roles.error || hist.error || act.error} />
         {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
-        <select className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => { setRoleId(e.target.value); setMsg(""); }}><option value="">Choose a role</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</select>
+        <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => { setRoleId(e.target.value); setMsg(""); }}><option value="">Choose a role</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
         {roleId && (
           <ol className="divide-y divide-slate-100 rounded-xl border border-slate-200">
             {!hist.data?.versions.length && <li className="px-4 py-6 text-center text-sm text-slate-400">{hist.loading ? "Loading…" : "No versions."}</li>}

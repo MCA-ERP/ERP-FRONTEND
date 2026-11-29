@@ -8,6 +8,7 @@ import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { Badge, Card, EmptyRow, ErrorBanner, Field, Modal, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { small } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 type Row = AdminUser & { classes?: string | null; failed_login_count?: number; locked_until?: string | null; must_change_password?: boolean; last_login_at?: string | null };
 export type Layout = "super" | "support" | "admins" | "principals" | "teachers" | "accountants" | "otherstaff" | "directory";
@@ -149,7 +150,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
             <Panel title={L.t[0]} sub={`${data?.total ?? 0} account${data?.total === 1 ? "" : "s"}`} right={<ExportPrint name={L.t[1]} head={L.head} rows={items.map((u) => [`${u.first_name} ${u.last_name}`, ...L.csv(u), lastIn(u.last_login_at, true, "")])} />}>
               <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
                 <input className={`${inputCls} max-w-xs`} placeholder={L.t[2]} aria-label={L.t[2]} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-                {ft && <select className={`${inputCls} max-w-[10rem]`} aria-label="Type" value={group} onChange={(e) => { setGroup(e.target.value); setPage(1); }}><option value="">All types</option>{ft.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>}
+                {ft && <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Type" value={group} onChange={(e) => { setGroup(e.target.value); setPage(1); }}><option value="">All types</option>{ft.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect>}
                 {["teachers", "accountants", "otherstaff", "directory"].includes(layout) && fixedState === undefined && <select className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={state} onChange={(e) => { setState(e.target.value); setPage(1); }}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="locked">Locked</option></select>}
               </div>
               <SimpleTable head={head} rows={items.map((u) => L.row(u))} empty={loading ? "Loading…" : "No users found."} />
@@ -168,13 +169,13 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
       <Card>
         <div className="flex flex-wrap gap-3 p-4">
           {fixedGroup === undefined && (
-            <select className={`${inputCls} max-w-[13rem]`} aria-label="Who" value={group} onChange={(e) => { setGroup(e.target.value); setPage(1); }}>
+            <SearchSelect className={`${inputCls} max-w-[13rem]`} aria-label="Who" value={group} onChange={(e) => { setGroup(e.target.value); setPage(1); }}>
               {GROUPS.map(([k, l]) => <option key={k} value={k}>{l}{k && c ? ` (${c.groups[k] ?? 0})` : ""}</option>)}
-            </select>
+            </SearchSelect>
           )}
-          <select className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => { setSchool(e.target.value); setPage(1); }}>
+          <SearchSelect className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => { setSchool(e.target.value); setPage(1); }}>
             <option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          </SearchSelect>
           <input className={`${inputCls} max-w-xs`} placeholder="Search name, email or phone…" aria-label="Search users" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
         <div className="overflow-x-auto">
@@ -228,7 +229,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
             </div>
             <Field label="Role">
               {layout === "super" ? <select className={inputCls} disabled value="SuperAdmin"><option value="SuperAdmin">Super Admin</option></select>
-                : <select className={inputCls} value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })}>{INVITE_ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>}
+                : <SearchSelect className={inputCls} value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })}>{INVITE_ROLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect>}
             </Field>
             <div className="flex justify-end gap-2 pt-1"><button type="button" className={btnGhost} onClick={() => setInvite(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Send invite</button></div>
           </form>
@@ -246,8 +247,8 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
           {editing === "new" && <Field label="Temporary password" hint="At least 8 characters. Share it securely; they must change it at first sign-in."><input type="password" autoComplete="new-password" className={inputCls} required minLength={8} value={form.password} onChange={set("password")} /></Field>}
           <Field label="Phone"><input className={inputCls} value={form.phone} onChange={set("phone")} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Role"><select className={inputCls} required value={form.role} onChange={set("role")}><option value="" disabled>Select role…</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.name}>{r.display_name}</option>)}</select></Field>
-            <Field label="School"><select className={inputCls} value={form.institution_id} onChange={set("institution_id")}><option value="">None (platform team)</option>{schools.data?.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select></Field>
+            <Field label="Role"><SearchSelect className={inputCls} required value={form.role} onChange={set("role")}><option value="" disabled>Select role…</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.name}>{r.display_name}</option>)}</SearchSelect></Field>
+            <Field label="School"><SearchSelect className={inputCls} value={form.institution_id} onChange={set("institution_id")}><option value="">None (platform team)</option>{schools.data?.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</SearchSelect></Field>
           </div>
           {editing !== "new" && <Field label="Status"><select className={inputCls} value={form.status} onChange={set("status")}><option value="active">Active</option><option value="suspended">Turned off</option><option value="pending">Pending</option></select></Field>}
           <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setEditing(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>{act.busy ? "Saving…" : "Save"}</button></div>

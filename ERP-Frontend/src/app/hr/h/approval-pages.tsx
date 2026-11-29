@@ -13,6 +13,7 @@ import { Head, redBtn } from "../../teacher/t/head";
 import { Loading, day, rupees } from "../../teacher/t/dash-pages";
 import { PayrollSteps, statusName } from "./dash-pages";
 import { Table, name, pill, solid } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 /** Steps 6 to 8: HR verifies, Finance approves (in Fee & Finance), payslips are made and read in every staff portal. */
 const P = "/school/pay";
@@ -154,7 +155,7 @@ export function PayslipPreview() {
         <>
           {!m.slips.ready && <Banner lead="Draft." text="Finance has not approved this month, so these figures can still change." />}
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-            <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<select aria-label="Employee" value={s.staff_id} onChange={(e) => setPick(e.target.value)} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{items.map((i) => <option key={i.staff_id} value={i.staff_id}>{i.name}{i.designation ? ` · ${i.designation}` : ""}</option>)}</select></label>
+            <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<SearchSelect aria-label="Employee" value={s.staff_id} onChange={(e) => setPick(e.target.value)} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{items.map((i) => <option key={i.staff_id} value={i.staff_id}>{i.name}{i.designation ? ` · ${i.designation}` : ""}</option>)}</SearchSelect></label>
             {person && <Chip tone={person.status === "Active" ? "good" : "warn"}>{person.status}</Chip>}
             <span className="ml-auto text-[12px] text-slate-500">{s.emp_code} · {s.department || "No department"}</span>
           </div>
@@ -190,8 +191,8 @@ export function PayslipDownload() {
       <Head title="Download" subtitle="Download the payslip of any employee. Every employee can also download their own from their portal." action={<button type="button" className={redBtn} disabled={!all.length} onClick={() => printSlips(x!.school, m.month, all)}>Download all ({all.length})</button>} />
       <ErrorBanner message={m.error} />
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5">
-        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<select aria-label="Month" value={m.month} onChange={(e) => m.setMonth(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{m.months.map((v) => <option key={v} value={v}>{monthName(v)}</option>)}</select></label>
-        <label className="flex items-center gap-2 text-[13px] text-slate-600">Department<select aria-label="Department" value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[13px] outline-none"><option value="">All departments</option>{depts.map((d) => <option key={d}>{d}</option>)}</select></label>
+        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<SearchSelect aria-label="Month" value={m.month} onChange={(e) => m.setMonth(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{m.months.map((v) => <option key={v} value={v}>{monthName(v)}</option>)}</SearchSelect></label>
+        <label className="flex items-center gap-2 text-[13px] text-slate-600">Department<SearchSelect aria-label="Department" value={dept} onChange={(e) => setDept(e.target.value)} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[13px] outline-none"><option value="">All departments</option>{depts.map((d) => <option key={d}>{d}</option>)}</SearchSelect></label>
         {m.month && <span className="ml-auto text-[12px] text-slate-500">{rows.length} employees · {monthName(m.month)}</span>}
       </div>
       <Table title={`Payslips · ${m.month ? monthName(m.month) : ""}`} noun="employees" exportName={`payslips-${m.month}`} empty={m.loading ? "Loading…" : "No payslips yet. They appear once finance approves the month."}

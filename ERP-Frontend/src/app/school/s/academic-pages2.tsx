@@ -9,6 +9,7 @@ import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct, useStaff } from "./fo-pages";
 import { Row, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const S = "/school";
 const Foot = ({ close }: { close: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
@@ -41,8 +42,8 @@ export function ClassPages({ tab }: { tab: ClassTab }) {
   const camps = data?.campuses ?? [];
   const cur = all.find((c) => c.id === (pick || all[0]?.id));
   const sel = (k: string, d: string) => f[k] ?? d;
-  const campusSel = (k: string, d: string) => <select className={inputCls} value={sel(k, d)} onChange={(e) => setF({ ...f, [k]: e.target.value })}><option value="">—</option>{camps.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>;
-  const stageSel = (k: string, d: string) => <select className={inputCls} value={sel(k, d)} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{stages.map((s) => <option key={s}>{s}</option>)}</select>;
+  const campusSel = (k: string, d: string) => <SearchSelect className={inputCls} value={sel(k, d)} onChange={(e) => setF({ ...f, [k]: e.target.value })}><option value="">—</option>{camps.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect>;
+  const stageSel = (k: string, d: string) => <SearchSelect className={inputCls} value={sel(k, d)} onChange={(e) => setF({ ...f, [k]: e.target.value })}>{stages.map((s) => <option key={s}>{s}</option>)}</SearchSelect>;
   const add = async (e: FormEvent) => { e.preventDefault(); setSaved(""); if (await act.run(() => schoolFetch(`${S}/classes`, json("POST", { name: sel("name", ""), stage: sel("stage", "Pre-primary"), sections: Number(sel("sections", "3")), students: sel("students", "") ? Number(f.students) : undefined, campus_id: sel("campus_id", "") || null })))) { setSaved(`${f.name} added. It is in Class List.`); setF(blank); } };
   const edit = async (e: FormEvent) => { e.preventDefault(); if (!cur) return; setSaved(""); if (await act.run(() => schoolFetch(`${S}/classes/${cur.id}`, json("PUT", { name: sel("name", cur.name), stage: sel("stage", cur.stage || stages[0]), sections: Number(sel("sections", String(cur.sections))), campus_id: sel("campus_id", cur.campus_id ?? "") || null, status: sel("status", cur.status) })))) { setF({}); setSaved("Saved"); } };
   const err = <ErrorBanner message={error || act.error} />;
@@ -52,7 +53,7 @@ export function ClassPages({ tab }: { tab: ClassTab }) {
         <FormCard title="Add Class" onSubmit={add} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
           <Field label="Class"><input className={inputCls} required maxLength={100} value={sel("name", "")} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Stage">{stageSel("stage", "Pre-primary")}</Field>
-          <Field label="Sections"><select className={inputCls} value={sel("sections", "3")} onChange={(e) => setF({ ...f, sections: e.target.value })}>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n}>{n}</option>)}</select></Field>
+          <Field label="Sections"><SearchSelect className={inputCls} value={sel("sections", "3")} onChange={(e) => setF({ ...f, sections: e.target.value })}>{[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n}>{n}</option>)}</SearchSelect></Field>
           <Field label="Students"><input type="number" min={0} className={inputCls} value={sel("students", "")} onChange={(e) => setF({ ...f, students: e.target.value })} /></Field>
           <Field label="Campus">{campusSel("campus_id", "")}</Field>
         </FormCard>
@@ -66,7 +67,7 @@ export function ClassPages({ tab }: { tab: ClassTab }) {
         {cur && <FormCard title={`Edit ${cur.name}`} onSubmit={edit} onDiscard={() => { setF({}); setSaved(""); }} busy={act.busy} error="">
           <Field label="Class"><input className={inputCls} required maxLength={100} value={sel("name", cur.name)} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Stage">{stageSel("stage", cur.stage || stages[0])}</Field>
-          <Field label="Sections"><select className={inputCls} value={sel("sections", String(cur.sections))} onChange={(e) => setF({ ...f, sections: e.target.value })}>{[...Array(13).keys()].filter((n) => n >= cur.sections).map((n) => <option key={n}>{n}</option>)}</select></Field>
+          <Field label="Sections"><SearchSelect className={inputCls} value={sel("sections", String(cur.sections))} onChange={(e) => setF({ ...f, sections: e.target.value })}>{[...Array(13).keys()].filter((n) => n >= cur.sections).map((n) => <option key={n}>{n}</option>)}</SearchSelect></Field>
           <Field label="Students"><input className={inputCls} disabled readOnly value={cur.students} /></Field>
           <Field label="Campus">{campusSel("campus_id", cur.campus_id ?? "")}</Field>
           <Field label="Status"><select className={inputCls} value={sel("status", cur.status)} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Active</option><option>Inactive</option></select></Field>
@@ -107,12 +108,12 @@ export function SectionPages({ tab }: { tab: SectionTab }) {
   const teachers = staff.data?.items ?? [];
   const err = <ErrorBanner message={secs.error || classes.error || staff.error || act.error} />;
   const submit = async (e: FormEvent) => { e.preventDefault(); setSaved(""); if (await act.run(() => schoolFetch(`${S}/section-rows`, json("POST", { grade_id: f.grade_id || gs[0]?.id, name: f.name, class_teacher_id: f.class_teacher_id || null, room: f.room, capacity: f.capacity ? Number(f.capacity) : undefined })))) { setSaved(`${f.name} added. It is in Section List.`); setF(blank); } };
-  const tsel = (value: string, onChange: (v: string) => void, cls = inputCls) => <select className={cls} value={value} onChange={(e) => onChange(e.target.value)}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>;
+  const tsel = (value: string, onChange: (v: string) => void, cls = inputCls) => <SearchSelect className={cls} value={value} onChange={(e) => onChange(e.target.value)}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect>;
   if (tab === "add-section") {
     return (
       <div>{err}{okBox(saved)}
         <FormCard title="Add Section" cols="lg:grid-cols-5" onSubmit={submit} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
-          <Field label="Class"><select className={inputCls} required value={f.grade_id || gs[0]?.id || ""} onChange={(e) => setF({ ...f, grade_id: e.target.value })}>{gs.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select></Field>
+          <Field label="Class"><SearchSelect className={inputCls} required value={f.grade_id || gs[0]?.id || ""} onChange={(e) => setF({ ...f, grade_id: e.target.value })}>{gs.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field>
           <Field label="Section"><input className={inputCls} required maxLength={50} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Class teacher">{tsel(f.class_teacher_id, (v) => setF({ ...f, class_teacher_id: v }))}</Field>
           <Field label="Room"><input className={inputCls} maxLength={30} value={f.room} onChange={(e) => setF({ ...f, room: e.target.value })} /></Field>
@@ -176,9 +177,9 @@ export function SubjectPages({ tab }: { tab: SubjectTab }) {
         <FormCard title="Add Subject" onSubmit={submit} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
           <Field label="Subject"><input className={inputCls} required minLength={2} maxLength={150} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
           <Field label="Code"><input className={inputCls} required minLength={2} maxLength={30} value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} /></Field>
-          <Field label="Category"><select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
-          <Field label="Classes"><select className={inputCls} value={f.range} onChange={(e) => setF({ ...f, range: e.target.value })}>{ranges.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</select></Field>
-          <Field label="Type"><select className={inputCls} value={f.subject_type} onChange={(e) => setF({ ...f, subject_type: e.target.value })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></Field>
+          <Field label="Category"><SearchSelect className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</SearchSelect></Field>
+          <Field label="Classes"><SearchSelect className={inputCls} value={f.range} onChange={(e) => setF({ ...f, range: e.target.value })}>{ranges.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}</SearchSelect></Field>
+          <Field label="Type"><SearchSelect className={inputCls} value={f.subject_type} onChange={(e) => setF({ ...f, subject_type: e.target.value })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field>
         </FormCard>
       </div>
     );
@@ -246,9 +247,9 @@ export function SubjectAllocationPages({ tab }: { tab: AllocTab }) {
         <Foot close={() => setView(null)} /></>}</Modal>
       <Modal open={adding} title="Assign a subject" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Teacher"><select className={inputCls} required value={f.teacher_id || teachers[0]?.id || ""} onChange={(e) => setF({ ...f, teacher_id: e.target.value })}>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
-          <Field label="Subject"><select className={inputCls} required value={f.subject_id || subjects[0]?.id || ""} onChange={(e) => setF({ ...f, subject_id: e.target.value })}>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-          <Field label="Class"><select className={inputCls} value={f.section_id} onChange={(e) => setF({ ...f, section_id: e.target.value })}><option value="">All classes</option>{sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
+          <Field label="Teacher"><SearchSelect className={inputCls} required value={f.teacher_id || teachers[0]?.id || ""} onChange={(e) => setF({ ...f, teacher_id: e.target.value })}>{teachers.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect></Field>
+          <Field label="Subject"><SearchSelect className={inputCls} required value={f.subject_id || subjects[0]?.id || ""} onChange={(e) => setF({ ...f, subject_id: e.target.value })}>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+          <Field label="Class"><SearchSelect className={inputCls} value={f.section_id} onChange={(e) => setF({ ...f, section_id: e.target.value })}><option value="">All classes</option>{sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></Field>
           <Field label="Periods per week"><input type="number" min={1} max={60} className={inputCls} required value={f.periods} onChange={(e) => setF({ ...f, periods: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>

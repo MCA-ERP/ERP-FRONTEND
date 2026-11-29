@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -10,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../schools/pages/shared";
 import { createItem, dataText, dayEnd, dayStart, toDay, updateItem, useItems } from "./shared";
 import { SitemapPanel } from "./seo";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const day = (iso: string | null | undefined) => (iso ? fmtDay(iso.slice(0, 10)) : "—");
@@ -67,7 +69,7 @@ export function ContentPages({ tab }: { tab: ContentTab }) {
         <div className="grid gap-4 sm:grid-cols-3">
           <Labelled label="Page title"><input className={inputCls} required value={f.title} onChange={(e) => { setF({ ...f, title: e.target.value }); setSaved(false); }} /></Labelled>
           <Labelled label="URL" hint="Lowercase, words joined by hyphens"><input className={inputCls} required value={f.path} onChange={(e) => { setF({ ...f, path: e.target.value }); setSaved(false); }} /></Labelled>
-          <Labelled label="Layout"><select className={inputCls} value={f.layout} onChange={(e) => setF({ ...f, layout: e.target.value })}>{LAYOUTS.map((l) => <option key={l}>{l}</option>)}</select></Labelled>
+          <Labelled label="Layout"><SearchSelect className={inputCls} value={f.layout} onChange={(e) => setF({ ...f, layout: e.target.value })}>{LAYOUTS.map((l) => <option key={l}>{l}</option>)}</SearchSelect></Labelled>
         </div>
         <Labelled label="Content"><textarea className={`${inputCls} min-h-[6rem]`} value={f.body} onChange={(e) => { setF({ ...f, body: e.target.value }); setSaved(false); }} /></Labelled>
       </FormCard>
@@ -88,7 +90,7 @@ export function ContentPages({ tab }: { tab: ContentTab }) {
           <div className="grid grid-cols-2 gap-3">
             <Labelled label="Page title"><input className={inputCls} required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Labelled>
             <Labelled label="URL"><input className={inputCls} required value={f.path} onChange={(e) => setF({ ...f, path: e.target.value })} /></Labelled>
-            <Labelled label="Layout"><select className={inputCls} value={f.layout} onChange={(e) => setF({ ...f, layout: e.target.value })}>{LAYOUTS.map((l) => <option key={l}>{l}</option>)}</select></Labelled>
+            <Labelled label="Layout"><SearchSelect className={inputCls} value={f.layout} onChange={(e) => setF({ ...f, layout: e.target.value })}>{LAYOUTS.map((l) => <option key={l}>{l}</option>)}</SearchSelect></Labelled>
             <Labelled label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as CmsItem["status"] })}><option value="draft">Draft</option><option value="published">Published</option></select></Labelled>
           </div>
           <Labelled label="Content"><textarea className={`${inputCls} min-h-[6rem]`} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Labelled>
@@ -121,10 +123,10 @@ export function BannerPages({ tab }: { tab: BannerTab }) {
         onSubmit={async (e) => { e.preventDefault(); if (await run(() => createItem("banner", { title: f.title, data: { where: f.where, link: f.link, image_url: f.image }, starts_at: dayStart(f.from), ends_at: dayEnd(f.to), status: "published" }))) { setSaved(true); setF(blank); } }}>
         <Labelled label="Banner text"><input className={inputCls} required value={f.title} onChange={(e) => set("title", e.target.value)} /></Labelled>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <Labelled label="Where"><select className={inputCls} value={f.where} onChange={(e) => set("where", e.target.value)}>{WHERE.map((w) => <option key={w}>{w}</option>)}</select></Labelled>
+          <Labelled label="Where"><SearchSelect className={inputCls} value={f.where} onChange={(e) => set("where", e.target.value)}>{WHERE.map((w) => <option key={w}>{w}</option>)}</SearchSelect></Labelled>
           <Labelled label="Button link"><input className={inputCls} placeholder="/pricing" value={f.link} onChange={(e) => set("link", e.target.value)} /></Labelled>
-          <Labelled label="Start"><input type="date" className={inputCls} value={f.from} onChange={(e) => set("from", e.target.value)} /></Labelled>
-          <Labelled label="End"><input type="date" className={inputCls} min={f.from} value={f.to} onChange={(e) => set("to", e.target.value)} /></Labelled>
+          <Labelled label="Start"><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => set("from", e.target.value)} /></Labelled>
+          <Labelled label="End"><WheelDatePicker className={inputCls} min={f.from} value={f.to} onChange={(e) => set("to", e.target.value)} /></Labelled>
           <Labelled label="Image" hint="1600 × 400 px"><FilePick value={f.image} onChange={(v) => set("image", v)} /></Labelled>
         </div>
       </FormCard>
@@ -218,8 +220,8 @@ export function BlogPages({ tab }: { tab: BlogTab }) {
         <form onSubmit={savePost} className="space-y-3">
           <Labelled label="Title"><input className={inputCls} required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Labelled>
           <div className="grid grid-cols-3 gap-3">
-            <Labelled label="Category"><select className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">None</option>{cats.items.map((c) => <option key={c.id}>{c.title}</option>)}</select></Labelled>
-            <Labelled label="Author"><select className={inputCls} value={f.author} onChange={(e) => setF({ ...f, author: e.target.value })}><option value="">None</option>{authors.items.map((a) => <option key={a.id}>{a.title}</option>)}</select></Labelled>
+            <Labelled label="Category"><SearchSelect className={inputCls} value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">None</option>{cats.items.map((c) => <option key={c.id}>{c.title}</option>)}</SearchSelect></Labelled>
+            <Labelled label="Author"><SearchSelect className={inputCls} value={f.author} onChange={(e) => setF({ ...f, author: e.target.value })}><option value="">None</option>{authors.items.map((a) => <option key={a.id}>{a.title}</option>)}</SearchSelect></Labelled>
             <Labelled label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as CmsItem["status"] })}><option value="draft">Draft</option><option value="published">Published</option></select></Labelled>
           </div>
           <Labelled label="Content"><textarea className={`${inputCls} min-h-[8rem]`} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Labelled>
@@ -252,7 +254,7 @@ export function TestimonialPages({ tab }: { tab: TestiTab }) {
     <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Labelled label="Name"><input className={inputCls} required value={f.person} onChange={(e) => set("person", e.target.value)} /></Labelled>
-        <Labelled label="School"><select className={inputCls} value={school} onChange={(e) => set("school", e.target.value)}>{schools.data?.items.map((s) => <option key={s.id}>{s.name}</option>)}</select></Labelled>
+        <Labelled label="School"><SearchSelect className={inputCls} value={school} onChange={(e) => set("school", e.target.value)}>{schools.data?.items.map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
       </div>
       <Labelled label="Quote"><textarea className={`${inputCls} min-h-[5rem]`} required value={f.quote} onChange={(e) => set("quote", e.target.value)} /></Labelled>
       <Labelled label="Photo" hint="Square, shown in a circle"><div className="max-w-sm"><FilePick value={f.photo} onChange={(v) => set("photo", v)} /></div></Labelled>

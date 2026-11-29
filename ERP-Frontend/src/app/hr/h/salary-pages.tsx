@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,6 +13,7 @@ import { Field } from "../../school/s/fo-pages";
 import { Loading, rupees } from "../../teacher/t/dash-pages";
 import { Head } from "../../teacher/t/head";
 import { Table, name, pill } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Person { id: string; name: string; designation: string; emp_code: string; department: string; status: string }
 interface Assignment {
@@ -66,7 +68,7 @@ export function AssignStructure() {
     <div data-report>
       <ErrorBanner message={dir.error || a.error || lists.error || act.error} />
       <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<select aria-label="Employee" value={id} onChange={(e) => { setPick(e.target.value); setEdit({}); setSaved(false); }} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!dir.data?.items.length && <option value="">No staff</option>}{dir.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.designation ? ` · ${s.designation}` : ""}</option>)}</select></label>
+        <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Employee<SearchSelect aria-label="Employee" value={id} onChange={(e) => { setPick(e.target.value); setEdit({}); setSaved(false); }} className="max-w-[26rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!dir.data?.items.length && <option value="">No staff</option>}{dir.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}{s.designation ? ` · ${s.designation}` : ""}</option>)}</SearchSelect></label>
         {person && <><Chip tone={person.status === "Active" ? "good" : "warn"}>{person.status}</Chip><span className="ml-auto text-[12px] text-slate-500">{person.emp_code} · {person.department || "No department"}</span></>}
       </div>
       <Loading on={(dir.loading || a.loading) && !x} />
@@ -78,9 +80,9 @@ export function AssignStructure() {
             <div className="grid gap-4 p-5 sm:grid-cols-3">
               <Field label="Department"><select className={inputCls} value={v("department")} onChange={(e) => set("department", e.target.value)}><option value="">Choose a department</option>{options(lists.data?.departments, v("department"))}</select></Field>
               <Field label="Designation"><select className={inputCls} value={v("designation")} onChange={(e) => set("designation", e.target.value)}><option value="">Choose a designation</option>{options(lists.data?.designations, v("designation"))}</select></Field>
-              <Field label="Salary structure"><select className={inputCls} value={v("structure")} onChange={(e) => set("structure", e.target.value)}><option value="">Same as designation</option>{structures.map((s) => <option key={s}>{s}</option>)}</select></Field>
+              <Field label="Salary structure"><SearchSelect className={inputCls} value={v("structure")} onChange={(e) => set("structure", e.target.value)}><option value="">Same as designation</option>{structures.map((s) => <option key={s}>{s}</option>)}</SearchSelect></Field>
               <Field label="Monthly gross (₹)"><input type="number" min={1} required className={inputCls} value={v("gross")} onChange={(e) => set("gross", e.target.value)} /></Field>
-              <Field label="Effective from"><input type="date" required className={inputCls} value={v("from")} onChange={(e) => set("from", e.target.value)} /></Field>
+              <Field label="Effective from"><WheelDatePicker required className={inputCls} value={v("from")} onChange={(e) => set("from", e.target.value)} /></Field>
               <Field label="Bank account"><input className={inputCls} readOnly title="Changed under Payslips & Payments › Bank and Statutory Files" value={x.bank || "Not recorded"} /></Field>
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">

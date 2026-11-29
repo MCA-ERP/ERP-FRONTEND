@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -13,6 +14,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day, rupees } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -67,7 +69,7 @@ export function Contact() {
               <L label="Personal email"><input type="email" className={inputCls} maxLength={255} value={f.personal_email} onChange={(e) => set("personal_email", e.target.value)} /></L>
               <div className="sm:col-span-2 lg:col-span-4"><L label="Home address"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={f.home_address} onChange={(e) => set("home_address", e.target.value)} /></L></div>
               <L label="Emergency contact"><input className={inputCls} maxLength={150} value={f.emergency_name} onChange={(e) => set("emergency_name", e.target.value)} /></L>
-              <L label="Relationship"><select className={inputCls} value={f.emergency_relation} onChange={(e) => set("emergency_relation", e.target.value)}>{RELATION.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</select></L>
+              <L label="Relationship"><SearchSelect className={inputCls} value={f.emergency_relation} onChange={(e) => set("emergency_relation", e.target.value)}>{RELATION.map((b) => <option key={b} value={b}>{b || "—"}</option>)}</SearchSelect></L>
               <L label="Emergency mobile"><input className={inputCls} maxLength={30} value={f.emergency_phone} onChange={(e) => set("emergency_phone", e.target.value)} /></L>
             </div>
             <div className="flex items-center gap-3 border-t border-slate-100 px-5 py-3.5"><div className="flex-1"><p className="text-[13px] font-medium text-slate-900">Show my mobile to parents</p><p className="text-[11.5px] text-slate-500">Parents see only your school email when off</p></div><Toggle checked={f.show_mobile_to_parents} onChange={(v) => set("show_mobile_to_parents", v)} label="Show my mobile to parents" /></div>
@@ -165,7 +167,7 @@ export function Documents() {
           <form id="doc-upload" onSubmit={upload} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Upload a document</h2></div>
             <div className="grid gap-4 p-5 sm:grid-cols-2">
-              <L label="Document"><select className={inputCls} value={chosen?.title ?? ""} onChange={(e) => setPick(e.target.value)}>{req.map((r) => <option key={r.title} value={r.title}>{r.title}</option>)}</select></L>
+              <L label="Document"><SearchSelect className={inputCls} value={chosen?.title ?? ""} onChange={(e) => setPick(e.target.value)}>{req.map((r) => <option key={r.title} value={r.title}>{r.title}</option>)}</SearchSelect></L>
               <L label="File" hint={fileErr || "PDF or photo, up to 5 MB"}><input key={fileKey} type="file" accept=".pdf,.jpg,.jpeg,.png" className={FileBtn} onChange={(e) => { const f = e.target.files?.[0] ?? null; if (tooBig(f ?? undefined)) { setFileErr("That file is over 5 MB."); e.target.value = ""; setFile(null); } else { setFileErr(""); setFile(f); } }} /></L>
             </div>
             <div className="flex justify-end gap-2.5 border-t border-slate-100 px-5 py-3"><button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setFile(null); setFileKey((k) => k + 1); setFileErr(""); }}>Discard</button><button type="submit" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Upload</button></div>
@@ -199,7 +201,7 @@ export function Payslips() {
       {d && d.months.length > 0 && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5">
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<select aria-label="Month" value={d.selected ?? ""} onChange={(e) => one(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{d.months.map((m) => <option key={m.month} value={m.month}>{monthName(m.month)}</option>)}</select></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<SearchSelect aria-label="Month" value={d.selected ?? ""} onChange={(e) => one(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{d.months.map((m) => <option key={m.month} value={m.month}>{monthName(m.month)}</option>)}</SearchSelect></label>
             {s && <span className="ml-auto text-[12px] text-slate-500">{s.employee}{s.emp_code ? ` · ${s.emp_code}` : ""}</span>}
           </div>
           {s && <Tiles items={[{ label: `Net pay · ${new Date(`${s.month}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long" })}`, value: rupees(s.net), sub: s.bank ? `Credited to ${s.bank}` : undefined }, { label: "Gross", value: rupees(s.gross), sub: "Before deductions" }, { label: "Deductions", value: rupees(s.total_deductions), sub: "PF, ESI, tax" }, { label: "This year", value: rupees(d.this_year.net), sub: `${d.this_year.count} payslips` }]} />}
@@ -350,8 +352,8 @@ export function Claims({ view, go, empty = "You have not submitted a claim yet."
             <div className="space-y-4 p-5">
               {act.error && <ErrorBanner message={act.error} />}
               <div className="grid gap-4 sm:grid-cols-3">
-                <L label="Type"><select className={inputCls} value={rule?.ctype ?? ""} onChange={(e) => setF({ ...f, ctype: e.target.value })}>{rules.map((r) => <option key={r.ctype} value={r.ctype}>{r.ctype}</option>)}</select></L>
-                <L label="Date spent"><input type="date" className={inputCls} required max={today} value={f.claim_on} onChange={(e) => setF({ ...f, claim_on: e.target.value })} /></L>
+                <L label="Type"><SearchSelect className={inputCls} value={rule?.ctype ?? ""} onChange={(e) => setF({ ...f, ctype: e.target.value })}>{rules.map((r) => <option key={r.ctype} value={r.ctype}>{r.ctype}</option>)}</SearchSelect></L>
+                <L label="Date spent"><WheelDatePicker className={inputCls} required max={today} value={f.claim_on} onChange={(e) => setF({ ...f, claim_on: e.target.value })} /></L>
                 <L label="Amount (₹)"><input type="number" className={inputCls} required min={1} step={1} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></L>
               </div>
               <L label="What was it for?"><input className={inputCls} required minLength={3} maxLength={200} placeholder="For example, cab to the CBSE regional office for board registrations" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></L>

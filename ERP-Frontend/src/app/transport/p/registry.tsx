@@ -15,14 +15,13 @@ import { PlannerPage } from "./planner-page";
 import { AllocationPage } from "./allocation-pages";
 import { AssignmentPage } from "./assignment-pages";
 import { TripPage } from "./trip-pages";
-import { TransportQuickActions } from "./quick";
 
 type Go = (tab: string, extra?: Record<string, string>) => void;
 /** What a link can pre-select: a route to show, a student to find or allocate. */
 export interface Pick { route?: string; find?: string; student?: string }
 
 /** Every tab of the Transport Dashboard starts with Quick actions and Recent pages. */
-const dash = (key: string, page: ReactNode) => <div key={key}><TransportQuickActions />{page}</div>;
+const dash = (key: string, page: ReactNode) => <div key={key}>{page}</div>;
 /** The screen for one page (tab) of one submenu. */
 export function renderPage(module: string, section: string, page: string, go: Go, pick: Pick, school?: [string, string]): ReactNode {
   const k = `${module}/${section}/${page}`;

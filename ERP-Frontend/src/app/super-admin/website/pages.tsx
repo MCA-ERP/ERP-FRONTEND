@@ -6,6 +6,7 @@ import type { CmsItem } from "@/lib/admin-api";
 import { Panel } from "@/components/admin/dash";
 import { ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, StatusBadge, createItem, dataText, deleteItem, small, updateItem, useItems } from "./shared";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Section { name: string; heading: string; text: string }
 const LAYOUTS = ["Standard", "Landing page", "Article", "Legal"];
@@ -89,7 +90,7 @@ export function PagesTab() {
             <Field label="Page title"><input className={inputCls} required maxLength={255} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Address" hint="Lowercase, words joined by hyphens. / is the home page."><input className={inputCls} required value={f.path} onChange={(e) => setF({ ...f, path: e.target.value.trim().toLowerCase() })} /></Field>
-              <Field label="Layout"><select className={inputCls} value={f.layout} onChange={(e) => setF({ ...f, layout: e.target.value })}>{LAYOUTS.map((l) => <option key={l}>{l}</option>)}</select></Field>
+              <Field label="Layout"><SearchSelect className={inputCls} value={f.layout} onChange={(e) => setF({ ...f, layout: e.target.value })}>{LAYOUTS.map((l) => <option key={l}>{l}</option>)}</SearchSelect></Field>
             </div>
             <Field label="Content" hint="The main text. Use sections below for blocks like a hero or a call to action."><textarea className={`${inputCls} min-h-[6rem]`} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>
             <fieldset className="space-y-2">

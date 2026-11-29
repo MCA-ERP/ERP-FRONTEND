@@ -1,9 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { QuickActions } from "@/components/admin/quick-actions";
 import { armPrint, downloadCsv } from "@/components/admin/csv";
-import { sectionHref } from "./menu-config";
 
 export { dmy, Loading, Tile, DataTable, has, blueBtn, whiteBtn, pillBtn } from "../../admissions/m/ui";
 export { Head } from "../../teacher/t/head";
@@ -21,16 +19,6 @@ export const Note = ({ children, tone = "blue" }: { children: ReactNode; tone?: 
 
 /** Opens the print preview with these rows (Download PDF, admit card, letter). */
 export const printRows = (name: string, rows: [string, string][]) => { armPrint(); downloadCsv(name, ["Item", "Details"], rows); };
-
-const ACTIONS = [
-  { label: "My application", mark: "A", href: sectionHref("dashboard", "application-status") },
-  { label: "Upload documents", mark: "↑", href: sectionHref("documents", "upload-documents") },
-  { label: "Assessment", mark: "T", href: sectionHref("assessment", "assessment") },
-  { label: "Fees and payment", mark: "₹", href: sectionHref("fees", "fees-and-payment") },
-  { label: "Messages", mark: "✉", href: sectionHref("messages", "messages") },
-  { label: "Subjects by class", mark: "B", href: `${sectionHref("school", "about-the-school")}?tab=subjects` },
-];
-export const FamilyQuickActions = () => <QuickActions portal="applicant" chips actions={ACTIONS} />;
 
 /** The status pill colour for a word. */
 export const toneOf = (s: string): "good" | "warn" | "bad" | "info" | "mute" =>

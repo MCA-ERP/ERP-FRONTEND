@@ -10,6 +10,7 @@ import { ErrorBanner, inputCls, useDebounced, useLoad } from "@/components/admin
 import { small } from "../../schools/pages/shared";
 import type { SubRow } from "../shared";
 import { usePlans } from "./plans";
+import { SearchSelect } from "@/components/ui/search-select";
 
 export type ListTab = "active" | "trial" | "expired" | "cancelled";
 type Row = SubRow & { cancelled_at?: string; cancel_reason?: string | null };
@@ -46,10 +47,10 @@ export function SubscriptionList({ tab }: { tab: ListTab }) {
         right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv(`subscriptions-${tab}`, ["School", "Plan", "Students", "Annual value", dateHead], items.map((r) => [r.name, r.plan_name ?? "", r.students, r.arr_paise / 100, dateOf(r) ?? ""]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv(`subscriptions-${tab}`, ["School", "Plan", "Students", "Annual value", dateHead], items.map((r) => [r.name, r.plan_name ?? "", r.students, r.arr_paise / 100, dateOf(r) ?? ""])))(); }}>Print</button></span>}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search schools" aria-label="Search subscriptions" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
+          <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
             <option value="">All plans</option>
             {plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
-          </select>
+          </SearchSelect>
         </div>
         <SimpleTable head={head} empty={loading ? "Loading…" : "No subscriptions here."}
           rows={items.map((r) => {

@@ -6,6 +6,7 @@ import { adminFetch, json, qs, type Paged } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { SlaBadge, Tickets, priorityTone, type SupportTicket } from "./tickets";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const small = "rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>;
@@ -68,8 +69,8 @@ export function Categories() {
           <Field label="Description"><input className={inputCls} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
           <Field label="Topics" hint="Separated by commas. Schools can pick one."><input className={inputCls} value={f.subtopics} onChange={(e) => setF({ ...f, subtopics: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Starting priority"><select className={inputCls} value={f.default_priority} onChange={(e) => setF({ ...f, default_priority: e.target.value })}><option value="">School chooses (Medium)</option>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</select></Field>
-            <Field label="Give new tickets to"><select className={inputCls} value={f.default_agent_id} onChange={(e) => setF({ ...f, default_agent_id: e.target.value })}><option value="">Nobody (unassigned queue)</option>{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></Field>
+            <Field label="Starting priority"><SearchSelect className={inputCls} value={f.default_priority} onChange={(e) => setF({ ...f, default_priority: e.target.value })}><option value="">School chooses (Medium)</option>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</SearchSelect></Field>
+            <Field label="Give new tickets to"><SearchSelect className={inputCls} value={f.default_agent_id} onChange={(e) => setF({ ...f, default_agent_id: e.target.value })}><option value="">Nobody (unassigned queue)</option>{agents.data?.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</SearchSelect></Field>
           </div>
           <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setOpen(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -115,7 +116,7 @@ function Assign({ load, done }: { load: Workload | null; done: () => void }) {
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <Panel title="Unassigned tickets" sub="Give them to someone on the team.">
         <div className="flex flex-wrap items-center gap-3 p-4">
-          <select className={`${inputCls} max-w-xs`} aria-label="Agent" value={agent} onChange={(e) => setAgent(e.target.value)}><option value="">Choose a person</option>{load?.agents.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open} open)</option>)}</select>
+          <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Agent" value={agent} onChange={(e) => setAgent(e.target.value)}><option value="">Choose a person</option>{load?.agents.map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open} open)</option>)}</SearchSelect>
           <button type="button" className={btnPrimary} disabled={act.busy || !agent || !picked.size} onClick={() => act.run(async () => { await adminFetch("/support/assign", json("POST", { ticket_ids: [...picked], agent_id: agent })); setPicked(new Set()); })}>Assign {picked.size || ""}</button>
         </div>
         <div className="px-4"><ErrorBanner message={tickets.error || act.error} /></div>
@@ -154,9 +155,9 @@ function Reassign({ load, done }: { load: Workload | null; done: () => void }) {
           <ErrorBanner message={act.error} />
           {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
           <div className="flex flex-wrap items-center gap-3">
-            <select className={`${inputCls} max-w-xs`} aria-label="From" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move tickets from…</option>{load?.agents.filter((a) => a.open > 0).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</select>
+            <SearchSelect className={`${inputCls} max-w-xs`} aria-label="From" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move tickets from…</option>{load?.agents.filter((a) => a.open > 0).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</SearchSelect>
             <span className="text-slate-400">→</span>
-            <select className={`${inputCls} max-w-xs`} aria-label="To" value={to} onChange={(e) => setTo(e.target.value)}><option value="">…to</option>{load?.agents.filter((a) => a.id !== from).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</select>
+            <SearchSelect className={`${inputCls} max-w-xs`} aria-label="To" value={to} onChange={(e) => setTo(e.target.value)}><option value="">…to</option>{load?.agents.filter((a) => a.id !== from).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</SearchSelect>
             <button type="button" className={btnPrimary} disabled={act.busy || !from || !to} onClick={() => window.confirm(`Move ${mine?.open ?? 0} open ticket(s)?`) && act.run(async () => { const r = await adminFetch<{ moved: number }>("/support/reassign", json("POST", { from_agent_id: from, to_agent_id: to })); setMsg(`Moved ${r.moved} ticket${r.moved === 1 ? "" : "s"}.`); })}>Reassign</button>
           </div>
           <p className="text-xs text-slate-400">To move a single ticket, open it and change &quot;Assigned to&quot;.</p>

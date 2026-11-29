@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, useLoad } from "@/components/admin/ui";
 import { Head } from "./head";
 import { Loading } from "./dash-pages";
 import { PillSelect, SearchBox, Bars, blueBtn, smallBtn } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
 const pctText = (v: number | null) => (v === null ? "—" : `${v}%`);
@@ -34,7 +35,7 @@ function ProgressDialog({ section, onClose, onChanged }: { section: { id: string
       {data && !rows.length && <p className="py-4 text-center text-sm text-slate-400">No chapters are set up for this class yet.</p>}
       <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">{rows.map((c) => { const st = c.sections.find((s) => s.section_id === section.id)!.status; return (
         <li key={c.id} className="flex items-center gap-3 py-2.5"><span className="w-6 text-[12px] text-slate-500">{c.no}</span><span className="flex-1 text-[13px] text-slate-900">{c.chapter}</span>
-          <select aria-label={`${c.chapter} status`} disabled={act.busy} value={st} onChange={(e) => void act.run(() => schoolFetch("/teacher/syllabus/progress", json("POST", { section_id: section.id, chapter_id: c.id, status: e.target.value })))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[12.5px]">{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></li>); })}</ul>
+          <SearchSelect aria-label={`${c.chapter} status`} disabled={act.busy} value={st} onChange={(e) => void act.run(() => schoolFetch("/teacher/syllabus/progress", json("POST", { section_id: section.id, chapter_id: c.id, status: e.target.value })))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[12.5px]">{STATUSES.map((s) => <option key={s}>{s}</option>)}</SearchSelect></li>); })}</ul>
     </Modal>
   );
 }
@@ -92,7 +93,7 @@ export function Syllabus() {
           <Tiles items={data.sections.map((s) => ({ label: s.section, value: pctText(s.percent), sub: `${s.chapters_done} of ${s.chapters_total} chapters` }))} />
           <Panel title="Syllabus done by section" sub="%"><Bars rows={data.sections.map((s) => ({ label: s.section, value: s.percent }))} /></Panel>
           <Panel title={`Syllabus · ${sec ? data.sections.find((s) => s.section_id === sec)?.section.toLowerCase() : "all sections"}`} sub={`${items.length} chapters`} right={<ExportPrint name="my-syllabus" head={["Class", "No.", "Chapter", "Planned for", "Progress by section", "Status"]} rows={items.map((c) => [c.class, c.no, c.chapter, c.planned_for, c.sections.map((s) => `${s.label} ${s.status}`).join("; "), c.status])} />}>
-            <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search syllabus · ${sec ? "one section" : "all sections"}`} /><select aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"><option value="">All classes</option>{classes.map((c) => <option key={c}>{c}</option>)}</select></div>
+            <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search syllabus · ${sec ? "one section" : "all sections"}`} /><SearchSelect aria-label="Class" value={cls} onChange={(e) => setCls(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"><option value="">All classes</option>{classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect></div>
             <SimpleTable head={[{ h: "Class" }, { h: "No." }, { h: "Chapter" }, { h: "Planned for" }, { h: "Progress by section" }, { h: "Status" }, { h: "" }]} empty="No chapters are set up yet. The School Admin adds them in Academics." rows={items.map((c) => [<b key="c" className="font-semibold text-slate-900">{c.class}</b>, c.no, <b key="n" className="font-semibold text-slate-900">{c.chapter}</b>, c.planned_for || "—",
               <div key="p" className="text-[12px]">{c.sections.filter((s) => !sec || s.section_id === sec).map((s) => <p key={s.section_id}>{s.label} · {s.status === "Done" ? "100%" : s.status === "In progress" ? "In progress" : "Not started"}</p>)}</div>, <Chip key="s" tone={chapterTone(c.status)}>{c.status}</Chip>,
               <span key="a" className="flex gap-1.5">{c.sections.map((s) => <button key={s.section_id} type="button" className={smallBtn} onClick={() => setView(c.id)}>{s.label.replace(/\s/g, "")}</button>)}<button type="button" className={smallBtn} onClick={() => setView(c.id)}>View details</button></span>])} />
@@ -104,7 +105,7 @@ export function Syllabus() {
           <KV rows={[["Planned for", open.planned_for || "—"], ["Objective", open.objective || "—"]]} />
           <p className="mb-1 mt-4 text-[12.5px] font-semibold text-slate-900">Progress by section</p>
           <ul className="divide-y divide-slate-100">{open.sections.map((s) => <li key={s.section_id} className="flex items-center gap-3 py-2"><span className="flex-1 text-[13px] text-slate-900">{s.label}</span>
-            <select aria-label={`${s.label} status`} disabled={act.busy} value={s.status} onChange={(e) => void act.run(() => schoolFetch("/teacher/syllabus/progress", json("POST", { section_id: s.section_id, chapter_id: open.id, status: e.target.value })))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[12.5px]">{STATUSES.map((x) => <option key={x}>{x}</option>)}</select></li>)}</ul>
+            <SearchSelect aria-label={`${s.label} status`} disabled={act.busy} value={s.status} onChange={(e) => void act.run(() => schoolFetch("/teacher/syllabus/progress", json("POST", { section_id: s.section_id, chapter_id: open.id, status: e.target.value })))} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[12.5px]">{STATUSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></li>)}</ul>
         </Modal>
       )}
     </div>

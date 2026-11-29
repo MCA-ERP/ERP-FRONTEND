@@ -1,4 +1,5 @@
 "use client";
+import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -10,6 +11,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { SearchSelect } from "@/components/ui/search-select";
 
 interface Year { id: string; name: string; start_date: string; end_date: string; working_days: number | null; students: number; status: "Draft" | "Active" | "Closed" }
 const AY = "/school/academic-years";
@@ -57,8 +59,8 @@ export function AcademicYearPages({ tab }: { tab: YearTab }) {
       <div>{err}{ok}
         <FormCard title="Create Year" cols="lg:grid-cols-4" onSubmit={submitCreate} onDiscard={() => { setF(blank); setSaved(""); }} busy={act.busy} error="">
           <Field label="Academic year"><input className={inputCls} required minLength={4} maxLength={50} placeholder="2027-28" value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-          <Field label="Starts"><input type="date" className={inputCls} required value={f.start_date ?? ""} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Field>
-          <Field label="Ends"><input type="date" className={inputCls} required value={f.end_date ?? ""} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
+          <Field label="Starts"><WheelDatePicker className={inputCls} required value={f.start_date ?? ""} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Field>
+          <Field label="Ends"><WheelDatePicker className={inputCls} required value={f.end_date ?? ""} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
           <Field label="Working days"><input type="number" min={1} max={366} className={inputCls} value={f.working_days ?? ""} onChange={(e) => setF({ ...f, working_days: e.target.value })} /></Field>
         </FormCard>
       </div>
@@ -69,13 +71,13 @@ export function AcademicYearPages({ tab }: { tab: YearTab }) {
       <div>{err}{ok}
         <div className="mb-5 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
           <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Choose
-            <select aria-label="Academic year" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setStatus(""); setSaved(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!all.length && <option value="">No years</option>}{all.map((y) => <option key={y.id} value={y.id}>{y.name} · {y.start_date}</option>)}</select>
+            <SearchSelect aria-label="Academic year" value={cur?.id ?? ""} onChange={(e) => { setPick(e.target.value); setF({}); setStatus(""); setSaved(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!all.length && <option value="">No years</option>}{all.map((y) => <option key={y.id} value={y.id}>{y.name} · {y.start_date}</option>)}</SearchSelect>
           </label>
         </div>
         {cur && <FormCard title={`Edit ${cur.name}`} cols="lg:grid-cols-4" onSubmit={submitEdit} onDiscard={() => { setF({}); setStatus(""); setSaved(""); }} busy={act.busy || lock} error="">
           <Field label="Academic year"><input className={inputCls} required minLength={4} maxLength={50} disabled={lock} value={v("name")} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-          <Field label="Starts"><input type="date" className={inputCls} required disabled={lock} value={v("start_date")} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Field>
-          <Field label="Ends"><input type="date" className={inputCls} required disabled={lock} value={v("end_date")} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
+          <Field label="Starts"><WheelDatePicker className={inputCls} required disabled={lock} value={v("start_date")} onChange={(e) => setF({ ...f, start_date: e.target.value })} /></Field>
+          <Field label="Ends"><WheelDatePicker className={inputCls} required disabled={lock} value={v("end_date")} onChange={(e) => setF({ ...f, end_date: e.target.value })} /></Field>
           <Field label="Working days"><input type="number" min={1} max={366} className={inputCls} disabled={lock} value={v("working_days")} onChange={(e) => setF({ ...f, working_days: e.target.value })} /></Field>
           <Field label="Status"><select className={inputCls} disabled={lock} value={status || cur.status} onChange={(e) => setStatus(e.target.value)}><option disabled={cur.status !== "Draft"}>Draft</option><option>Active</option><option disabled={cur.status === "Draft"}>Closed</option></select></Field>
           {lock && <p className="text-xs text-slate-500 sm:col-span-2 lg:col-span-4">A closed year can&apos;t be edited.</p>}

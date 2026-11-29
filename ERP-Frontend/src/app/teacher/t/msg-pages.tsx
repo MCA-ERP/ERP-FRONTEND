@@ -12,6 +12,7 @@ import { useTeacher } from "../context";
 import { Head } from "./head";
 import { Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
+import { SearchSelect } from "@/components/ui/search-select";
 
 const L = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -74,13 +75,13 @@ export function SentMessages() {
       <Loading on={loading && !data} />
       {data && (
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<select aria-label="Section" value={sec} onChange={(e) => pick(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></label>
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5"><label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={sec} onChange={(e) => pick(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></label>
             <span className="ml-auto text-[12px] text-slate-500">{label} · {parents.length} parents</span></div>
           <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New message</h2></div>
             <div className="space-y-4 p-5">
               <div className="grid gap-4 sm:grid-cols-2">
-                <L label="To"><select className={inputCls} value={to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="all">All parents in {label}</option>{parents.map((p) => <option key={`${p.guardian_id}${p.student_id}`} value={p.guardian_id}>{p.label}</option>)}</select></L>
+                <L label="To"><SearchSelect className={inputCls} value={to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="all">All parents in {label}</option>{parents.map((p) => <option key={`${p.guardian_id}${p.student_id}`} value={p.guardian_id}>{p.label}</option>)}</SearchSelect></L>
                 <L label="Send by"><select className={`${inputCls} sm:max-w-[12rem]`} value={f.channel} onChange={(e) => setF({ ...f, channel: e.target.value })}><option>App</option><option disabled>App + SMS (not connected)</option></select></L>
               </div>
               <L label="Subject"><input className={inputCls} required minLength={2} maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></L>

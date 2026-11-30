@@ -23,15 +23,31 @@ const Close = ({ on, children }: { on: () => void; children?: ReactNode }) => <d
 const dash = (s: string | number | null | undefined) => (s === null || s === undefined || s === "" ? "—" : s);
 
 // ═════════════ setup ═════════════
-type Hostel = { id: string; name: string; warden: string; status: string; buildings: number; rooms: number; beds: number; occupied: number };
+type Hostel = { id: string; name: string; warden: string; status: string; buildings: number; rooms: number; beds: number; occupied: number; gender?: string; warden_id?: string | null; night_warden_id?: string | null; facilities?: string };
+type Staff = { id: string; name: string };
+type Setup = { gender: string; warden_id: string; night_warden_id: string; facilities: string };
+
+/** Boys or girls, the wardens (from Staff) and facilities: the Hostel portal shows these and applies the boys / girls rule. */
+function HostelDetails({ h, staff, busy, onSave }: { h: Hostel; staff: Staff[]; busy: boolean; onSave: (v: Setup) => void }) {
+  const [v, setV] = useState<Setup>({ gender: h.gender ?? "", warden_id: h.warden_id ?? "", night_warden_id: h.night_warden_id ?? "", facilities: h.facilities ?? "" });
+  const pick = (label: string, key: "warden_id" | "night_warden_id") => <Field label={label}><SearchSelect className={inputCls} value={v[key]} onChange={(e) => setV({ ...v, [key]: e.target.value })}><option value="">Not assigned</option>{staff.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>;
+  return <form onSubmit={(e) => { e.preventDefault(); onSave(v); }} className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+    <Field label="For"><select className={inputCls} required value={v.gender} onChange={(e) => setV({ ...v, gender: e.target.value })}><option value="">Choose boys or girls</option><option>Boys</option><option>Girls</option></select></Field>
+    {pick("Warden", "warden_id")}{pick("Night warden", "night_warden_id")}
+    <Field label="Facilities"><input className={inputCls} maxLength={300} placeholder="Study hall · Wi-Fi · RO water" value={v.facilities} onChange={(e) => setV({ ...v, facilities: e.target.value })} /></Field>
+    <div className="flex justify-end"><button type="submit" className={primaryCls} disabled={busy || !v.gender}>Save</button></div></form>;
+}
 export function SetupPages({ tab }: { tab: "hostel-list" | "add-hostel" }) {
-  const d = useLoad(() => schoolFetch<{ wardens: string[]; items: Hostel[] }>(`${V}/hostels`), []); const act = useAction(() => d.reload());
-  const blank = { name: "", warden: "", buildings: "1", rooms: "", beds: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Hostel | null>(null); const x = d.data; const err = d.error || act.error;
+  const d = useLoad(() => schoolFetch<{ wardens: string[]; staff?: Staff[]; items: Hostel[] }>(`${V}/hostels`), []); const act = useAction(() => d.reload());
+  const blank = { name: "", warden: "", buildings: "1", rooms: "", beds: "", gender: "", night_warden_id: "", facilities: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Hostel | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "add-hostel") {
-    const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/hostels`, json("POST", { name: f.name, warden: f.warden, buildings: Number(f.buildings), rooms: Number(f.rooms), beds: Number(f.beds) })))) { setF(blank); setMsg("Saved. Its buildings, floors, rooms and beds were created too."); } };
+    const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/hostels`, json("POST", { name: f.name, warden: f.warden, buildings: Number(f.buildings), rooms: Number(f.rooms), beds: Number(f.beds), gender: f.gender, night_warden_id: f.night_warden_id || null, facilities: f.facilities })))) { setF(blank); setMsg("Saved. Its buildings, floors, rooms and beds were created too."); } };
     return <div>{okBox(msg)}<FormCard title="Add Hostel" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
       <Field label="Hostel"><input className={inputCls} required minLength={2} maxLength={80} placeholder="Boys hostel – Banyan House" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
       <Field label="Warden"><SearchSelect className={inputCls} value={f.warden} onChange={(e) => setF({ ...f, warden: e.target.value })}><option value="">Not assigned</option>{x?.wardens.map((w) => <option key={w}>{w}</option>)}</SearchSelect></Field>
+      <Field label="For"><select className={inputCls} required value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option value="">Choose boys or girls</option><option>Boys</option><option>Girls</option></select></Field>
+      <Field label="Night warden"><SearchSelect className={inputCls} value={f.night_warden_id} onChange={(e) => setF({ ...f, night_warden_id: e.target.value })}><option value="">Not assigned</option>{x?.staff?.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</SearchSelect></Field>
+      <Field label="Facilities"><input className={inputCls} maxLength={300} placeholder="Study hall · Wi-Fi · RO water" value={f.facilities} onChange={(e) => setF({ ...f, facilities: e.target.value })} /></Field>
       <Field label="Buildings"><input type="number" min={1} max={10} required className={inputCls} value={f.buildings} onChange={(e) => setF({ ...f, buildings: e.target.value })} /></Field><Field label="Rooms"><input type="number" min={1} required className={inputCls} value={f.rooms} onChange={(e) => setF({ ...f, rooms: e.target.value })} /></Field><Field label="Beds"><input type="number" min={1} required className={inputCls} value={f.beds} onChange={(e) => setF({ ...f, beds: e.target.value })} /></Field></FormCard>
       <p className="mt-3 text-xs text-slate-500">Rooms and beds are spread evenly across the buildings. Occupied is counted from allocations.</p></div>;
   }
@@ -40,7 +56,9 @@ export function SetupPages({ tab }: { tab: "hostel-list" | "add-hostel" }) {
     <ListPanel title="Hostels" noun="hostels" search={search} onSearch={setSearch} exportName="hostels" head={["Hostel", "Warden", "Buildings", "Rooms", "Beds", "Occupied", "Status"]} exportRows={rows.map((i) => [i.name, i.warden, i.buildings, i.rooms, i.beds, i.occupied, i.status])}
       tableHead={["Hostel", "Warden", "Buildings", "Rooms", "Beds", "Occupied", "Status", ""]} empty={d.loading ? "Loading…" : "No hostels yet."}
       rows={rows.map((i) => [i.name, dash(i.warden), i.buildings, i.rooms, i.beds, i.occupied, <Chip key="s" tone={T(i.status)}>{i.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setV(i)}>View details</button>])} />
-    <Modal open={!!v} title={v?.name ?? ""} onClose={() => setV(null)}>{v && <><dl><Row k="Warden" v={dash(v.warden)} /><Row k="Buildings" v={v.buildings} /><Row k="Rooms" v={v.rooms} /><Row k="Beds" v={v.beds} /><Row k="Occupied" v={v.occupied} /><Row k="Status" v={v.status} /></dl><Close on={() => setV(null)} /></>}</Modal></div>;
+    <Modal open={!!v} title={v?.name ?? ""} onClose={() => setV(null)}>{v && <><dl><Row k="Warden" v={dash(v.warden)} /><Row k="Buildings" v={v.buildings} /><Row k="Rooms" v={v.rooms} /><Row k="Beds" v={v.beds} /><Row k="Occupied" v={v.occupied} /><Row k="Status" v={v.status} /><Row k="For" v={dash(v.gender)} /></dl>
+      <ErrorBanner message={act.error} /><HostelDetails key={v.id} h={v} staff={x?.staff ?? []} busy={act.busy} onSave={(s) => void act.run(() => schoolFetch(`${V}/hostels/${v.id}`, json("PATCH", { gender: s.gender, warden_id: s.warden_id || null, night_warden_id: s.night_warden_id || null, facilities: s.facilities }))).then((ok) => ok && setV(null))} />
+      <Close on={() => setV(null)} /></>}</Modal></div>;
 }
 
 export function BuildingPages({ tab }: { tab: "buildings" | "floors" }) {
@@ -56,14 +74,14 @@ export function BuildingPages({ tab }: { tab: "buildings" | "floors" }) {
 
 // ═════════════ rooms ═════════════
 type Room = { id: string; code: string; hostel: string; floor: number; type: string; beds: number; occupied: number; maintenance: boolean; status: string };
-type RType = { name: string; fee_per_year: number | null; for_classes: string };
+type RType = { name: string; fee_per_year: number | null; for_classes: string; ac?: boolean };
 export function HostelRoomPages({ tab }: { tab: "room-list" | "room-types" }) {
   const d = useLoad(() => schoolFetch<{ items: Room[]; types: RType[] }>(`${V}/rooms`), []); const act = useAction(() => d.reload()); const [search, setSearch] = useState(""); const [v, setV] = useState<Room | null>(null); const [t, setT] = useState<(RType & { fee: string }) | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "room-types") {
-    const rows = (x?.types ?? []).filter((i) => has(i, search)); const save = async (e: FormEvent) => { e.preventDefault(); if (t && await act.run(() => schoolFetch(`${V}/room-types/${encodeURIComponent(t.name)}`, json("PATCH", { fee_per_year: t.fee === "" ? null : Number(t.fee), for_classes: t.for_classes })))) setT(null); };
+    const rows = (x?.types ?? []).filter((i) => has(i, search)); const save = async (e: FormEvent) => { e.preventDefault(); if (t && await act.run(() => schoolFetch(`${V}/room-types/${encodeURIComponent(t.name)}`, json("PATCH", { fee_per_year: t.fee === "" ? null : Number(t.fee), for_classes: t.for_classes, ...(t.ac === undefined ? {} : { ac: t.ac }) })))) setT(null); };
     return <div className="space-y-5" data-report><ErrorBanner message={err} /><ListPanel title="Room Types" noun="items" search={search} onSearch={setSearch} exportName="room-types" head={["Type", "Fee", "For"]} exportRows={rows.map((i) => [i.name, i.fee_per_year ?? "", i.for_classes])} tableHead={["Type", "Fee", "For", ""]} empty={d.loading ? "Loading…" : "No room types yet. They appear when a hostel is added."}
       rows={rows.map((i) => [<b key="n" className="font-semibold text-slate-900">{i.name}</b>, i.fee_per_year === null ? "—" : `${inr(i.fee_per_year)} a year`, dash(i.for_classes), <button key="v" type="button" className={small} onClick={() => setT({ ...i, fee: i.fee_per_year === null ? "" : String(i.fee_per_year) })}>View details</button>])} />
-      <Modal open={!!t} title={t?.name ?? ""} onClose={() => setT(null)}>{t && <form onSubmit={save} className="space-y-3"><ErrorBanner message={act.error} /><Field label="Fee per year (₹)"><input type="number" min={0} className={inputCls} value={t.fee} onChange={(e) => setT({ ...t, fee: e.target.value })} /></Field><Field label="For"><input className={inputCls} maxLength={40} placeholder="Classes 5 – 8" value={t.for_classes} onChange={(e) => setT({ ...t, for_classes: e.target.value })} /></Field><Close on={() => setT(null)}><button type="submit" className={primaryCls} disabled={act.busy}>Save</button></Close></form>}</Modal></div>;
+      <Modal open={!!t} title={t?.name ?? ""} onClose={() => setT(null)}>{t && <form onSubmit={save} className="space-y-3"><ErrorBanner message={act.error} /><Field label="Fee per year (₹)"><input type="number" min={0} className={inputCls} value={t.fee} onChange={(e) => setT({ ...t, fee: e.target.value })} /></Field><Field label="For"><input className={inputCls} maxLength={40} placeholder="Classes 5 – 8" value={t.for_classes} onChange={(e) => setT({ ...t, for_classes: e.target.value })} /></Field>{t.ac !== undefined && <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" className="h-4 w-4 accent-[#0294ce]" checked={t.ac} onChange={(e) => setT({ ...t, ac: e.target.checked })} />Air conditioned</label>}<Close on={() => setT(null)}><button type="submit" className={primaryCls} disabled={act.busy}>Save</button></Close></form>}</Modal></div>;
   }
   const all = x?.items ?? []; const rows = all.filter((i) => has(i, search));
   return <div className="space-y-5" data-report><ErrorBanner message={err} />{tiles([["Hostel rooms", all.length, "Sample records shown"], ...["Partly full", "Full", "Under maintenance", "Empty"].filter((s) => s === "Partly full" || all.some((r) => r.status === s)).map((s) => cnt(all, s))])}
@@ -108,6 +126,17 @@ export function AllocationPages({ tab }: { tab: "room-allocation" | "room-transf
 }
 
 // ═════════════ attendance ═════════════
+type Rules = { roll_call: string; outing_days: string; outing_from: string; outing_to: string; dinner_time: string; breakfast_time: string; lunch_time: string; snacks_time: string; mess_billing: boolean };
+const TIMES: [keyof Rules, string][] = [["roll_call", "Night roll call"], ["breakfast_time", "Breakfast"], ["lunch_time", "Lunch"], ["snacks_time", "Snacks"], ["dinner_time", "Dinner"], ["outing_from", "Outings from"], ["outing_to", "Outings to"]];
+/** The rules the Hostel portal works by. */
+function HostelRulesDialog() {
+  const [open, setOpen] = useState(false); const [r, setR] = useState<Rules | null>(null); const act = useAction(() => setOpen(false));
+  return <><button type="button" className={small} onClick={() => { setOpen(true); setR(null); void schoolFetch<Rules>(`${V}/rules`).then(setR, () => setOpen(false)); }}>Hostel rules</button>
+    <Modal open={open} title="Hostel rules" onClose={() => setOpen(false)}>{r ? <form onSubmit={(e) => { e.preventDefault(); void act.run(() => schoolFetch(`${V}/rules`, json("PUT", r))); }} className="space-y-3"><ErrorBanner message={act.error} />
+      <div className="grid gap-3 sm:grid-cols-2">{TIMES.map(([k, label]) => <Field key={k} label={label}><input type="time" required className={inputCls} value={String(r[k])} onChange={(e) => setR({ ...r, [k]: e.target.value })} /></Field>)}<Field label="Outing days"><select className={inputCls} value={r.outing_days} onChange={(e) => setR({ ...r, outing_days: e.target.value })}>{["Sundays", "Saturdays", "Saturdays and Sundays", "Any day"].map((x) => <option key={x}>{x}</option>)}</select></Field></div>
+      <label className="flex items-start gap-2 text-[13px]"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#0294ce]" checked={r.mess_billing} onChange={(e) => setR({ ...r, mess_billing: e.target.checked })} />Send each month&apos;s mess charge of every resident to Fee &amp; Finance (leave off if the mess is already billed another way)</label>
+      <Close on={() => setOpen(false)}><button type="submit" className={primaryCls} disabled={act.busy}>Save</button></Close></form> : <p className="text-sm text-slate-400">Loading…</p>}</Modal></>;
+}
 type Att = { id: string; student: string; room: string; kind: string; out_time: string | null; in_time: string | null; reason: string; att_date: string; status: string };
 export function HostelAttendancePages({ tab }: { tab: "daily-attendance" | "outing-register" }) {
   const d = useLoad(() => schoolFetch<{ items: Att[] }>(`${V}/attendance`), []); const act = useAction(() => d.reload()); const [search, setSearch] = useState(""); const [v, setV] = useState<Att | null>(null); const [msg, setMsg] = useState("");
@@ -115,7 +144,7 @@ export function HostelAttendancePages({ tab }: { tab: "daily-attendance" | "outi
   const back = (id: string) => void act.run(() => schoolFetch(`${V}/attendance/${id}/returned`, json("POST", {})));
   const roll = () => { setMsg(""); void act.run(async () => { const r = await schoolFetch<{ marked: number }>(`${V}/attendance/roll-call`, json("POST", {})); setMsg(`Roll call recorded for ${r.marked} students.`); }); };
   return <div className="space-y-5" data-report>{okBox(msg)}<ErrorBanner message={d.error || act.error} />{tiles([["Hostel attendance", scope.length, "Sample records shown"], ...present(scope, ["Present", "Out", "Returned"]).filter((t, k) => k === 0 || t[1] > 0)])}
-    <ListPanel title="Hostel attendance" noun="entries" search={search} onSearch={setSearch} exportName={tab} extra={tab === "daily-attendance" ? <button type="button" className={primaryCls} disabled={act.busy} onClick={roll}>Take roll call</button> : undefined} head={["Student", "Room", "Type", "Out", "In", "Reason", "Date", "Status"]} exportRows={rows.map((i) => [i.student, i.room, i.kind, i.out_time ?? "", i.in_time ?? "", i.reason, day(i.att_date), i.status])}
+    <ListPanel title="Hostel attendance" noun="entries" search={search} onSearch={setSearch} exportName={tab} extra={tab === "daily-attendance" ? <span className="flex gap-2"><HostelRulesDialog /><button type="button" className={primaryCls} disabled={act.busy} onClick={roll}>Take roll call</button></span> : undefined} head={["Student", "Room", "Type", "Out", "In", "Reason", "Date", "Status"]} exportRows={rows.map((i) => [i.student, i.room, i.kind, i.out_time ?? "", i.in_time ?? "", i.reason, day(i.att_date), i.status])}
       tableHead={["Student", "Room", "Type", "Out", "In", "Reason", "Date", "Status", ""]} empty={d.loading ? "Loading…" : "Nothing in this list yet."}
       rows={rows.map((i) => [<b key="n" className="font-semibold text-slate-900">{i.student}</b>, i.room, i.kind, dash(i.out_time), dash(i.in_time), i.reason, day(i.att_date), <Chip key="s" tone={T(i.status)}>{i.status}</Chip>, <span key="a" className="flex gap-1.5">{i.status === "Out" && <button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => back(i.id)}>Mark returned</button>}<button type="button" className={small} onClick={() => setV(i)}>View details</button></span>])} />
     <Modal open={!!v} title={v?.student ?? ""} onClose={() => setV(null)}>{v && <><dl><Row k="Room" v={v.room} /><Row k="Type" v={v.kind} /><Row k="Out" v={dash(v.out_time)} /><Row k="In" v={dash(v.in_time)} /><Row k="Reason" v={v.reason} /><Row k="Date" v={day(v.att_date)} /><Row k="Status" v={v.status} /></dl><Close on={() => setV(null)} /></>}</Modal></div>;

@@ -118,6 +118,9 @@ export const STORE_ROLES = ["StoreIncharge"];
 /** The School Nurse and the Counsellor have the Health & Counselling portal. */
 export const HEALTH_ROLES = ["SchoolNurse", "Counsellor"];
 
+/** The Hostel Warden has the Hostel portal: hostels, beds, outings, mess and complaints. */
+export const HOSTEL_ROLES = ["HostelWarden"];
+
 /** A parent has the Parent portal, which shows only their own children. */
 export const PARENT_ROLES = ["Parent"];
 
@@ -136,6 +139,7 @@ export function homePathFor(user: ServerUser): string {
   if (LIBRARY_ROLES.includes(user.role)) return "/library";
   if (STORE_ROLES.includes(user.role)) return "/inventory";
   if (HEALTH_ROLES.includes(user.role)) return "/health";
+  if (HOSTEL_ROLES.includes(user.role)) return "/hostel";
   return TEACHER_ROLES.includes(user.role) ? "/teacher" : "/school";
 }
 

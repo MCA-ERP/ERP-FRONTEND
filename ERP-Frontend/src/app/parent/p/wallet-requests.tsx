@@ -145,6 +145,7 @@ function OfficeForm({ kind, title, to, subtitle, fields, children }: { kind: str
               <Lbl label="Doctor's prescription" className="sm:col-span-3 lg:col-span-5"><input key={round} type="file" accept="application/pdf,image/png,image/jpeg" className={field} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Lbl>
               <label className="flex items-center gap-2.5 text-[13px] text-slate-900 sm:col-span-3 lg:col-span-5"><input type="checkbox" required className="size-4 accent-[#0294CE]" checked={v.consent === true} onChange={(e) => set("consent", e.target.checked || undefined)} />I give consent for the school nurse to give this medicine as prescribed.</label>
             </>}
+            {kind === "hostel_leave" && <label className="flex items-center gap-2.5 text-[13px] text-slate-900 sm:col-span-3 lg:col-span-5"><input type="checkbox" required className="size-4 accent-[#0294CE]" checked={v.consent === true} onChange={(e) => set("consent", e.target.checked || undefined)} />I agree to my child leaving the hostel on these dates with the person named.</label>}
             {children?.(set, v)}
             <Lbl label="Anything else we should know" className="sm:col-span-3 lg:col-span-5"><textarea maxLength={200} className={`${field} min-h-20`} value={String(v.note ?? "")} onChange={(e) => set("note", e.target.value)} /></Lbl>
           </div>
@@ -170,8 +171,14 @@ export function HostelApplication() {
     { k: "boarding", label: "Boarding", type: "select", options: ["Weekly boarding", "Full boarding", "Day boarding"] },
     { k: "from", label: "From", type: "select", options: ["As soon as possible", `Term 3 (January ${year + 1})`, `Next year (June ${year + 1})`] },
     { k: "room", label: "Room", type: "select", options: ["Twin room", "Four-bed room", "Dormitory"] },
-    { k: "food", label: "Food", type: "select", options: ["Vegetarian", "Non-vegetarian", "Jain"] }]} />;
+    { k: "food", label: "Food", type: "select", options: ["Vegetarian", "Non-vegetarian", "Jain"] },
+    { k: "town", label: "Home town", type: "text", optional: true }]} />;
 }
+export const HostelLeave = () => <OfficeForm kind="hostel_leave" title="Outing & Home Leave" to="the hostel warden" subtitle="Ask for your hostel child to go out or come home. The warden approves it and the gate gets the pass." fields={[
+  { k: "outing", label: "Type", type: "select", options: ["Home leave", "Outing"] },
+  { k: "from", label: "Leaves on", type: "date" }, { k: "out", label: "Time out", type: "time" },
+  { k: "back_on", label: "Back on", type: "date" }, { k: "back", label: "Back by", type: "time" },
+  { k: "collector", label: "Who will take your child", type: "text", placeholder: "Name and relation" }]} />;
 export const Counselling = () => <OfficeForm kind="counselling" title="Counselling" to="the counsellor" subtitle="Book a session with the school counsellor for your child. Everything discussed stays confidential." fields={[
   { k: "about", label: "What it's about", type: "select", options: ["Studies and exam stress", "Friendships and behaviour", "Career guidance", "Something at home", "Other"] },
   { k: "who", label: "Who will come", type: "select", options: ["Parent and child", "Parent only", "Child only"] },

@@ -24,7 +24,7 @@ const MAX_ITEMS = 4;
 /** Every time a page has been opened this many times it moves to the front of the quick actions. */
 export const MIN_OPENS = 3;
 // each portal's landing page: opened all day, so it never takes a quick action's place
-const LANDING = /^\/[a-z-]+\/dashboard\/(main-dashboard|my-dashboard|finance-dashboard|admissions-dashboard|application-status|overview|hr-dashboard|transport-dashboard|gate-dashboard|library-dashboard)$/;
+const LANDING = /^\/[a-z-]+\/dashboard\/(main-dashboard|my-dashboard|finance-dashboard|admissions-dashboard|application-status|overview|hr-dashboard|transport-dashboard|gate-dashboard|library-dashboard|health-dashboard)$/;
 const CHANGE_EVENT = "quick-actions-updated";
 const key = (portal: string) => `recent-pages:${portal}`;
 const usageKey = (portal: string) => `action-usage:${portal}`;

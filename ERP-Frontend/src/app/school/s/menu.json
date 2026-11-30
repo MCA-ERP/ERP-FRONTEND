@@ -4498,6 +4498,20 @@
         ]
       },
       {
+        "key": "health-setup",
+        "label": "Health Setup",
+        "pages": [
+          {
+            "key": "medical-room",
+            "title": "Medical Room"
+          },
+          {
+            "key": "screening-camps",
+            "title": "Screening Camps"
+          }
+        ]
+      },
+      {
         "key": "health-reports",
         "label": "Health Reports",
         "pages": [

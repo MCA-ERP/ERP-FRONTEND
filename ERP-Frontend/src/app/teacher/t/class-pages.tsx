@@ -111,11 +111,10 @@ export function StudentList() {
 }
 
 interface Profile {
-  student: { id: string; name: string; class_label: string; registration_no: string; gender: string | null; date_of_birth: string | null; blood_group: string; house: string };
+  student: { id: string; name: string; class_label: string; registration_no: string; gender: string | null; date_of_birth: string | null; house: string };
   parents: { father: string; mother: string; mobile: string; address: string }; attendance_pct: number | null; subject_pct: number | null; homework_pct: number | null; rank: { n: number; of: number } | null;
-  health: { allergies: string; conditions: string; blood_group: string; updated_on: string | null }; assessments: { name: string; marks: number; max: number }[]; subject: string;
+  health: { alert: string; what_to_do: string; severe: boolean; updated_on: string | null }; assessments: { name: string; marks: number; max: number }[]; subject: string;
 }
-const noneish = (s: string) => !s || /^(none|nil|no)$/i.test(s.trim());
 
 export function StudentProfile() {
   const initial = { student: useSearchParams().get("student") ?? "" };
@@ -125,7 +124,7 @@ export function StudentProfile() {
   const list = (dir.data?.items ?? []).filter((s) => s.section_id === sec);
   const stu = list.some((s) => s.id === stuPick) ? stuPick : list[0]?.id ?? "";
   const { data: p, error, loading } = useLoad(() => (stu ? schoolFetch<Profile>(`/teacher/students/${stu}`) : Promise.resolve(null)), [stu]);
-  const exportIt = () => { if (!p) return; armPrint(); downloadCsv(`student-${p.student.name}`, ["Field", "Value"], [["Name", p.student.name], ["Class", p.student.class_label], ["Admission no.", p.student.registration_no], ["Father", p.parents.father], ["Mother", p.parents.mother], ["Mobile", p.parents.mobile], ["Attendance", p.attendance_pct === null ? "" : `${p.attendance_pct}%`], [`${p.subject} so far`, p.subject_pct === null ? "" : `${p.subject_pct}%`], ["Homework done", p.homework_pct === null ? "" : `${p.homework_pct}%`], ["Allergies", p.health.allergies], ["Medical condition", p.health.conditions]]); };
+  const exportIt = () => { if (!p) return; armPrint(); downloadCsv(`student-${p.student.name}`, ["Field", "Value"], [["Name", p.student.name], ["Class", p.student.class_label], ["Admission no.", p.student.registration_no], ["Father", p.parents.father], ["Mother", p.parents.mother], ["Mobile", p.parents.mobile], ["Attendance", p.attendance_pct === null ? "" : `${p.attendance_pct}%`], [`${p.subject} so far`, p.subject_pct === null ? "" : `${p.subject_pct}%`], ["Homework done", p.homework_pct === null ? "" : `${p.homework_pct}%`], ["Health alert", p.health.alert], ["What to do", p.health.what_to_do]]); };
   return (
     <div data-report>
       <Head title="Student Profile" subtitle="Details, parents and progress for one student." action={<button type="button" className={whiteBtn} disabled={!p} onClick={exportIt}>Export profile</button>} />
@@ -143,11 +142,11 @@ export function StudentProfile() {
         <div className="space-y-5">
           <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
             <Panel title="Student"><div className="flex gap-5 p-5"><span className="grid size-24 shrink-0 place-items-center rounded-xl bg-[#dceff9] text-2xl font-bold text-[#026f9b]">{initials(p.student.name)}</span>
-              <dl className="grid flex-1 grid-cols-[7rem_1fr] gap-y-2 text-[13px]">{([["Name", <b key="n">{p.student.name}</b>], ["Class", p.student.class_label], ["Admission no.", p.student.registration_no], ["Gender", p.student.gender || "—"], ["Date of birth", p.student.date_of_birth ? day(p.student.date_of_birth) : "—"], ["Blood group", p.student.blood_group || "—"], ["House", p.student.house || "—"]] as [string, ReactNode][]).map(([k, v]) => <div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="text-slate-900">{v}</dd></div>)}</dl></div></Panel>
+              <dl className="grid flex-1 grid-cols-[7rem_1fr] gap-y-2 text-[13px]">{([["Name", <b key="n">{p.student.name}</b>], ["Class", p.student.class_label], ["Admission no.", p.student.registration_no], ["Gender", p.student.gender || "—"], ["Date of birth", p.student.date_of_birth ? day(p.student.date_of_birth) : "—"], ["House", p.student.house || "—"]] as [string, ReactNode][]).map(([k, v]) => <div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="text-slate-900">{v}</dd></div>)}</dl></div></Panel>
             <Panel title="Parents"><div className="p-5"><KV rows={[["Father", p.parents.father || "—"], ["Mother", p.parents.mother || "—"], ["Mobile", p.parents.mobile || "—"], ["Address", p.parents.address || "—"]]} /></div></Panel>
           </div>
           <Tiles items={[{ label: "Attendance", value: pctText(p.attendance_pct), sub: p.attendance_pct === null ? "Not marked yet" : p.attendance_pct >= 85 ? "On track" : "Below 85%" }, { label: `${p.subject || "Subject"} so far`, value: pctText(p.subject_pct), sub: p.assessments.length ? `${p.assessments.length} assessments` : "No marks yet" }, { label: "Homework done", value: pctText(p.homework_pct), sub: "This year" }, { label: "Rank in section", value: p.rank ? p.rank.n : "—", sub: p.rank ? `of ${p.rank.of}` : undefined }]} />
-          <Panel title="Health & allergies" sub={!noneish(p.health.allergies) || !noneish(p.health.conditions) ? "Needs attention" : undefined}><div className="p-5"><KV rows={[["Allergies", p.health.allergies || "None"], ["Medical condition", p.health.conditions || "None"], ["Blood group", p.health.blood_group || "—"], ["Updated", p.health.updated_on ? day(p.health.updated_on) : "—"]]} /></div></Panel>
+          <Panel title="Health & allergies" sub={p.health.alert ? "Needs attention" : undefined}><div className="p-5"><KV rows={[["Alert", p.health.alert || "None"], ["What to do", p.health.what_to_do || "—"], ["Updated", p.health.updated_on ? day(p.health.updated_on) : "—"]]} /></div></Panel>
           <Panel title={`${p.subject || "Subject"} assessments`} sub="%">
             {!p.assessments.length ? <Empty text="No marks have been entered yet." /> : <div className="space-y-3 px-5 py-4">{p.assessments.map((a, i) => <div key={i} className="flex items-center gap-3 text-[12.5px]"><span className="w-44 shrink-0 truncate text-slate-900">{a.name}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-[#41afda]" style={{ width: `${(a.marks / a.max) * 100}%` }} /></span><span className="w-16 text-right tabular-nums text-slate-700">{a.marks} / {a.max}</span></div>)}</div>}
           </Panel>
@@ -157,7 +156,7 @@ export function StudentProfile() {
   );
 }
 
-interface Alerts { label: string; students: number; alerts: number; allergies: number; conditions: number; items: { id: string; roll_no: string; name: string; allergy: string; condition: string; blood_group: string }[] }
+interface Alerts { label: string; students: number; alerts: number; severe: number; items: { id: string; roll_no: string; name: string; alert: string; what_to_do: string; severe: boolean }[] }
 export function HealthAlerts() {
   const router = useRouter();
   const openStudent = (id: string) => router.push(`${DIR}?tab=student-profile&student=${id}`);
@@ -166,10 +165,10 @@ export function HealthAlerts() {
   const [sec, pick] = usePickedSection(mine, null);
   const { data, error, loading } = useLoad(() => (sec ? schoolFetch<Alerts>(`/teacher/health-alerts/${sec}`) : Promise.resolve(null)), [sec]);
   const [q, setQ] = useState("");
-  const items = (data?.items ?? []).filter((s) => !q || `${s.name} ${s.allergy} ${s.condition}`.toLowerCase().includes(q.toLowerCase()));
+  const items = (data?.items ?? []).filter((s) => !q || `${s.name} ${s.alert} ${s.what_to_do}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <div data-report>
-      <Head title="Health Alerts" subtitle={`Students in ${data?.label ?? "your class"} with an allergy or medical condition. Parents keep these up to date in the Parent portal and the school nurse confirms them.`} />
+      <Head title="Health Alerts" subtitle={`Students in ${data?.label ?? "your class"} with an allergy or medical condition. The school nurse keeps these up to date; full health records stay with the nurse.`} />
       <ErrorBanner message={reg.error || error} />
       <Loading on={(reg.loading && !reg.data) || (loading && !data)} />
       {reg.data && !mine.length && <Panel title="Health alerts"><Empty text="Health alerts are shown to the class teacher. You are not a class teacher this year." /></Panel>}
@@ -178,10 +177,10 @@ export function HealthAlerts() {
           <PillSelect label="Section" value={sec} onChange={pick} options={mine.map((s) => ({ value: s.id, label: s.label }))} right={data ? `${data.label} · ${data.students} students · you're the class teacher` : ""} />
           {data && (
             <>
-              <Tiles items={[{ label: "Students with alerts", value: data.alerts, sub: `of ${data.students}` }, { label: "Allergies", value: data.allergies, sub: "Check before food or class activities" }, { label: "Conditions", value: data.conditions, sub: "Know the care plan" }]} />
-              <Panel title={`Health alerts · ${data.label}`} sub={`${data.alerts} students`} right={<ExportPrint name="health-alerts" head={["Roll", "Student", "Allergy", "Condition", "Blood group"]} rows={items.map((s) => [s.roll_no, s.name, s.allergy, s.condition, s.blood_group])} />}>
+              <Tiles items={[{ label: "Students with alerts", value: data.alerts, sub: `of ${data.students}` }, { label: "Severe allergies", value: data.severe, sub: "Check before food or class activities" }]} />
+              <Panel title={`Health alerts · ${data.label}`} sub={`${data.alerts} students`} right={<ExportPrint name="health-alerts" head={["Roll", "Student", "Alert", "What to do"]} rows={items.map((s) => [s.roll_no, s.name, s.alert, s.what_to_do])} />}>
                 <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search health alerts · ${data.label.toLowerCase()}`} /></div>
-                <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Allergy" }, { h: "Condition" }, { h: "Blood group" }]} empty="No student in this class has a health alert." rows={items.map((s) => [s.roll_no, <button key="n" type="button" onClick={() => openStudent(s.id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, s.allergy ? <Chip key="a" tone="warn">{s.allergy}</Chip> : <span key="a" className="text-slate-500">None</span>, s.condition || <span key="c" className="text-slate-500">None</span>, s.blood_group || "—"])} />
+                <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Alert" }, { h: "What to do" }]} empty="No student in this class has a health alert." rows={items.map((s) => [s.roll_no, <button key="n" type="button" onClick={() => openStudent(s.id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, <Chip key="a" tone={s.severe ? "bad" : "warn"}>{s.alert}</Chip>, s.what_to_do])} />
               </Panel>
             </>
           )}

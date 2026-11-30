@@ -121,6 +121,9 @@ export const HEALTH_ROLES = ["SchoolNurse", "Counsellor"];
 /** The Hostel Warden has the Hostel portal: hostels, beds, outings, mess and complaints. */
 export const HOSTEL_ROLES = ["HostelWarden"];
 
+/** The chairman and management committee of an education group have the Management portal. */
+export const MANAGEMENT_ROLES = ["GroupManagement"];
+
 /** A parent has the Parent portal, which shows only their own children. */
 export const PARENT_ROLES = ["Parent"];
 
@@ -128,6 +131,7 @@ export const PARENT_ROLES = ["Parent"];
 export function homePathFor(user: ServerUser): string {
   const staff = user.role === "SuperAdmin" || (!user.institutionId && (user.permissions ?? []).some((p) => p.startsWith("platform.")));
   if (staff) return "/super-admin";
+  if (MANAGEMENT_ROLES.includes(user.role)) return "/management";
   if (ACCOUNTS_ROLES.includes(user.role)) return "/accounts";
   if (ADMISSIONS_ROLES.includes(user.role)) return "/admissions";
   if (APPLICANT_ROLES.includes(user.role)) return "/applicant";

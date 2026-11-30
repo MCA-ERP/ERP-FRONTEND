@@ -36,6 +36,7 @@ import SchoolApproval from "@/app/super-admin/schools/approval/page";
 import { AddSchool } from "@/app/super-admin/schools/add-school";
 import { SchoolAdmin, type AdminTab } from "@/app/super-admin/schools/pages/admin";
 import { SchoolCampus, type CampusTab } from "@/app/super-admin/schools/pages/campus";
+import { EducationGroups } from "@/app/super-admin/schools/pages/groups";
 import { SchoolConfiguration, type ConfigTab } from "@/app/super-admin/schools/pages/config";
 import { SchoolDirectory, type DirectoryTab } from "@/app/super-admin/schools/pages/directory";
 import { SchoolProfile, type ProfileTab } from "@/app/super-admin/schools/pages/profile";
@@ -95,6 +96,7 @@ const table: Record<string, Render> = {
 
   // ── School Management ──
   "schools/registration": (p) => (p === "application" ? <SchoolApplications /> : p === "approval" ? <SchoolApproval /> : <AddSchool />),
+  "schools/education-groups": () => <EducationGroups />,
   "schools/directory": (p) => <SchoolDirectory tab={p as DirectoryTab} key={p} />,
   "schools/profile": (p) => <SchoolProfile tab={p as ProfileTab} key={p} />,
   "schools/configuration": (p) => <SchoolConfiguration tab={p as ConfigTab} key={p} />,

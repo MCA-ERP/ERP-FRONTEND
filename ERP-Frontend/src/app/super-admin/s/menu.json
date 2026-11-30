@@ -188,6 +188,17 @@
     ]
    },
    {
+    "key": "education-groups",
+    "label": "Education Groups",
+    "pages": [
+     {
+      "key": "groups",
+      "title": "Education Groups",
+      "description": "Schools that belong together, their management logins and group rules."
+     }
+    ]
+   },
+   {
     "key": "directory",
     "label": "School Directory",
     "pages": [

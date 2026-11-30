@@ -41,7 +41,7 @@ export const MENU: Record<string, MenuModule> = {
   ] },
   requests: { label: "Requests", group: "School & me", sections: [
     { key: "my-requests", label: "Requests", pages: [
-      { key: "transport", title: "Transport Change", needs: ["transport"] }, { key: "hostel", title: "Hostel Application", needs: ["hostel"] }, { key: "counselling", title: "Counselling" },
+      { key: "transport", title: "Transport Change", needs: ["transport"] }, { key: "hostel", title: "Hostel Application", needs: ["hostel"] }, { key: "hostel-leave", title: "Outing & Home Leave", needs: ["hostel"] }, { key: "hostel-stay", title: "Hostel Stay", needs: ["hostel"] }, { key: "counselling", title: "Counselling" },
       { key: "medication", title: "Medication Consent", needs: ["health_welfare"] }, { key: "pickup", title: "Early Pickup" }, { key: "list", title: "My Requests" },
     ] },
   ] },

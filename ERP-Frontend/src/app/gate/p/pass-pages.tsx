@@ -20,7 +20,7 @@ interface Pass {
   id: string; code: string; for_kind: "Student" | "Staff" | "Material"; name: string; class_dept: string; reason: string; details: string; out_at: string | null; pass_date: string; status: string; picked_up_by: string;
   collector_name: string; collector_relation: string; collector_mobile: string; pickup_via: string; otp_to: string; requested_at: string | null; return_by: string | null; returned_at: string | null; items: string; returnable: boolean; admission_no?: string; quantity: number; going_to: string; vehicle_no: string; back_on: string | null;
 }
-const shownStatus = (p: Pass) => (p.status === "Left" && p.for_kind !== "Student" ? "Out" : p.status);
+const shownStatus = (p: Pass) => (p.status === "Left" && (p.for_kind !== "Student" || p.returnable) ? "Out" : p.status);
 const dated = (p: Pass) => (p.pass_date === new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) ? "" : day(p.pass_date));
 
 function passRows(p: Pass): [string, string][] {
@@ -47,6 +47,7 @@ function usePassDialog(reload: () => void) {
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" className={pill} onClick={() => printCard(school.name, "Student gate pass", view.code, passRows(view).filter(([, v]) => v))}>Print</button>
           {view.status === "Expected" && <><button type="button" className={pill} disabled={act.busy} onClick={() => void move(view, "cancel")}>Cancel pass</button><button type="button" className={solid} disabled={act.busy} onClick={() => void move(view, "left")}>Mark left</button></>}
+          {view.status === "Left" && view.returnable && <button type="button" className={solid} disabled={act.busy} onClick={() => void move(view, "returned")}>Mark back</button>}
         </div>
       </>}
     </Modal>

@@ -43,6 +43,7 @@ const TEACHER_IDEAS = ["What are my classes today?", "Which class do I teach nex
 const GATE_IDEAS = ["Who is inside now?", "Which visitors are overstaying?", "Which gate passes are waiting?", "Who left early today?", "Open Check In", "What needs my attention?"];
 const STORE_IDEAS = ["What is low in stock?", "Which orders are on the way?", "What maintenance is due?", "Which repairs are open?", "Open Goods Receipt", "What needs my attention?"];
 const LIBRARY_IDEAS = ["Which books are overdue?", "How much is due in fines?", "What was issued today?", "Is Wings of Fire available?", "Open Issue Book", "What needs my attention?"];
+const HOSTEL_IDEAS = ["How many beds are free?", "Who is away tonight?", "Which complaints are overdue?", "Who is in room B-101?", "Open Floor Plan", "What needs my attention?"];
 const IDEAS = [
   "Export all schools list",
   "Which schools need attention?",
@@ -57,7 +58,7 @@ const IDEAS = [
 ];
 
 /** The "Ask AI" button in the corner of the Super Admin portal, with its chat panel. */
-export function Assist({ scope = "admin", push = false, inline = false, onOpenChange, nav, guide }: { scope?: "admin" | "school" | "teacher" | "accounts" | "admissions" | "applicant" | "hr" | "transport" | "parent" | "gate" | "library" | "inventory"; push?: boolean; inline?: boolean; onOpenChange?: (open: boolean) => void; nav?: NavConfig; guide?: string }) {
+export function Assist({ scope = "admin", push = false, inline = false, onOpenChange, nav, guide }: { scope?: "admin" | "school" | "teacher" | "accounts" | "admissions" | "applicant" | "hr" | "transport" | "parent" | "gate" | "library" | "inventory" | "hostel"; push?: boolean; inline?: boolean; onOpenChange?: (open: boolean) => void; nav?: NavConfig; guide?: string }) {
   const teacher = scope === "teacher";
   const acct = scope === "accounts";
   const adm = scope === "admissions";
@@ -68,8 +69,9 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
   const gate = scope === "gate";
   const lib = scope === "library";
   const store = scope === "inventory";
-  const guided = teacher || acct || adm || fam || hr || bus || par || gate || lib || store;
-  const base = store ? "/inventory" : lib ? "/library" : gate ? "/gate" : par ? "/parent" : bus ? "/transport" : hr ? "/hr" : acct ? "/accounts" : adm ? "/admissions" : fam ? "/applicant" : "/teacher";
+  const stay = scope === "hostel";
+  const guided = teacher || acct || adm || fam || hr || bus || par || gate || lib || store || stay;
+  const base = stay ? "/hostel" : store ? "/inventory" : lib ? "/library" : gate ? "/gate" : par ? "/parent" : bus ? "/transport" : hr ? "/hr" : acct ? "/accounts" : adm ? "/admissions" : fam ? "/applicant" : "/teacher";
   const school = scope === "school" || guided;
   const pathname = usePathname();
   const router = useRouter();
@@ -178,7 +180,7 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
             <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-br from-[#dceff9] to-white px-5 py-4">
               <div className="flex min-w-0 items-start gap-2.5">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white"><Sparkles className="size-[18px]" aria-hidden="true" /></span>
-                <div className="min-w-0"><p className="font-semibold text-[#026f9b]">MCA Assist</p><p className="text-xs leading-snug text-slate-500">{store ? "Ask about stock, purchase orders, assets and maintenance. I answer from your school's store records and never change anything." : lib ? "Ask about books, copies, loans, overdue books, members and fines. I answer from your school's library records and never change anything." : gate ? "Ask about visitors, gate passes, movement and emergency contacts. I answer from your school's gate records and never change anything." : par ? "Ask about your children: attendance, results, fees, homework, the school bus and notices. I answer only from your own family's records and never change anything." : bus ? "Ask about vehicles, drivers, routes, trips and students on the bus. I answer from your school's transport records and never change anything." : hr ? "Ask about staff, attendance, leave, hiring and payroll status. I answer from your school's HR records and never change anything." : fam ? "Ask about your application, documents, fees and the school's admission details. I answer only from your own records and the school's public information, and never change anything." : adm ? "Ask about enquiries, leads, applications and seats. I answer from your school's admission records and can add enquiries, make leads, log follow-ups and send applications when you ask." : acct ? "Ask about collections, dues, receipts and concessions. I answer from your school's fee records and never change anything." : teacher ? "Ask about your day, classes and students. I answer from your own records and never change anything." : school ? "Ask about your school. I answer from your school's live data and can export lists, but never change anything." : "Ask about your platform. I answer from live data and can export lists, but never change anything."}</p></div>
+                <div className="min-w-0"><p className="font-semibold text-[#026f9b]">MCA Assist</p><p className="text-xs leading-snug text-slate-500">{stay ? "Ask about hostels, beds, residents, the mess and complaints. I answer from your school's hostel records and never change anything." : store ? "Ask about stock, purchase orders, assets and maintenance. I answer from your school's store records and never change anything." : lib ? "Ask about books, copies, loans, overdue books, members and fines. I answer from your school's library records and never change anything." : gate ? "Ask about visitors, gate passes, movement and emergency contacts. I answer from your school's gate records and never change anything." : par ? "Ask about your children: attendance, results, fees, homework, the school bus and notices. I answer only from your own family's records and never change anything." : bus ? "Ask about vehicles, drivers, routes, trips and students on the bus. I answer from your school's transport records and never change anything." : hr ? "Ask about staff, attendance, leave, hiring and payroll status. I answer from your school's HR records and never change anything." : fam ? "Ask about your application, documents, fees and the school's admission details. I answer only from your own records and the school's public information, and never change anything." : adm ? "Ask about enquiries, leads, applications and seats. I answer from your school's admission records and can add enquiries, make leads, log follow-ups and send applications when you ask." : acct ? "Ask about collections, dues, receipts and concessions. I answer from your school's fee records and never change anything." : teacher ? "Ask about your day, classes and students. I answer from your own records and never change anything." : school ? "Ask about your school. I answer from your school's live data and can export lists, but never change anything." : "Ask about your platform. I answer from live data and can export lists, but never change anything."}</p></div>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><X className="size-5" aria-hidden="true" /></button>
@@ -224,7 +226,7 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
               {!msgs.length && (
                 <div className="space-y-2">
                   <p className="text-sm text-slate-500">Try one of these, or type your own question.</p>
-                  {(store ? STORE_IDEAS : lib ? LIBRARY_IDEAS : gate ? GATE_IDEAS : hr ? HR_IDEAS : fam ? APPLICANT_IDEAS : adm ? ADMISSIONS_IDEAS : acct ? ACCOUNTS_IDEAS : teacher ? TEACHER_IDEAS : school ? SCHOOL_IDEAS : IDEAS).map((q) => (
+                  {(stay ? HOSTEL_IDEAS : store ? STORE_IDEAS : lib ? LIBRARY_IDEAS : gate ? GATE_IDEAS : hr ? HR_IDEAS : fam ? APPLICANT_IDEAS : adm ? ADMISSIONS_IDEAS : acct ? ACCOUNTS_IDEAS : teacher ? TEACHER_IDEAS : school ? SCHOOL_IDEAS : IDEAS).map((q) => (
                     <button key={q} type="button" onClick={() => void send(q)} className="block w-full rounded-full border border-slate-200 px-4 py-2 text-left text-sm text-slate-700 transition hover:border-[#026f9b] hover:bg-[#f3f9fd]">{q}</button>
                   ))}
                 </div>

@@ -11,7 +11,8 @@ import { DailyHomework, DueDates, OnlineClasses, OnlineTests, Projects, StudyMat
 import { BloodGroup, BookDueDates, BusAlerts, BusRoute, DriverInfo, DriverUpdates, FineDetails, HeightWeight, IssuedBooks, MedicalNotes, PhotoGallery, Vaccinations, VehicleTracking } from "./care-more";
 import { BookSlot, Chats, Circulars, ClassDiary, FromSchool, MyBookings, Notifications as SmsNotifications, SharedFiles, Surveys, TeacherRemarks, TeacherThread } from "./comm-pages";
 import { MyRegistrations, UpcomingEvents as ComingEvents } from "./event-pages";
-import { Counselling, EarlyPickup, HostelApplication, MedicationConsent, MyOfficeRequests, TransportChange, WalletBalance, WalletTransactions } from "./wallet-requests";
+import { HostelStay } from "./hostel-pages";
+import { Counselling, EarlyPickup, HostelApplication, HostelLeave, MedicationConsent, MyOfficeRequests, TransportChange, WalletBalance, WalletTransactions } from "./wallet-requests";
 import { DailyMenu, WeeklyMenu } from "./care-pages";
 import { useParent } from "../context";
 
@@ -69,6 +70,8 @@ const PAGES: Record<string, (go: Go) => ReactNode> = {
   "fees/canteen-wallet/transactions": () => <WalletTransactions />,
   "requests/my-requests/transport": () => <TransportChange />,
   "requests/my-requests/hostel": () => <HostelApplication />,
+  "requests/my-requests/hostel-leave": () => <HostelLeave />,
+  "requests/my-requests/hostel-stay": () => <HostelStay />,
   "requests/my-requests/counselling": () => <Counselling />,
   "requests/my-requests/medication": () => <MedicationConsent />,
   "requests/my-requests/pickup": () => <EarlyPickup />,

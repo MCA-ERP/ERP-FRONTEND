@@ -63,6 +63,7 @@ export function AlertsPanel({ category }: { category: string }) {
     <div className="space-y-5">
       <ErrorBanner message={feed.error || actionError} />
 
+      {category === "notifications" ? (
       <section className="rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-3.5">
           <h2 className="text-base text-slate-900">All notifications</h2>
@@ -85,7 +86,7 @@ export function AlertsPanel({ category }: { category: string }) {
           </ul>
         )}
       </section>
-
+      ) : (<>
       <Tiles items={[
         { label: "Open", value: loading ? "…" : open.length, sub: `${mine.filter((a) => a.status === "new").length} not yet acknowledged` },
         { label: "Critical", value: loading ? "…" : critical, sub: "Act today" },
@@ -122,6 +123,7 @@ export function AlertsPanel({ category }: { category: string }) {
           </ul>
         )}
       </section>
+      </>)}
     </div>
   );
 }

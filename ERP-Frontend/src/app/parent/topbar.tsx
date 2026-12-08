@@ -81,7 +81,7 @@ export function ParentBell() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<{ key: string; title: string; href: string; unread: boolean }[] | null>(null);
   const ref = useDismiss(open, () => setOpen(false));
-  useEffect(() => { if (open) schoolFetch<{ items: { key: string; title: string; href: string; unread: boolean }[] }>("/parent/notifications").then((r) => setItems(r.items.slice(0, 8)), () => setItems([])); }, [open]);
+  useEffect(() => { if (open) schoolFetch<{ items: { key: string; title: string; href: string; unread: boolean }[] }>("/parent/notifications").then((r) => setItems(r.items.filter((i) => i.unread || i.key.startsWith("fee:")).slice(0, 8)), () => setItems([])); }, [open]);
   const n = me.badges.unread;
   const go = (i: { key: string; href: string; unread: boolean }) => { setOpen(false); if (i.unread) void schoolFetch("/parent/notifications/read", { method: "POST", body: JSON.stringify({ keys: [i.key] }) }).then(refreshMe, () => undefined); router.push(i.href); };
   return (

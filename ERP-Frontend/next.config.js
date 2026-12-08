@@ -83,6 +83,11 @@ const nextConfig = {
     const legacy = [
       { source: "/admin", destination: "/super-admin", permanent: false },
       { source: "/admin/:path*", destination: "/super-admin/:path*", permanent: false },
+      // The older one-page versions of each module open the matching sidebar page, so the sidebar shows where you are.
+      ...[["renewals", "renewal"], ["changes", "change"], ["trials", "trial"], ["list", "list"], ["discounts", "discounts"], ["billing", "billing"]].map(([tab, section]) => (
+        { source: "/super-admin/subscriptions", has: [{ type: "query", key: "tab", value: tab }], destination: `/super-admin/subscriptions/${section}`, permanent: false })),
+      ...Object.entries({ schools: "schools/directory", subscriptions: "subscriptions/plans", payments: "payments/invoices", support: "support/tickets", modules: "modules/catalogue", security: "security/login", integrations: "integrations/payment", settings: "system-settings/general", communication: "communication/announcements", reports: "reports/schools" })
+        .map(([from, to]) => ({ source: `/super-admin/${from}`, destination: `/super-admin/${to}`, permanent: false })),
       // Earlier links that had an extra /s/ segment.
       { source: "/super-admin/s/:module/:section", destination: "/super-admin/:module/:section", permanent: false },
     ];

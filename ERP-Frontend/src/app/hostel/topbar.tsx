@@ -78,7 +78,7 @@ export function HostelSearch({ modules }: { modules: [string, { label: string; s
   );
 }
 
-interface Note { key: string; title: string; href: string; read: boolean }
+interface Note { key: string; title: string; href: string; read: boolean; tone?: string }
 /** The bell: what needs the warden now. Each line opens the page where it is dealt with. */
 export function HostelBell() {
   const { badges, refreshBadges } = useHostel();
@@ -86,7 +86,7 @@ export function HostelBell() {
   const [items, setItems] = useState<Note[] | null>(null);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
-  useEffect(() => { if (open) schoolFetch<{ items: Note[] }>("/hostel/notifications").then((r) => setItems(r.items), () => setItems([])); }, [open]);
+  useEffect(() => { if (open) schoolFetch<{ items: Note[] }>("/hostel/notifications").then((r) => setItems(r.items.filter((i) => !i.read || i.tone === "bad" || i.tone === "warn")), () => setItems([])); }, [open]);
   const n = badges.unread;
   return (
     <div ref={ref} className="relative">

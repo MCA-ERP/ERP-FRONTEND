@@ -84,7 +84,7 @@ function NewTicket({ open, onClose, onDone }: { open: boolean; onClose: () => vo
       <form onSubmit={submit} className="space-y-3">
         <ErrorBanner message={act.error || schools.error || cats.error} />
         <div className="grid grid-cols-2 gap-3">
-          <Labelled label="School"><SearchSelect className={inputCls} value={f.school || schools.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
+          <Labelled label="School"><SearchSelect className={inputCls} value={f.school || schools.data?.items[0]?.id || ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}</SearchSelect></Labelled>
           <Labelled label="Category"><SearchSelect className={inputCls} value={f.category || list[0]?.name || ""} onChange={(e) => setF({ ...f, category: e.target.value })}>{list.map((c) => <option key={c.name}>{c.name}</option>)}</SearchSelect></Labelled>
         </div>
         <Labelled label="Priority"><SearchSelect className={`${inputCls} max-w-[10rem]`} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>{["Low", "Medium", "High", "Urgent"].map((p) => <option key={p}>{p}</option>)}</SearchSelect></Labelled>

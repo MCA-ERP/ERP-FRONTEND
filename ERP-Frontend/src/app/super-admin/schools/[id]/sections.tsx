@@ -409,6 +409,7 @@ function AdminList({ id }: { id: string }) {
   const { data, error, loading, reload } = useLoad(() => adminFetch<{ admins: AdminRow[]; primary_admin_id: string | null }>(`/schools/${id}/admins`), [id]);
   const act = useAction(reload);
   const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; first_name: string; last_name: string; phone: string } | null>(null);
   const blank = { first_name: "", last_name: "", email: "", phone: "", password: "", make_primary: false };
   const [f, setF] = useState(blank);
   const create = async (e: FormEvent) => {
@@ -429,14 +430,30 @@ function AdminList({ id }: { id: string }) {
               <td className="px-4 py-3">{a.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone="gray">{a.status}</Badge>}{a.must_change_password && <p className="mt-1 text-xs text-amber-700">Has not set own password</p>}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(a.last_login_at)}</td>
               <td className="px-4 py-3 text-right">
+                <span className="flex justify-end gap-1.5">
+                <button type="button" className={small} onClick={() => setEditing({ id: a.id, first_name: a.first_name, last_name: a.last_name, phone: a.phone ?? "" })}>Edit</button>
+                <button type="button" className={`${small} disabled:opacity-40`} disabled={act.busy || a.id === data.primary_admin_id} title={a.id === data.primary_admin_id ? "Make another admin primary first" : undefined}
+                  onClick={() => { if (a.status === "active" && !window.confirm(`Deactivate ${a.first_name}'s account? They will be signed out.`)) return; void act.run(() => adminFetch(`/user-directory/${a.id}/state`, json("POST", { state: a.status === "active" ? "disable" : "enable" }))); }}>{a.status === "active" ? "Deactivate" : "Activate"}</button>
                 {a.id !== data.primary_admin_id && a.status === "active" && (
                   <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/schools/${id}/primary-admin`, json("POST", { admin_id: a.id })))}>Make primary</button>
                 )}
+                </span>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
+      <Modal open={!!editing} title="Edit administrator" onClose={() => setEditing(null)}>{editing && (
+        <form className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (await act.run(() => adminFetch(`/users/${editing.id}`, json("PATCH", { first_name: editing.first_name, last_name: editing.last_name, phone: editing.phone || null })))) setEditing(null); }}>
+          <ErrorBanner message={act.error} />
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="First name"><input className={inputCls} required value={editing.first_name} onChange={(e) => setEditing({ ...editing, first_name: e.target.value })} /></Field>
+            <Field label="Last name"><input className={inputCls} required value={editing.last_name} onChange={(e) => setEditing({ ...editing, last_name: e.target.value })} /></Field>
+          </div>
+          <Field label="Phone"><input className={inputCls} value={editing.phone} onChange={(e) => setEditing({ ...editing, phone: e.target.value })} /></Field>
+          <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setEditing(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
+        </form>
+      )}</Modal>
       <Modal open={open} title="Create school administrator" onClose={() => setOpen(false)}>
         <form onSubmit={create} className="space-y-3">
           <ErrorBanner message={act.error} />

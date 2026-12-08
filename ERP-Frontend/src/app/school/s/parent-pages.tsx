@@ -86,7 +86,7 @@ function AddParent() {
         <Field label="Mobile"><input className={inputCls} required inputMode="tel" placeholder="+91" maxLength={30} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></Field>
         <Field label="Email"><input type="email" className={inputCls} maxLength={255} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
         <Field label="Occupation"><input className={inputCls} maxLength={100} value={f.occupation} onChange={(e) => setF({ ...f, occupation: e.target.value })} /></Field>
-        <div className="sm:col-span-2 lg:col-span-5"><Field label="Link to student"><SearchSelect className={`${inputCls} max-w-xs`} required value={sid} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{!kids.length && <option value="">No students</option>}{kids.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field></div>
+        <div className="sm:col-span-2 lg:col-span-5"><Field label="Link to student"><SearchSelect className={`${inputCls} max-w-xs`} required value={sid} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{!kids.length && <option value="">No students</option>}{kids.map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field></div>
         <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-20`} maxLength={400} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field></div>
         <div className="flex items-center justify-between border-t border-slate-100 pt-4 sm:col-span-2 lg:col-span-5"><div><p className="text-[13px] font-medium text-slate-900">Create a parent app login</p><p className="text-[11px] text-slate-500">The one-time password goes out when SMS is connected.</p></div><Toggle checked={f.create_login} onChange={(v) => setF({ ...f, create_login: v })} label="Create a parent app login" /></div>
       </FormCard>
@@ -269,7 +269,7 @@ export function FamilyMappingPages({ tab }: { tab: FamTab }) {
         <ParentModal p={view} close={() => setView(null)} />
         <Modal open={!!link} title={`Link a student to ${link?.name ?? ""}`} onClose={() => setLink(null)}>
           <form onSubmit={save} className="space-y-3">
-            <Field label="Student"><SearchSelect className={inputCls} required value={lf.student_id || kids[0]?.id || ""} onChange={(e) => setLf({ ...lf, student_id: e.target.value })}>{kids.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+            <Field label="Student"><SearchSelect className={inputCls} required value={lf.student_id || kids[0]?.id || ""} onChange={(e) => setLf({ ...lf, student_id: e.target.value })}>{kids.map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
             <Field label="Relation"><SearchSelect className={inputCls} value={lf.relation} onChange={(e) => setLf({ ...lf, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setLink(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Link</button></div>
           </form>

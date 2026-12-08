@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PlanDetailsPage } from "./plan-pages";
 import { ComingUp, MonthView } from "../../teacher/t/cal-pages";
 import { ComparisonPage, NotificationsPage, OverviewPage } from "./dash-pages";
 import { CampusMapPage, ComparePage, ExplorePage, GroupDashboardPage, InstitutionsPage } from "./group-pages";
@@ -27,6 +28,7 @@ export function renderPage(module: string, section: string, page: string): React
     case "education-group/group-overview/group-dashboard": return <GroupDashboardPage key={k} />;
     case "education-group/group-overview/institutions": return <InstitutionsPage key={k} />;
     case "education-group/group-overview/campus-map": return <CampusMapPage key={k} />;
+    case "education-group/group-overview/plan-details": return <PlanDetailsPage key={k} />;
     case "education-group/drill-down/explore": return <ExplorePage key={k} />;
     case "education-group/drill-down/compare-institutions": return <ComparePage key={k} />;
     case "education-group/colleges/programmes": return <ProgrammesPage key={k} />;

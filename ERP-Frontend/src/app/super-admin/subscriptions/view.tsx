@@ -290,7 +290,7 @@ function Changes() {
       <Panel title="Change a school's plan" sub="Moves the school now. A downgrade is refused if the school is bigger than the new plan allows.">
         <div className="flex flex-wrap items-end gap-3 p-4">
           <SearchSelect className={`${inputCls} max-w-xs`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}>
-            <option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}
           </SearchSelect>
           <SearchSelect className={`${inputCls} max-w-xs`} aria-label="New plan" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
             <option value="">Choose a plan</option>{plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}

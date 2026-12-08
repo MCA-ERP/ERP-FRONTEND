@@ -44,7 +44,7 @@ function Filters({ school, setSchool, account, setAccount, search, setSearch }: 
   const schools = useLoad(() => adminFetch<Paged<SchoolRow>>("/schools?pageSize=100"), []);
   return (
     <div className="flex flex-wrap gap-3 p-4">
-      <SearchSelect className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect>
+      <SearchSelect className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => setSchool(e.target.value)}><option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}</SearchSelect>
       <select className={`${inputCls} max-w-[12rem]`} aria-label="Account" value={account} onChange={(e) => setAccount(e.target.value)}><option value="">With or without</option><option value="with">Has an account</option><option value="without">No account yet</option></select>
       <input className={`${inputCls} max-w-xs`} placeholder="Search…" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} />
     </div>
@@ -92,7 +92,7 @@ export function StudentAccounts() {
                 <td className="px-4 py-3 font-semibold text-slate-900">{s.first_name} {s.last_name}</td>
                 <td className="px-4 py-3 text-slate-600">{s.institutions?.name}</td>
                 <td className="px-4 py-3 font-mono text-xs">{s.registration_no}</td>
-                <td className="px-4 py-3">{!s.user_profile_id ? <Badge tone="gray">None</Badge> : s.user_profiles?.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone="red">Turned off</Badge>}</td>
+                <td className="px-4 py-3">{!s.user_profile_id ? <Badge tone="gray">None</Badge> : s.user_profiles?.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone="red">Inactive</Badge>}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{s.user_profiles?.last_login_at ? fmtDate(s.user_profiles.last_login_at) : "—"}</td>
                 <td className="px-4 py-3 text-right">{!s.user_profile_id && <button type="button" className={small} disabled={act.busy} onClick={() => create([s.id])}>Create</button>}</td>
               </tr>
@@ -138,7 +138,7 @@ export function ParentAccounts() {
                 <td className="px-4 py-3"><p className="font-semibold text-slate-900">{p.full_name}</p><p className="text-xs text-slate-400">{p.phone}</p></td>
                 <td className="px-4 py-3 text-slate-600">{p.institutions?.name}</td>
                 <td className="px-4 py-3 text-xs text-slate-600">{p.student_guardians.map((s) => s.students && `${s.students.first_name} ${s.students.last_name}`).filter(Boolean).join(", ") || "—"}</td>
-                <td className="px-4 py-3">{!p.user_profile_id ? <Badge tone="gray">None</Badge> : p.user_profiles?.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone="red">Turned off</Badge>}</td>
+                <td className="px-4 py-3">{!p.user_profile_id ? <Badge tone="gray">None</Badge> : p.user_profiles?.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone="red">Inactive</Badge>}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{p.user_profiles?.last_login_at ? fmtDate(p.user_profiles.last_login_at) : "—"}</td>
                 <td className="px-4 py-3 text-right">{!p.user_profile_id && <button type="button" className={small} disabled={act.busy} onClick={() => make(p.id)}>Create account</button>}</td>
               </tr>

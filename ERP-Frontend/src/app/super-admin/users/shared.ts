@@ -9,7 +9,7 @@ export function deviceName(ua: string | null): string {
 }
 
 export const reasonLabel: Record<string, string> = {
-  ok: "Signed in", bad_password: "Wrong password", locked: "Account locked", suspended: "Account turned off",
+  ok: "Signed in", bad_password: "Wrong password", locked: "Account locked", suspended: "Account inactive",
   school_inactive: "School not active", no_profile: "No ERP profile", unknown_email: "No such account", sign_out: "Signed out",
 };
 

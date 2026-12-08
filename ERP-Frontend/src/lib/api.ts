@@ -66,6 +66,8 @@ export async function getAuthHeaders(): Promise<HeadersInit> {
 
 export interface ServerUser {
   id: string;
+  /** The person's own profile row (staff lists use this id). */
+  profileId?: string;
   email: string;
   role: string;
   roleDisplayName?: string;
@@ -80,9 +82,20 @@ export interface ServerUser {
 }
 
 /**
+ * The sign-in page has just asked who this is; the portal it opens asks again a moment later. Keeping the answer for a
+ * few seconds, for that same sign-in only, saves the second wait. The backend still checks every request.
+ */
+let handed: { token: string; user: ServerUser; until: number } | null = null;
+export function handOverServerUser(accessToken: string, user: ServerUser) {
+  // someone who still has to set a password is always asked afresh, so the new password counts at once
+  handed = user.mustChangePassword ? null : { token: accessToken, user, until: Date.now() + 30_000 };
+}
+
+/**
  * Resolve the signed-in user's ERP role from the backend (source of truth).
  */
 export async function fetchServerUser(accessToken: string): Promise<ServerUser> {
+  if (handed && handed.token === accessToken && Date.now() < handed.until) return handed.user;
   const data = await apiJson<{ user: ServerUser }>(
     `${API_BASE}/auth/me`,
     { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" },

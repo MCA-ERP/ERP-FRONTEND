@@ -9,6 +9,7 @@ import { ClassList, HealthAlerts, HousePoints, SectionList, StudentList, Student
 import { EditRequest, HistoryDaily, HistoryMonthly, HistoryYearly, LeaveHistory, LeaveRequests, MarkAttendance } from "./att-pages";
 import { AssignedSubstitution, FreePeriods, TimetableDaily, TimetableWeekly, TodaysCovers } from "./tt-pages";
 import { SubjectList, Syllabus } from "./subj-pages";
+import { IdCards } from "./idcard-pages";
 
 import { ChapterProgress, LessonPlans } from "./lesson-pages";
 import { AssignmentAssign, AssignmentCreate, AssignmentDueDates, EvaluationFeedback, EvaluationMarks, HomeworkCreate, HomeworkEdit, HomeworkPublish, SubmissionsLate, SubmissionsPending, SubmissionsSubmitted } from "./hw-pages";
@@ -55,6 +56,7 @@ export function renderPage(module: string, section: string, page: string, go: Go
     case "classes/student-directory/student-list": return <StudentList key={k} />;
     case "classes/student-directory/student-profile": return <StudentProfile key={k} />;
     case "classes/student-directory/health-alerts": return <HealthAlerts key={k} />;
+    case "classes/id-cards/photos-and-cards": return <IdCards key={k} />;
     case "classes/house-points/award-points": return <HousePoints key={k} />;
     case "attendance/daily-attendance/mark-attendance": return <MarkAttendance key={k} />;
     case "attendance/daily-attendance/edit-request": return <EditRequest key={k} />;

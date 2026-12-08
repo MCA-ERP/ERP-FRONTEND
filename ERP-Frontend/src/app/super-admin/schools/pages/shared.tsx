@@ -34,7 +34,7 @@ export function SchoolBar({ children }: { children: (school: SchoolRow) => React
             <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
               School
               <SearchSelect aria-label="School" value={chosen.id} onChange={(e) => setId(e.target.value)} className="max-w-[16rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
-                {list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                {list.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}
               </SearchSelect>
             </label>
             <StatusPill status={chosen.status} />

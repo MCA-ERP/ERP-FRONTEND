@@ -110,6 +110,10 @@ h3, h4, .subheading {
   font-weight: 700;
 }
 
+/* A field inside its own search box draws no second box; the outer box shows the focus. */
+input.bg-transparent:focus { box-shadow: none; }
+:has(> input.bg-transparent:focus) { border-color: var(--color-class-blue); box-shadow: 0 0 0 3px rgba(2, 148, 206, 0.2); }
+
 /* Input Focus (Class Blue outline) */
 input:focus, select:focus, textarea:focus {
   outline: none;

@@ -9,6 +9,7 @@ import { Head } from "../../teacher/t/head";
 import { useParent } from "../context";
 import { ChildBar, DataTable, Empty, Lbl, Loaded, Note, Status, bluePill, bold, dmy, pill, row, useChildPath, useGet } from "./kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Ev { id: string; title: string; date: string; type: string; for_label: string; how: string; rsvp: boolean; left: number | null; reply: string }
 interface Events { can_reply: boolean; items: Ev[]; mine: { id: string; title: string; date: string; child: string; reply: string; details: string }[] }
@@ -54,7 +55,7 @@ function Volunteer({ events }: { events: Ev[] }) {
   const { child } = useParent();
   const [event, setEvent] = useState("");
   const [role, setRole] = useState(ROLES[0]);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   return (
     <form onSubmit={(e) => { e.preventDefault(); setDone(""); void act.run(async () => { await schoolFetch("/parent/school-events/volunteer", json("POST", { student_id: child?.id, event_id: event || events[0].id, role })); setDone("Thank you. The school will confirm."); }); }}>
@@ -64,7 +65,7 @@ function Volunteer({ events }: { events: Ev[] }) {
           <Lbl label="Event"><SearchSelect className={field} value={event || events[0].id} onChange={(e) => setEvent(e.target.value)}>{events.map((x) => <option key={x.id} value={x.id}>{x.title}</option>)}</SearchSelect></Lbl>
           <Lbl label="I can help with"><SearchSelect className={field} value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Lbl>
         </div>
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="submit" className={bluePill} disabled={act.busy}>Sign up to volunteer</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="submit" className={bluePill} disabled={act.busy}>Sign up to volunteer</button></div>
       </Panel>
     </form>
   );

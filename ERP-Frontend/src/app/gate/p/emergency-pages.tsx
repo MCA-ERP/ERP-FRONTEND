@@ -12,6 +12,7 @@ import { Empty, Loading, day } from "../../teacher/t/dash-pages";
 import { useGate } from "../context";
 import { StepStrip } from "./strip";
 import { Done, Field, Status, Table, dash, initials, input, name, pill, post, solid } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 export type EmergencyTab = "contacts" | "student-contacts" | "alerts";
 
@@ -99,7 +100,7 @@ function Alerts() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ types: string[]; areas: string[]; items: Alert[] }>("/gate/alerts"), []);
   const act = useAction(() => { reload(); refreshBadges(); });
   const [f, setF] = useState({ atype: "", area: "", message: "" }); const [tell, setTell] = useState<string[]>(["staff", "transport"]);
-  const [done, setDone] = useState(""); const [clear, setClear] = useState<Alert | null>(null); const [note, setNote] = useState("");
+  const [done, setDone] = useFlash(""); const [clear, setClear] = useState<Alert | null>(null); const [note, setNote] = useState("");
   const atype = f.atype || x?.types[0] || ""; const area = f.area || x?.areas[0] || "";
   const raise = async (e: FormEvent) => {
     e.preventDefault(); setDone("");

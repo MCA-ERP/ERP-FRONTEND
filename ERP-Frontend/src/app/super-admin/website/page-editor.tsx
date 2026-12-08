@@ -6,6 +6,7 @@ import { fmtDay, useAction } from "@/components/admin/dash";
 import { Chip } from "@/components/admin/dash-ui";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
 import { createItem, dataText, updateItem, useItems } from "./shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export type PageTab = "home" | "about" | "features" | "contact";
 interface Section { name: string; heading: string; text: string }
@@ -19,7 +20,7 @@ export function WebsitePageEditor({ tab }: { tab: PageTab }) {
   const act = useAction(reload);
   const page = items.find((i) => i.slug === (tab === "home" ? "home" : tab));
   const [sections, setSections] = useState<Section[]>([]);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { setSections(page ? sectionsOf(page) : []); setSaved(false); }, [page?.id, page?.updated_at]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (i: number, patch: Partial<Section>) => { setSections((s) => s.map((x, n) => (n === i ? { ...x, ...patch } : x))); setSaved(false); };
@@ -61,7 +62,7 @@ export function WebsitePageEditor({ tab }: { tab: PageTab }) {
         </div>
         <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">
           <button type="button" className={`${btnGhost} !px-3 !py-1.5 text-xs`} onClick={() => { setSections((s) => [...s, { name: "Section", heading: "", text: "" }]); setSaved(false); }}>+ Add section</button>
-          {saved && <span role="status" className="text-sm font-semibold text-emerald-700">Saved</span>}
+          {saved && <Toast>Saved</Toast>}
           <span className="ml-auto flex gap-2.5">
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setSections(sectionsOf(page)); setSaved(false); }}>Discard</button>
             <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={save}>{published ? "Save changes" : "Save draft"}</button>

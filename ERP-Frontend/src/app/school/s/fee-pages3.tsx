@@ -16,6 +16,7 @@ import { Foot, FormFoot, inr, okBox, primaryCls, printReceipt, tone } from "./fe
 import type { Rcpt } from "./fee-pages";
 import { PendingList } from "./fee-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const F = "/school/fees";
 const redBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-[#ac2c28] disabled:opacity-50";
@@ -34,7 +35,7 @@ export function ExpensePages({ tab }: { tab: "expense-categories" | "add-expense
   const ex = useLoad(() => schoolFetch<{ categories: { id: string; name: string }[]; staff: { id: string; name: string }[]; items: Exp[] }>(`${F}/expenses`), []);
   const act = useAction(() => { cats.reload(); ex.reload(); });
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<XCat | Exp | null>(null);
   const [adding, setAdding] = useState(false);
   const [c, setC] = useState({ name: "", monthly_budget: "", approver: "Accountant" });
@@ -147,7 +148,7 @@ export function TallyPages({ tab }: { tab: "export-vouchers" | "ledger-mapping" 
   const hist = useLoad(() => (tab === "export-vouchers" ? schoolFetch<{ items: { id: string; exported_at: string; from_date: string; to_date: string; types: string; vouchers: number; status: string }[] }>(`${F}/tally/exports`) : Promise.resolve(null)), [tab]);
   const map = useLoad(() => (tab === "ledger-mapping" ? schoolFetch<{ items: { account: string; tally_ledger: string; tally_group: string; status: string }[] }>(`${F}/tally/mapping`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { hist.reload(); map.reload(); });
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [edit, setEdit] = useState<{ account: string; tally_ledger: string; tally_group: string } | null>(null);
   const [search, setSearch] = useState("");
   const err = <ErrorBanner message={v.error || hist.error || map.error || act.error} />;
@@ -268,7 +269,7 @@ function Schedule() {
   const l = useLoad(() => schoolFetch<{ channels: string[]; steps: Step[]; rules: { key: string; text: string; on: boolean }[] }>(`${F}/reminder-config`), []);
   const act = useAction(() => l.reload());
   const [d, setD] = useState<{ steps?: Step[]; rules?: Record<string, boolean> }>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const c = l.data;
   if (!c) return <Loading e={l.error} />;
   const steps = d.steps ?? c.steps; const rules = d.rules ?? Object.fromEntries(c.rules.map((r) => [r.key, r.on]));
@@ -291,7 +292,7 @@ function Schedule() {
 function Queue() {
   const q = useLoad(() => schoolFetch<{ items: { student_id: string; student: string; class_label: string; father: string; step: string; channel: string; app: boolean; amount: number; message: string }[] }>(`${F}/reminder-queue`), []);
   const act = useAction(() => q.reload());
-  const [msg, setMsg] = useState(""); const [search, setSearch] = useState("");
+  const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState("");
   const rows = (q.data?.items ?? []).filter((x) => has(x, search));
   return (
     <div data-report><ErrorBanner message={q.error || act.error} />{okBox(msg)}

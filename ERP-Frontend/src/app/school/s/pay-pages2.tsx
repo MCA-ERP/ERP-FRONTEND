@@ -16,6 +16,7 @@ import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { MonthPill, label, lk } from "./pay-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const P = "/school/pay";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -77,7 +78,7 @@ export function PayslipPages({ tab }: { tab: "generate" | "preview" | "print" | 
   const [month, setMonth] = useState(nowIst().slice(0, 7));
   const d = useLoad(() => schoolFetch<Ps>(`${P}/payslips?month=${month}`), [month]);
   const act = useAction(() => d.reload());
-  const [search, setSearch] = useState(""); const [dept, setDept] = useState(""); const [pick, setPick] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [dept, setDept] = useState(""); const [pick, setPick] = useState(""); const [msg, setMsg] = useFlash("");
   const x = d.data; const items = x?.items ?? [];
   const name = x?.school || "School";
   const all = useRef<Sl[]>([]); useEffect(() => { all.current = items; });
@@ -112,7 +113,7 @@ export function SalaryPaymentPages({ tab }: { tab: "payment-register" | "payment
   const isHr = useSchool().user.role === "HR";
   const d = useLoad(() => schoolFetch<{ can_pay: boolean; month: string; items: { id: string; month: string; staff_id: string; name: string; emp_code: string; net: number; bank: string; utr: string; paid_on: string; status: string }[] }>(`${P}/payments${tab === "payment-status" ? "?failed=1" : ""}`), [tab]);
   const act = useAction(() => d.reload());
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<NonNullable<typeof d.data>["items"][number] | null>(null); const [utr, setUtr] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<NonNullable<typeof d.data>["items"][number] | null>(null); const [utr, setUtr] = useState("");
   const x = d.data; const all = x?.items ?? []; const rows = all.filter((i) => has(i, search)); const n = (s: string) => all.filter((i) => i.status === s).length;
   const pay = () => void act.run(async () => { const r = await schoolFetch<{ paid: number; failed: number }>(`${P}/payments`, json("POST", { month: x!.month })); setMsg(`${r.paid} salaries recorded as paid${r.failed ? `; ${r.failed} failed because bank details are missing` : ""}. Add bank details in Bank and Statutory Files.`); });
   const upd = (body: object) => void act.run(() => schoolFetch(`${P}/payments/${view!.id}`, json("PATCH", body))).then((ok) => ok && setView(null));

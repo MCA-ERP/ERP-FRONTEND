@@ -14,6 +14,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const H = "/school/hr";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -103,7 +104,7 @@ export function AnalyticsPages({ tab }: { tab: "hr-analytics" | "compliance-cale
   const co = useLoad(() => (tab === "compliance-calendar" ? schoolFetch<{ items: { id: string; due_on: string; what: string; where_to: string; period: string; status: string; proof: string | null }[]; soon: number; soon_note: string; overdue: number; filed: number; next_return: { what: string; due_on: string } | null }>(`${H}/compliance`) : Promise.resolve(null)), [tab]);
   const sc = useLoad(() => (tab === "scheduled-reports" ? schoolFetch<{ reports: string[]; how: string[]; items: { id: string; report: string; how_often: string; send_to: string; format: string; status: string; last_run: string | null }[] }>(`${H}/scheduled`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { co.reload(); sc.reload(); });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [proof, setProof] = useState<Record<string, string>>({});
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [proof, setProof] = useState<Record<string, string>>({});
   const [f, setF] = useState({ report: "", how: "", to: "", format: "PDF" });
   const err = <ErrorBanner message={an.error || co.error || sc.error || act.error} />;
   if (tab === "hr-analytics") {
@@ -144,7 +145,7 @@ export function VacancyPages({ tab }: { tab: "vacancy-requests" | "sanctioned-po
   const v = useLoad(() => (tab !== "sanctioned-posts" ? schoolFetch<{ items: Vc[]; open: number; waiting: number; open_cost: number; filled: number; filled_this_year?: number; avg_days?: number | null }>(`${H}/vacancies`) : Promise.resolve(null)), [tab]);
   const sp = useLoad(() => (tab === "sanctioned-posts" ? schoolFetch<{ items: { id: string; department: string; designation: string; sanctioned: number; filled: number; vacant: number; notice: number }[]; sanctioned: number; filled: number; vacant: number; notice: number }>(`${H}/sanctioned`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { v.reload(); sp.reload(); });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<Vc | null>(null); const [adding, setAdding] = useState(false);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<Vc | null>(null); const [adding, setAdding] = useState(false);
   const blank = { post: "", department: "", vtype: "New post", note: "", posts: "1", cost_year: "", need_from: "" }; const [f, setF] = useState(blank); const [s, setS] = useState({ department: "", designation: "", sanctioned: "" });
   const err = <ErrorBanner message={v.error || sp.error || act.error} />;
   const mv = (x: Vc, action: string) => void act.run(() => schoolFetch(`${H}/vacancies/${x.id}`, json("POST", { action }))).then((ok) => ok && setView(null));

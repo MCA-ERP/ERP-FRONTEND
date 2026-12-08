@@ -14,6 +14,7 @@ import { useGate } from "../context";
 import { goTo } from "./menu-config";
 import { StepStrip } from "./strip";
 import { Avatar, Done, Field, Status, Table, dash, initials, input, name, pill, post, primary, printCard, solid } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 export type PassTab = "student-passes" | "staff-passes" | "material-passes" | "pickup-requests";
 interface Pass {
@@ -131,7 +132,7 @@ function StudentPasses() {
   const requestId = params.get("request");
   const asks = useLoad(() => (requestId ? schoolFetch<{ items: Ask[] }>("/gate/pickup-requests") : Promise.resolve({ items: [] as Ask[] })), [requestId]);
   const dialog = usePassDialog(reload);
-  const [picked, setPicked] = useState(""); const [done, setDone] = useState(""); const [form, setForm] = useState(0);
+  const [picked, setPicked] = useState(""); const [done, setDone] = useFlash(""); const [form, setForm] = useState(0);
   const request = asks.data?.items.find((a) => a.id === requestId && a.status === "Sent");
   const student = picked || request?.student_id || params.get("student") || x?.students[0]?.id || "";
   return (
@@ -179,7 +180,7 @@ interface StaffBoard { reasons: string[]; staff: { id: string; name: string; des
 function StaffPasses() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<StaffBoard>("/gate/passes/staff"), []);
   const { act, move } = useMove(reload);
-  const [f, setF] = useState(() => ({ staff_id: "", reason: "", out_at: hourFrom(1), return_by: hourFrom(2) })); const [done, setDone] = useState("");
+  const [f, setF] = useState(() => ({ staff_id: "", reason: "", out_at: hourFrom(1), return_by: hourFrom(2) })); const [done, setDone] = useFlash("");
   const staff = f.staff_id || x?.staff[0]?.id || ""; const reason = f.reason || x?.reasons[0] || "";
   const save = async (e: FormEvent) => { e.preventDefault(); setDone(""); let code = ""; if (await act.run(async () => { code = (await post<{ code: string }>("/gate/passes/staff", { ...f, staff_id: staff, reason })).code; })) setDone(`${code} requested. Waiting for the Principal or Vice Principal to approve.`); };
   const action = (p: Pass) => (p.status === "Left" ? <button type="button" className={solid} disabled={act.busy} onClick={() => move(p, "returned")}>Mark back</button>
@@ -219,7 +220,7 @@ function MaterialPasses() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ today: string; items: Pass[] }>("/gate/passes/material"), []);
   const { act, move } = useMove(reload);
   const blank = () => ({ items: "", quantity: "1", type: "Returnable", going_to: "", carried_by: "", vehicle_no: "", back_on: new Date(Date.now() + 7 * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) });
-  const [f, setF] = useState(blank); const [done, setDone] = useState("");
+  const [f, setF] = useState(blank); const [done, setDone] = useFlash("");
   const returnable = f.type === "Returnable";
   const set = (k: keyof ReturnType<typeof blank>) => (e: { target: { value: string } }) => setF((was) => ({ ...was, [k]: e.target.value }));
   const save = async (e: FormEvent) => {

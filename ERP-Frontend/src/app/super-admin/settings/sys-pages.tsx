@@ -11,6 +11,7 @@ import { ErrorBanner, Field as FormField, Modal, btnGhost, btnPrimary, inputCls,
 import { small, smallPrimary } from "../schools/pages/shared";
 import { Fields, Field, Select, SelectLine, SettingsCard, ToggleLine, useSettings } from "./kit";
 import type { Opt } from "./kit";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[7rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="break-words font-medium text-slate-900">{v}</dd></div>;
@@ -24,10 +25,10 @@ export function GeneralPages({ tab }: { tab: GeneralTab }) {
   return tab === "name" ? <PlatformName /> : tab === "logo" ? <Logos /> : <Contact />;
 }
 
-function Inputs({ s, items, cols }: { s: ReturnType<typeof useSettings>; items: [string, string, string?][]; cols: 3 | 5 }) {
+function Inputs({ s, items, cols }: { s: ReturnType<typeof useSettings>; items: [string, string, string?, boolean?][]; cols: 3 | 5 }) {
   return (
     <Fields cols={cols}>
-      {items.map(([key, label, hint]) => <Field key={key} label={label} hint={hint}><input className={inputCls} maxLength={150} value={text(s.draft[key])} onChange={(e) => s.set(key, e.target.value)} /></Field>)}
+      {items.map(([key, label, hint, disabled]) => <Field key={key} label={label} hint={hint}><input className={inputCls} disabled={disabled} maxLength={150} value={text(s.draft[key])} onChange={(e) => s.set(key, e.target.value)} /></Field>)}
     </Fields>
   );
 }
@@ -36,7 +37,7 @@ function PlatformName() {
   const s = useSettings({ "general.platform_name": "", "general.short_name": "", "general.tagline": "", "general.company": "", "general.main_domain": "", "general.app_store_name": "" });
   return (
     <SettingsCard title="Platform name" s={s} onSubmit={(e) => void s.save(e)}>
-      <Inputs s={s} cols={5} items={[["general.platform_name", "Platform name"], ["general.short_name", "Short name", "Used where space is tight"], ["general.tagline", "Tagline"], ["general.company", "Registered company"], ["general.main_domain", "Main domain"], ["general.app_store_name", "App name in stores"]]} />
+      <Inputs s={s} cols={5} items={[["general.platform_name", "Platform name"], ["general.short_name", "Short name", "Used where space is tight"], ["general.tagline", "Tagline"], ["general.company", "Registered company"], ["general.main_domain", "Main domain"], ["general.app_store_name", "App name in stores", "Not available yet", true]]} />
     </SettingsCard>
   );
 }
@@ -134,8 +135,8 @@ function Timezone() {
   return (
     <SettingsCard title="Time zone" s={s} onSubmit={async (e) => { if (await s.save(e)) setLocaleConfig({ time_zone: String(s.draft["locale.timezone"]) }); }}>
       <div className="p-5"><Field label="Platform time zone"><Select label="Platform time zone" value={s.draft["locale.timezone"]} onChange={(v) => s.set("locale.timezone", String(v))} options={ZONES} /></Field></div>
-      <ToggleLine label="Let schools set their own time zone" hint="For schools outside India" checked={s.draft["locale.schools_own_timezone"] === true} onChange={(v) => s.set("locale.schools_own_timezone", v)} />
-      <ToggleLine label="Show times in the viewer's time zone" hint="In the Super Admin portal" checked={s.draft["locale.show_viewer_timezone"] === true} onChange={(v) => s.set("locale.show_viewer_timezone", v)} />
+      <ToggleLine label="Let schools set their own time zone" hint="For schools outside India. Not available yet" checked={false} disabled onChange={() => undefined} />
+      <ToggleLine label="Show times in the viewer's time zone" hint="In the Super Admin portal. Not available yet" checked={false} disabled onChange={() => undefined} />
     </SettingsCard>
   );
 }
@@ -196,7 +197,7 @@ function Translations() {
   const { data, error, loading, reload } = useLoad(() => adminFetch<TData>("/system/translations"), []);
   const act = useAction(reload);
   const [vals, setVals] = useState<Record<string, Record<string, string>>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const fresh = () => Object.fromEntries((data?.keys ?? []).map((k) => [k.key, { ...k.values }]));
   useEffect(() => { if (data) setVals(Object.fromEntries(data.keys.map((k) => [k.key, { ...k.values }]))); }, [data]);
   const edit = (key: string, code: string, v: string) => { setSaved(false); setVals((o) => ({ ...o, [key]: { ...o[key], [code]: v } })); };
@@ -217,7 +218,7 @@ function Translations() {
           return <span key={l.code} className="flex items-center gap-2"><input className="w-full min-w-[9rem] rounded border border-slate-300 px-2 py-1 text-sm" aria-label={`${k.key} in ${l.name}`} value={v} onChange={(e) => edit(k.key, l.code, e.target.value)} />{!v.trim() && <Chip tone="bad">Missing</Chip>}</span>;
         })])} />
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-        {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+        {saved && <Toast>Saved</Toast>}
         <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setVals(fresh()); setSaved(false); }}>Discard</button>
         <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !data}>{act.busy ? "Saving…" : "Save translations"}</button>
       </div>
@@ -278,36 +279,37 @@ export function FilePages({ tab }: { tab: FilesTab }) {
 }
 
 function Uploads() {
-  const s = useSettings({ "files.max_document_mb": 10, "files.max_image_mb": 5, "files.max_video_mb": 500, "files.allowed_types": "PDF, JPG, PNG, DOCX, XLSX, MP4", "files.scan_viruses": true, "files.compress_photos": true });
+  const s = useSettings({ "files.max_document_mb": 5, "files.max_image_mb": 5, "files.max_video_mb": 500, "files.allowed_types": "PDF, JPG, PNG" });
+  // 5 MB is the most any upload takes, so a larger saved value reads as 5
+  const capped = (v: unknown) => Math.min(Number(v) || 5, 5);
   const d = s.draft;
   const mb = (list: number[]): Opt[] => list.map((v) => [v, `${v} MB`]);
   return (
     <SettingsCard title="Upload limits" s={s} onSubmit={(e) => void s.save(e)}>
       <div className="grid gap-4 p-5 sm:grid-cols-3">
-        <Field label="Max document size"><Select label="Max document size" value={d["files.max_document_mb"]} onChange={(v) => s.set("files.max_document_mb", Number(v))} options={mb([5, 10, 25, 50])} /></Field>
-        <Field label="Max image size"><Select label="Max image size" value={d["files.max_image_mb"]} onChange={(v) => s.set("files.max_image_mb", Number(v))} options={mb([2, 5, 10, 20])} /></Field>
-        <Field label="Max video size"><Select label="Max video size" value={d["files.max_video_mb"]} onChange={(v) => s.set("files.max_video_mb", Number(v))} options={mb([100, 250, 500, 1000])} /></Field>
-        <div className="sm:col-span-3"><Field label="Allowed types"><input className={inputCls} maxLength={300} value={text(d["files.allowed_types"])} onChange={(e) => s.set("files.allowed_types", e.target.value)} /></Field></div>
+        <Field label="Max document size" hint="PDF files"><Select label="Max document size" value={capped(d["files.max_document_mb"])} onChange={(v) => s.set("files.max_document_mb", Number(v))} options={mb([1, 2, 5])} /></Field>
+        <Field label="Max image size" hint="Photos and scans"><Select label="Max image size" value={capped(d["files.max_image_mb"])} onChange={(v) => s.set("files.max_image_mb", Number(v))} options={mb([1, 2, 5])} /></Field>
+        <Field label="Max video size" hint="Not available yet"><Select label="Max video size" disabled value={d["files.max_video_mb"]} onChange={() => undefined} options={mb([100, 250, 500, 1000])} /></Field>
+        <div className="sm:col-span-3"><Field label="Allowed types" hint="Any of PDF, JPG and PNG. Other types are never accepted."><input className={inputCls} maxLength={300} value={text(d["files.allowed_types"])} onChange={(e) => s.set("files.allowed_types", e.target.value)} /></Field></div>
       </div>
-      <ToggleLine label="Scan uploads for viruses" checked={d["files.scan_viruses"] === true} onChange={(v) => s.set("files.scan_viruses", v)} />
-      <ToggleLine label="Compress photos" hint="Saves storage, keeps them sharp on phones" checked={d["files.compress_photos"] === true} onChange={(v) => s.set("files.compress_photos", v)} />
+      <ToggleLine label="Scan uploads for viruses" hint="Not available yet" checked={false} disabled onChange={() => undefined} />
+      <ToggleLine label="Compress photos" hint="Saves storage, keeps them sharp on phones. Not available yet" checked={false} disabled onChange={() => undefined} />
     </SettingsCard>
   );
 }
 
 function Storage() {
-  const s = useSettings({ "files.storage": "Amazon S3 · Mumbai", "files.delivery": "CloudFront CDN", "files.cold_storage": false });
-  const d = s.draft;
+  const s = useSettings({});
   const note = "Not measured yet";
   return (
     <div className="space-y-5">
       <Tiles items={[{ label: "Used", value: "—", sub: note }, { label: "Documents", value: "—", sub: note }, { label: "Photos", value: "—", sub: note }, { label: "Videos", value: "—", sub: note }]} />
-      <SettingsCard title="Storage" s={s} onSubmit={(e) => void s.save(e)}>
+      <SettingsCard title="Storage" sub="Changing this is not available yet" s={s} onSubmit={(e) => void s.save(e)}>
         <Fields cols={2}>
-          <Field label="Storage"><Select label="Storage" value={d["files.storage"]} onChange={(v) => s.set("files.storage", String(v))} options={[["Amazon S3 · Mumbai", "Amazon S3 · Mumbai"], ["Supabase Storage", "Supabase Storage"]]} /></Field>
-          <Field label="Delivery"><Select label="Delivery" value={d["files.delivery"]} onChange={(v) => s.set("files.delivery", String(v))} options={[["CloudFront CDN", "CloudFront CDN"], ["Direct", "Direct"]]} /></Field>
+          <Field label="Storage"><Select label="Storage" disabled value="Supabase Storage" onChange={() => undefined} options={[["Supabase Storage", "Supabase Storage"]]} /></Field>
+          <Field label="Delivery"><Select label="Delivery" disabled value="Direct" onChange={() => undefined} options={[["Direct", "Direct"]]} /></Field>
         </Fields>
-        <ToggleLine label="Move files older than 2 years to cold storage" hint="Cheaper, takes a few hours to fetch" checked={d["files.cold_storage"] === true} onChange={(v) => s.set("files.cold_storage", v)} />
+        <ToggleLine label="Move files older than 2 years to cold storage" hint="Cheaper, takes a few hours to fetch. Not available yet" checked={false} disabled onChange={() => undefined} />
       </SettingsCard>
     </div>
   );
@@ -378,22 +380,22 @@ function Maintenance() {
           </div>
         </div>
         <ToggleLine label="Maintenance mode is on" hint="Schools see the message and can't sign in. Your team keeps access." checked={d["maintenance.enabled"] === true} onChange={(v) => s.set("maintenance.enabled", v)} />
-        <ToggleLine label="Keep the parent app read-only" hint="Parents can still see attendance and fees" checked={d["maintenance.parent_read_only"] === true} onChange={(v) => s.set("maintenance.parent_read_only", v)} />
+        <ToggleLine label="Keep the parent app read-only" hint="Parents can sign in and look, but can't change anything" checked={d["maintenance.parent_read_only"] === true} onChange={(v) => s.set("maintenance.parent_read_only", v)} />
       </SettingsCard>
     </div>
   );
 }
 
 function AppSettings() {
-  const s = useSettings({ "app.self_signup": true, "app.support_impersonation": true, "app.beta_menu": false, "app.rate_limit_per_minute": 120, "app.debug_logging": false });
+  const s = useSettings({ "app.self_signup": true, "app.rate_limit_per_minute": 120 });
   const d = s.draft;
   return (
     <SettingsCard title="Application settings" s={s} onSubmit={(e) => void s.save(e)}>
       <ToggleLine label="Allow self sign-up" hint="Schools register from the website and wait for approval" checked={d["app.self_signup"] === true} onChange={(v) => s.set("app.self_signup", v)} />
-      <ToggleLine label="Support can sign in as a school" hint="Every session is logged" checked={d["app.support_impersonation"] === true} onChange={(v) => s.set("app.support_impersonation", v)} />
-      <ToggleLine label="Show the beta features menu" hint="For schools that opted in" checked={d["app.beta_menu"] === true} onChange={(v) => s.set("app.beta_menu", v)} />
+      <ToggleLine label="Support can sign in as a school" hint="Not available yet" checked={false} disabled onChange={() => undefined} />
+      <ToggleLine label="Show the beta features menu" hint="For schools that opted in. Not available yet" checked={false} disabled onChange={() => undefined} />
       <SelectLine label="Rate limit" hint="API calls per key" value={d["app.rate_limit_per_minute"]} onChange={(v) => s.set("app.rate_limit_per_minute", Number(v))} options={[60, 120, 300, 600, 1200].map((v): Opt => [v, `${v} a minute`])} />
-      <ToggleLine label="Debug logging" hint="Turn on only while fixing a problem" checked={d["app.debug_logging"] === true} onChange={(v) => s.set("app.debug_logging", v)} />
+      <ToggleLine label="Debug logging" hint="Not available yet" checked={false} disabled onChange={() => undefined} />
     </SettingsCard>
   );
 }

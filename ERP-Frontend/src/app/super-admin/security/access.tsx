@@ -8,6 +8,7 @@ import { Pills } from "@/components/admin/pills";
 import { Badge, ErrorBanner, Field, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { Sessions } from "../users/activity";
 import { deviceName, small } from "../users/shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export function AccessControl() {
   const [view, setView] = useState<"sessions" | "devices" | "networks">("sessions");
@@ -22,7 +23,7 @@ export function AccessControl() {
 }
 
 function SessionsPart() {
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const { error, busy, run } = useAction(() => setNote((n) => n));
   return (
     <>
@@ -31,7 +32,7 @@ function SessionsPart() {
           const r = await adminFetch<{ ended: number }>("/security/sessions/end-others", json("POST", {}));
           setNote(`Ended ${r.ended} session${r.ended === 1 ? "" : "s"}. They have to sign in again; refresh the list.`);
         })}>End all other sessions</button>
-        {note && <span role="status" className="text-sm text-emerald-800">{note}</span>}
+        {note && <Toast>{note}</Toast>}
       </div>
       <ErrorBanner message={error} />
       <Sessions />

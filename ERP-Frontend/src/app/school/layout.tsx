@@ -1,5 +1,6 @@
 "use client";
 
+import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -138,7 +139,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
                       {mod.sections.map((sec) => {
                         const href = sectionHref(key, sec.key);
                         const on = pathname === href;
-                        return <Link key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}><MenuIcon label={sec.label} />{sec.label}</Link>;
+                        return <SideLink key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-bold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}><MenuIcon label={sec.label} />{sec.label}</SideLink>;
                       })}
                     </div>
                   )}
@@ -146,12 +147,12 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
               );
             })}
             {/* pages reached from an alert or the account menu: listed while you are on them, so the sidebar shows where you are */}
-            {OTHER_PAGES[pathname] && <Link href={pathname} aria-current="page" className={`mt-2 rounded-full bg-white px-3 py-2 text-[13.5px] font-semibold text-slate-900 shadow-sm ${slim ? "lg:hidden" : ""}`}>{OTHER_PAGES[pathname]}</Link>}
+            {OTHER_PAGES[pathname] && <SideLink href={pathname} aria-current="page" className={`mt-2 rounded-full bg-white px-3 py-2 text-[13.5px] font-bold text-slate-900 shadow-sm ${slim ? "lg:hidden" : ""}`}>{OTHER_PAGES[pathname]}</SideLink>}
           </nav>
           {slim && fly && MENU[fly.key] && sectionsFor(fly.key, ctx.hasModule, own).length > 0 && (
             <div data-fly="" role="menu" aria-label={MENU[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - sectionsFor(fly.key, ctx.hasModule, own).length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
               <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{MENU[fly.key].label}</p>
-              {sectionsFor(fly.key, ctx.hasModule, own).map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}><MenuIcon label={sec.label} />{sec.label}</Link>; })}
+              {sectionsFor(fly.key, ctx.hasModule, own).map((sec) => { const href = sectionHref(fly.key, sec.key); return <SideLink key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-bold text-slate-900" : "text-slate-800"}`}><MenuIcon label={sec.label} />{sec.label}</SideLink>; })}
             </div>
           )}
         </aside>

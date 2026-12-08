@@ -14,6 +14,7 @@ import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection, useSelectedSection } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 const DIR = "/teacher/classes/student-directory";
 
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -198,7 +199,7 @@ export function HousePoints() {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<Houses>("/teacher/house-points"), []);
   const act = useAction(reload);
   const [f, setF] = useState({ student_id: "", house_id: "", points: "10", reason: "" });
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const student = f.student_id || data?.students[0]?.id || "";
   const house = f.house_id || data?.houses[0]?.id || "";
   const submit = async (e: FormEvent) => { e.preventDefault(); setDone(""); if (await act.run(() => schoolFetch("/teacher/house-points", json("POST", { student_id: student, house_id: house, points: Number(f.points), reason: f.reason })))) { setF({ ...f, reason: "" }); setDone("Points awarded."); } };
@@ -217,7 +218,7 @@ export function HousePoints() {
               <L label="Points"><SearchSelect className={inputCls} value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })}>{[5, 10, 15, 20, 25, 50].map((n) => <option key={n} value={n}>{n}</option>)}</SearchSelect></L>
               <L label="For"><input className={inputCls} required minLength={3} maxLength={160} placeholder="For example, Won the class debate" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></L>
             </div>
-            <div className="flex items-center justify-end border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="submit" disabled={act.busy || !student || !house} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Award points</button></div>
+            <div className="flex items-center justify-end border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="submit" disabled={act.busy || !student || !house} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Award points</button></div>
           </form>
           {!data.houses.length && <p className="rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800">The school has not set up houses yet. The School Admin adds them in Activities.</p>}
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>{data.board.map((h, i) => <div key={h.id} className={`rounded-xl border border-t-[3px] border-slate-200 bg-white px-4 py-3 ${EDGE[i] ?? ""}`}><p className="text-[11px] text-slate-500">{ORD[i] ?? `${i + 1}th`}</p><p className="text-[17px] font-bold text-slate-900">{h.name}</p><p className="text-[12px] text-slate-600">{h.points.toLocaleString("en-IN")} points</p></div>)}</div>

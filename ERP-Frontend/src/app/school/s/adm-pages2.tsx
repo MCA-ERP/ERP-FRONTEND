@@ -15,6 +15,7 @@ import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
 import { AutoRegistrationPage } from "./adm-pages3";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const rejectCls = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50";
@@ -200,7 +201,7 @@ function Marks({ readOnly }: { readOnly: boolean }) {
   const sheet = useLoad(() => (testId ? schoolFetch<MarkSheet>(`/school/front-office/adm-tests/${testId}/marks`) : Promise.resolve(null)), [testId]);
   const act = useAction(sheet.reload);
   const [draft, setDraft] = useState<Record<string, Record<string, string>>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { setDraft({}); setSaved(false); }, [testId]);
   const s = sheet.data;
   const per = s && s.test.subject_list.length ? s.test.max_marks / s.test.subject_list.length : 0;
@@ -236,7 +237,7 @@ function Marks({ readOnly }: { readOnly: boolean }) {
             </tbody>
           </table>
         </div>
-        {!readOnly && <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<span className="mr-auto text-xs text-slate-500">Pass mark is 40%. Results update as you type.</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(draft).length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save marks"}</button></div>}
+        {!readOnly && <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<span className="mr-auto text-xs text-slate-500">Pass mark is 40%. Results update as you type.</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(draft).length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save marks"}</button></div>}
       </Panel>
     </div>
   );
@@ -409,7 +410,7 @@ function FeeSetupPage() {
   const [rows, setRows] = useState<{ class_group: string; admission_fee: string; caution: string; form_fee: string }[]>([]);
   const [days, setDays] = useState(7);
   const [online, setOnline] = useState(true);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const fresh = (d: FeeSetup) => { setRows(d.rows.map((r) => ({ ...r, admission_fee: String(r.admission_fee), caution: String(r.caution), form_fee: String(r.form_fee) }))); setDays(d.pay_within_days); setOnline(d.online_payment); };
   useEffect(() => { if (data) fresh(data); }, [data]);
   const edit = (i: number, k: "admission_fee" | "caution" | "form_fee", v: string) => { setSaved(false); setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r))); };
@@ -423,7 +424,7 @@ function FeeSetupPage() {
       <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Pay within</p><p className="text-xs text-slate-500">After approval</p></div>
         <SearchSelect aria-label="Pay within" className={`${inputCls} !w-auto`} value={days} onChange={(e) => { setDays(Number(e.target.value)); setSaved(false); }}>{[3, 7, 10, 15, 30].map((d) => <option key={d} value={d}>{d} days</option>)}</SearchSelect></div>
       <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Offer online payment</p><p className="text-xs text-slate-500">Razorpay link sent with the approval</p></div><Toggle checked={online} onChange={(v) => { setOnline(v); setSaved(false); }} label="Offer online payment" /></div>
-      <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { if (data) fresh(data); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !data}>{act.busy ? "Saving…" : "Save"}</button></div>
+      <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { if (data) fresh(data); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !data}>{act.busy ? "Saving…" : "Save"}</button></div>
     </form>
   );
 }

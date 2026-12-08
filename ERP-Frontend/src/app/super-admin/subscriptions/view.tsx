@@ -11,6 +11,7 @@ import { RenewModal } from "./renew-modal";
 import { limitText, rupees, small, type PlanFull, type SubRow } from "./shared";
 import type { SchoolStatus } from "@/lib/admin-api";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type Tab = "plans" | "list" | "renewals" | "changes" | "trials" | "discounts" | "billing";
 const TABS: [Tab, string][] = [["plans", "Plans"], ["list", "Subscriptions"], ["renewals", "Renewals"], ["changes", "Upgrades & downgrades"], ["trials", "Trials"], ["discounts", "Discounts"], ["billing", "Billing"]];
@@ -273,7 +274,7 @@ function Changes() {
   const plans = useLoad(() => adminFetch<{ plans: Plan[] }>("/plans"), []);
   const [school, setSchool] = useState("");
   const [planCode, setPlanCode] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
 
   const decide = (r: Req, approve: boolean) => {
     let note: string | undefined;
@@ -297,7 +298,7 @@ function Changes() {
           </SearchSelect>
           <button type="button" className={btnPrimary} disabled={act.busy || !school || !planCode}
             onClick={() => act.run(async () => { await adminFetch(`/subscriptions/schools/${school}/change-plan`, json("POST", { plan_code: planCode })); setDone("Plan changed."); })}>Change plan</button>
-          {done && <span role="status" className="text-sm font-semibold text-mca-green">{done}</span>}
+          {done && <Toast>{done}</Toast>}
         </div>
       </Panel>
 
@@ -351,7 +352,7 @@ function Trials() {
   const act = useAction(reload);
   const [view, setView] = useState<"period" | "expiry">("expiry");
   const [days, setDays] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (data) setDays(String(data.settings.trial_days)); }, [data]);
 
   const extend = (id: string, name: string) => {
@@ -373,7 +374,7 @@ function Trials() {
               <li>You can extend a trial from the Trial expiry tab, or from the school&apos;s subscription page.</li>
               <li>Paying the first invoice ends the trial and activates the school.</li>
             </ul>
-            <div className="flex items-center gap-3"><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button>{saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}</div>
+            <div className="flex items-center gap-3"><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button>{saved && <Toast>Saved</Toast>}</div>
           </form>
         </Panel>
       ) : (

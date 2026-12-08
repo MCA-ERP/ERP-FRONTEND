@@ -13,6 +13,7 @@ import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/health";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -28,7 +29,7 @@ type Stu = { id: string; name: string; class_label: string; blood_group: string;
 type Upd = { id: string; code: string; student: string; class_label: string; parent_name: string; kind: string; details: string; attachment: string; sent_on: string; status: string };
 export function HealthProfilePages({ tab }: { tab: "medical-information" | "emergency-contacts" | "vaccination-records" | "parent-updates" }) {
   const d = useLoad(() => schoolFetch<{ vaccines: string[]; students: Stu[]; updates: Upd[] }>(`${V}/profiles`), []); const act = useAction(() => d.reload()); const go = useGoTab();
-  const [search, setSearch] = useState(""); const [e, setE] = useState<Stu | null>(null); const [uv, setUv] = useState<Upd | null>(null); const [msg, setMsg] = useState(""); const x = d.data; const err = d.error || act.error;
+  const [search, setSearch] = useState(""); const [e, setE] = useState<Stu | null>(null); const [uv, setUv] = useState<Upd | null>(null); const [msg, setMsg] = useFlash(""); const x = d.data; const err = d.error || act.error;
   const save = async (ev: FormEvent) => { ev.preventDefault(); if (e && await act.run(async () => { await schoolFetch(`${V}/profiles/${e.id}`, json("PUT", { blood_group: e.blood_group, allergies: e.allergies, conditions: e.conditions, contact1_name: e.contact1_name, contact1_mobile: e.contact1_mobile, contact2_name: e.contact2_name, contact2_mobile: e.contact2_mobile })); await schoolFetch(`${V}/vaccines/${e.id}`, json("PUT", { vax: e.vax })); })) setE(null); };
   const stu = (x?.students ?? []).filter((i) => has(i, search)); const link = (s: Stu) => <button key="n" type="button" className="font-semibold text-[#026f9b] hover:underline" onClick={() => setE({ ...s })}>{s.name}</button>;
   const editor = <Modal open={!!e} title={e ? `${e.name} · ${e.class_label}` : ""} onClose={() => setE(null)}>{e && <form onSubmit={save} className="space-y-3"><ErrorBanner message={act.error} />
@@ -58,7 +59,7 @@ export function HealthProfilePages({ tab }: { tab: "medical-information" | "emer
 type Visit = { id: string; visit_date: string; student: string; class_label: string; complaint: string; treatment: string; seen_by: string; in_time: string | null; status: string };
 export function MedicalVisitPages({ tab }: { tab: "new-visit" | "visit-history" }) {
   const d = useLoad(() => schoolFetch<{ complaints: string[]; staff: string[]; students: { id: string; name: string }[]; items: Visit[] }>(`${V}/visits`), []); const act = useAction(() => d.reload());
-  const blank = { visit_date: nowIst(), student_id: "", complaint: "Headache", treatment: "", seen_by: "", in_time: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Visit | null>(null); const x = d.data; const err = d.error || act.error;
+  const blank = { visit_date: nowIst(), student_id: "", complaint: "Headache", treatment: "", seen_by: "", in_time: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Visit | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "new-visit") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/visits`, json("POST", { visit_date: f.visit_date, student_id: f.student_id || x?.students[0]?.id, complaint: f.complaint, treatment: f.treatment, seen_by: f.seen_by || x?.staff[0], in_time: f.in_time || nowHm() })))) { setF(blank); setMsg("Saved. It appears in Visit History."); } };
     return <div>{okBox(msg)}<FormCard title="New Visit" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
@@ -78,7 +79,7 @@ export function MedicalVisitPages({ tab }: { tab: "new-visit" | "visit-history" 
 type FA = { id: string; code: string; student: string; class_label: string; what: string; place: string; severity: string; parent_told: string; incident_date: string; status: string };
 export function FirstAidPages(_props: { tab: "first-aid-register" | "incident-details" }) {
   const d = useLoad(() => schoolFetch<{ students: { id: string; name: string }[]; items: FA[] }>(`${V}/first-aid`), []); const act = useAction(() => d.reload());
-  const blank = { student_id: "", what: "", place: "", severity: "Minor", told_time: "", told_who: "", incident_date: nowIst() }; const [adding, setAdding] = useState(false); const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<FA | null>(null); const x = d.data; const err = d.error || act.error;
+  const blank = { student_id: "", what: "", place: "", severity: "Minor", told_time: "", told_who: "", incident_date: nowIst() }; const [adding, setAdding] = useState(false); const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [v, setV] = useState<FA | null>(null); const x = d.data; const err = d.error || act.error;
   if (adding) {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string }>(`${V}/first-aid`, json("POST", { student_id: f.student_id || x?.students[0]?.id, what: f.what, place: f.place || undefined, severity: f.severity, parent_told: [f.told_time, f.told_who].filter(Boolean).join(" · ") || undefined, incident_date: f.incident_date })); c = r.code; })) { setF(blank); setAdding(false); setMsg(`${c} saved.`); } };
     return <div>{okBox(msg)}<FormCard title="Report incident" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); setAdding(false); }} busy={act.busy} error={err}>

@@ -13,6 +13,7 @@ import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/comm";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -28,7 +29,7 @@ type Circ = { id: string; code: string; title: string; audience: string; issued_
 const OFFICES = ["Exam cell", "Principal's office", "Admin office", "Accounts", "Transport office", "Library"];
 export function CircularPages({ tab }: { tab: "create-circular" | "publish" | "archive" | "templates" }) {
   const d = useLoad(() => schoolFetch<{ audiences: string[]; items: Circ[]; templates: { key: string; name: string; audience: string; wording: string; used: number; last_used: string | null }[] }>(`${V}/circulars`), []); const act = useAction(() => d.reload()); const go = useGoTab();
-  const blank = { code: "", title: "", audience: "Staff", issued_by: OFFICES[0], circ_date: nowIst(), template_key: "" }; const [f, setF] = useState(blank); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<Circ | null>(null);
+  const blank = { code: "", title: "", audience: "Staff", issued_by: OFFICES[0], circ_date: nowIst(), template_key: "" }; const [f, setF] = useState(blank); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<Circ | null>(null);
   const x = d.data; const err = d.error || act.error;
   if (tab === "create-circular") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string }>(`${V}/circulars`, json("POST", { ...f, code: f.code || undefined, template_key: f.template_key || null })); c = r.code; })) { setF(blank); setMsg(`${c} saved. It appears in Publish for approval.`); } };
@@ -57,7 +58,7 @@ export function CircularPages({ tab }: { tab: "create-circular" | "publish" | "a
 type Ann = { id: string; title: string; audience: string; channels: string; send_on: string; status: string };
 export function AnnouncementPages({ tab }: { tab: "create" | "schedule" | "publish" }) {
   const d = useLoad(() => schoolFetch<{ channels: string[]; items: Ann[] }>(`${V}/announcements`), []); const act = useAction(() => d.reload());
-  const blank = { title: "", audience: "Everyone", channels: "App + SMS", send_on: nowIst() }; const [f, setF] = useState(blank); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<Ann | null>(null); const x = d.data; const err = d.error || act.error;
+  const blank = { title: "", audience: "Everyone", channels: "App + SMS", send_on: nowIst() }; const [f, setF] = useState(blank); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<Ann | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "create") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/announcements`, json("POST", f)))) { setF(blank); setMsg("Saved. It appears in Schedule."); } };
     return <div>{okBox(msg)}<FormCard title="Create" cols="lg:grid-cols-4" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
@@ -113,7 +114,7 @@ export function MessageLog({ channel }: { channel: "Email" | "SMS" | "WhatsApp" 
 
 export function ComposeForm({ channel, title, send }: { channel: "Email" | "SMS" | "In-App"; title: string; send: string }) {
   const o = useLoad(() => schoolFetch<{ classes: { id: string; name: string }[]; templates: { id: string; name: string; channel: string; body: string }[] }>(`${V}/options`), []); const act = useAction(() => o.reload());
-  const blank = { subject: "", audience: "All parents", grade_id: "", template_id: "", message: "", later: false, schedule_for: nowIst(), copy: true }; const [f, setF] = useState(blank); const [msg, setMsg] = useState("");
+  const blank = { subject: "", audience: "All parents", grade_id: "", template_id: "", message: "", later: false, schedule_for: nowIst(), copy: true }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash("");
   const tpls = (o.data?.templates ?? []).filter((t) => t.channel === channel);
   const pick = (id: string) => { const t = tpls.find((x) => x.id === id); setF({ ...f, template_id: id, message: t ? t.body : f.message, subject: t && channel === "Email" && !f.subject ? t.name : f.subject }); };
   const submit = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let t = ""; if (await act.run(async () => { const r = await schoolFetch<{ ref: string; recipients: number }>(`${V}/messages`, json("POST", { channel, subject: f.subject || undefined, audience: f.audience, grade_id: f.audience === "All staff" ? null : f.grade_id || null, template_id: f.template_id || null, message: f.message, schedule_for: f.later ? f.schedule_for : null, copy_to_me: f.copy })); t = `${r.ref} saved for ${r.recipients.toLocaleString("en-IN")} recipients. See the log for its status; nothing is delivered until a ${channel === "In-App" ? "push" : channel} service is connected.`; })) { setF(blank); setMsg(t); } };

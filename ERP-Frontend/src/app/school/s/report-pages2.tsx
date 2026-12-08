@@ -13,6 +13,7 @@ import { Field, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const tiles = (items: [string, ReactNode, string?][]) => <Tiles items={items.map(([label, value, sub]) => ({ label, value, sub: sub ?? "" }))} />;
@@ -38,7 +39,7 @@ function Result({ out, title }: { out: Out; title: string }) {
 }
 export function CustomReportPages({ tab }: { tab: "report-builder" | "saved-reports" }) {
   const o = useLoad(() => schoolFetch<{ datasets: Ds[] }>(`${S}/custom/options`), []); const sv = useLoad(() => schoolFetch<{ items: { id: string; name: string; data: string; created_by: string; created_at: string; columns: string[]; filter_value: string; group_by: string }[] }>(`${S}/custom/saved`), []); const act = useAction(() => sv.reload());
-  const [ds, setDs] = useState(""); const [cols, setCols] = useState<string[] | null>(null); const [flt, setFlt] = useState(""); const [grp, setGrp] = useState(""); const [name, setName] = useState(""); const [out, setOut] = useState<Out | null>(null); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [ran, setRan] = useState<Out | null>(null); const [v, setV] = useState<{ id: string; name: string; data: string; created_by: string; created_at: string; columns: string[]; filter_value: string; group_by: string } | null>(null);
+  const [ds, setDs] = useState(""); const [cols, setCols] = useState<string[] | null>(null); const [flt, setFlt] = useState(""); const [grp, setGrp] = useState(""); const [name, setName] = useState(""); const [out, setOut] = useState<Out | null>(null); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [ran, setRan] = useState<Out | null>(null); const [v, setV] = useState<{ id: string; name: string; data: string; created_by: string; created_at: string; columns: string[]; filter_value: string; group_by: string } | null>(null);
   const cur = o.data?.datasets.find((d) => d.key === (ds || o.data?.datasets[0]?.key)); const use = cols ?? cur?.columns ?? []; const err = o.error || sv.error || act.error;
   if (tab === "report-builder") {
     const body = { dataset: cur?.key, columns: use, filter_value: flt || undefined, group_by: grp || undefined };
@@ -73,7 +74,7 @@ export function ExportCenterPages({ tab }: { tab: "excel" | "pdf" | "csv" | "pri
 // ═════════════ school profile ═════════════
 type Prof = { name: string; short_name: string; board: string; affiliation_no: string; udise_code: string; year_established: number | null; principal: string; email: string; phone: string; website: string; address: string; city: string; state: string; pin_code: string; map_link: string; has_logo: boolean; logo: string | null; signature: string | null; seal: string | null };
 export function SchoolProfilePages({ tab }: { tab: "general-details" | "address" | "logo" }) {
-  const d = useLoad(() => schoolFetch<Prof>(`${S}/profile`), []); const act = useAction(() => d.reload()); const [f, setF] = useState<Prof | null>(null); const [msg, setMsg] = useState(""); const x = f ?? d.data; const err = d.error || act.error;
+  const d = useLoad(() => schoolFetch<Prof>(`${S}/profile`), []); const act = useAction(() => d.reload()); const [f, setF] = useState<Prof | null>(null); const [msg, setMsg] = useFlash(""); const x = f ?? d.data; const err = d.error || act.error;
   const field = (k: keyof Prof, label: string, extra?: { type?: string; span?: string }) => <div className={extra?.span}><Field label={label}><input type={extra?.type ?? "text"} className={inputCls} value={String(x?.[k] ?? "")} onChange={(e) => x && setF({ ...x, [k]: extra?.type === "number" ? (e.target.value === "" ? null : Number(e.target.value)) : e.target.value })} /></Field></div>;
   const save = (part: string, body: object) => async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${S}/profile/${part}`, json("PUT", body)))) { setF(null); setMsg("Saved."); } };
   const shell = (title: string, onSubmit: (e: FormEvent) => void, children: ReactNode) => <div>{okBox(msg)}<form onSubmit={onSubmit} className="rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">{title}</h2></div>{err && <div className="px-5 pt-4"><ErrorBanner message={err} /></div>}<div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-5">{children}</div><div className="flex justify-end gap-2.5 border-t border-slate-100 px-5 py-3"><button type="button" onClick={() => { setF(null); setMsg(""); }} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700">Discard</button><button type="submit" disabled={act.busy || !x} className={primaryCls}>Save</button></div></form></div>;

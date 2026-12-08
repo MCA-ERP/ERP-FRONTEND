@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, Download, ExternalLink, Loader2, Mic, Sparkles, X } from "lucide-react";
+import { ArrowUp, Download, ExternalLink, Loader2, MessageSquare, Mic, Sparkles, X } from "lucide-react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { downloadCsv } from "./csv";
@@ -21,7 +21,7 @@ interface Msg { role: "user" | "assistant"; content: string; actions?: Action[] 
 
 /** The assistant's text with **bold** shown as bold. Nothing else is interpreted, so no markup can slip in. */
 function Rich({ text }: { text: string }) {
-  return <>{text.split("**").map((part, i) => (i % 2 ? <strong key={i} className="font-semibold text-slate-900">{part}</strong> : part))}</>;
+  return <>{text.split("**").map((part, i) => (i % 2 ? <strong key={i} className="font-bold text-slate-900">{part}</strong> : part))}</>;
 }
 
 const KINDS = ["Maintenance notice", "Release notes", "Policy update"];
@@ -84,8 +84,14 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
   const router = useRouter();
   const [open, setOpen] = useState(false);
   useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
-  const { w: panelW, begin: beginDrag, reset: resetW } = useDragWidth("assist-width", 460, 340, 760, "left");
+  const { w: panelW, begin: beginDrag, reset: resetW } = useDragWidth("assist-width", 400, 320, 640, "left");
   useEffect(() => { document.documentElement.style.setProperty("--assist-w", `${panelW}px`); }, [panelW]);
+  // while the panel sits beside the page, the top bar makes room instead of being cut off (globals.css)
+  useEffect(() => {
+    if (!open || !push) return;
+    document.documentElement.dataset.assist = "open";
+    return () => { delete document.documentElement.dataset.assist; };
+  }, [open, push]);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -182,24 +188,22 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
       {open && typeof document !== "undefined" && createPortal(
         <>
           <div className={`fixed inset-0 z-50 bg-slate-900/30 ${push ? "lg:hidden" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
-          <aside role="dialog" aria-label="MCA Assist" style={{ width: `min(${panelW}px,100vw)` }} className="fixed inset-y-0 right-0 z-50 flex flex-col bg-white shadow-2xl">
+          <aside role="dialog" aria-label="MCA Assist" style={{ width: `min(${panelW}px,100vw)` }} className={`fixed inset-y-0 right-0 z-50 flex flex-col border-l border-slate-200 bg-white shadow-2xl ${push ? "lg:shadow-none" : ""}`}>
             <div role="separator" aria-orientation="vertical" aria-label="Resize assistant" title="Drag to resize" onPointerDown={beginDrag} onDoubleClick={resetW} className="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize hover:bg-[#0294CE]/30 lg:block" />
-            <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200 bg-gradient-to-br from-[#dceff9] to-white px-5 py-4">
-              <div className="flex min-w-0 items-start gap-2.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white"><Sparkles className="size-[18px]" aria-hidden="true" /></span>
-                <div className="min-w-0"><p className="font-semibold text-[#026f9b]">MCA Assist</p><p className="text-xs leading-snug text-slate-500">{group ? "Ask about students, attendance, fees, finance, admissions and alerts across your schools. I answer from group totals and never change anything." : stay ? "Ask about hostels, beds, residents, the mess and complaints. I answer from your school's hostel records and never change anything." : store ? "Ask about stock, purchase orders, assets and maintenance. I answer from your school's store records and never change anything." : lib ? "Ask about books, copies, loans, overdue books, members and fines. I answer from your school's library records and never change anything." : gate ? "Ask about visitors, gate passes, movement and emergency contacts. I answer from your school's gate records and never change anything." : par ? "Ask about your children: attendance, results, fees, homework, the school bus and notices. I answer only from your own family's records and never change anything." : bus ? "Ask about vehicles, drivers, routes, trips and students on the bus. I answer from your school's transport records and never change anything." : hr ? "Ask about staff, attendance, leave, hiring and payroll status. I answer from your school's HR records and never change anything." : fam ? "Ask about your application, documents, fees and the school's admission details. I answer only from your own records and the school's public information, and never change anything." : adm ? "Ask about enquiries, leads, applications and seats. I answer from your school's admission records and can add enquiries, make leads, log follow-ups and send applications when you ask." : acct ? "Ask about collections, dues, receipts and concessions. I answer from your school's fee records and never change anything." : teacher ? "Ask about your day, classes and students. I answer from your own records and never change anything." : school ? "Ask about your school. I answer from your school's live data and can export lists, but never change anything." : "Ask about your platform. I answer from live data and can export lists, but never change anything."}</p></div>
+            <header className="flex h-[67px] shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-[#f3f5f7] px-4">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dceff9] text-[#026f9b]"><Sparkles className="size-4" aria-hidden="true" /></span>
+                <p className="truncate text-[15px] font-bold text-slate-900">MCA Assist</p>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
-                <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"><X className="size-5" aria-hidden="true" /></button>
-              </div>
+              <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="grid size-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-600 hover:border-[#41afda]"><X className="size-4" aria-hidden="true" /></button>
             </header>
 
-            <div role="tablist" className="flex gap-1 border-b border-slate-200 px-5">
-              {(school ? ([["ask", "Ask"]] as const) : ([["ask", "Ask"], ["notice", "Draft a notice"]] as const)).map(([k, l]) => (
+            {!school && <div role="tablist" className="flex gap-1 border-b border-slate-200 px-5">
+              {([["ask", "Ask"], ["notice", "Draft a notice"]] as const).map(([k, l]) => (
                 <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setError(""); }}
-                  className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-medium ${mode === k ? "border-[#0294ce] text-slate-900" : "border-transparent text-slate-500"}`}>{l}</button>
+                  className={`-mb-px border-b-2 px-3 py-2.5 text-sm ${mode === k ? "border-[#0294ce] font-bold text-slate-900" : "border-transparent font-semibold text-slate-500"}`}>{l}</button>
               ))}
-            </div>
+            </div>}
 
             {mode === "notice" ? (
               <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -231,10 +235,18 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
             ) : (
             <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {!msgs.length && (
-                <div className="space-y-2">
-                  <p className="text-sm text-slate-500">Try one of these, or type your own question.</p>
+                <div>
+                  <div className="px-2 pb-5 pt-4 text-center">
+                    <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-[#dceff9] text-[#026f9b]"><Sparkles className="size-6" aria-hidden="true" /></span>
+                    <h2 className="mt-3 text-xl text-slate-900">How can I help?</h2>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-slate-500">{group ? "Ask about students, attendance, fees, finance, admissions and alerts across your schools. I answer from group totals and never change anything." : stay ? "Ask about hostels, beds, residents, the mess and complaints. I answer from your school's hostel records and never change anything." : store ? "Ask about stock, purchase orders, assets and maintenance. I answer from your school's store records and never change anything." : lib ? "Ask about books, copies, loans, overdue books, members and fines. I answer from your school's library records and never change anything." : gate ? "Ask about visitors, gate passes, movement and emergency contacts. I answer from your school's gate records and never change anything." : par ? "Ask about your children: attendance, results, fees, homework, the school bus and notices. I answer only from your own family's records and never change anything." : bus ? "Ask about vehicles, drivers, routes, trips and students on the bus. I answer from your school's transport records and never change anything." : hr ? "Ask about staff, attendance, leave, hiring and payroll status. I answer from your school's HR records and never change anything." : fam ? "Ask about your application, documents, fees and the school's admission details. I answer only from your own records and the school's public information, and never change anything." : adm ? "Ask about enquiries, leads, applications and seats. I answer from your school's admission records and can add enquiries, make leads, log follow-ups and send applications when you ask." : acct ? "Ask about collections, dues, receipts and concessions. I answer from your school's fee records and never change anything." : teacher ? "Ask about your day, classes and students. I answer from your own records and never change anything." : school ? "Ask about your school. I answer from your school's live data and can export lists, but never change anything." : "Ask about your platform. I answer from live data and can export lists, but never change anything."}</p>
+                  </div>
+                  <p className="mb-1.5 rounded-lg bg-gradient-to-r from-[#0294ce]/25 via-[#0294ce]/10 to-transparent px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b]">Try asking</p>
                   {(group ? MANAGEMENT_IDEAS : stay ? HOSTEL_IDEAS : store ? STORE_IDEAS : lib ? LIBRARY_IDEAS : gate ? GATE_IDEAS : hr ? HR_IDEAS : fam ? APPLICANT_IDEAS : adm ? ADMISSIONS_IDEAS : acct ? ACCOUNTS_IDEAS : teacher ? TEACHER_IDEAS : school ? SCHOOL_IDEAS : IDEAS).map((q) => (
-                    <button key={q} type="button" onClick={() => void send(q)} className="block w-full rounded-full border border-slate-200 px-4 py-2 text-left text-sm text-slate-700 transition hover:border-[#026f9b] hover:bg-[#f3f9fd]">{q}</button>
+                    <button key={q} type="button" onClick={() => void send(q)} className="group flex w-full items-center gap-2.5 rounded-full px-2.5 py-1.5 text-left text-[13.5px] font-medium text-slate-900 transition hover:bg-[#0294ce]/10">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-[#026f9b]"><MessageSquare className="size-3.5" strokeWidth={1.75} aria-hidden="true" /></span>
+                      <span className="min-w-0 flex-1">{q}</span>
+                    </button>
                   ))}
                 </div>
               )}
@@ -256,7 +268,8 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
             </div>
             )}
 
-            {mode === "ask" && <form onSubmit={submit} className="flex items-center gap-2 border-t border-slate-200 bg-white px-4 py-3">
+            {mode === "ask" && <form onSubmit={submit} className="shrink-0 px-4 pb-3 pt-2">
+              <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition focus-within:border-[#0294ce] focus-within:ring-2 focus-within:ring-[#0294ce]/20">
               <textarea
                 ref={input}
                 rows={2}
@@ -266,17 +279,21 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }}
                 placeholder={voice.listening ? "Listening… speak now" : voice.transcribing ? "Understanding what you said…" : "Ask anything about the platform…"}
                 aria-label="Your question"
-                className="min-h-[44px] min-w-0 flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-[#0294ce] focus:ring-2 focus:ring-[#0294ce]/30"
+                className="block w-full resize-none border-0 bg-transparent px-2 py-1 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:!shadow-none"
               />
+              <div className="flex items-center justify-end gap-2">
               {voice.supported && (
                 <button type="button" aria-pressed={voice.listening} aria-label={voice.listening ? "Stop and send" : "Speak your question"} title={voice.listening ? "Stop and send" : "Speak your question (English, Hindi or Telugu)"} disabled={busy || voice.transcribing}
                   onClick={() => (voice.listening ? voice.stop() : void voice.start())}
-                  className={`relative grid size-11 shrink-0 place-items-center rounded-full border transition disabled:opacity-60 ${voice.listening ? "border-[#e53a35] bg-[#fce0df] text-[#ac2c28]" : "border-slate-200 bg-white text-[#026f9b] hover:border-[#026f9b]"}`}>
+                  className={`relative grid size-9 shrink-0 place-items-center rounded-full border transition disabled:opacity-60 ${voice.listening ? "border-[#e53a35] bg-[#fce0df] text-[#ac2c28]" : "border-slate-200 bg-white text-[#026f9b] hover:border-[#026f9b]"}`}>
                   {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-[#e53a35]/25" aria-hidden="true" />}
                   {voice.transcribing ? <Loader2 className="relative size-5 animate-spin" aria-hidden="true" /> : <Mic className="relative size-5" aria-hidden="true" />}
                 </button>
               )}
-              <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-11 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white shadow-sm shadow-sky-900/20 transition hover:bg-[#014a67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0294ce] disabled:bg-[#c0e4f3] disabled:shadow-none"><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></button>
+              <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white shadow-sm shadow-sky-900/20 transition hover:bg-[#014a67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0294ce] disabled:bg-[#c0e4f3] disabled:shadow-none"><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></button>
+              </div>
+              </div>
+              <p className="mt-1.5 text-center text-[11px] text-slate-400">Uses AI. Check important answers.</p>
             </form>}
           </aside>
         </>,

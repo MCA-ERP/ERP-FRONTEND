@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Year { id: string; name: string; start_date: string; end_date: string; working_days: number | null; students: number; status: "Draft" | "Active" | "Closed" }
 const AY = "/school/academic-years";
@@ -32,7 +33,7 @@ export function AcademicYearPages({ tab }: { tab: YearTab }) {
   const blank = { name: "", start_date: new Date().toISOString().slice(0, 10), end_date: "", working_days: "" };
   const [f, setF] = useState<Record<string, string>>(blank);
   const [status, setStatus] = useState("");
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const all = years.data?.items ?? [];
   const cur = all.find((y) => y.id === (pick || all[0]?.id));
   const n = (s: string) => all.filter((y) => y.status === s).length;
@@ -52,7 +53,7 @@ export function AcademicYearPages({ tab }: { tab: YearTab }) {
   };
   const go = (y: Year, path: "activate" | "close") => act.run(() => schoolFetch(`${AY}/${y.id}/${path}`, json("POST", {})));
   const err = <ErrorBanner message={years.error || act.error} />;
-  const ok = saved && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{saved}</p>;
+  const ok = saved && <Toast>{saved}</Toast>;
 
   if (tab === "create-year") {
     return (
@@ -111,14 +112,14 @@ export function SchoolBoardPages({ tab }: { tab: BoardTab }) {
   const b = data?.items.find((x) => x.board === name);
   const [use, setUse] = useState<boolean | null>(null);
   const [loc, setLoc] = useState<boolean | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const inUse = use ?? b?.in_use ?? false;
   const reminders = inUse && (loc ?? b?.loc_reminders ?? false);
   const save = async () => { setSaved(false); if (await act.run(() => schoolFetch("/school/boards", json("PUT", { board: name, in_use: inUse, loc_reminders: reminders })))) { setUse(null); setLoc(null); setSaved(true); } };
   return (
     <div>
       <ErrorBanner message={error || act.error} />
-      {saved && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Saved</p>}
+      {saved && <Toast>Saved</Toast>}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Panel title={name}>
           <dl className="px-5 py-3">

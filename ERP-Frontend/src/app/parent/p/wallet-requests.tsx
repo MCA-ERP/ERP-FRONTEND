@@ -13,6 +13,7 @@ import { useParent } from "../context";
 import { DataTable, ChildBar, Lbl, Loaded, Note, Status, Tiles, bluePill, bold, dmy, inr, row, useChildPath, useGet } from "./kit";
 import { checkout, type Order } from "./pay";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const field = `${inputCls} !py-1.5 text-[12.5px]`;
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -31,7 +32,7 @@ export function WalletBalance() {
   const [amount, setAmount] = useState(500);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const d = r.data;
   const pay = async () => {
     setError(""); setDone(""); setBusy(true);
@@ -47,7 +48,7 @@ export function WalletBalance() {
       <div className="space-y-4">
         <ChildBar />
         <ErrorBanner message={error} />
-        {done && <Note tone="green">{done}</Note>}
+        {done && <Toast>{done}</Toast>}
         <Loaded r={r}>{(w) => (
           <>
             <Tiles items={[
@@ -74,7 +75,7 @@ export function WalletBalance() {
 function Limits({ w, reload }: { w: Wallet; reload: () => void }) {
   const [limit, setLimit] = useState(String(w.daily_limit));
   const [blocked, setBlocked] = useState(w.own_blocked);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(reload);
   return (
     <form onSubmit={(e) => { e.preventDefault(); setDone(""); void act.run(async () => { await schoolFetch("/parent/wallet", json("PUT", { student_id: w.student.id, daily_limit: Number(limit), blocked })); setDone("Saved."); }); }}>
@@ -84,7 +85,7 @@ function Limits({ w, reload }: { w: Wallet; reload: () => void }) {
           <Lbl label="Daily spending limit (₹)"><input type="number" min={0} max={5000} required className={field} value={limit} onChange={(e) => setLimit(e.target.value)} /></Lbl>
           <Lbl label={`Items ${w.student.first_name} can't buy`}><input maxLength={200} placeholder="For example, Peanuts" className={field} value={blocked} onChange={(e) => setBlocked(e.target.value)} /></Lbl>
         </div>
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="submit" className={bluePill} disabled={act.busy || !w.can_save}>Save</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="submit" className={bluePill} disabled={act.busy || !w.can_save}>Save</button></div>
       </Panel>
     </form>
   );
@@ -112,7 +113,7 @@ function OfficeForm({ kind, title, to, subtitle, fields, children }: { kind: str
   const [who, setWho] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [round, setRound] = useState(0);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   const set = (k: string, x: unknown) => { setV((o) => ({ ...o, [k]: x })); setDone(""); };
   const send = () => act.run(async () => {
@@ -149,7 +150,7 @@ function OfficeForm({ kind, title, to, subtitle, fields, children }: { kind: str
             {children?.(set, v)}
             <Lbl label="Anything else we should know" className="sm:col-span-3 lg:col-span-5"><textarea maxLength={200} className={`${field} min-h-20`} value={String(v.note ?? "")} onChange={(e) => set("note", e.target.value)} /></Lbl>
           </div>
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="submit" className={bluePill} disabled={act.busy || !child}>Send</button></div>
+          <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="submit" className={bluePill} disabled={act.busy || !child}>Send</button></div>
         </Panel>
       </form>
     </>

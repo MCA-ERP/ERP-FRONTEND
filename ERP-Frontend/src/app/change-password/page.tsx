@@ -59,7 +59,7 @@ export default function ChangePasswordPage() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-sm">
         <div>
           <h1 className="text-xl text-slate-900">Set a new password</h1>
-          <p className="mt-1 text-sm text-slate-500">Your administrator gave you a temporary password. Choose your own to continue.</p>
+          <p className="mt-1 text-sm text-slate-500">Your password is temporary or has expired. Choose a new one to continue.</p>
         </div>
         <ErrorBanner message={error} />
         <Field label="New password" hint="At least 8 characters.">

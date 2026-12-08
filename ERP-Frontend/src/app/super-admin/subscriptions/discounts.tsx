@@ -8,6 +8,7 @@ import { Panel, TabBar, fmtDay, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { rupees, small } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => (
   <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>
@@ -225,7 +226,7 @@ export function BillingSection() {
   const { data, error, reload } = useLoad(() => adminFetch<{ settings: Record<string, unknown> }>("/subscriptions/billing-settings"), []);
   const act = useAction(reload);
   const [d, setD] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (data) setD(Object.fromEntries(Object.entries(data.settings).map(([k, v]) => [k, v == null ? "" : String(v)]))); }, [data]);
 
   const keys: Record<typeof part, string[]> = { cycle: ["billing.default_cycle", "billing.grace_days"], invoice: ["billing.payment_terms_days", "billing.invoice_footer"], tax: ["billing.gst_rate_percent", "general.gst_number"] };
@@ -264,7 +265,7 @@ export function BillingSection() {
               <Field label="Your GSTIN"><input className={inputCls} value={d["general.gst_number"] ?? ""} onChange={set("general.gst_number")} /></Field>
             </div>
           )}
-          <div className="flex items-center justify-end gap-3">{saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}<button type="submit" className={btnPrimary} disabled={act.busy || !data}>Save changes</button></div>
+          <div className="flex items-center justify-end gap-3">{saved && <Toast>Saved</Toast>}<button type="submit" className={btnPrimary} disabled={act.busy || !data}>Save changes</button></div>
         </form>
       </Panel>
     </>

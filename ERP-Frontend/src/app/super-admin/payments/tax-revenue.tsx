@@ -7,6 +7,7 @@ import { BarRows, Panel, StatGrid, TabBar, fmtDay, inr2, lakh, useAction } from 
 import { Badge, ErrorBanner, Field, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { downloadCsv } from "../users/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const rs = (paise: number) => (paise / 100).toFixed(2);
 const monthName = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString("en-IN", { month: "long", year: "numeric" });
@@ -26,7 +27,7 @@ function GstSettings() {
   const { data, error, reload } = useLoad(() => adminFetch<{ settings: Record<string, string | number> }>("/payments/tax-settings"), []);
   const act = useAction(reload);
   const [d, setD] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (data) setD(Object.fromEntries(Object.entries(data.settings).map(([k, v]) => [k, String(v ?? "")]))); }, [data]);
   const set = (k: string) => (e: { target: { value: string } }) => { setSaved(false); setD({ ...d, [k]: e.target.value }); };
 
@@ -47,7 +48,7 @@ function GstSettings() {
           <Field label="Your state" hint="Decides the split: a school in the same state pays CGST + SGST, any other state pays IGST."><input className={inputCls} maxLength={60} value={d["billing.supplier_state"] ?? ""} onChange={set("billing.supplier_state")} placeholder="e.g. Karnataka" /></Field>
           <Field label="SAC code" hint="The service code for your invoices, as your accountant advises."><input className={inputCls} maxLength={20} value={d["billing.sac_code"] ?? ""} onChange={set("billing.sac_code")} /></Field>
         </div>
-        <div className="flex items-center justify-end gap-3">{saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}<button type="submit" className={btnPrimary} disabled={act.busy || !data}>Save changes</button></div>
+        <div className="flex items-center justify-end gap-3">{saved && <Toast>Saved</Toast>}<button type="submit" className={btnPrimary} disabled={act.busy || !data}>Save changes</button></div>
       </form>
     </Panel>
   );

@@ -8,6 +8,7 @@ import { Panel, TabBar } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, PageHeader, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Releases } from "./versions";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type Tab = "general" | "branding" | "contact" | "regional" | "datetime" | "notify" | "maintenance" | "app" | "versions";
 
@@ -115,7 +116,7 @@ export default function SettingsPage({ initialTab, embedded }: { initialTab?: Ta
   const { data, error, loading, reload } = useLoad(() => adminFetch<{ settings: Record<string, unknown> }>("/settings"), []);
   const [draft, setDraft] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [saveError, setSaveError] = useState("");
 
   useEffect(() => { if (data) setDraft(data.settings); }, [data]);
@@ -180,7 +181,7 @@ export default function SettingsPage({ initialTab, embedded }: { initialTab?: Ta
             )}
             {preview && <p className="text-sm text-slate-600">Preview: <b>{preview}</b></p>}
             <div className="flex items-center justify-end gap-3">
-              {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+              {saved && <Toast>Saved</Toast>}
               <button type="submit" className={btnPrimary} disabled={saving || !data}>{saving ? "Saving…" : "Save changes"}</button>
             </div>
           </form>

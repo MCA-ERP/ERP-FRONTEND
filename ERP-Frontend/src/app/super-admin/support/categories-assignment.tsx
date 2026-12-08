@@ -7,6 +7,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { SlaBadge, Tickets, priorityTone, type SupportTicket } from "./tickets";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const small = "rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>;
@@ -144,7 +145,7 @@ function Assign({ load, done }: { load: Workload | null; done: () => void }) {
 function Reassign({ load, done }: { load: Workload | null; done: () => void }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const act = useAction(done);
   const mine = load?.agents.find((a) => a.id === from);
 
@@ -153,7 +154,7 @@ function Reassign({ load, done }: { load: Workload | null; done: () => void }) {
       <Panel title="Reassign tickets" sub="Move all of one person's open tickets to someone else, for example when they are away.">
         <div className="space-y-4 p-5">
           <ErrorBanner message={act.error} />
-          {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+          {msg && <Toast>{msg}</Toast>}
           <div className="flex flex-wrap items-center gap-3">
             <SearchSelect className={`${inputCls} max-w-xs`} aria-label="From" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move tickets from…</option>{load?.agents.filter((a) => a.open > 0).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</SearchSelect>
             <span className="text-slate-400">→</span>

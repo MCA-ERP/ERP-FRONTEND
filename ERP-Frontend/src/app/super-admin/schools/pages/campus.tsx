@@ -11,6 +11,7 @@ import { Chip, Tiles, ViewButton } from "@/components/admin/dash-ui";
 import { Modal, ErrorBanner, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, small, useSchools } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast } from "@/components/admin/toast";
 
 export type CampusTab = "add" | "list" | "details";
 
@@ -84,7 +85,7 @@ function AddCampus() {
           </Labelled>
         </div>
       </FormCard>
-      {done && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <p className="rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-3.5 py-2.5 text-[12.5px] text-slate-800">
         {limits.length
           ? `Campuses each plan includes: ${limits.map((p) => `${p.name} ${p.campus_limit ?? "unlimited"}`).join(", ")}. A school cannot add more than its plan allows.`

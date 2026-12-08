@@ -11,6 +11,7 @@ import { ListPanel, has } from "../../school/s/fo-pages";
 import { inr } from "../../school/s/fee-pages";
 import { Head } from "../../teacher/t/head";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const whiteBtn = "rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
@@ -95,7 +96,7 @@ export function ParentPay() {
   const v = useLoad(() => (pick ? schoolFetch<PayView>(`/accounts/parent-pay/student/${pick}`) : Promise.resolve(null)), [pick]);
   const [method, setMethod] = useState("PhonePe");
   const [gw, setGw] = useState<Gateway | null>(null);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => v.reload());
   const x = v.data;
   const start = async () => { setDone(""); await act.run(async () => { setGw(await schoolFetch<Gateway>("/accounts/parent-pay/start", json("POST", { student_id: pick, method }))); }); };
@@ -110,7 +111,7 @@ export function ParentPay() {
           <SearchSelect aria-label="Student" value={pick} onChange={(e) => { setSid(e.target.value); setDone(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect></label>
         {x?.parent && <span className="ml-auto text-[12px] text-slate-500">Parent: {x.parent}</span>}
       </div>
-      {done && <p className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       {x && (
         <div className="space-y-4 rounded-2xl border border-dashed border-[#41afda] p-3">
           <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#026f9b]">Parent portal · Fee payments</p>

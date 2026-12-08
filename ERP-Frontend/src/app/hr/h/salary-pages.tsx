@@ -14,6 +14,7 @@ import { Loading, rupees } from "../../teacher/t/dash-pages";
 import { Head } from "../../teacher/t/head";
 import { Table, name, pill } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Person { id: string; name: string; designation: string; emp_code: string; department: string; status: string }
 interface Assignment {
@@ -54,7 +55,7 @@ export function AssignStructure() {
   const a = useLoad(() => (id ? schoolFetch<Assignment>(`/school/pay/assignment/${id}`) : Promise.resolve(null)), [id]);
   const x = a.data && a.data.staff_id === id ? a.data : null;
   const [edit, setEdit] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(() => { a.reload(); dir.reload(); });
   const v = (k: "department" | "designation" | "structure" | "gross" | "from") => edit[k] ?? (x ? { department: x.department, designation: x.designation, structure: x.structure, gross: x.gross ? String(x.gross) : "", from: todayIso() }[k] : "");
   const set = (k: string, value: string) => { setEdit({ ...edit, [k]: value }); setSaved(false); };
@@ -86,7 +87,7 @@ export function AssignStructure() {
               <Field label="Bank account"><input className={inputCls} readOnly title="Changed under Payslips & Payments › Bank and Statutory Files" value={x.bank || "Not recorded"} /></Field>
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-              {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+              {saved && <Toast>Saved</Toast>}
               <button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit({}); setSaved(false); }}>Discard</button>
               <button type="submit" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>{act.busy ? "Saving…" : "Save assignment"}</button>
             </div>

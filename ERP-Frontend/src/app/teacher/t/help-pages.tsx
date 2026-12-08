@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, redBtn } from "./head";
 import { Loading } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Ticket { id: string; code: string; subject: string; category: string; priority: string; assigned_name: string | null; status: string; rating: number | null; details: string | null; attachment_name: string | null; created_at: string; reply_time: string; overdue: boolean; reply_hours: number }
 interface Tickets { items: Ticket[]; counts: { open: number; in_progress: number; waiting: number; resolved: number } }
@@ -55,7 +56,7 @@ export function RaiseRequest({ example = "One line, for example: Bus late at my 
   const blank = { category: "", subject: "", details: "", priority: "Normal", attachment_name: "" };
   const [f, setF] = useState(blank);
   const [fileKey, setFileKey] = useState(0);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [view, setView] = useState<Ticket | null>(null);
   const act = useAction(mine.reload);
   const list = cats.data?.items ?? [];
@@ -87,7 +88,7 @@ export function RaiseRequest({ example = "One line, for example: Bus late at my 
           {cat && <p className="text-[12px] text-slate-600"><b>{cat.handled_by}</b> will reply within <b>{cat.reply_hours} hours</b>. If not, it goes to the School Admin automatically.</p>}
         </div>
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-          {done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}
+          {done && <Toast>{done}</Toast>}
           <button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFileKey((k) => k + 1); setDone(""); }}>Clear</button>
           <button type="submit" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !list.length}>{act.busy ? "Sending…" : "Send request"}</button>
         </div>

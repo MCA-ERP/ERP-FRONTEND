@@ -11,6 +11,7 @@ import { Panel, StatGrid, TabBar, num, useAction } from "@/components/admin/dash
 import { Pills } from "@/components/admin/pills";
 import { DeliveryLog, Messaging, ServiceDetail } from "./service-detail";
 import { Badge, ErrorBanner, Field, Modal, PageHeader, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { Toast } from "@/components/admin/toast";
 
 type Tab = "apps" | "payments" | "messaging" | "api";
 
@@ -163,7 +164,7 @@ function KeysAndHooks({ onChange }: { onChange: () => void }) {
     <div className="space-y-6">
       <ErrorBanner message={keys.error || hooks.error || actionError} />
       {secret && <Secret {...secret} onClose={() => setSecret(null)} />}
-      {note && <p role="status" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">{note}</p>}
+      {note && <Toast>{note}</Toast>}
 
       <Panel title="API keys" sub="For partners who read your data" right={<button type="button" className={btnPrimary} onClick={() => { setFormError(""); setKeyForm({ name: "", scopes: [] }); }}>+ Generate key</button>}>
         <table className="w-full text-sm">

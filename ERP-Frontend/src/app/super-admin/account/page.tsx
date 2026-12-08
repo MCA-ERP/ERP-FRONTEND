@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { API_BASE, getAuthHeaders } from "@/lib/api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, PageHeader, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /** Calls the sign-in service's own account endpoints (these are not under /admin). */
 async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -87,7 +88,7 @@ function Profile({ account, onSaved }: { account: Account; onSaved: () => void }
   const p = account.profile!;
   const act = useAction(onSaved);
   const [f, setF] = useState({ first_name: p.first_name, last_name: p.last_name, phone: p.phone ?? "" });
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setSaved(false);
@@ -104,7 +105,7 @@ function Profile({ account, onSaved }: { account: Account; onSaved: () => void }
           <Field label="Role"><input className={inputCls} value={p.role} disabled /></Field>
           <Field label="Mobile number" hint="Sign-in codes are sent to this number."><input className={inputCls} value={f.phone} onChange={(e) => { setSaved(false); setF({ ...f, phone: e.target.value }); }} placeholder="98765 43210" /></Field>
         </div>
-        <div className="flex items-center justify-end gap-3">{saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}<button type="submit" className={btnPrimary} disabled={act.busy}>Save changes</button></div>
+        <div className="flex items-center justify-end gap-3">{saved && <Toast>Saved</Toast>}<button type="submit" className={btnPrimary} disabled={act.busy}>Save changes</button></div>
       </form>
     </Panel>
   );
@@ -113,7 +114,7 @@ function Profile({ account, onSaved }: { account: Account; onSaved: () => void }
 function Password() {
   const act = useAction(() => undefined);
   const [f, setF] = useState({ current: "", next: "", again: "" });
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useFlash(false);
   const [mismatch, setMismatch] = useState("");
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -126,7 +127,7 @@ function Password() {
     <Panel title="Change password" sub="Choose something you do not use anywhere else. Signing in on your other devices ends when you change it.">
       <form onSubmit={submit} className="max-w-md space-y-4 p-5">
         <ErrorBanner message={mismatch || act.error} />
-        {done && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Your password was changed.</p>}
+        {done && <Toast>Your password was changed.</Toast>}
         <Field label="Current password"><input type="password" autoComplete="current-password" className={inputCls} required value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} /></Field>
         <Field label="New password" hint="At least 8 characters."><input type="password" autoComplete="new-password" className={inputCls} required minLength={8} value={f.next} onChange={(e) => setF({ ...f, next: e.target.value })} /></Field>
         <Field label="New password again"><input type="password" autoComplete="new-password" className={inputCls} required minLength={8} value={f.again} onChange={(e) => setF({ ...f, again: e.target.value })} /></Field>

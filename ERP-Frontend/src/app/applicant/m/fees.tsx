@@ -7,6 +7,7 @@ import { Panel } from "@/components/admin/dash";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { useApplicant } from "../context";
 import { Chip, DataTable, Head, Loading, Note, brandBtn, dmy, has, inr, printRows, whiteBtn } from "./kit";
+import { Toast } from "@/components/admin/toast";
 
 interface Line { key: "application_fee" | "admission_fee"; label: string; amount: number; status: string; paid_on: string | null; can_pay: boolean; by?: string | null }
 interface Receipt { ref: string; label: string; amount: number; mode: string; on: string | null }
@@ -58,7 +59,7 @@ export function ApplicationFee() {
     <div>
       <Head title="Application Fee" subtitle="The one-time application fee, paid when you submitted the application." />
       <ErrorBanner message={r.error || err} />
-      {done && <Note tone="green">{done}</Note>}
+      {done && <Toast>{done}</Toast>}
       {!r.data ? <Loading /> : !it ? NONE : (
         <>
           {line?.can_pay && (r.data.online ? <Note tone="amber"><span className="flex flex-wrap items-center justify-between gap-3"><span>The application fee of <b>{inr(line.amount)}</b> is due before you submit.</span><button type="button" className={brandBtn} disabled={busy} onClick={() => void pay(it.id, line)}>{busy ? "Opening…" : `Pay ${inr(line.amount)}`}</button></span></Note> : <Note tone="amber">The application fee of <b>{inr(line.amount)}</b> is due. Online payment is not set up for this school yet: pay at the admissions office and they record it here.</Note>)}
@@ -85,7 +86,7 @@ export function AdmissionFee() {
     <div>
       <Head title="Admission Fee" subtitle={`You pay this after you get an offer. Here's what it will be for ${cls}.`} />
       <ErrorBanner message={r.error || f.error || err} />
-      {done && <Note tone="green">{done}</Note>}
+      {done && <Toast>{done}</Toast>}
       {!r.data ? <Loading /> : !it ? NONE : (
         <>
           {line?.status === "Paid" ? <Note tone="green">The admission fee was received{line.paid_on ? ` on ${dmy(line.paid_on)}` : ""}. Thank you.</Note>

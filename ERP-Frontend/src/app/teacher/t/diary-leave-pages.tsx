@@ -13,6 +13,7 @@ import { Head } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -29,7 +30,7 @@ export function ClassDiary() {
   const [f, setF] = useState({ date: todayIso(), entry: "", ask: true, file: "" });
   const [fileKey, setFileKey] = useState(0);
   const [q, setQ] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [view, setView] = useState<Diary["items"][number] | null>(null);
   const s = data?.sections.find((x) => x.id === sec);
   const items = (data?.items ?? []).filter((d) => !q || `${d.class_label} ${d.entry}`.toLowerCase().includes(q.toLowerCase()));
@@ -51,7 +52,7 @@ export function ClassDiary() {
               <L label="Entry"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} placeholder="For example, Bring a geometry box tomorrow" value={f.entry} onChange={(e) => setF({ ...f, entry: e.target.value })} /></L>
               <label className="flex items-center gap-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.ask} onChange={(e) => setF({ ...f, ask: e.target.checked })} className="size-4 accent-[#0294CE]" />Ask parents to acknowledge</label>
             </div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, entry: "", file: "" }); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parents</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, entry: "", file: "" }); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parents</button></div>
           </form>
           <Panel title="Class diary" sub={`${data.items.length} entries`} right={<ExportPrint name="class-diary" head={["Date", "Section", "Entry", "Parents seen", "Status"]} rows={items.map((d) => [d.date, d.class_label, d.entry, `${d.seen} of ${d.total}`, d.status])} />}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class diary" /></div>
@@ -70,7 +71,7 @@ export function DiaryRemarks() {
   const [stu, setStu] = useState("");
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const id = data?.students.some((s) => s.id === stu) ? stu : data?.students[0]?.id ?? "";
   const items = (data?.items ?? []).filter((r) => !q || `${r.student} ${r.entry}`.toLowerCase().includes(q.toLowerCase()));
   const submit = async (e: FormEvent) => { e.preventDefault(); setDone(""); if (await act.run(() => schoolFetch("/teacher/diary/remarks", json("POST", { student_id: id, entry: text })))) { setText(""); setDone("Remark sent to the parent."); } };
@@ -84,7 +85,7 @@ export function DiaryRemarks() {
           <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New remark</h2></div>
             <div className="space-y-4 p-5"><L label="Student"><SearchSelect className={inputCls} value={id} onChange={(e) => setStu(e.target.value)}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L><L label="Remark"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></L></div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="submit" disabled={act.busy || !id} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parent</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="submit" disabled={act.busy || !id} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parent</button></div>
           </form>
           <Panel title="Remarks" sub={`${data.items.length} remarks`} right={<ExportPrint name="remarks" head={["Date", "Student", "Class", "Remark"]} rows={items.map((r) => [r.date, r.student, r.class_label, r.entry])} />}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search remarks" /></div>

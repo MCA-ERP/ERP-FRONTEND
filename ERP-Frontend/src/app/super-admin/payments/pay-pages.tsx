@@ -11,6 +11,7 @@ import { FormCard, Labelled, ToggleRow, STATES, small } from "../schools/pages/s
 import { useBillingForm } from "../subscriptions/pages/billing";
 import { InvoicePanel, NewInvoice } from "./invoices";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const cr = (p: number) => "₹" + (p / 100 / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " Cr";
@@ -25,7 +26,7 @@ export function InvoicePages({ tab }: { tab: InvoiceTab }) {
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const q = useDebounced(search);
   const { data, error, loading, reload } = useLoad(() => adminFetch<Paged<InvoiceRow>>(`/payments/invoices${qs({ search: q, group: tab === "all" ? undefined : tab, page, pageSize: 50 })}`), [tab, q, page]);
   const act = useAction(reload);
@@ -39,7 +40,7 @@ export function InvoicePages({ tab }: { tab: InvoiceTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      {note && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{note}</p>}
+      {note && <Toast>{note}</Toast>}
       <Tiles items={[{ label: "Invoices", value: data ? String(data.total) : "…" }, { label: "Total", value: lakh(items.reduce((a, i) => a + i.total_paise, 0)), sub: "Incl. GST" }]} />
       <Panel title={ITITLE[tab]} sub={`${data?.total ?? 0} invoices`} right={<ExportPrint name={`${tab}-invoices`} head={["Invoice", "School", "Taxable", "GST", "Total", "Issued", "Status"]} rows={items.map((i) => [i.number, i.school_name, i.subtotal_paise / 100, i.tax_paise / 100, i.total_paise / 100, i.issue_date, istatus(i.status)[0]])} />}>
         <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab === "all" ? "all" : tab} invoices`} aria-label="Search invoices" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>

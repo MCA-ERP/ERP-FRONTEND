@@ -10,6 +10,7 @@ import { Head } from "../../teacher/t/head";
 import { Empty, Loading, day } from "../../teacher/t/dash-pages";
 import { Table, Tile, Tiles, name, pill, share, solid } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /** Staff attendance, biometric devices and geo-fencing, on the same records as the School Admin's attendance screens. */
 const S = "/school/attendance";
@@ -158,7 +159,7 @@ export function GeoSettings() {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<Settings>(`${S}/geo-settings`), []);
   const act = useAction(reload);
   const [edit, setEdit] = useState<{ for: Settings; campuses: Campus[]; late_after: string; rules: Rules } | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [place, setPlace] = useState<{ id: string; lat: string; lng: string } | null>(null);
   const f = data ? (edit?.for === data ? edit : { for: data, campuses: data.campuses, late_after: data.late_after, rules: data.rules }) : null;
   const change = (patch: Partial<NonNullable<typeof f>>) => { if (f) { setEdit({ ...f, ...patch }); setSaved(false); } };
@@ -199,7 +200,7 @@ export function GeoSettings() {
               {tick("home_online_days", "Allow teachers to check in from home on declared online-teaching days")}
               <p className="text-[11.5px] text-slate-500">The radius, window, late time, selfie and driver rules are applied at check-in. Photo matching, mock-location blocking and online-teaching days are saved but not applied yet.</p>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={save}>{act.busy ? "Saving…" : "Save rules"}</button></div>
+            <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={save}>{act.busy ? "Saving…" : "Save rules"}</button></div>
           </section>
         </>
       )}

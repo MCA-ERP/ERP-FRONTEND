@@ -15,6 +15,7 @@ import { Table, Tile, Tiles, name, pill, solid } from "../../hr/h/ui";
 import { useTransport } from "../context";
 import { goTo } from "./menu-config";
 import { StepStrip } from "./strip";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Attention { key: string; kind: "document" | "crew" | "route"; tone: "bad" | "warn"; bold: string; text: string; sub: string; state: "Expired" | "Expiring" | "Pending" | "" }
 interface Dash {
@@ -125,7 +126,7 @@ export function Settings() {
   const { data, error, loading } = useLoad(() => schoolFetch<{ items: Setting[] }>("/transport/settings"), []);
   const [ask, setAsk] = useState<Setting | null>(null);
   const [change, setChange] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   const send = async (e: FormEvent) => {
     e.preventDefault(); if (!ask) return;
@@ -136,7 +137,7 @@ export function Settings() {
     <div data-report>
       <Head title="Settings" subtitle="How this portal is set up. These settings are managed by the School Admin." />
       <p className="mb-4 rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-3.5 py-2.5 text-[12.5px] text-slate-800">To change a setting, ask the School Admin. Each one is in their Settings menu, shown below.</p>
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
       {data && <Table title="Settings" noun="settings" exportName="transport-settings" empty="No settings." head={[{ h: "Setting" }, { h: "Current value" }, { h: "Changed in (School Admin)" }, { h: "" }]}

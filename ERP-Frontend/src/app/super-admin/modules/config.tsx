@@ -25,7 +25,7 @@ function Settings() {
   const act = useAction(reload);
   const rows = [
     { key: "modules.allow_addons", title: "Allow add-on modules", text: "Let a school have a module its plan does not include, charged at renewal. Switch off to sell modules only through plans." },
-    { key: "modules.show_locked", title: "Show locked modules to schools", text: "Schools see modules they do not have, marked as locked, with a prompt to ask for them. Switch off to hide them." },
+    { key: "modules.show_locked", title: "Show locked modules to schools", text: "Schools see modules they do not have, marked as locked, with a prompt to ask for them. Not available yet.", soon: true },
   ];
   return (
     <Panel title="Module settings" sub="Rules that apply to every module and every school.">
@@ -34,7 +34,7 @@ function Settings() {
         {rows.map((r) => (
           <li key={r.key} className="flex items-center justify-between gap-4 px-5 py-4">
             <div><p className="font-semibold text-slate-900">{r.title}</p><p className="text-sm text-slate-500">{r.text}</p></div>
-            <Switch label={r.title} checked={data?.settings[r.key] ?? true} disabled={!data || act.busy} onChange={(v) => act.run(() => adminFetch("/module-config/settings", json("PUT", { values: { [r.key]: v } })))} />
+            <Switch label={r.title} checked={!r.soon && (data?.settings[r.key] ?? true)} disabled={r.soon || !data || act.busy} onChange={(v) => act.run(() => adminFetch("/module-config/settings", json("PUT", { values: { [r.key]: v } })))} />
           </li>
         ))}
       </ul>

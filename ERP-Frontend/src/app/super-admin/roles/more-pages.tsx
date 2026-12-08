@@ -11,6 +11,7 @@ import { AREAS } from "./shared";
 import menuJson from "../s/menu.json";
 import { SCHOOL_PAGES, slug } from "./school-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface R { id: string; name: string; display_name: string; description: string | null; scope: "platform" | "school"; data_scope: "school" | "campus"; user_count: number; is_system_default: boolean; school_name: string | null }
 const useRoles = () => useLoad(() => adminFetch<{ roles: R[] }>("/role-config/roles"), []);
@@ -37,7 +38,7 @@ function ModuleMatrix() {
   const roles = useRoles();
   const act = useAction(acc.reload);
   const [edits, setEdits] = useState<Record<string, Set<string>>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => setEdits({}), [acc.data]);
   const school = (roles.data?.roles ?? []).filter((r) => r.scope === "school");
   const cols = (acc.data?.roles ?? []).filter((r) => school.some((s) => s.id === r.id)).sort((a, b) => (a.name === "InstitutionAdmin" ? -1 : b.name === "InstitutionAdmin" ? 1 : 0));
@@ -67,7 +68,7 @@ function ModuleMatrix() {
       </Panel>
       {empty.length > 0 && <p className="text-sm text-amber-700">Tick at least one module for {empty.join(", ")}.</p>}
       <div className="flex items-center justify-end gap-3">
-        {saved && <span role="status" className="text-sm font-semibold text-emerald-700">Saved</span>}
+        {saved && <Toast>Saved</Toast>}
         <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={!Object.keys(edits).length} onClick={() => setEdits({})}>Discard</button>
         <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={!Object.keys(edits).length || empty.length > 0 || act.busy} onClick={save}>{act.busy ? "Saving…" : "Save"}</button>
       </div>
@@ -83,7 +84,7 @@ function MenuActions() {
   const role = platform.find((r) => r.id === id) ?? platform[0];
   const idBy = new Map((perms.data?.permissions ?? []).map((p) => [p.code, p.id]));
   const [set, setSet] = useState<Set<string>>(new Set());
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(roles.reload);
   useEffect(() => { if (role) { setSet(new Set(role.permission_ids)); setSaved(false); } }, [role?.id, roles.data]); // eslint-disable-line react-hooks/exhaustive-deps
   const flip = (pid: string) => { setSaved(false); setSet((s) => { const n = new Set(s); if (n.has(pid)) n.delete(pid); else n.add(pid); return n; }); };
@@ -105,7 +106,7 @@ function MenuActions() {
             </tbody>
           </table>
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-            {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setSet(new Set(role.permission_ids)); setSaved(false); }}>Discard</button>
             <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={async () => { if (await act.run(() => adminFetch(`/roles/${role.id}/permissions`, json("PUT", { permission_ids: [...set] })))) setSaved(true); }}>{act.busy ? "Saving…" : "Save"}</button>
           </div>
@@ -134,7 +135,7 @@ function PageChips() {
   const [mod, setMod] = useState("");
   const [smenu, setSmenu] = useState("");
   const [denied, setDenied] = useState<Set<string>>(new Set());
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(reload);
   const list = (roles.data?.roles ?? []).filter((r) => r.scope === who).sort((a, b) => (a.name === "SuperAdmin" ? -1 : b.name === "SuperAdmin" ? 1 : 0));
   const role = list.find((r) => r.id === roleId) ?? list.find((r) => r.name !== "SuperAdmin") ?? list[0];
@@ -193,7 +194,7 @@ function PageChips() {
                   </div>
                 )}
                 <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-                  {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+                  {saved && <Toast>Saved</Toast>}
                   <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={lockedRole} onClick={() => { setSaved(false); reload(); }}>Discard</button>
                   <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={lockedRole || !role || act.busy} onClick={save}>{act.busy ? "Saving…" : "Save page access"}</button>
                 </div>
@@ -225,7 +226,7 @@ function PageChips() {
                 ))}
               </div>
               <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-                {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+                {saved && <Toast>Saved</Toast>}
                 <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={locked} onClick={() => { setSaved(false); reload(); }}>Discard</button>
                 <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={locked || !role || act.busy} onClick={save}>{act.busy ? "Saving…" : "Save page access"}</button>
               </div>

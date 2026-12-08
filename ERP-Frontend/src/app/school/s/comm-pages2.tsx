@@ -13,6 +13,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/comm";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -113,7 +114,7 @@ const ICON: Record<string, typeof Star> = { "Children's Day carnival": Star, "An
 const GRAD = ["from-sky-300 to-indigo-500", "from-pink-300 to-orange-400", "from-amber-300 to-rose-300", "from-teal-300 to-sky-500", "from-emerald-300 to-green-500", "from-lime-300 to-emerald-400", "from-fuchsia-300 to-pink-500", "from-indigo-300 to-violet-500"];
 export function GalleryPages({ tab }: { tab: "albums" | "create-album" | "pending-approval" | "photo-consent" }) {
   const d = useLoad(() => schoolFetch<{ events: string[]; items: Album[]; year_albums: number; photos: number; waiting: number; no_consent: number }>(`${V}/albums`), []); const c = useLoad(() => (tab === "photo-consent" ? schoolFetch<{ items: { id: string; student_name: string; class_label: string; parent_name: string; reason: string; recorded_on: string; status: string }[] }>(`${V}/consent`) : Promise.resolve(null)), [tab]);
-  const act = useAction(() => { d.reload(); c.reload(); }); const blank = { title: "", event: "", album_date: nowIst(), audience: "Whole school", caption: "", files: 0, blur: true, dl: true, notify: true }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Album | null>(null); const x = d.data; const err = d.error || c.error || act.error;
+  const act = useAction(() => { d.reload(); c.reload(); }); const blank = { title: "", event: "", album_date: nowIst(), audience: "Whole school", caption: "", files: 0, blur: true, dl: true, notify: true }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Album | null>(null); const x = d.data; const err = d.error || c.error || act.error;
   const note = `${x?.no_consent ?? 0} families`;
   if (tab === "create-album") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/albums`, json("POST", { title: f.title, event: f.event || x?.events[0], album_date: f.album_date, audience: f.audience, photo_count: f.files, caption: f.caption || undefined, blur_no_consent: f.blur, allow_download: f.dl, notify_parents: f.notify })))) { setF(blank); setMsg("Album published."); } };
@@ -151,7 +152,7 @@ export function GalleryPages({ tab }: { tab: "albums" | "create-album" | "pendin
 type Rep = { id: string; code: string; chat: string; reported_by: string; reason: string; reported_on: string; decision: string; decision_note: string | null };
 export function ModerationPages({ tab }: { tab: "reported-messages" | "chat-rules" | "chat-activity" }) {
   const d = useLoad(() => (tab === "chat-rules" ? Promise.resolve(null) : schoolFetch<{ items: Rep[] }>(`${V}/chat-reports`)), [tab]); const r = useLoad(() => (tab === "chat-rules" ? schoolFetch<{ opens_at: string; closes_at: string; parents_can_message: string; keep_history: string; blocked_words: string; groups_announcement_only: boolean; students_groups_only: boolean; show_read_ticks: boolean }>(`${V}/chat-rules`) : Promise.resolve(null)), [tab]);
-  const act = useAction(() => d.reload()); const [search, setSearch] = useState(""); const [rm, setRm] = useState<Rep | null>(null); const [why, setWhy] = useState(""); const [form, setForm] = useState<NonNullable<typeof r.data> | null>(null); const [msg, setMsg] = useState(""); const err = d.error || r.error || act.error;
+  const act = useAction(() => d.reload()); const [search, setSearch] = useState(""); const [rm, setRm] = useState<Rep | null>(null); const [why, setWhy] = useState(""); const [form, setForm] = useState<NonNullable<typeof r.data> | null>(null); const [msg, setMsg] = useFlash(""); const err = d.error || r.error || act.error;
   if (tab === "chat-rules") {
     const f = form ?? r.data; if (!f) return <ErrorBanner message={err || ""} />;
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/chat-rules`, json("PUT", f)))) setMsg("Rules saved."); };

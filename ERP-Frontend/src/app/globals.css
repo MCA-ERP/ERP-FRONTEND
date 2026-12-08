@@ -181,3 +181,7 @@ input[type="checkbox"][role="switch"]:checked { background: #0294ce; }
 input[type="checkbox"][role="switch"]:checked::after { transform: translateX(18px); }
 input[type="checkbox"][role="switch"]:disabled { opacity: .5; cursor: not-allowed; }
 input[type="checkbox"][role="switch"]:focus-visible { outline: 3px solid rgba(2, 148, 206, .35); outline-offset: 2px; }
+
+/* With MCA Assist docked on the right the page is narrower: the top bar's search gives up room first, then it wraps. */
+html[data-assist="open"] header.sticky { flex-wrap: wrap; justify-content: flex-end; }
+html[data-assist="open"] header.sticky > div:has(input[type="search"]) { flex: 1 1 9rem; max-width: 18rem; min-width: 0; }

@@ -11,6 +11,7 @@ import { small, smallPrimary } from "../schools/pages/shared";
 import { Fields, Field, Select, SelectLine, SettingsCard, ToggleLine, useSettings } from "../settings/kit";
 import type { Opt } from "../settings/kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -41,8 +42,8 @@ function PasswordPolicy() {
     <SettingsCard title="Password policy" s={s} saveLabel="Save policy" onSubmit={(e) => void s.save(e)}>
       <Fields cols={4}>
         <Field label="Minimum length"><Select label="Minimum length" value={d["security.min_password_length"]} onChange={(v) => s.set("security.min_password_length", Number(v))} options={length} /></Field>
-        <Field label="Expiry (platform team)"><Select label="Expiry" value={d["security.password_expiry_days"]} onChange={(v) => s.set("security.password_expiry_days", Number(v))} options={expiry} /></Field>
-        <Field label="Can't reuse the last"><Select label="Can't reuse the last" value={d["security.password_history"]} onChange={(v) => s.set("security.password_history", Number(v))} options={history} /></Field>
+        <Field label="Expiry (platform team)" hint="An older password must be changed at the next sign-in"><Select label="Expiry" value={d["security.password_expiry_days"]} onChange={(v) => s.set("security.password_expiry_days", Number(v))} options={expiry} /></Field>
+        <Field label="Can't reuse the last" hint="Not available yet"><Select label="Can't reuse the last" disabled value={0} onChange={() => undefined} options={history} /></Field>
         <Field label="Lock after"><Select label="Lock after" value={d["security.max_failed_logins"]} onChange={(v) => s.set("security.max_failed_logins", Number(v))} options={lock} /></Field>
       </Fields>
       <ToggleLine label="Needs a number" checked={d["security.password_require_number"] === true} onChange={(v) => s.set("security.password_require_number", v)} />
@@ -60,26 +61,26 @@ function Mfa() {
   const act = useAction(() => undefined);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Person | null>(null);
-  const [sent, setSent] = useState("");
+  const [sent, setSent] = useFlash("");
   const d = s.draft;
   const missing = (team.data?.people ?? []).filter((p) => !p.has_phone && !p.otp_enabled);
   const rows = missing.filter((p) => has(`${p.first_name} ${p.last_name} ${p.roles.display_name}`, search));
   const name = (p: Person) => `${p.first_name} ${p.last_name}`;
   const remind = (p: Person) => act.run(async () => { await adminFetch(`/security/mfa/${p.id}/remind`, json("POST", {})); setSent(`Reminder sent to ${p.email}.`); });
   const days: Opt[] = [[0, "Never"], [7, "7 days"], [30, "30 days"], [90, "90 days"]];
-  const methods: Opt[] = [["app_or_sms", "Authenticator app or SMS"], ["sms", "SMS only"], ["email", "Email only"]];
+  const methods: Opt[] = [["app_or_sms", "SMS, or email"], ["sms", "SMS only"], ["email", "Email only"]];
   return (
     <div className="space-y-5">
       <SettingsCard title="Two-factor sign-in" s={s} onSubmit={(e) => void s.save(e)}>
         <ToggleLine label="Platform team" hint={d["security.require_2fa_staff"] === true ? `Required. ${n(missing.length, "person", "people")} haven't set it up yet.` : "Not required."} checked={d["security.require_2fa_staff"] === true} onChange={(v) => s.set("security.require_2fa_staff", v)} />
         <ToggleLine label="School admins" hint="Recommended for schools that collect fees online" checked={d["security.require_2fa_school_admins"] === true} onChange={(v) => s.set("security.require_2fa_school_admins", v)} />
-        <ToggleLine label="Principals and accountants" checked={d["security.require_2fa_principals"] === true} onChange={(v) => s.set("security.require_2fa_principals", v)} />
+        <ToggleLine label="Principals and accountants" hint="They enter a code when they sign in" checked={d["security.require_2fa_principals"] === true} onChange={(v) => s.set("security.require_2fa_principals", v)} />
         <SelectLine label="Methods allowed" value={d["security.mfa_methods"]} onChange={(v) => s.set("security.mfa_methods", String(v))} options={methods} />
         <SelectLine label="Remember a device for" value={d["security.remember_device_days"]} onChange={(v) => s.set("security.remember_device_days", Number(v))} options={days} />
       </SettingsCard>
       <Panel title="Team members without 2FA" sub={n(missing.length, "person", "people")} right={<ExportPrint name="team-without-2fa" head={["Name", "Role", "Last sign-in"]} rows={rows.map((p) => [name(p), p.roles.display_name, when(p.last_login_at)])} />}>
         <ErrorBanner message={team.error || act.error} />
-        {sent && <p role="status" className="border-b border-slate-100 px-5 py-2.5 text-sm font-semibold text-emerald-700">{sent}</p>}
+        {sent && <Toast>{sent}</Toast>}
         {missing.length > 4 && <Search v={search} set={setSearch} label="Search team members" />}
         <SimpleTable head={[{ h: "Name" }, { h: "Role" }, { h: "Last sign-in" }, { h: "" }]} empty={team.loading ? "Loading…" : "Everyone on the team has it set up."}
           rows={rows.map((p) => [<b key="n" className="font-semibold text-slate-900">{name(p)}</b>, <Tag key="r">{p.roles.display_name}</Tag>, p.last_login_at ? when(p.last_login_at) : "—",
@@ -104,8 +105,8 @@ function Timeout() {
     <SettingsCard title="Session timeout" s={{ ...s, discard: () => { s.discard(); setSchoolMin(null); } }} onSubmit={(e: FormEvent) => void s.save(e, { "security.session_timeout_school_minutes": shown })}>
       <SelectLine label="Super Admin portal" hint="Sign out after inactivity" value={d["security.session_timeout_minutes"]} onChange={(v) => s.set("security.session_timeout_minutes", Number(v))} options={portal} />
       <SelectLine label="School portals" value={shown} onChange={(v) => { setSchoolMin(Number(v)); }} options={schools} />
-      <SelectLine label="Parent and student apps" hint="Stay signed in on the phone" value={d["security.session_timeout_app_days"]} onChange={(v) => s.set("security.session_timeout_app_days", Number(v))} options={app} />
-      <ToggleLine label="Sign out when the browser closes" checked={d["security.logout_on_browser_close"] === true} onChange={(v) => s.set("security.logout_on_browser_close", v)} />
+      <SelectLine label="Parent and student apps" hint="Stay signed in on the phone. Not available yet" disabled value={d["security.session_timeout_app_days"]} onChange={() => undefined} options={app} />
+      <ToggleLine label="Sign out when the browser closes" hint="Not available yet" checked={false} disabled onChange={() => undefined} />
       <ToggleLine label="Allow only one session per person" hint="Platform team" checked={d["security.single_session_staff"] === true} onChange={(v) => s.set("security.single_session_staff", v)} />
     </SettingsCard>
   );

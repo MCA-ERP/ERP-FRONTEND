@@ -7,6 +7,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { PlanTag, StatusPill } from "@/components/admin/dash";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast } from "@/components/admin/toast";
 
 export const small = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const smallPrimary = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -62,7 +63,7 @@ export function FormCard({ title, sub, children, onSubmit, onDiscard, saveLabel,
         {children}
       </div>
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-        {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+        {saved && <Toast>Saved</Toast>}
         {onDiscard && <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={onDiscard}>Discard</button>}
         <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={busy || disabled}>{busy ? "Saving…" : saveLabel}</button>
       </div>

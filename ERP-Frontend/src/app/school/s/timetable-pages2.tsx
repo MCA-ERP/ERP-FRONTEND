@@ -14,6 +14,7 @@ import { SubjectAllocationPages } from "./academic-pages2";
 import { ClassTimetablePages } from "./timetable-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const T = "/school/timetable";
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -172,7 +173,7 @@ export function SubstitutionPages({ tab }: { tab: SubTab }) {
   const hist = useLoad(() => (tab === "substitution-history" ? schoolFetch<{ items: Sub[] }>(`${T}/substitution/history`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { today.reload(); free.reload(); hist.reload(); });
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [choice, setChoice] = useState<Record<string, string>>({});
   const [cover, setCover] = useState<{ id: string; name: string } | null>(null);
   const [coverPick, setCoverPick] = useState("");

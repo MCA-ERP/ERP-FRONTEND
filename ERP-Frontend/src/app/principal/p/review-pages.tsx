@@ -12,6 +12,7 @@ import { Row } from "../../school/s/dash-pages";
 import { Head, redBtn } from "../../teacher/t/head";
 import { AMBER, BLUE, BarRows, DataTable, Loading, Tile, dmy, has, phone } from "../../admissions/m/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const GREEN = "bg-[#d9efe8]", RED = "bg-[#fde3e1]";
 const pill = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
@@ -303,12 +304,12 @@ interface Ex { id: string; staff_id: string; staff: string; department: string; 
 export function StaffExceptionsPage() {
   const r = useLoad(() => schoolFetch<{ items: Ex[] }>("/principal/attendance/staff/exceptions"), []);
   const act = useAction(r.reload);
-  const [q, setQ] = useState(""); const [view, setView] = useState<Ex | null>(null); const [sent, setSent] = useState("");
+  const [q, setQ] = useState(""); const [view, setView] = useState<Ex | null>(null); const [sent, setSent] = useFlash("");
   const rows = (r.data?.items ?? []).filter((x) => has(x, q));
   const ask = async (x: Ex) => { if (await act.run(() => schoolFetch("/principal/attendance/staff/ask-reason", json("POST", { staff_id: x.staff_id, kind: x.kind, date: x.last })))) setSent(`Asked ${x.staff} for the reason. It is in their Help Desk, waiting on them.`); };
   return (
     <Page><Head title="Exceptions" subtitle="Staff who were late, absent without leave or forgot to punch out this week." /><ErrorBanner message={r.error || act.error} />
-      {sent && <p className="mb-3 rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-2.5 text-[13px] text-slate-800">{sent}</p>}
+      {sent && <Toast>{sent}</Toast>}
       <DataTable title="Exceptions this week" noun="staff" search={q} onSearch={setQ} exportName="staff-exceptions" exportHead={["Staff", "Department", "Exception", "Times this month", "Last"]} exportRows={rows.map((x) => [x.staff, x.department, x.kind, x.times, x.last])} head={["Staff", "Exception", "Times this month", "Last", ""]} empty={r.loading ? "Loading…" : "No exceptions this week."}
         rows={rows.map((x) => [<span key="s" className="block leading-tight">{x.staff}<span className="block text-[11.5px] text-slate-500">{x.department}</span></span>, <Chip key="e" tone={x.kind === "Absent" ? "bad" : "mute"}>{x.kind}</Chip>, <span key="t" className="text-[#026f9b]">{x.times}</span>, dmy(x.last), <span key="a" className="flex justify-end gap-1.5"><button type="button" className={pill} disabled={act.busy} onClick={() => void ask(x)}>Ask for reason</button><button type="button" className={pill} onClick={() => setView(x)}>View details</button></span>])} />
       <Details title={view?.staff ?? ""} onClose={() => setView(null)} rows={view ? [["Department", view.department], ["Exception", view.kind], ["Times this month", String(view.times)], ["Last", dmy(view.last)]] : null} />

@@ -15,6 +15,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day, rupees } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
@@ -45,7 +46,7 @@ export function Contact() {
   const { data: p, error, loading, reload } = useLoad(() => schoolFetch<Profile>("/teacher/profile"), []);
   const from = (x: Profile) => ({ mobile: x.mobile ?? "", ...x.contact, show_mobile_to_parents: x.show_mobile_to_parents });
   const [edit, setEdit] = useState<{ for: Profile; v: ReturnType<typeof from> } | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(reload);
   const f = p ? (edit?.for === p ? edit.v : from(p)) : null;
   const setF = (v: ReturnType<typeof from> | null) => setEdit(p && v ? { for: p, v } : null);
@@ -74,7 +75,7 @@ export function Contact() {
             </div>
             <div className="flex items-center gap-3 border-t border-slate-100 px-5 py-3.5"><div className="flex-1"><p className="text-[13px] font-medium text-slate-900">Show my mobile to parents</p><p className="text-[11.5px] text-slate-500">Parents see only your school email when off</p></div><Toggle checked={f.show_mobile_to_parents} onChange={(v) => set("show_mobile_to_parents", v)} label="Show my mobile to parents" /></div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-              {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+              {saved && <Toast>Saved</Toast>}
               <button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setSaved(false); }}>Discard</button>
               <button type="submit" className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>{act.busy ? "Saving…" : "Save contact details"}</button>
             </div>

@@ -11,6 +11,7 @@ import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { useStore } from "../context";
 import { goTo } from "./menu-config";
 import { Avatar, Buttons, Done, Field, Status, StepStrip, Table, Tile, Tiles, day, input, inr, name, note, num, pill, post, solid } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 interface Dash {
   date: string; stock: { low: number; items: number }; orders: { count: number; value: number }; assets: { count: number; value: number }; maintenance: { due: number; repairs: number };
@@ -127,7 +128,7 @@ export function Settings() {
   const { data, error, loading } = useLoad(() => schoolFetch<{ items: Setting[] }>("/inventory/settings"), []);
   const [ask, setAsk] = useState<Setting | null>(null);
   const [change, setChange] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   const send = async (e: FormEvent) => {
     e.preventDefault(); if (!ask) return;

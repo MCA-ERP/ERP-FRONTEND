@@ -14,6 +14,7 @@ import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { ItemPages } from "./library-pages3";
 import { StoreSalesPage } from "./inv-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/inv";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -25,7 +26,7 @@ const redBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs 
 // ═════════════ suppliers ═════════════
 export function SupplierPages({ tab }: { tab: "supplier-list" | "add-supplier" }) {
   const d = useLoad(() => schoolFetch<{ items: { id: string; name: string; supplies: string; gstin: string; contact: string; orders: number; status: string }[] }>(`${V}/suppliers`), []); const act = useAction(() => d.reload());
-  const blank = { name: "", supplies: "", gstin: "", contact: "" }; const [f, setF] = useState(blank); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<NonNullable<typeof d.data>["items"][number] | null>(null);
+  const blank = { name: "", supplies: "", gstin: "", contact: "" }; const [f, setF] = useState(blank); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<NonNullable<typeof d.data>["items"][number] | null>(null);
   const all = d.data?.items ?? []; const rows = all.filter((i) => has(i, search)); const err = d.error || act.error;
   if (tab === "add-supplier") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/suppliers`, json("POST", f)))) { setF(blank); setMsg("Saved. It appears in Supplier List."); } };
@@ -45,7 +46,7 @@ export function SupplierPages({ tab }: { tab: "supplier-list" | "add-supplier" }
 // ═════════════ purchase requests ═════════════
 export function RequestPages({ tab }: { tab: "new-request" | "pending-requests" }) {
   const d = useLoad(() => schoolFetch<{ items_list: { id: string; name: string }[]; staff: { id: string; name: string; department: string }[]; items: { id: string; code: string; item: string; qty: number; department: string; requested_by: string; requested_on: string; status: string }[] }>(`${V}/requests`), []); const act = useAction(() => d.reload());
-  const [f, setF] = useState({ item_id: "", qty: "10", department: "", by: "", on: nowIst() }); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<NonNullable<typeof d.data>["items"][number] | null>(null); const x = d.data; const err = d.error || act.error;
+  const [f, setF] = useState({ item_id: "", qty: "10", department: "", by: "", on: nowIst() }); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<NonNullable<typeof d.data>["items"][number] | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "new-request") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/requests`, json("POST", { item_id: f.item_id || x?.items_list[0]?.id, qty: Number(f.qty), department: f.department, requested_by: f.by || x?.staff[0]?.name, requested_on: f.on })))) setMsg("Saved. It appears in Pending Requests."); };
     return <div>{okBox(msg)}<FormCard title="New Request" cols="lg:grid-cols-5" onSubmit={save} onDiscard={() => setMsg("")} busy={act.busy} error={err}>
@@ -67,7 +68,7 @@ interface Po { id: string; code: string; supplier: string; summary: string; amou
 export function OrderPages({ tab }: { tab: "create-po" | "po-list" | "approval" }) {
   const d = useLoad(() => schoolFetch<{ suppliers: { id: string; name: string }[]; items_list: { id: string; name: string; price: number }[]; items: Po[] }>(`${V}/orders`), []); const act = useAction(() => d.reload());
   const [sup, setSup] = useState(""); const [by, setBy] = useState(""); const [lines, setLines] = useState([{ item_id: "", qty: "10", price: "" }]);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<Po | null>(null); const x = d.data; const err = d.error || act.error;
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<Po | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "create-po") {
     const priceOf = (id: string) => x?.items_list.find((i) => i.id === (id || x.items_list[0]?.id))?.price ?? 0; const tot = lines.reduce((n, l) => n + (Number(l.qty) || 0) * (l.price === "" ? priceOf(l.item_id) : Number(l.price)), 0);
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/orders`, json("POST", { supplier_id: sup || x?.suppliers[0]?.id, delivery_by: by || null, lines: lines.map((l) => ({ item_id: l.item_id || x?.items_list[0]?.id, qty: Number(l.qty), price: l.price === "" ? priceOf(l.item_id) : Number(l.price) })) })))) { setLines([{ item_id: "", qty: "10", price: "" }]); setMsg("Saved. It waits in Approval, then goes to the supplier."); } };
@@ -88,7 +89,7 @@ export function OrderPages({ tab }: { tab: "create-po" | "po-list" | "approval" 
 // ═════════════ goods receipt ═════════════
 export function GrnPages({ tab }: { tab: "receive-stock" | "grn" }) {
   const d = useLoad(() => schoolFetch<{ open_orders: Po[]; items: { id: string; code: string; po: string; supplier: string; item_name: string; qty: number; total: number; received_on: string; status: string }[] }>(`${V}/receipts`), []); const act = useAction(() => d.reload());
-  const [po, setPo] = useState(""); const [q, setQ] = useState<Record<string, string>>({}); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const x = d.data; const err = d.error || act.error;
+  const [po, setPo] = useState(""); const [q, setQ] = useState<Record<string, string>>({}); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const x = d.data; const err = d.error || act.error;
   if (tab === "receive-stock") {
     const cur = x?.open_orders.find((o) => o.id === (po || x.open_orders[0]?.id));
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (!cur) return; let t = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string; complete: boolean }>(`${V}/receipts`, json("POST", { po_id: cur.id, lines: cur.lines.map((l) => ({ item_id: l.item_id, qty: Number(q[l.item_id] ?? l.qty - l.received) })).filter((l) => l.qty > 0) })); t = `${r.code} saved. Stock is updated${r.complete ? " and the order is complete" : ""}.`; })) { setQ({}); setMsg(t); } };

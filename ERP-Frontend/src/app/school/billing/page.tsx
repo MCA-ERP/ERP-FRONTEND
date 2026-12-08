@@ -8,6 +8,7 @@ import { fmtDay, inr2 } from "@/components/admin/dash";
 import { InvoiceView, invoiceTone } from "@/components/admin/invoice-view";
 import { Badge, Card, EmptyRow, ErrorBanner, Field, Modal, PageHeader, Pagination, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Checkout {
   key_id: string;
@@ -161,7 +162,7 @@ function SchoolInvoice({ id, online, onPaid }: { id: string; online: boolean; on
   const detail = useLoad(() => schoolFetch<InvoiceDetail>(`/school/billing/invoices/${id}`), [id]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useFlash("");
 
   if (!detail.data) return <p className="py-8 text-center text-sm text-slate-400">{detail.error || "Loading…"}</p>;
   const { invoice } = detail.data;
@@ -211,7 +212,7 @@ function SchoolInvoice({ id, online, onPaid }: { id: string; online: boolean; on
   return (
     <div className="space-y-4">
       <ErrorBanner message={error || detail.error} />
-      {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+      {notice && <Toast>{notice}</Toast>}
       <InvoiceView detail={detail.data} />
       {payable && (
         online ? (

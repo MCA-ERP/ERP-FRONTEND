@@ -13,6 +13,7 @@ import { useParent } from "../context";
 import { sectionHref } from "./menu-config";
 import { Empty, Lbl, Loaded, Note, Pairs, Status, bluePill, dmy, pill, useGet } from "./kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const field = `${inputCls} !py-1.5 text-[12.5px]`;
 const INCOME = ["Below ₹3 lakh", "₹3 – 6 lakh", "₹6 – 12 lakh", "₹12 – 18 lakh", "₹18 – 24 lakh", "Above ₹24 lakh"];
@@ -34,7 +35,7 @@ export function ParentMaster() {
 function MasterForm({ p, reload }: { p: Profile; reload: () => void }) {
   const { refreshMe } = useParent();
   const [f, setF] = useState(formOf(p));
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [mobile, setMobile] = useState(false);
   const act = useAction(() => { reload(); refreshMe(); });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => { setF({ ...f, [k]: e.target.value }); setDone(""); };
@@ -66,7 +67,7 @@ function MasterForm({ p, reload }: { p: Profile; reload: () => void }) {
           <Lbl label="Emergency contact number"><input className={field} inputMode="tel" maxLength={30} value={f.emergency_phone} onChange={set("emergency_phone")} /></Lbl>
         </div>
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">
-          {done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}
+          {done && <Toast>{done}</Toast>}
           <button type="button" className={`${pill} !py-1.5`} onClick={() => { setF(formOf(p)); setDone(""); }}>Discard</button>
           <button type="submit" className={bluePill} disabled={act.busy}>{act.busy ? "Saving…" : "Save details"}</button>
         </div>
@@ -101,7 +102,7 @@ export function LinkedStudents() {
   const router = useRouter();
   const blank = { name: "", admission_no: "", class_name: "" };
   const [f, setF] = useState(blank);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   return (
     <>
@@ -125,7 +126,7 @@ export function LinkedStudents() {
                 <Lbl label="Class">{d.classes.length ? <SearchSelect className={field} value={f.class_name || d.classes[0]} onChange={(e) => setF({ ...f, class_name: e.target.value })}>{d.classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect> : <input className={field} required maxLength={60} value={f.class_name} onChange={(e) => setF({ ...f, class_name: e.target.value })} />}</Lbl>
               </div>
               <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">
-                {done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}
+                {done && <Toast>{done}</Toast>}
                 <button type="button" className={`${pill} !py-1.5`} onClick={() => { setF(blank); setDone(""); }}>Discard</button>
                 <button type="submit" className={bluePill} disabled={act.busy}>Send request</button>
               </div>
@@ -163,7 +164,7 @@ export function MyConsents() {
           </Panel>
           <Panel title="Your rights">
             <div className="flex flex-wrap gap-2 border-b border-slate-100 px-4 py-3">{RIGHTS.map((x) => <button key={x[1]} type="button" className={pill} onClick={() => { setDone(""); setRight(x); }}>{x[0]}</button>)}</div>
-            <p className="px-4 py-3 text-[12.5px] text-slate-600">{done ? <span role="status" className="font-semibold text-emerald-700">{done}</span> : "Requests about your data go to the school office, which handles data protection for the school."}</p>
+            <p className="px-4 py-3 text-[12.5px] text-slate-600">{done ? <Toast>{done}</Toast> : "Requests about your data go to the school office, which handles data protection for the school."}</p>
           </Panel>
         </>
       )}</Loaded>

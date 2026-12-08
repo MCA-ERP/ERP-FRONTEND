@@ -12,6 +12,7 @@ import { day, rupees } from "../../teacher/t/dash-pages";
 import { PayrollSteps, statusName } from "./dash-pages";
 import { Table, Tile, Tiles, name, pill, share } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /** Step 5 of the workflow, and every payroll run, on the same runs Finance approves. */
 const P = "/school/pay";
@@ -31,7 +32,7 @@ export function GeneratePayroll() {
   const calc = useLoad(() => schoolFetch<Calc>(`${P}/attendance?month=${month}`), [month]);
   const home = useLoad(() => schoolFetch<{ leave_waiting: number; pay_date: string }>("/hr/overview"), []);
   const act = useAction(() => { runs.reload(); calc.reload(); });
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<Line | null>(null);
   const x = calc.data?.month === month ? calc.data : null;
   const paid = (x?.items ?? []).filter((i) => i.gross > 0);
@@ -45,7 +46,7 @@ export function GeneratePayroll() {
     <div data-report className="space-y-4">
       <Head title="Generate Payroll" subtitle={`Step 5: work out ${monthName(month)} salaries from attendance and leave, with PF, ESI, professional tax and TDS.`} action={<button type="button" className={redBtn} disabled={act.busy || locked || !paid.length} title={locked ? "This payroll is already past calculation" : undefined} onClick={() => void run()}>{act.busy ? "Calculating…" : "Calculate payroll"}</button>} />
       <ErrorBanner message={calc.error || runs.error || act.error} />
-      {msg && <p role="status" className="rounded-2xl border border-[#bfe3d5] bg-[#eef8f3] px-4 py-3 text-[13px] text-slate-800">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <PayrollSteps status={status} />
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-2.5">
         <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Month<SearchSelect aria-label="Month" value={month} onChange={(e) => { setMonth(e.target.value); setMsg(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{months.map((m) => <option key={m} value={m}>{monthName(m)}</option>)}</SearchSelect></label>

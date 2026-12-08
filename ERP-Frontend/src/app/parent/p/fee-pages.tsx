@@ -14,6 +14,7 @@ import { sectionHref } from "./menu-config";
 import { checkout, type Order } from "./pay";
 import { ChildBar, DataTable, Empty, Lbl, Loaded, Note, Select, Status, Tiles, bluePill, bold, dmy, inr, pill, row, useChildPath, useGet } from "./kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Due { student_id: string; child: string; class_label: string; term: number; name: string; due_date: string; amount: number; late: number; status: string; payable: boolean }
 interface Paid { id: string; student_id: string; child: string; class_label: string; term: string; receipt_no: string; total: number; paid_on: string; mode: string }
@@ -141,7 +142,7 @@ export function OnlinePayment() {
   const [mode, setMode] = useState<(typeof WAYS)[number][0]>("UPI");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const dues = (r.data?.dues ?? []).filter((d) => d.payable);
   const key = (d: Due) => `${d.student_id}:${d.term}`;
   // to begin with: the fee the person came from, else whatever is overdue
@@ -162,7 +163,7 @@ export function OnlinePayment() {
       <Head title="Online Payment" subtitle="Pay fees online by UPI, card or net banking. Your receipt is ready as soon as the payment goes through." />
       <div className="space-y-4">
         <ErrorBanner message={error} />
-        {done && <Note tone="green">{done}</Note>}
+        {done && <Toast>{done}</Toast>}
         <Loaded r={r}>{(d) => (!dues.length ? <Empty>Nothing is due right now.</Empty> : (
           <>
             <Panel title="Choose what to pay" sub={`${dues.length} due`}>
@@ -194,7 +195,7 @@ export function SchoolStore() {
   const r = useGet<Store>(useChildPath("/parent/store"));
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const buy = async (item: string) => {
     setError(""); setDone(""); setBusy(item);
     try {
@@ -209,7 +210,7 @@ export function SchoolStore() {
       <div className="space-y-4">
         <ChildBar />
         <ErrorBanner message={error} />
-        {done && <Note tone="green">{done}</Note>}
+        {done && <Toast>{done}</Toast>}
         <Loaded r={r}>{(d) => (
           <>
             {!d.online && d.items.length > 0 && <Note tone="amber">Online ordering is not set up for this school yet. Please buy at the store counter.</Note>}
@@ -239,7 +240,7 @@ export function RequestConcession() {
   const names = types.data?.types.length ? types.data.types.map((t) => t.name) : FALLBACK_TYPES;
   const [f, setF] = useState({ student_id: "", type: "", percent: "10", reason: "" });
   const [file, setFile] = useState<File | null>(null);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [round, setRound] = useState(0);
   const act = useAction(() => undefined);
   const field = `${inputCls} !py-1.5 text-[12.5px]`;
@@ -264,7 +265,7 @@ export function RequestConcession() {
               <Lbl label="Why you're asking" className="sm:col-span-3"><textarea required minLength={3} maxLength={180} placeholder="A few lines are enough" className={`${field} min-h-20`} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Lbl>
               <Lbl label="Supporting document" className="sm:col-span-3"><input key={round} type="file" accept={FILES.join(",")} className={field} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /><span className="mt-1 block text-[11px] font-normal text-slate-500">PDF or photo, up to 5 MB</span></Lbl>
             </div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="submit" className={bluePill} disabled={act.busy || !child}>Send request</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="submit" className={bluePill} disabled={act.busy || !child}>Send request</button></div>
           </Panel>
         </form>
         {!!types.data?.types.length && <DataTable title="Concession types" sub="What the school offers" head={[{ h: "Type" }, { h: "Amount" }, { h: "For" }]} rows={types.data.types.map((t) => row([t.name, t.amount, t.for_whom], [bold(t.name), t.amount, t.for_whom || "—"]))} />}

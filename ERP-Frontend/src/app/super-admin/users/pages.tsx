@@ -10,6 +10,7 @@ import { ErrorBanner, Modal, Pagination, btnPrimary, inputCls, useDebounced, use
 import { FormCard, Labelled, ToggleRow, small } from "../schools/pages/shared";
 import { deviceName, reasonLabel } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast } from "@/components/admin/toast";
 
 const hm = (d: Date) => d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
 const dayWord = (iso: string) => { const d = new Date(iso); const y = new Date(Date.now() - 86_400_000); return d.toDateString() === new Date().toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
@@ -259,7 +260,7 @@ function ResetPassword() {
         <ToggleRow label="Sign out of all devices" hint="Ends every open session for this account" checked={out} onChange={setOut} />
         <ToggleRow label="Unlock the account too" hint="If it was locked after wrong passwords" checked={unlock} onChange={setUnlock} />
       </FormCard>
-      {done && <p role="status" className="text-sm font-semibold text-emerald-700">{done}</p>}
+      {done && <Toast>{done}</Toast>}
     </div>
   );
 }

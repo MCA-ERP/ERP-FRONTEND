@@ -12,6 +12,7 @@ import { Head } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="break-all font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -42,7 +43,7 @@ export function UploadMaterial({ kind }: { kind: Kind }) {
   const [fileKey, setFileKey] = useState(0);
   const [fileErr, setFileErr] = useState("");
   const [q, setQ] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [view, setView] = useState<Mat | null>(null);
   const sec = data?.sections.find((s) => s.id === (f.section_id || data.sections[0]?.id));
   const chapter = f.chapter ?? sec?.chapters[0] ?? "";
@@ -75,7 +76,7 @@ export function UploadMaterial({ kind }: { kind: Kind }) {
                 <label className="flex items-center gap-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.shared} onChange={(e) => setF({ ...f, shared: e.target.checked })} className="size-4 accent-[#0294CE]" />Share with other {subject || "subject"} teachers</label>
               </div>
             )}
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFile(null); setFileKey((k) => k + 1); setFileErr(""); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>{act.busy ? "Uploading…" : "Upload"}</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFile(null); setFileKey((k) => k + 1); setFileErr(""); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>{act.busy ? "Uploading…" : "Upload"}</button></div>
           </form>
           <Panel title={meta.list} sub={`${mine.length} materials`} right={<ExportPrint name={`my-${meta.plural}`} head={["Title", "Type", "Class", "Chapter", "Uploaded", "Size", "Views", "Sharing"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.chapter, m.uploaded_on, m.size, m.views, m.shared ? "Shared" : "Private"])} />}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search my ${meta.plural}`} /></div>
@@ -124,7 +125,7 @@ export function SharedMaterials() {
   const act = useAction(() => mine.reload());
   const [q, setQ] = useState("");
   const [view, setView] = useState<Shared | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const items = (data?.items ?? []).filter((m) => !q || `${m.title} ${m.type} ${m.shared_by}`.toLowerCase().includes(q.toLowerCase()));
   const subject = mine.data?.sections[0]?.subject ?? "";
   return (
@@ -132,7 +133,7 @@ export function SharedMaterials() {
       <Head title="Shared Materials" subtitle={`Materials other ${subject ? `${subject} ` : ""}teachers have shared.`} />
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
-      {note && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{note}</p>}
+      {note && <Toast>{note}</Toast>}
       {data && (
         <Panel title="Shared materials" sub={`${data.items.length} materials`} right={<ExportPrint name="shared-materials" head={["Title", "Type", "Class", "Shared by", "Shared on"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.shared_by, m.shared_on])} />}>
           <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search shared materials" /></div>

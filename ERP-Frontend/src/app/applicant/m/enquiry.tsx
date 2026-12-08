@@ -8,6 +8,7 @@ import { ErrorBanner, Field, Modal, inputCls, useLoad } from "@/components/admin
 import { useApplicant } from "../context";
 import { Chip, DataTable, Head, Loading, brandBtn, dmy, has, toneOf, whiteBtn } from "./kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 // ═════════════ Make an Enquiry ═════════════
 interface Enq { classes: string[]; items: { id: string; code: string; asked: string; child: string; class_sought: string; question: string; answer: string; status: string }[] }
@@ -17,7 +18,7 @@ export function MakeEnquiry() {
   const act = useAction(r.reload);
   const [f, setF] = useState({ child: "", class_sought: "", question: "" });
   const [search, setSearch] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const classes = r.data?.classes ?? [];
   const cls = f.class_sought || classes.find((c) => c === (a.active?.class_sought ?? "").replace(/\s*·.*$/, "")) || classes[0] || "";
   const rows = (r.data?.items ?? []).filter((i) => has(i, search));
@@ -32,7 +33,7 @@ export function MakeEnquiry() {
           <Field label="Class sought"><SearchSelect className={inputCls} value={cls} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{classes.map((c) => <option key={c}>{c}</option>)}</SearchSelect></Field>
           <div className="sm:col-span-2"><Field label="Your question"><textarea className={`${inputCls} min-h-24`} placeholder="For example, Do you have a swimming pool?" value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })} maxLength={500} /></Field></div>
         </div>
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{done && <span className="mr-auto text-[12.5px] text-[#065740]">{done}</span>}<button type="button" className={brandBtn} disabled={act.busy || f.child.trim().length < 2 || f.question.trim().length < 3 || !cls} onClick={() => void send()}>Send enquiry</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={brandBtn} disabled={act.busy || f.child.trim().length < 2 || f.question.trim().length < 3 || !cls} onClick={() => void send()}>Send enquiry</button></div>
       </Panel>
       <div className="mt-5">
         <DataTable title="My enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="my-enquiries" exportHead={["Ref.", "Asked", "Question", "Answer", "Status"]} exportRows={rows.map((i) => [i.code, dmy(i.asked), i.question, i.answer, i.status])}

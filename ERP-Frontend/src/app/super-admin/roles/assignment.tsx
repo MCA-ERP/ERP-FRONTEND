@@ -6,6 +6,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { Empty, type RoleRow } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface U { id: string; email: string; first_name: string; last_name: string; status: string; institutions: { name: string } | null; roles: { name: string; display_name: string } | null }
 
@@ -26,7 +27,7 @@ function Assign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
   const [search, setSearch] = useState("");
   const q = useDebounced(search);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const users = useLoad(() => (q.length >= 2 ? adminFetch<Paged<U>>(`/user-directory${qs({ search: q, pageSize: 30 })}`) : Promise.resolve(null)), [q]);
   const act = useAction(() => { users.reload(); done(); });
   const role = roles.find((r) => r.id === roleId);
@@ -44,7 +45,7 @@ function Assign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
     <Panel title="Assign users" sub="Give someone a role. Find them by name or email.">
       <div className="space-y-4 p-5">
         <ErrorBanner message={act.error} />
-        {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+        {msg && <Toast>{msg}</Toast>}
         <div className="flex flex-wrap gap-3">
           <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Role to give" value={roleId} onChange={(e) => setRoleId(e.target.value)}>
             <option value="">Choose the role to give</option>{roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}{r.school_name ? ` (${r.school_name})` : ""}</option>)}
@@ -75,7 +76,7 @@ function Assign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
 function Reassign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const act = useAction(done);
   const people = useLoad(() => (from ? adminFetch<{ users: U[] }>(`/role-config/roles/${from}/users`) : Promise.resolve(null)), [from]);
   const fromRole = roles.find((r) => r.id === from);
@@ -95,7 +96,7 @@ function Reassign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
     <Panel title="Reassign users" sub="Move everyone from one role to another, for example before deleting a custom role.">
       <div className="space-y-4 p-5">
         <ErrorBanner message={act.error} />
-        {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+        {msg && <Toast>{msg}</Toast>}
         <div className="flex flex-wrap items-center gap-3">
           <SearchSelect className={`${inputCls} max-w-xs`} aria-label="From role" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move people from…</option>{roles.filter((r) => r.user_count > 0).map((r) => <option key={r.id} value={r.id}>{r.display_name} ({r.user_count})</option>)}</SearchSelect>
           <span className="text-slate-400">→</span>

@@ -15,6 +15,7 @@ import { useExams } from "./exam-pages2";
 import { useRoster } from "./student-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const EX = "/school/exams";
@@ -35,7 +36,7 @@ export function MarksVerificationPages({ tab }: { tab: VerifyTab }) {
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<V | null>(null);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const all = (data?.items ?? []).filter((x) => x.status !== "Verified");
   const list = tab === "correction" ? all.filter((x) => x.status === "Returned for correction") : all;
   const rows = list.filter((x) => has(x, search));
@@ -154,7 +155,7 @@ export function ReportCardPages({ tab }: { tab: CardTab }) {
   const hol = useLoad(() => (tab === "holistic-progress-card" ? schoolFetch<{ total: number; complete: number; stages: { name: string; total: number; complete: number; pct: number }[] }>(`${EX}/holistic`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { tpl.reload(); runs.reload(); });
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [prev, setPrev] = useState<Tpl | null>(null);
   const err = <ErrorBanner message={exams.error || tpl.error || runs.error || hol.error || act.error} />;
   if (tab === "preview" || tab === "print") return <StudentCard />;

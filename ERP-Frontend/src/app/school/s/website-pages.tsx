@@ -11,6 +11,7 @@ import { SITE_TEMPLATES, SchoolSite, type SiteContent, type SiteSchool, type Sit
 import { useSchool } from "../context";
 import { day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
+import { useFlash } from "@/components/admin/toast";
 
 interface Data { school: SiteSchool; site: { saved: boolean; slug: string; template: SiteTemplate; content: SiteContent; published_at: string | null; unpublished_changes: boolean } }
 
@@ -31,7 +32,7 @@ function Editor({ data, reload }: { data: Data; reload: () => void }) {
   const [slug, setSlug] = useState(data.site.slug);
   const [template, setTemplate] = useState<SiteTemplate>(data.site.template);
   const [content, setContent] = useState<SiteContent>(data.site.content);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const act = useAction(reload);
   const set = (key: keyof SiteContent) => (e: { target: { value: string } }) => setContent({ ...content, [key]: e.target.value });
   const setCard = (i: number, key: "title" | "text", value: string) => setContent({ ...content, highlights: content.highlights.map((h, n) => (n === i ? { ...h, [key]: value } : h)) });

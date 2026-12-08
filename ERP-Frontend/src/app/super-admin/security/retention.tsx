@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { ErrorBanner, Th, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Status { login_events: { days: number; rows: number; oldest: string | null }; audit_logs: { days: number; rows: number; oldest: string | null } }
 
@@ -18,7 +19,7 @@ export function Retention() {
   const { data, error, loading, reload } = useLoad(() => adminFetch<Status>("/security/retention"), []);
   const { error: actionError, busy, run } = useAction(reload);
   const [draft, setDraft] = useState({ login: "", audit: "" });
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
 
   useEffect(() => { if (data) setDraft({ login: String(data.login_events.days), audit: String(data.audit_logs.days) }); }, [data]);
 
@@ -53,7 +54,7 @@ export function Retention() {
             </tbody>
           </table>
           <div className="mt-4 flex items-center justify-end gap-3">
-            {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="submit" className={btnPrimary} disabled={busy || !data}>Save policies</button>
           </div>
         </form>

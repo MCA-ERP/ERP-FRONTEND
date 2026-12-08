@@ -13,6 +13,7 @@ import { ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
@@ -35,7 +36,7 @@ export function RulesPages({ tab, bare }: { tab: RulesTab; bare?: boolean }) {
   const { data, error, reload } = useLoad(() => schoolFetch<Rules>(`${S}/academic-rules`), []);
   const act = useAction(reload);
   const [d, setD] = useState<Partial<Rules>>({});
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const r = data ? { ...data, ...d } : null;
   const set = <K extends keyof Rules>(k: K, v: Rules[K]) => { setD((o) => ({ ...o, [k]: v })); setSaved(""); };
   const save = async (label: string) => { setSaved(""); if (await act.run(() => schoolFetch(`${S}/academic-rules`, json("PUT", d)))) { setD({}); setSaved(label); } };
@@ -91,7 +92,7 @@ export function ClassPromotionPages({ tab }: { tab: PromoTab }) {
   const [grade, setGrade] = useState("");
   const [off, setOff] = useState<string[]>([]);
   const [target, setTarget] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [search, setSearch] = useState("");
   const [view, setView] = useState<PItem | null>(null);
   if (tab === "promotion-rules") return <RulesPages tab="promotion-rules" />;

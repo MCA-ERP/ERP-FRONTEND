@@ -13,6 +13,7 @@ import { Head } from "./head";
 import { Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -61,7 +62,7 @@ export function SentMessages() {
   const [sec, pick] = usePickedSection(data?.sections ?? [], null);
   const [f, setF] = useState({ to: "all", channel: "App", subject: "", body: "" });
   const [q, setQ] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [view, setView] = useState<Sent["items"][number] | null>(null);
   const label = data?.sections.find((s) => s.id === sec)?.label ?? "";
   const parents = (data?.parents ?? []).filter((p) => p.section_id === sec);
@@ -87,7 +88,7 @@ export function SentMessages() {
               <L label="Subject"><input className={inputCls} required minLength={2} maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></L>
               <L label="Message"><textarea className={`${inputCls} min-h-[6rem]`} required minLength={2} maxLength={2000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></L>
             </div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, subject: "", body: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send message</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, subject: "", body: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send message</button></div>
           </form>
           <Panel title="Sent" sub={`${data.items.length} messages`} right={<ExportPrint name="sent-messages" head={["To", "Student", "Class", "Subject", "Sent", "Channel", "Status"]} rows={items.map((m) => [m.to, m.student, m.class_label, m.subject, m.sent, m.channel, m.status])} />}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search sent" /></div>

@@ -5,6 +5,7 @@ import { adminFetch, type SchoolRow } from "@/lib/admin-api";
 import { DashboardPage, Panel, PlanTag, SimpleTable, StatusPill, fmtDay, groupCount, isInactive, isLive, num } from "@/components/admin/dash";
 import { CountBars, Tag, Tiles, ViewButton } from "@/components/admin/dash-ui";
 import { useRange } from "@/components/admin/range";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type Tab = "total" | "active" | "inactive";
 
@@ -17,7 +18,7 @@ const REASON: Record<string, string> = {
 
 export default function SchoolStatisticsPage({ tab = "total" }: { tab?: Tab }) {
   const range = useRange();
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const [busy, setBusy] = useState("");
   const alertSchool = async (s: SchoolRow) => {
     setBusy(s.id);
@@ -66,7 +67,7 @@ export default function SchoolStatisticsPage({ tab = "total" }: { tab?: Tab }) {
 
         return (
           <>
-            {note && <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">{note}</p>}
+            {note && <Toast>{note}</Toast>}
             {tab === "total" && (
               <>
                 <Tiles items={[

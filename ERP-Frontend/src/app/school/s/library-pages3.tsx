@@ -14,6 +14,7 @@ import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const L = "/school/lib"; const V = "/school/inv";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -27,7 +28,7 @@ interface Mb { id: string; code: string; name: string; type: string; group: stri
 export function MembershipPages({ tab }: { tab: "student-membership" | "staff-membership" }) {
   const kind = tab === "student-membership" ? "Student" : "Staff";
   const d = useLoad(() => schoolFetch<{ items: Mb[]; people: { id: string; name: string }[] }>(`${L}/members/${kind}`), [kind]); const act = useAction(() => d.reload());
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<Mb | null>(null); const [adding, setAdding] = useState(false); const [pick, setPick] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<Mb | null>(null); const [adding, setAdding] = useState(false); const [pick, setPick] = useState("");
   const all = d.data?.items ?? []; const rows = all.filter((i) => has(i, search)); const people = d.data?.people ?? [];
   const add = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`${L}/members`, json("POST", { kind, ref_id: pick || people[0]?.id })))) setAdding(false); };
   return <div className="space-y-5" data-report><ErrorBanner message={d.error || act.error} />{okBox(msg)}{tiles([["Library members", all.length, "All records"], [...cnt(all, "Active")], ...(all.some((x) => x.status === "Blocked") ? [cnt(all, "Blocked")] : [])])}
@@ -47,7 +48,7 @@ export function IssuePages({ tab }: { tab: "issue-book" | "issue-history" | "ret
   const fm = useLoad(() => (tab === "issue-book" ? schoolFetch<{ members: { id: string; name: string; code: string }[]; copies: { id: string; acc_no: string; title: string }[] }>(`${L}/issue-form`) : Promise.resolve(null)), [tab]);
   const st = useLoad(() => (tab === "issue-book" ? schoolFetch<{ days_student: number; days_staff: number }>(`${L}/settings`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { h.reload(); fm.reload(); }); const go = useGoTab();
-  const [f, setF] = useState({ acc_no: "", member_id: "", issued_on: nowIst() }); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<Is | null>(null);
+  const [f, setF] = useState({ acc_no: "", member_id: "", issued_on: nowIst() }); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<Is | null>(null);
   const err = h.error || fm.error || act.error;
   if (tab === "issue-book") {
     const copy = fm.data?.copies.find((c) => c.acc_no === f.acc_no.trim()); const due = new Date(Date.parse(f.issued_on) + (st.data?.days_student ?? 14) * 86400000).toISOString().slice(0, 10);
@@ -84,7 +85,7 @@ export function AvailableReport() {
 interface Rv { id: string; code: string; book: string; member: string; group: string; reserved_on: string; position: number; status: string; book_id: string }
 export function ReservationPages({ tab }: { tab: "book-reservation" | "reservation-queue" }) {
   const d = useLoad(() => schoolFetch<{ books: { id: string; title: string }[]; members: { id: string; name: string; group: string }[]; items: Rv[] }>(`${L}/reservations`), []); const act = useAction(() => d.reload());
-  const [f, setF] = useState({ book_id: "", member_id: "" }); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<Rv | null>(null);
+  const [f, setF] = useState({ book_id: "", member_id: "" }); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<Rv | null>(null);
   const x = d.data; const err = d.error || act.error;
   if (tab === "book-reservation") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${L}/reservations`, json("POST", { book_id: f.book_id || x?.books[0]?.id, member_id: f.member_id || x?.members[0]?.id })))) setMsg("Saved. It appears in Reservation Queue."); };
@@ -140,7 +141,7 @@ export function ItemPages({ tab }: { tab: "item-list" | "add-item" | "item-categ
   const ct = useLoad(() => (tab === "item-categories" ? schoolFetch<{ items: { id: string; name: string; status: string; items: number; stock_value: number; low: number }[] }>(`${V}/item-categories`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { it.reload(); ct.reload(); });
   const blank = { code: "", name: "", category_id: "", in_stock: "", reorder_at: "40", unit: "pieces", unit_price: "" }; const [f, setF] = useState(blank); const [cn, setCn] = useState("");
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [v, setV] = useState<It | null>(null); const [ed, setEd] = useState({ in_stock: "", reorder_at: "", unit_price: "" }); const err = it.error || ct.error || act.error;
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [v, setV] = useState<It | null>(null); const [ed, setEd] = useState({ in_stock: "", reorder_at: "", unit_price: "" }); const err = it.error || ct.error || act.error;
   if (tab === "add-item") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/items`, json("POST", { code: f.code || undefined, name: f.name, category_id: f.category_id || it.data?.categories[0]?.id || null, unit: f.unit, in_stock: Number(f.in_stock) || 0, reorder_at: Number(f.reorder_at) || 0, unit_price: Number(f.unit_price) || 0 })))) { setF(blank); setMsg("Saved. It appears in Item List."); } };
     return <div>{okBox(msg)}<FormCard title="Add Item" cols="lg:grid-cols-6" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { API_BASE, getAuthHeaders } from "@/lib/api";
 import { Modal, btnGhost, btnPrimary } from "@/components/admin/ui";
+import { saving } from "@/lib/save-signal";
 
 /** The student ID card (preview and print) and the photo editor, shared by School Admin and the Teacher portal. */
 export interface IdSettings { school: string; place: string; template: string; valid_until: string; signature: string; show: Record<string, boolean> }
@@ -163,6 +164,7 @@ export function PhotoEditor({ name, path, onClose, onSaved }: { name: string; pa
       const res = await fetch(`${API_BASE}${path}`, { method: "POST", headers, body: out.blob });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || "Could not upload the photo.");
+      saving("POST", path)(true);
       onSaved(); onClose();
     } catch (err) { setError(err instanceof Error ? err.message : "Could not upload the photo."); }
     setBusy(false);

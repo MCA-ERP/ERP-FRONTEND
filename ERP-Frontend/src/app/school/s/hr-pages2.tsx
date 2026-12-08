@@ -16,6 +16,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 /** An identity number shows as dots while it is typed (not a password box, so browsers don't offer to save it). */
 const HIDDEN = "[-webkit-text-security:disc]";
@@ -50,7 +51,7 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
   const [f, setF] = useState(blank);
   const [creds, setCreds] = useState<Cred[]>([]);
   const isHr = useSchool().user.role === "HR"; // HR's logins get their role from the type and designation
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [rows, setRows] = useState<ReturnType<typeof parseCsv>>([]);
   const [res, setRes] = useState<{ valid: number; invalid: number; rows: { row: number; ok: boolean; error?: string }[] } | null>(null);
   const err = lists.error || act.error;
@@ -142,7 +143,7 @@ export function ProfilePages({ tab }: { tab: "personal" | "contact" | "qualifica
   const p = useLoad(() => (id ? schoolFetch<Prof>(`${H}/profile/${id}`) : Promise.resolve(null)), [id]);
   const act = useAction(() => p.reload());
   const [d, setD] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<{ kind: "qualification" | "experience"; id: string; rows: [string, string][] } | null>(null);
   const [adding, setAdding] = useState(false);
   const [q, setQ] = useState({ title: "", place: "", year: "", result: "", organisation: "", role: "", from_on: "", to_on: "" });
@@ -204,7 +205,7 @@ export function ProfilePages({ tab }: { tab: "personal" | "contact" | "qualifica
 export function DepartmentPages({ tab }: { tab: "department-list" | "add-department" }) {
   const l = useLoad(() => schoolFetch<{ campuses: { id: string; name: string }[]; staff: { id: string; name: string; department: string }[]; items: { id: string; name: string; head: string; campus: string; staff: number; status: string }[] }>(`${H}/departments`), []);
   const act = useAction(() => l.reload());
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<{ id: string; name: string; head: string; campus: string; staff: number; status: string } | null>(null);
   const [f, setF] = useState({ name: "", head_id: "", campus_id: "" });
   const x = l.data; const all = x?.items ?? []; const rows = all.filter((i) => has(i, search)); const a = all.filter((i) => i.status === "Active").length;
@@ -228,7 +229,7 @@ export function DepartmentPages({ tab }: { tab: "department-list" | "add-departm
 export function DesignationPages({ tab }: { tab: "designation-list" | "add-designation" }) {
   const l = useLoad(() => schoolFetch<{ items: { id: string; name: string; level: string; pay_band: string; staff: number; status: string }[] }>(`${H}/designations`), []);
   const act = useAction(() => l.reload());
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<{ id: string; name: string; level: string; pay_band: string; staff: number; status: string } | null>(null);
   const [f, setF] = useState({ name: "", level: "L1", pay_band: "" });
   const all = l.data?.items ?? []; const rows = all.filter((i) => has(i, search)); const a = all.filter((i) => i.status === "Active").length;

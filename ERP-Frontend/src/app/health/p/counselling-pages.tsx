@@ -11,6 +11,7 @@ import { Head, redBtn, whiteBtn } from "../../teacher/t/head";
 import { Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { Actions, Buttons, Done, Field, Status, StepStrip, Table, Who, day, input, note, pill, post, solid, todayIst, when } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 const API = "/health-desk";
 const sub = (p: { class_label: string; registration_no: string }) => `${p.class_label} · ${p.registration_no}`;
@@ -66,7 +67,7 @@ export function Appointments() {
   const blank = () => ({ student_id: "", date: todayIst(), time: "", referred_by: "Class teacher", incident: "", counsellor: "", about: "" });
   const [f, setF] = useState<ReturnType<typeof blank> | null>(null);
   const [rec, setRec] = useState<Appointment | null>(null); const [r, setR] = useState({ note: "", progress: "Improving", next_on: "", shared: false });
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const book = async (e: FormEvent) => {
     e.preventDefault(); if (!f) return; setDone("");
     const referred_by = f.referred_by === "Incident" ? `Incident ${f.incident}`.trim() : f.referred_by;
@@ -194,7 +195,7 @@ export function Requests() {
   const { refreshBadges } = useHealth();
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ counsellors: string[]; items: Ask[] }>(`${API}/counselling-requests`), []);
   const act = useAction(() => { reload(); refreshBadges(); });
-  const [book, setBook] = useState<Ask | null>(null); const [f, setF] = useState({ date: todayIst(), time: "", counsellor: "" }); const [done, setDone] = useState("");
+  const [book, setBook] = useState<Ask | null>(null); const [f, setF] = useState({ date: todayIst(), time: "", counsellor: "" }); const [done, setDone] = useFlash("");
   const save = async (e: FormEvent) => {
     e.preventDefault(); if (!book) return;
     if (await act.run(() => post(`${API}/counselling-requests/${book.id}`, { action: "book", session_at: `${f.date}T${f.time}`, counsellor: f.counsellor || x?.counsellors[0] }))) { setDone(`${book.code} booked. The parent was told.`); setBook(null); }

@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/visitors";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -39,7 +40,7 @@ const act1 = (a: ReturnType<typeof useAction>, id: string, action: string) => vo
 
 // ═════════════ registration, verification, entry / exit ═════════════
 export function VisitorRegistrationPages({ tab }: { tab: "new-visitor" | "visitor-list" }) {
-  const { d, act } = useVisitors(); const blank = { visit_date: nowIst(), name: "", purpose: "", details: "", meeting: "", id_type: "Aadhaar", id_last4: "", in_time: "", out_time: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const x = d.data; const err = d.error || act.error;
+  const { d, act } = useVisitors(); const blank = { visit_date: nowIst(), name: "", purpose: "", details: "", meeting: "", id_type: "Aadhaar", id_last4: "", in_time: "", out_time: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const x = d.data; const err = d.error || act.error;
   if (tab === "new-visitor") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/list`, json("POST", { ...f, purpose: f.purpose || x?.purposes[0], in_time: f.in_time || null, out_time: f.out_time || null })))) { setF(blank); setMsg(`Saved. ${f.in_time ? "Checked in." : "Waiting in Visitor Verification."}`); } };
     return <div>{okBox(msg)}<FormCard title="New Visitor" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
@@ -86,7 +87,7 @@ function GateList({ rows, kind, d, act, tabKey, approve }: { rows: GP[]; kind: s
       <Close on={() => setV(null)}>{v.status === "Expected" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => call(v.id, "left")}>Mark left</button>}{v.status === "Left" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => call(v.id, "returned")}>Mark returned</button>}</Close></>}</Modal></>;
 }
 export function CampusGatePassPages({ kind, tab }: { kind: "Student" | "Staff"; tab: "request" | "approval" | "issue" }) {
-  const { d, act } = useGate(kind); const blank = { code: "", person_id: "", reason: "", out_at: "", picked_up_by: "", pass_date: nowIst() }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [sel, setSel] = useState(""); const x = d.data; const err = d.error || act.error;
+  const { d, act } = useGate(kind); const blank = { code: "", person_id: "", reason: "", out_at: "", picked_up_by: "", pass_date: nowIst() }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [sel, setSel] = useState(""); const x = d.data; const err = d.error || act.error;
   if (tab === "request") {
     const pid = f.person_id || x?.people[0]?.id || ""; const p = x?.people.find((y) => y.id === pid);
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string }>(`${V}/gate-passes`, json("POST", { for_kind: kind, person_id: pid, reason: f.reason, out_at: f.out_at || null, picked_up_by: f.picked_up_by || undefined, pass_date: f.pass_date, code: f.code || undefined })); c = r.code; })) { setF(blank); setMsg(`${c} saved. It waits in Approval.`); } };

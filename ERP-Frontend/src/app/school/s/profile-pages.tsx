@@ -11,6 +11,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { NOT_YET, day } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export interface Profile {
   name: string; email: string; mobile: string | null; designation: string; joined_on: string; campus: string | null; school: string | null;
@@ -54,7 +55,7 @@ const RELATION = ["", "Spouse", "Parent", "Sibling", "Child", "Friend", "Other"]
 export function ContactForm({ p, onSaved }: { p: Profile; onSaved: () => void }) {
   const fromProfile = () => ({ mobile: p.mobile ?? "", ...p.contact });
   const [f, setF] = useState(fromProfile);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(onSaved);
   useEffect(() => { setF(fromProfile()); }, [p]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k: keyof typeof f, v: string) => { setF({ ...f, [k]: v }); setSaved(false); };
@@ -76,7 +77,7 @@ export function ContactForm({ p, onSaved }: { p: Profile; onSaved: () => void })
         <Field label="Emergency mobile"><input className={inputCls} maxLength={30} value={f.emergency_phone} onChange={(e) => set("emergency_phone", e.target.value)} /></Field>
       </div>
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-        {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+        {saved && <Toast>Saved</Toast>}
         <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(fromProfile()); setSaved(false); }}>Discard</button>
         <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>{act.busy ? "Saving…" : "Save contact details"}</button>
       </div>

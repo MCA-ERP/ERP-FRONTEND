@@ -14,6 +14,7 @@ import { Field, ListPanel, has } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, okBox } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 interface S { first_name: string; last_name: string; id: string; emp_code: string; name: string; email: string; department: string; designation: string; role: string; type: "Teaching" | "Non-teaching"; mobile: string; joined_on: string | null; status: string; senior?: boolean }
 export const STEPS = ["Create staff profile", "Assign department, designation and salary", "Record daily attendance", "Process staff leave", "Calculate salary and deductions", "HR verifies payroll", "Finance officer approves", "Generate payslips and payments"];
@@ -24,7 +25,7 @@ export function StaffDirectoryPages({ tab }: { tab: "all-staff" | "teaching-staf
   const [search, setSearch] = useState(""); const [dept, setDept] = useState("");
   const lists = useLoad(() => schoolFetch<{ departments: string[]; designations: string[] }>("/school/hr/registration"), []);
   const [view, setView] = useState<S | null>(null); const [edit, setEdit] = useState<{ id: string; first_name: string; last_name: string; department: string; designation: string; staff_type: string; mobile: string; joined_on: string } | null>(null);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const me = useSchool().user;
   const isHr = me.role === "HR"; const router = useRouter();
   const setState = async (s: S) => {

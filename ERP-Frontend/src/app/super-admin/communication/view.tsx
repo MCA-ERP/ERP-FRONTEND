@@ -10,6 +10,7 @@ import {
   Badge, ErrorBanner, Field, Modal, PageHeader, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad,
 } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type Tab = "announcements" | "email" | "sms" | "whatsapp" | "notifications" | "history";
 type Chan = "email" | "sms" | "whatsapp";
@@ -145,7 +146,7 @@ function Announcements({ alerts = false, view = "all" }: { alerts?: boolean; vie
         ? { ready: true }
         : { ready: false, why: code === "whatsapp" ? "not connected" : "not configured on the server" };
   const { error: actionError, busy, run } = useAction(reload);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useFlash("");
 
   const [open, setOpen] = useState<Announcement | "new" | null>(null);
   const blank = { title: "", body: "", audience: "all" as Audience["type"], segment: "active" as keyof typeof SEGMENT_LABEL, plans: [] as string[], school_ids: [] as string[], channels: ["in_app"] as string[], kind: (alerts ? "banner" : "announcement") as AnnouncementKind, scheduled: "", ends: "" };
@@ -217,7 +218,7 @@ function Announcements({ alerts = false, view = "all" }: { alerts?: boolean; vie
       right={<button type="button" className={btnPrimary} onClick={() => openForm("new")}>{alerts ? "+ New alert" : "+ New announcement"}</button>}
     >
       <div className="p-4 pb-0"><ErrorBanner message={error || actionError} /></div>
-      {notice && <p role="status" className="mx-4 mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+      {notice && <Toast>{notice}</Toast>}
       <table className="w-full text-sm">
         <thead className="bg-slate-50"><tr><Th>Title</Th><Th>Audience</Th><Th>Status</Th><Th>{alerts ? "Runs until" : "Created"}</Th><Th /></tr></thead>
         <tbody className="divide-y divide-slate-100">
@@ -483,7 +484,7 @@ export function DeliveryLog({ channel: fixed, all = false }: { channel?: Chan; a
     [channel, status, search, page]
   );
   const { error: actionError, busy, run } = useAction(reload);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const tone = { sent: "green", failed: "red", queued: "blue", cancelled: "gray" } as const;
   const stats = data?.last30Days;
 
@@ -507,7 +508,7 @@ export function DeliveryLog({ channel: fixed, all = false }: { channel?: Chan; a
     >
       <div className="space-y-3 p-4">
         <ErrorBanner message={error || actionError} />
-        {note && <p role="status" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">{note}</p>}
+        {note && <Toast>{note}</Toast>}
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="text-xs text-slate-500">Last 30 days:</span>
           <Badge tone="green">Sent {stats?.sent ?? 0}</Badge>

@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const P = "/school/pay";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -47,7 +48,7 @@ export function SalaryStructurePages({ tab }: { tab: "assign-structure" | "emplo
   const s = useLoad(() => schoolFetch<{ items: Sr[] }>(`${P}/structures`), []);
   const lists = useLoad(() => schoolFetch<{ departments: string[]; designations: string[] }>("/school/hr/registration"), []);
   const act = useAction(() => s.reload());
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [a, setA] = useState({ staff_id: "", structure: "", basic: "", pct: "40", month: nowIst().slice(0, 7) });
   const [e, setE] = useState({ staff_id: "", department: "", designation: "", gross: "", from: nowIst() });
   const [view, setView] = useState<Sr | null>(null);
@@ -138,7 +139,7 @@ export function PayrollProcessingPages({ tab }: { tab: "monthly-payroll" | "gene
   const [month, setMonth] = useState(nowIst().slice(0, 7));
   const c = useLoad(() => (tab === "generate-payroll" ? schoolFetch<Ac>(`${P}/attendance?month=${month}`) : Promise.resolve(null)), [tab, month]);
   const act = useAction(() => { r.reload(); c.reload(); });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<{ id: string; month: string } | null>(null);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<{ id: string; month: string } | null>(null);
   const det = useLoad(() => (view?.id ? schoolFetch<{ items: { staff_id: string; name: string; emp_code: string; working_days: number; present: number; paid_leave: number; lop: number; gross: number; deductions: number; net: number }[] }>(`${P}/runs/${view.id}`) : Promise.resolve(null)), [view?.id]);
   const calc = async (m: string) => { setMsg(""); let t = ""; if (await act.run(async () => { const x = await schoolFetch<{ staff: number; net: number }>(`${P}/calculate`, json("POST", { month: m })); t = `${label(m)} calculated for ${x.staff} staff. Net pay ${inr(x.net)}. It is ready for HR to verify.`; })) setMsg(t); };
   const go = useRef(calc); useEffect(() => { go.current = calc; });

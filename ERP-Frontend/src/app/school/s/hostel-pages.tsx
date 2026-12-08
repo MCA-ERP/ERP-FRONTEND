@@ -12,6 +12,7 @@ import { Row, day, small } from "./dash-pages";
 import { inr, okBox, primaryCls } from "./fee-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/hostel";
 const T = (s: string): "good" | "warn" | "bad" | "info" | "mute" => (["Active", "Available", "Present", "Opted", "Approved", "Returned"].includes(s) ? "good" : ["Under maintenance", "Blocked", "Transfer requested", "Pending", "Full"].includes(s) ? "warn" : ["Declined", "Inactive"].includes(s) ? "bad" : ["Out", "On home leave"].includes(s) ? "info" : "mute");
@@ -39,7 +40,7 @@ function HostelDetails({ h, staff, busy, onSave }: { h: Hostel; staff: Staff[]; 
 }
 export function SetupPages({ tab }: { tab: "hostel-list" | "add-hostel" }) {
   const d = useLoad(() => schoolFetch<{ wardens: string[]; staff?: Staff[]; items: Hostel[] }>(`${V}/hostels`), []); const act = useAction(() => d.reload());
-  const blank = { name: "", warden: "", buildings: "1", rooms: "", beds: "", gender: "", night_warden_id: "", facilities: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Hostel | null>(null); const x = d.data; const err = d.error || act.error;
+  const blank = { name: "", warden: "", buildings: "1", rooms: "", beds: "", gender: "", night_warden_id: "", facilities: "" }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Hostel | null>(null); const x = d.data; const err = d.error || act.error;
   if (tab === "add-hostel") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/hostels`, json("POST", { name: f.name, warden: f.warden, buildings: Number(f.buildings), rooms: Number(f.rooms), beds: Number(f.beds), gender: f.gender, night_warden_id: f.night_warden_id || null, facilities: f.facilities })))) { setF(blank); setMsg("Saved. Its buildings, floors, rooms and beds were created too."); } };
     return <div>{okBox(msg)}<FormCard title="Add Hostel" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={err}>
@@ -139,7 +140,7 @@ function HostelRulesDialog() {
 }
 type Att = { id: string; student: string; room: string; kind: string; out_time: string | null; in_time: string | null; reason: string; att_date: string; status: string };
 export function HostelAttendancePages({ tab }: { tab: "daily-attendance" | "outing-register" }) {
-  const d = useLoad(() => schoolFetch<{ items: Att[] }>(`${V}/attendance`), []); const act = useAction(() => d.reload()); const [search, setSearch] = useState(""); const [v, setV] = useState<Att | null>(null); const [msg, setMsg] = useState("");
+  const d = useLoad(() => schoolFetch<{ items: Att[] }>(`${V}/attendance`), []); const act = useAction(() => d.reload()); const [search, setSearch] = useState(""); const [v, setV] = useState<Att | null>(null); const [msg, setMsg] = useFlash("");
   const scope = (d.data?.items ?? []).filter((i) => (tab === "outing-register" ? i.kind === "Outing" : i.kind !== "Outing")); const rows = scope.filter((i) => has(i, search));
   const back = (id: string) => void act.run(() => schoolFetch(`${V}/attendance/${id}/returned`, json("POST", {})));
   const roll = () => { setMsg(""); void act.run(async () => { const r = await schoolFetch<{ marked: number }>(`${V}/attendance/roll-call`, json("POST", {})); setMsg(`Roll call recorded for ${r.marked} students.`); }); };

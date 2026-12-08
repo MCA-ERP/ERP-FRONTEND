@@ -8,6 +8,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { small } from "../schools/pages/shared";
 import { deviceName } from "../users/shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -104,7 +105,7 @@ export function RetentionPages({ tab }: { tab: RetentionTab }) {
   const { data, error, loading, reload } = useLoad(() => adminFetch<Status>("/security/retention"), []);
   const act = useAction(reload);
   const [d, setD] = useState({ audit: "", login: "" });
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const reset = () => data && setD({ audit: String(data.audit_logs.days), login: String(data.login_events.days) });
   useEffect(() => { reset(); setSaved(false); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
   if (tab === "archive") return <Note title="Archive" text="Nothing is archived yet. Records are either kept or deleted when their time is up; there is no separate archive." />;
@@ -121,7 +122,7 @@ export function RetentionPages({ tab }: { tab: RetentionTab }) {
             ...FIXED.map(([w, p, y]) => [<b key={w} className="font-semibold text-slate-900">{w}</b>, p, "Keep", y]),
           ]} />
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-          {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+          {saved && <Toast>Saved</Toast>}
           <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { reset(); setSaved(false); }}>Discard</button>
           <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Save policies</button>
         </div>

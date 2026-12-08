@@ -13,6 +13,7 @@ import { Head } from "../../teacher/t/head";
 import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { Actions, Buttons, Done, Field, Lines, Status, StepStrip, Table, Tile, Tiles, Who, day, input, note, num, pill, post, solid, todayIst, useFind } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 const API = "/health-desk";
 type Go = (tab: string, extra?: Record<string, string>) => void;
@@ -183,7 +184,7 @@ export function Screening() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ students: { id: string; name: string }[]; dental: string[]; camps: Camp[]; latest: Latest[] }>(`${API}/screening`), []);
   const act = useAction(reload);
   const blank = { student_id: "", height_cm: "", weight_kg: "", vision: "", dental: "Normal" };
-  const [f, setF] = useState(blank); const [done, setDone] = useState("");
+  const [f, setF] = useState(blank); const [done, setDone] = useFlash("");
   const save = async (e: FormEvent) => {
     e.preventDefault(); setDone("");
     const body = { student_id: f.student_id || x?.students[0]?.id, height_cm: f.height_cm ? Number(f.height_cm) : null, weight_kg: f.weight_kg ? Number(f.weight_kg) : null, vision: f.vision, dental: f.dental };

@@ -6,6 +6,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, rupees, small } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type Mod = SchoolModuleAccess["modules"][number] & { missing?: string[] };
 type Priced = { modules: { code: string; addon_price_paise: number }[] };
@@ -19,7 +20,7 @@ export function Allocation() {
   const prices = useLoad(() => adminFetch<Priced>("/module-config/pricing"), []);
   const act = useAction(access.reload);
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
 
   const mods = (access.data?.modules ?? []) as Mod[];
   useEffect(() => { setPicked(new Set(mods.filter((m) => m.effective).map((m) => m.code))); setSaved(false); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [access.data]);
@@ -77,7 +78,7 @@ export function Allocation() {
                   ))}
                 </div>
                 <div className="flex items-center justify-end gap-3">
-                  {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+                  {saved && <Toast>Saved</Toast>}
                   <button type="button" className={btnPrimary} disabled={act.busy} onClick={async () => { setSaved(false); if (await act.run(() => adminFetch(`/schools/${school}/modules`, json("PUT", { module_codes: [...picked] })))) setSaved(true); }}>Save modules</button>
                 </div>
               </div>

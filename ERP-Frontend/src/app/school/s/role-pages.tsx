@@ -18,6 +18,7 @@ import { MENU as TEACHER } from "../../teacher/t/menu-config";
 import { MENU as TRANSPORT } from "../../transport/p/menu-config";
 import { OWN } from "@/components/admin/role-category";
 import { okBox } from "./fee-pages";
+import { useFlash } from "@/components/admin/toast";
 
 const URL = "/school/settings2/role-categories";
 interface Person { id: string; name: string; designation: string; portal: string; by_designation?: boolean }
@@ -90,7 +91,7 @@ function Picker({ options, picked, set, placeholder, empty, tall = false }: { op
 export function RoleCategoryPage() {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<Data>(URL), []);
   const act = useAction(reload);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [form, setForm] = useState<{ id: string | null; name: string; designations: string[]; staff: string[]; view: string[]; edit: string[] } | null>(null);
   const [people, setPeople] = useState<{ category: Category; mode: "add" | "remove" } | null>(null); const [picked, setPicked] = useState<string[]>([]);
   const [drop, setDrop] = useState<Category | null>(null); const [logs, setLogs] = useState(false);

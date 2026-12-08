@@ -15,6 +15,7 @@ import { StatusBoard, useApps } from "./adm-pages2";
 import { EligibilityChecker } from "./adm-pages3";
 import type { App } from "./adm-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const Note = ({ children }: { children: React.ReactNode }) => <p className="rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-700">{children}</p>;
@@ -66,7 +67,7 @@ function RankingRules() {
   const { data, error, loading, reload } = useProgs();
   const act = useAction(reload);
   const [d, setD] = useState<Record<string, { t: string; i: string; m: string }>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const rows = (data?.items ?? []).filter((p) => !["Nursery", "LKG", "UKG"].includes(p.name));
   const v = (p: Prog) => d[p.name] ?? { t: String(p.test_weight), i: String(p.interview_weight), m: String(p.seats_on_merit) };
   const set = (p: Prog, k: "t" | "i" | "m", val: string) => { setSaved(false); const cur = v(p); const next = { ...cur, [k]: val }; if (k === "t" && val !== "" && Number(val) <= 100) next.i = String(100 - Number(val)); if (k === "i" && val !== "" && Number(val) <= 100) next.t = String(100 - Number(val)); setD({ ...d, [p.name]: next }); };
@@ -78,7 +79,7 @@ function RankingRules() {
         <SimpleTable head={["Programme", "Written test weight", "Interview / interaction weight", "Seats on merit", "Tie-break"].map((h) => ({ h }))} empty={loading ? "Loading…" : "No programmes."}
           rows={rows.map((p) => [<b key="n" className="font-semibold text-slate-900">{p.name}</b>, p.test_weight === 0 && p.interview_weight === 100 && p.name === "Class 1" ? "No test" : <span key="t" className="flex items-center gap-1"><Num v={v(p).t} set={(x) => set(p, "t", x)} label={`Test weight ${p.name}`} />%</span>,
             <span key="i" className="flex items-center gap-1"><Num v={v(p).i} set={(x) => set(p, "i", x)} label={`Interview weight ${p.name}`} />%</span>, <Num key="m" v={v(p).m} set={(x) => set(p, "m", x)} label={`Seats on merit ${p.name}`} />, p.tie_break])} />
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(d).length} onClick={() => void save()}>Save rules</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(d).length} onClick={() => void save()}>Save rules</button></div>
       </Panel>
       <Note>RTE / EWS seats aren&apos;t filled from the merit list. They&apos;re allotted by the state&apos;s online lottery and shown in the seat matrix.</Note>
     </div>
@@ -106,7 +107,7 @@ function SeatTracking() {
   const { data, error, loading, reload } = useOffers();
   const act = useAction(reload);
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const all = data?.items ?? [];
   const rows = all.filter((r) => has(r, search));
   const n = (s: Offer["status"]) => all.filter((r) => r.status === s).length;
@@ -117,7 +118,7 @@ function SeatTracking() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <div className="flex flex-wrap items-center justify-end gap-3"><button type="button" onClick={() => void release()} disabled={act.busy} className="rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#ac2c28] disabled:opacity-60">Release expired and offer next{late ? ` (${late})` : ""}</button></div>
-      {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>{(["Offered", "Accepted", "Fee paid", "Confirmed", "Expired"] as const).map((s) => <div key={s} className={`rounded-2xl border px-4 py-3 ${s === "Expired" ? "border-[#f3c4c2] bg-[#fff5f4]" : "border-slate-200 bg-white"}`}><p className="text-2xl font-bold text-slate-900">{n(s)}</p><p className="text-xs text-slate-600">{s}</p></div>)}</div>
       <ListPanel title={`Seat offers · ${yearLabel()}`} noun="offers" search={search} onSearch={setSearch} exportName="seat-offers" head={["Application", "Child", "Class", "Category", "Offered", "Accept by", "Status"]}
         exportRows={rows.map((r) => [r.app?.code, r.app?.child, r.app?.class_sought, r.category, day(r.offered_on), day(r.accept_by), r.status])}
@@ -169,7 +170,7 @@ function LetterTemplate() {
   const { data, error, loading, reload } = useSettings();
   const act = useAction(reload);
   const [t, setT] = useState("");
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (data) setT(data.template); }, [data]);
   const save = async (body: object) => { if (await act.run(() => schoolFetch("/school/front-office/admission/settings", json("PUT", body)))) setSaved(true); };
   return (
@@ -177,7 +178,7 @@ function LetterTemplate() {
       <div className="flex flex-wrap items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Offer letter template</h2><span className="text-xs text-slate-500">{"{child} {class} {category} {app} {date} {fee} {deadline} {school}"}</span></div>
       {(error || act.error) && <div className="px-5 pt-4"><ErrorBanner message={error || act.error} /></div>}
       <div className="p-5"><label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Letter</span><textarea className={`${inputCls} min-h-[14rem] font-mono text-[13px]`} disabled={loading} value={t} onChange={(e) => { setT(e.target.value); setSaved(false); }} /></label></div>
-      <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={() => void save({ reset: true })}>Reset to default</button><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || t.trim().length < 10} onClick={() => void save({ template: t })}>Save template</button></div>
+      <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={() => void save({ reset: true })}>Reset to default</button><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || t.trim().length < 10} onClick={() => void save({ template: t })}>Save template</button></div>
     </div>
   );
 }
@@ -247,7 +248,7 @@ function ProgrammeRules() {
   const { data, error, loading, reload } = useProgs();
   const act = useAction(reload);
   const [d, setD] = useState<Record<string, Partial<Record<"a" | "p" | "s", string>>>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const rows = data?.items ?? [];
   const v = (p: Prog, k: "a" | "p" | "s") => d[p.name]?.[k] ?? String(k === "a" ? p.min_age : k === "p" ? (p.overall_pct ?? "") : p.seats_total);
   const set = (p: Prog, k: "a" | "p" | "s", x: string) => { setSaved(false); setD({ ...d, [p.name]: { ...d[p.name], [k]: x } }); };
@@ -259,7 +260,7 @@ function ProgrammeRules() {
         <SimpleTable head={["Programme", "Min age on 31 Mar", "Overall % (last exam)", "Seats", "Assessment"].map((h) => ({ h }))} empty={loading ? "Loading…" : "No programmes."}
           rows={rows.map((p) => [<b key="n" className="font-semibold text-slate-900">{p.name}</b>, <span key="a" className="flex items-center gap-1"><Num v={v(p, "a")} set={(x) => set(p, "a", x)} label={`Minimum age ${p.name}`} />yrs</span>,
             p.overall_pct === null && d[p.name]?.p === undefined ? "Not used" : <span key="p" className="flex items-center gap-1"><Num v={v(p, "p")} set={(x) => set(p, "p", x)} label={`Overall % ${p.name}`} />%</span>, <Num key="s" v={v(p, "s")} set={(x) => set(p, "s", x)} w="w-20" label={`Seats ${p.name}`} />, p.assessment])} />
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(d).length} onClick={() => void save()}>Save rules</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(d).length} onClick={() => void save()}>Save rules</button></div>
       </Panel>
     </div>
   );

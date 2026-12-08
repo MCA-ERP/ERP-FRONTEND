@@ -8,6 +8,7 @@ import { Chip } from "@/components/admin/dash-ui";
 import { ErrorBanner } from "@/components/admin/ui";
 import { AddButton, FormDialog, useCan } from "./form";
 import { AMBER, BLUE, Empty, Grid, Note, Page, Status, Table, Tile, blueBtn, cell, dmy, money, num, pc, pillBtn } from "./ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 // ═════════════ shared services ═════════════
 interface Service { id: string; title: string; yearly_cost: number; yearly_saving: number; basis: string; shares: (number | null)[] }
@@ -101,7 +102,7 @@ export function MatrixPage() {
 }
 function MatrixForm({ d, reload }: { d: Matrix; reload: () => void }) {
   const can = useCan()("matrix");
-  const [rows, setRows] = useState(d.rows); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useState("");
+  const [rows, setRows] = useState(d.rows); const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useFlash("");
   const save = async () => {
     setBusy(true); setError(""); setDone("");
     try { const r = await schoolFetch<{ told: string[] }>("/management/approval-matrix", json("POST", { rows: rows.map(({ key, first, final }) => ({ key, first, final })) })); setDone(`Saved. Told through the help desk: ${r.told.join(", ") || "no school"}.`); reload(); }
@@ -116,7 +117,7 @@ function MatrixForm({ d, reload }: { d: Matrix; reload: () => void }) {
   return (
     <>
       <ErrorBanner message={error} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <Panel title="Approval matrix" sub="Applies to purchases, expenses, claims and concessions">
         <div className="overflow-x-auto">
           <table className="w-full text-[13px]">

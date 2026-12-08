@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useDebounced, useLo
 import { Labelled } from "../schools/pages/shared";
 import { CATEGORIES, Switch, small } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Mod { code: string; name: string; description: string | null; category: string; is_core: boolean; is_enabled: boolean; version: string | null; min_plan: string | null; schools_with_access: number; build_status: string }
 interface Detail {
@@ -145,7 +146,7 @@ export function ModuleBody({ code }: { code: string }) {
   const { data, error, loading, reload } = useLoad(() => adminFetch<Detail>(`/module-config/modules/${code}`), [code]);
   const act = useAction(reload);
   const [s, setS] = useState({ is_enabled: true, show_in_parent_app: true, show_in_teacher_app: true, offer_as_addon: false });
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Detail["school_rows"][number] | null>(null);
   const m = data?.module;
@@ -193,7 +194,7 @@ export function ModuleBody({ code }: { code: string }) {
           <Row label="Show in the teacher app" k="show_in_teacher_app" />
           <Row label="Offer as an add-on" hint={`For plans below ${m.min_plan ?? "its plan"}`} k="offer_as_addon" />
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-            {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={reset}>Discard</button>
             <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={save}>{act.busy ? "Saving…" : "Save"}</button>
           </div>

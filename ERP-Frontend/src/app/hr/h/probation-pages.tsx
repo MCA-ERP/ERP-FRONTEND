@@ -10,6 +10,7 @@ import { Field } from "../../school/s/fo-pages";
 import { Head } from "../../teacher/t/head";
 import { pill, solid } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /** The monthly or end-of-probation review. It records a recommendation; HR confirms, extends or ends on the On Probation tab. */
 const AREAS = ["Subject knowledge / job skills", "Planning and preparation", "Classroom management / quality of work", "Relationship with students and parents", "Punctuality and attendance", "Follows school policies"];
@@ -20,7 +21,7 @@ export function ProbationReview() {
   const act = useAction(() => p.reload());
   const open = (p.data?.items ?? []).filter((i) => ["On probation", "Extended"].includes(i.status));
   const blank = { id: "", kind: "End of probation", recommendation: "Confirm", comments: "" };
-  const [f, setF] = useState(blank); const [stars, setStars] = useState<number[]>(AREAS.map(() => 0)); const [msg, setMsg] = useState("");
+  const [f, setF] = useState(blank); const [stars, setStars] = useState<number[]>(AREAS.map(() => 0)); const [msg, setMsg] = useFlash("");
   const id = f.id || open[0]?.id || "";
   const clear = () => { setF(blank); setStars(AREAS.map(() => 0)); };
   const send = async (e: FormEvent) => {
@@ -30,7 +31,7 @@ export function ProbationReview() {
   };
   return (
     <form onSubmit={send} className="space-y-4"><Head title="Probation Review" subtitle="Monthly or end-of-probation review by the reporting manager." /><ErrorBanner message={p.error || act.error} />
-      {msg && <p className="rounded-xl border border-[#bfe3d5] bg-[#eef8f3] px-4 py-2.5 text-[13px] text-[#065740]">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <Panel title="Probation review">
         <div className="space-y-4 p-5">
           <div className="grid gap-4 sm:grid-cols-2">

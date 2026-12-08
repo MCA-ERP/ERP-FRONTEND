@@ -28,7 +28,7 @@ export const Status = ({ s }: { s: string }) => <Chip tone={TONE[s] ?? "mute"}>{
 export const Field = ({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) => <label className={`block ${className}`}><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}</label>;
 export const input = inputCls;
 export const primary = "rounded-full bg-[#026f9b] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
-export const Done = ({ text }: { text: string }) => <SuccessNote text={text} className="px-3.5 py-2.5 text-[12.5px]" />;
+export const Done = ({ text }: { text: string }) => <SuccessNote text={text} />;
 
 export interface TableRow { key: string; find: string; cells: ReactNode[]; out: (string | number | null | undefined)[]; /** matched against the drop-down filter */ group?: string | string[] }
 /** A table panel with a count, Export and Print, a search box, an optional drop-down filter and the table. */

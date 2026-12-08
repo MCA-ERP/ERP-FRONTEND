@@ -13,6 +13,7 @@ import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const C = "/school/competitive";
 const primaryCls = "rounded-full bg-[#026f9b] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -43,7 +44,7 @@ export function CompetitivePages({ tab }: { tab: CompTab }) {
   const roster = useRoster();
   const act = useAction(() => { pr.reload(); ts.reload(); rd.reload(); bk.reload(); rg.reload(); });
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [open, setOpen] = useState<"" | "prog" | "test" | "bank" | "reg" | "score">("");
   const [view, setView] = useState<Record<string, string | number> | null>(null);
   const [viewTitle, setViewTitle] = useState("");

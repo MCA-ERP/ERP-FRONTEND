@@ -7,6 +7,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, type RoleRow } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export function MenuAccess() {
   const [part, setPart] = useState<"modules" | "menus" | "pages">("modules");
@@ -39,7 +40,7 @@ function ModuleAccess() {
   const [roleId, setRoleId] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [limited, setLimited] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
 
   const roles = data?.roles.filter((r) => r.name !== "InstitutionAdmin") ?? [];
   useEffect(() => { if (!roleId && roles.length) setRoleId(roles[0].id); }, [roles, roleId]);
@@ -73,7 +74,7 @@ function ModuleAccess() {
           </div>
         ))}
         {limited && picked.size === 0 && <p className="text-sm text-amber-700">Tick at least one module, or untick the limit to open every module.</p>}
-        <div className="flex items-center gap-3"><button type="button" className={btnPrimary} disabled={act.busy || (limited && !picked.size)} onClick={save}>Save</button>{saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}</div>
+        <div className="flex items-center gap-3"><button type="button" className={btnPrimary} disabled={act.busy || (limited && !picked.size)} onClick={save}>Save</button>{saved && <Toast>Saved</Toast>}</div>
         <p className="text-xs text-slate-400">A module still needs to be in the school&apos;s plan. This only narrows it for the role; it takes effect within a minute.</p>
       </div>
     </Panel>
@@ -87,7 +88,7 @@ function PageAccess() {
   const act = useAction(reload);
   const [roleId, setRoleId] = useState("");
   const [denied, setDenied] = useState<Set<string>>(new Set());
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (!roleId && data?.roles.length) setRoleId(data.roles[0].id); }, [data, roleId]);
   useEffect(() => { setDenied(new Set(data?.denied[roleId] ?? [])); setSaved(false); }, [data, roleId]);
   const save = async () => { setSaved(false); if (await act.run(() => adminFetch(`/role-config/page-access/${roleId}`, json("PUT", { denied: [...denied] })))) setSaved(true); };
@@ -111,7 +112,7 @@ function PageAccess() {
             )))}
           </tbody>
         </table>
-        <div className="flex items-center gap-3"><button type="button" className={btnPrimary} disabled={act.busy} onClick={save}>Save</button>{saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}</div>
+        <div className="flex items-center gap-3"><button type="button" className={btnPrimary} disabled={act.busy} onClick={save}>Save</button>{saved && <Toast>Saved</Toast>}</div>
         <p className="text-xs text-slate-400">A role still needs the menu&apos;s permission (see Permissions). Blocked pages answer &quot;Your role cannot open this page&quot;.</p>
       </div>
     </Panel>

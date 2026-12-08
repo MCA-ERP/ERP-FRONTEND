@@ -11,6 +11,7 @@ import { Field, FormCard, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { Foot, FormFoot, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const L = "/school/lib";
 type Kind = "categories" | "publishers" | "authors";
@@ -24,7 +25,7 @@ const CFG: Record<Kind, { one: string; many: string; head: string[]; row: (m: M)
 export function LibraryMasterPages({ kind, tab }: { kind: Kind; tab: "list" | "add" }) {
   const c = CFG[kind]; const d = useLoad(() => schoolFetch<{ items: M[] }>(`${L}/${kind}`), [kind]); const act = useAction(() => d.reload());
   const blank = { name: "", shelf: "", city: "", contact: "" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<M | null>(null);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<M | null>(null);
   const all = d.data?.items ?? []; const err = d.error || act.error;
   if (tab === "add") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${L}/${kind}`, json("POST", kind === "categories" ? { name: f.name, shelf: f.shelf } : kind === "publishers" ? { name: f.name, city: f.city, contact: f.contact } : { name: f.name })))) { setF(blank); setMsg(`Saved. It appears in the ${c.one} List.`); } };
@@ -55,7 +56,7 @@ export const svgText = (text: string) => { const b = bars(text); return `<svg xm
 interface C { id: string; book_id: string; accession_no: string; barcode: string; shelf: string; call_no: string; status: string; title: string }
 export function CopyPages({ tab }: { tab: "accession-number" | "barcode" }) {
   const d = useLoad(() => schoolFetch<{ books: { id: string; title: string }[]; items: C[] }>(`${L}/copies`), []); const act = useAction(() => d.reload());
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<C | null>(null); const [adding, setAdding] = useState(false);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<C | null>(null); const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ book_id: "", count: "1", shelf: "", call_no: "" });
   const all = d.data?.items ?? []; const rows = all.filter((i) => has(i, search)); const n = (s: string) => all.filter((i) => i.status === s).length; const err = d.error || act.error;
   if (tab === "barcode") {

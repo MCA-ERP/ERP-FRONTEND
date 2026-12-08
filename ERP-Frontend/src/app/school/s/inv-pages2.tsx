@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { inr, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/inv";
 const T = (s: string): "good" | "warn" | "bad" | "info" | "mute" => (["Verified", "Approved", "Matched", "Awarded", "Sent for payment", "Cash"].includes(s) ? "good" : ["Pending checks", "Pending", "Quotes in", "Open", "At risk", "Part order billed"].includes(s) ? "warn" : ["Rejected", "Blacklisted", "Quantity short", "Price differs", "Held"].includes(s) ? "bad" : "mute");
@@ -57,7 +58,7 @@ type Rfq = { id: string; code: string; item_id: string; item: string; qty: numbe
 export function RfqPages({ tab }: { tab: "requests-for-quotation" | "comparison-sheet" }) {
   const d = useLoad(() => schoolFetch<{ items_list: { id: string; name: string }[]; vendors: { id: string; name: string }[]; items: Rfq[] }>(`${V}/rfqs`), []); const act = useAction(() => d.reload());
   const blank = { item_id: "", qty: "", closes_on: "" }; const [f, setF] = useState(blank); const [q, setQ] = useState({ supplier_id: "", unit_price: "", delivery_days: "", warranty: "", terms: "" });
-  const [sel, setSel] = useState(""); const [why, setWhy] = useState(""); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Rfq | null>(null); const [mk, setMk] = useState(false); const x = d.data;
+  const [sel, setSel] = useState(""); const [why, setWhy] = useState(""); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Rfq | null>(null); const [mk, setMk] = useState(false); const x = d.data;
   useEffect(() => { const h = () => setMk(true); window.addEventListener("inv-new-rfq", h); return () => window.removeEventListener("inv-new-rfq", h); }, []); const err = d.error || act.error;
   const all = x?.items ?? []; const cur = all.find((r) => r.id === (v?.id ?? sel)) ?? null;
   const create = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string }>(`${V}/rfqs`, json("POST", { item_id: f.item_id || x?.items_list[0]?.id, qty: Number(f.qty), closes_on: f.closes_on })); c = r.code; })) { setF(blank); setMk(false); setMsg(`${c} created. Add the vendors' quotes in Comparison Sheet.`); } };
@@ -89,7 +90,7 @@ export function RfqPages({ tab }: { tab: "requests-for-quotation" | "comparison-
 // ═════════════ three-way match ═════════════
 export function MatchPages() {
   const d = useLoad(() => schoolFetch<{ orders: { id: string; name: string }[]; month: number; matched: number; held: number; saved: number; items: { id: string; po: string; vendor: string; grn: string; bill_no: string; ordered: number; received: number; billed: number; result: string; decision: string }[] }>(`${V}/bills`), []); const act = useAction(() => d.reload());
-  const [f, setF] = useState({ po_id: "", bill_no: "", amount: "" }); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const x = d.data; const err = d.error || act.error;
+  const [f, setF] = useState({ po_id: "", bill_no: "", amount: "" }); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const x = d.data; const err = d.error || act.error;
   const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${V}/bills`, json("POST", { po_id: f.po_id || x?.orders[0]?.id, bill_no: f.bill_no, amount: Number(f.amount) })))) { setF({ po_id: "", bill_no: "", amount: "" }); setMsg("Bill added and matched against the order and receipts."); } };
   const dec = (id: string, action: string) => void act.run(() => schoolFetch(`${V}/bills/${id}/decide`, json("POST", { action })));
   const rows = (x?.items ?? []).filter((i) => has(i, search));
@@ -106,7 +107,7 @@ export function MatchPages() {
 // ═════════════ store sales ═════════════
 export function StoreSalesPage() {
   const d = useLoad(() => schoolFetch<{ students: { id: string; name: string }[]; items_list: { id: string; name: string; price: number; in_stock: number }[]; year_total: number; year_bills: number; month_total: number; month_bills: number; stock_value: number; low: number; by_month: [string, number][]; fast: [string, number][]; bills: { id: string; code: string; student: string; class_label: string; amount: number; paid_by: string; sold_at: string; sold_on: string; items: string }[] }>(`${V}/store`), []); const act = useAction(() => d.reload());
-  const [stu, setStu] = useState(""); const [paid, setPaid] = useState("Cash"); const [at, setAt] = useState("Counter"); const [ln, setLn] = useState<{ item_id: string; qty: string }[]>([{ item_id: "", qty: "1" }]); const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const x = d.data; const err = d.error || act.error;
+  const [stu, setStu] = useState(""); const [paid, setPaid] = useState("Cash"); const [at, setAt] = useState("Counter"); const [ln, setLn] = useState<{ item_id: string; qty: string }[]>([{ item_id: "", qty: "1" }]); const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const x = d.data; const err = d.error || act.error;
   const lines = ln.map((l) => ({ item_id: l.item_id || x?.items_list[0]?.id || "", qty: Number(l.qty) })); const total = lines.reduce((n, l) => n + l.qty * (x?.items_list.find((i) => i.id === l.item_id)?.price ?? 0), 0);
   const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string; amount: number }>(`${V}/store`, json("POST", { student_id: stu || null, paid_by: paid, sold_at: at, lines })); c = `${r.code} saved for ${inr(r.amount)}. Stock is updated.`; })) { setLn([{ item_id: "", qty: "1" }]); setStu(""); setMsg(c); } };
   const rows = (x?.bills ?? []).filter((i) => has(i, search));

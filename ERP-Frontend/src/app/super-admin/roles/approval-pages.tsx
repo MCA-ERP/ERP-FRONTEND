@@ -7,6 +7,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { ToggleRow } from "../schools/pages/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export type ApprovalTab = "admission" | "fees" | "payroll" | "results" | "leave" | "attcorr" | "lesson" | "mobile" | "mess" | "health" | "staffdocs";
 interface Level { level: number; approver_role: string; when_text: string; within_days: number }
@@ -19,7 +20,7 @@ export function ApprovalChain({ tab }: { tab: ApprovalTab }) {
   const roles = useLoad(() => adminFetch<{ roles: { display_name: string; scope: string }[] }>("/role-config/roles"), []);
   const flow = flows.data?.flows.find((f) => f.key === tab);
   const [d, setD] = useState<Flow | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(flows.reload);
   useEffect(() => { if (flow) { setD(structuredClone(flow)); setSaved(false); } }, [flow]);
 
@@ -56,7 +57,7 @@ export function ApprovalChain({ tab }: { tab: ApprovalTab }) {
           <ToggleRow label="Notify the requester" hint="By app notification and email" checked={d.notify_requester} onChange={(v) => rule("notify_requester", v)} />
           </div>
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-            {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setD(structuredClone(flow)); setSaved(false); }}>Discard</button>
             <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={save}>{act.busy ? "Saving…" : "Save rules"}</button>
           </div>

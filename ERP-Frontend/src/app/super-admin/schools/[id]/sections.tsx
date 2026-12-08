@@ -7,6 +7,7 @@ import { adminFetch, json, type Paged } from "@/lib/admin-api";
 import { Panel, TabBar, fmtDay, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const small = `${btnGhost} !px-2.5 !py-1 text-xs`;
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => (
@@ -60,7 +61,7 @@ export function ProfileSection({ id, onSaved }: { id: string; onSaved: () => voi
   const [part, setPart] = useState<keyof typeof PROFILE>("basic");
   const { data, error, loading, reload } = useLoad(() => adminFetch<{ profile: Profile; contacts: Contact[] }>(`/schools/${id}/profile`), [id]);
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(() => { reload(); onSaved(); });
   const def = PROFILE[part];
 
@@ -120,7 +121,7 @@ export function ProfileSection({ id, onSaved }: { id: string; onSaved: () => voi
             </div>
           )}
           <div className="flex items-center justify-end gap-3">
-            {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="submit" className={btnPrimary} disabled={act.busy || !data}>{act.busy ? "Saving…" : "Save changes"}</button>
           </div>
         </form>
@@ -194,7 +195,7 @@ export function ConfigSection({ id }: { id: string }) {
   const [part, setPart] = useState<"academic" | "regional" | "language">("academic");
   const { data, error, loading, reload } = useLoad(() => adminFetch<{ config: Config }>(`/schools/${id}/config`), [id]);
   const [c, setC] = useState<Config | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(reload);
   useEffect(() => { if (data) setC(structuredClone(data.config)); }, [data]);
 
@@ -287,7 +288,7 @@ export function ConfigSection({ id }: { id: string }) {
             </div>
           )}
           <div className="flex items-center justify-end gap-3">
-            {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="submit" className={btnPrimary} disabled={act.busy || !c}>{act.busy ? "Saving…" : "Save changes"}</button>
           </div>
         </form>

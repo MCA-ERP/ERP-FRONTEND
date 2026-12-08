@@ -13,6 +13,7 @@ import { Head } from "../../teacher/t/head";
 import { Loading } from "../../admissions/m/ui";
 import { usePrincipal } from "../context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const Lbl = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-[#026f9b]">{hint}</span>}</label>;
 const FILE = "block w-full text-[13px] text-slate-700 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-2 file:py-1 file:text-[13px]";
@@ -28,7 +29,7 @@ export function ProfileSettings() {
   const act = useAction(() => { acc.reload(); mine.reload(); });
   const [edit, setEdit] = useState<{ name: string; designation: string; mobile: string } | null>(null);
   const [files, setFiles] = useState<{ photo?: string | null; signature?: string | null }>({});
-  const [key, setKey] = useState(0); const [ferr, setFerr] = useState(""); const [saved, setSaved] = useState(false);
+  const [key, setKey] = useState(0); const [ferr, setFerr] = useState(""); const [saved, setSaved] = useFlash(false);
   const p = acc.data?.profile; const m = mine.data;
   const f = edit ?? (p && m ? { name: `${p.first_name} ${p.last_name}`.trim(), designation: m.designation, mobile: p.phone ?? "" } : null);
   const pick = async (k: "photo" | "signature", file: File | undefined) => { setFerr(""); setSaved(false); try { const v = await readImage(file); setFiles((x) => ({ ...x, [k]: v })); } catch (e) { setFerr(e instanceof Error ? e.message : "Could not use that file."); } };
@@ -57,7 +58,7 @@ export function ProfileSettings() {
             <Lbl label="Signature" hint="Used on certificates and report cards"><input key={`s${key}`} type="file" accept="image/png,image/jpeg" className={FILE} onChange={(e) => void pick("signature", e.target.files?.[0])} /></Lbl>
           </div>
           {(m.photo || m.signature) && <div className="flex flex-wrap items-center gap-6 border-t border-slate-100 px-5 py-3">{m.photo && <span className="text-[12px] text-slate-500">Photo <img src={m.photo} alt="" className="mt-1 size-16 rounded-full border border-slate-200 object-cover" /></span>}{m.signature && <span className="text-[12px] text-slate-500">Signature <img src={m.signature} alt="" className="mt-1 h-12 rounded border border-slate-200 bg-white object-contain p-1" /></span>}</div>}
-          <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span className="mr-auto text-[12.5px] text-[#065740]">Saved.</span>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setFiles({}); setKey((k) => k + 1); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Save</button></div>
+          <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved.</Toast>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setFiles({}); setKey((k) => k + 1); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>Save</button></div>
         </form>
       )}
     </div>
@@ -68,7 +69,7 @@ export function ProfileSettings() {
 export function PasswordSettings() {
   const acc = useLoad(() => schoolFetch<Account>("/auth/account"), []);
   const blank = { current: "", next: "", again: "" };
-  const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [err, setErr] = useState("");
+  const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [err, setErr] = useState("");
   const act = useAction(acc.reload);
   const tf = acc.data?.two_factor;
   const submit = async (e: FormEvent) => {
@@ -81,7 +82,7 @@ export function PasswordSettings() {
     <div>
       <Head title="Password" subtitle="Change your password and the extra sign-in step." />
       <ErrorBanner message={err || act.error || acc.error} />
-      {msg && <p className="mb-3 rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-2.5 text-[13px] text-slate-800">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Change password</h2></div>
         <div className="space-y-4 p-5">
@@ -103,7 +104,7 @@ export function NotificationSettings() {
   const { refreshBadges } = usePrincipal();
   const list = useLoad(() => schoolFetch<{ items: Note[]; total: number }>("/principal/notifications"), []);
   const mine = useLoad(() => schoolFetch<Mine>("/principal/settings"), []);
-  const [edit, setEdit] = useState<Record<string, boolean> | null>(null); const [saved, setSaved] = useState(false);
+  const [edit, setEdit] = useState<Record<string, boolean> | null>(null); const [saved, setSaved] = useFlash(false);
   const read = useAction(() => { list.reload(); refreshBadges(); });
   const save = useAction(mine.reload);
   const prefs = edit ?? mine.data?.prefs ?? {}; const on = (k: string) => prefs[k] !== false;
@@ -117,7 +118,7 @@ export function NotificationSettings() {
       <div className="mt-5 rounded-2xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Notifications</h2></div>
         {CHOICES.map(([k, label, hint]) => <div key={k} className="flex items-center justify-between gap-4 border-t border-slate-100 px-5 py-3.5 first:border-t-0"><span><span className="block text-[13.5px] text-slate-900">{label}</span>{hint && <span className="block text-[11.5px] text-slate-500">{hint}</span>}</span><Toggle label={label} checked={on(k)} onChange={(v) => { setEdit({ ...prefs, [k]: v }); setSaved(false); }} /></div>)}
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span className="mr-auto text-[12.5px] text-[#065740]">Saved.</span>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setSaved(false); }}>Discard</button><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={save.busy || !edit} onClick={async () => { if (edit && await save.run(() => schoolFetch("/principal/settings", json("PUT", { prefs: edit })))) { setEdit(null); setSaved(true); } }}>Save</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved.</Toast>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setSaved(false); }}>Discard</button><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={save.busy || !edit} onClick={async () => { if (edit && await save.run(() => schoolFetch("/principal/settings", json("PUT", { prefs: edit })))) { setEdit(null); setSaved(true); } }}>Save</button></div>
       </div>
     </div>
   );

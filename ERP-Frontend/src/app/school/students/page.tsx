@@ -12,6 +12,7 @@ import {
 } from "@/components/admin/ui";
 import { useSchool } from "../context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const PAGE_SIZE = 20;
 
@@ -38,7 +39,7 @@ export default function StudentsPage() {
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useFlash("");
 
   // class pickers are only loaded once the form is opened
   const setup = useLoad(
@@ -98,7 +99,7 @@ export default function StudentsPage() {
         }
       />
       <ErrorBanner message={error} />
-      {notice && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+      {notice && <Toast>{notice}</Toast>}
 
       <Card>
         <div className="p-4">

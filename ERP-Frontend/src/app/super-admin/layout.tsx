@@ -1,5 +1,6 @@
 "use client";
 
+import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Image from "next/image";
 import { usePoll } from "@/lib/use-poll";
@@ -198,10 +199,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <div className="px-[18px] pb-3.5 pt-5">
         <div className="flex flex-col items-center gap-2.5">
           <div className="flex justify-center">
-            <Link href="/super-admin" aria-label="My Class Assist, Super Admin home" className="inline-block leading-[0]">
+            <SideLink href="/super-admin" aria-label="My Class Assist, Super Admin home" className="inline-block w-auto! leading-[0]">
               <Image src="/mca-logo.svg" alt="My Class Assist" width={112} height={63} priority style={{ width: "112px", height: "auto" }} className={slim ? "lg:hidden" : ""} />
               <Image src="/mca-mark.svg" alt="" width={32} height={32} priority className={`hidden size-8 ${slim ? "lg:block" : ""}`} />
-            </Link>
+            </SideLink>
             <button type="button" onClick={toggleSlim} aria-label={slim ? "Open sidebar" : "Close sidebar"} title={slim ? "Open sidebar" : "Close sidebar"} className="absolute -right-3.5 top-7 z-30 hidden size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-[#0294CE] lg:flex">{slim ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}</button>
           </div>
           <p className={`text-xs font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>Super Admin</p>
@@ -221,31 +222,31 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           return (
             <div key={item.href} className="flex flex-col gap-0.5">
               {item.group && <p className={`mb-0.5 mt-2.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#0294ce]/25 via-[#0294ce]/10 to-transparent text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{item.group === "Overview" ? "Home" : item.group}</p>}
-              <Link
+              <SideLink
                 href={item.href}
                 aria-current={onParent ? "page" : undefined}
                 aria-expanded={kids?.length ? showKids : undefined}
                 title={slim ? item.label : kids?.length && inGroup ? `${showKids ? "Hide" : "Show"} ${item.label} menu` : undefined}
                 onClick={(e) => { if (slim && kids?.length && window.matchMedia("(min-width: 1024px)").matches) { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(); setFly(fly?.href === item.href ? null : { href: item.href, top: r.top }); return; } if (kids?.length && inGroup) { e.preventDefault(); setShut((s) => ({ ...s, [item.href]: !s[item.href] })); } }}
-                className={`flex items-center gap-[11px] rounded-full px-2.5 py-2 text-[13.5px] transition ${slim ? "lg:justify-center lg:px-0" : ""} ${onParent ? "bg-white font-semibold shadow-[0_1px_2px_rgba(2,111,155,0.12)]" : "font-medium hover:bg-[#0294ce]/10"} ${inGroup ? "font-bold" : ""}`}
+                className={`flex items-center gap-[11px] rounded-full px-2.5 py-2 text-[13.5px] transition ${slim ? "lg:justify-center lg:px-0" : ""} ${onParent ? "bg-white font-bold shadow-[0_1px_2px_rgba(2,111,155,0.12)]" : `${inGroup ? "font-bold text-slate-900" : "font-medium"} hover:bg-[#0294ce]/10`}`}
               >
                 <Icon className={`size-[18px] shrink-0 ${onParent ? "text-[#026f9b]" : ""}`} strokeWidth={2} aria-hidden="true" />
                 <span className={`min-w-0 flex-1 leading-snug ${slim ? "lg:hidden" : ""}`}>{item.label}</span>
                 {count > 0 && <span className={`rounded-full bg-white px-[7px] text-[11px] font-bold leading-[18px] text-[#ac2c28] ${slim ? "lg:hidden" : ""}`} aria-label={`${count} waiting`}>{count}</span>}
                 {kids?.length ? <ChevronDown className={`size-3.5 shrink-0 opacity-70 transition-transform ${slim ? "lg:hidden" : ""} ${showKids ? "rotate-180" : ""}`} strokeWidth={2} aria-hidden="true" /> : null}
-              </Link>
+              </SideLink>
               {kids?.length && showKids && !slim ? (
                 <div className="my-0.5 ml-[19px] flex flex-col gap-px border-l-2 border-[#026f9b]/25 pl-2.5">
                   {kids.map((k) => {
                     const on = current === k.href;
                     return (
-                      <Link key={k.href} href={k.href} aria-current={on ? "page" : undefined}
-                        className={`rounded-full px-2.5 py-1.5 text-[13px] transition ${on ? "bg-white font-semibold shadow-[0_1px_2px_rgba(2,111,155,0.12)]" : "font-medium hover:bg-[#0294ce]/10"}`}>
+                      <SideLink key={k.href} href={k.href} aria-current={on ? "page" : undefined}
+                        className={`rounded-full px-2.5 py-1.5 text-[13px] transition ${on ? "bg-white font-bold shadow-[0_1px_2px_rgba(2,111,155,0.12)]" : "font-medium hover:bg-[#0294ce]/10"}`}>
                         <span className="flex items-center gap-2">
                           <span className="min-w-0 flex-1"><MenuIcon label={k.label} />{k.label}</span>
                           {k.href === ALERTS_HREF && badges.alerts > 0 && <span className="rounded-full bg-white px-[7px] text-[11px] font-bold leading-[18px] text-[#ac2c28]" aria-label={`${badges.alerts} open`}>{badges.alerts}</span>}
                         </span>
-                      </Link>
+                      </SideLink>
                     );
                   })}
                 </div>
@@ -260,7 +261,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         return (
           <div data-fly="" role="menu" aria-label={it.label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - it.children.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[210px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
             <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{it.label}</p>
-            {it.children.map((k) => <Link key={k.href} role="menuitem" href={k.href} onClick={() => setFly(null)} aria-current={current === k.href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${current === k.href ? "font-semibold text-slate-900" : "text-slate-800"}`}><MenuIcon label={k.label} />{k.label}</Link>)}
+            {it.children.map((k) => <SideLink key={k.href} role="menuitem" href={k.href} onClick={() => setFly(null)} aria-current={current === k.href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${current === k.href ? "font-bold text-slate-900" : "text-slate-800"}`}><MenuIcon label={k.label} />{k.label}</SideLink>)}
           </div>
         );
       })()}

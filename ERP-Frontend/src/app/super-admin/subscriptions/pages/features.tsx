@@ -8,6 +8,7 @@ import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, smallPrimary } from "../../schools/pages/shared";
 import { limitText, usePlans, type PlanFull } from "./plans";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export type FeatureTab = "modules" | "users" | "storage";
 interface Matrix { modules: ModuleRow[]; plans: { id: string; code: string; name: string; sort_order: number; module_codes: string[] }[] }
@@ -23,7 +24,7 @@ export function PlanFeatures({ tab }: { tab: FeatureTab }) {
 function ModuleAccess() {
   const { data, error, loading, reload } = useLoad(() => adminFetch<Matrix>("/plan-modules"), []);
   const [draft, setDraft] = useState<Record<string, string[]>>({});
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const act = useAction(reload);
   useEffect(() => { if (data) setDraft(Object.fromEntries(data.plans.map((p) => [p.code, p.module_codes]))); }, [data]);
 
@@ -40,7 +41,7 @@ function ModuleAccess() {
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
       <Panel title="Module access" sub="Tick the modules each plan includes. Core modules are always on."
-        right={<span className="flex items-center gap-2.5">{saved && <span role="status" className="text-sm font-semibold text-emerald-700">{saved}</span>}<button type="button" className={smallPrimary} disabled={!dirty || act.busy} onClick={save}>{act.busy ? "Saving…" : "Save changes"}</button></span>}>
+        right={<span className="flex items-center gap-2.5">{saved && <Toast>{saved}</Toast>}<button type="button" className={smallPrimary} disabled={!dirty || act.busy} onClick={save}>{act.busy ? "Saving…" : "Save changes"}</button></span>}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead><tr className="border-b border-slate-100 text-left text-xs text-slate-500"><th className="px-4 py-2.5 font-semibold">Module</th>{plans.map((p) => <th key={p.code} className="px-4 py-2.5 text-center font-semibold">{p.name}</th>)}</tr></thead>
@@ -72,7 +73,7 @@ function Limits({ tab }: { tab: "users" | "storage" }) {
   const settings = useLoad(() => adminFetch<{ settings: Record<string, unknown> }>("/settings"), []);
   const [policy, setPolicy] = useState("block");
   const [warn, setWarn] = useState("80");
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(settings.reload);
   useEffect(() => {
     const s = settings.data?.settings;
@@ -101,7 +102,7 @@ function Limits({ tab }: { tab: "users" | "storage" }) {
             <div className="flex flex-wrap items-end gap-3 p-5">
               <Labelled label="Rule"><SearchSelect className={`${inputCls} min-w-[16rem]`} value={policy} onChange={(e) => { setPolicy(e.target.value); setSaved(false); }}>{POLICY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</SearchSelect></Labelled>
               <button type="button" className={smallPrimary} disabled={act.busy} onClick={save}>Save</button>
-              {saved && <span role="status" className="text-sm font-semibold text-emerald-700">Saved</span>}
+              {saved && <Toast>Saved</Toast>}
             </div>
           </Panel>
         </>
@@ -118,7 +119,7 @@ function Limits({ tab }: { tab: "users" | "storage" }) {
             <div className="flex flex-wrap items-end gap-3 p-5">
               <Labelled label="Warn at (%)"><input type="number" min={50} max={100} className={`${inputCls} w-28`} value={warn} onChange={(e) => { setWarn(e.target.value); setSaved(false); }} /></Labelled>
               <button type="button" className={smallPrimary} disabled={act.busy} onClick={save}>Save</button>
-              {saved && <span role="status" className="text-sm font-semibold text-emerald-700">Saved</span>}
+              {saved && <Toast>Saved</Toast>}
             </div>
             <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">Files are not uploaded to the platform yet, so storage used is not measured. The limits are recorded and will apply once uploads are on.</p>
           </Panel>

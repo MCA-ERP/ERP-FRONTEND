@@ -8,6 +8,7 @@ import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/componen
 import { FormCard, Labelled, ToggleRow } from "../schools/pages/shared";
 import { AREAS } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 // ═════════════ Role creation ═════════════
 export type CreationTab = "add" | "edit" | "copy";
@@ -117,7 +118,7 @@ export function PermissionPages({ tab }: { tab: PermTab }) {
   const platform = (roles.data?.roles ?? []).filter((r) => r.scope === "platform").sort((a, b) => (a.name === "SuperAdmin" ? -1 : b.name === "SuperAdmin" ? 1 : 0));
   const idByCode = new Map((perms.data?.permissions ?? []).map((p) => [p.code, p.id]));
   const [edits, setEdits] = useState<Record<string, Set<string>>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(roles.reload);
   useEffect(() => { setEdits({}); }, [roles.data]);
   const current = (r: Role) => edits[r.id] ?? new Set(r.permission_ids);
@@ -151,7 +152,7 @@ export function PermissionPages({ tab }: { tab: PermTab }) {
         </div>
       </Panel>
       <div className="flex items-center justify-end gap-3">
-        {saved && <span role="status" className="text-sm font-semibold text-emerald-700">Saved</span>}
+        {saved && <Toast>Saved</Toast>}
         <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={!dirty.length} onClick={() => { setEdits({}); setSaved(false); }}>Discard</button>
         <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={!dirty.length || act.busy} onClick={save}>{act.busy ? "Saving…" : "Save"}</button>
       </div>

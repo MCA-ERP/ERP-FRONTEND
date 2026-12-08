@@ -15,6 +15,7 @@ import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { VehiclePages } from "./transport-pages";
 import { RoutePages, StudentAllocationPages } from "./transport-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const X = "/school/tr";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -100,7 +101,7 @@ export function DriverAppPage() {
   const rs = useLoad(() => schoolFetch<{ items: { id: string; name: string }[] }>(`${X}/routes`), []);
   const id = pick || rs.data?.items[0]?.id || "";
   const d = useLoad(() => (id ? schoolFetch<{ routes: { id: string; name: string }[]; route: string; type: string; driver: string; vehicle: string; trip: { id: string; status: string } | null; school_due: string; stops: { id: string; name: string; due: string; students: number; arrived: boolean }[]; alerts: { id: string; stop_name: string; families: number; at: string }[] }>(`${X}/driver-trip/${id}`) : Promise.resolve(null)), [id]);
-  const act = useAction(() => d.reload()); const [msg, setMsg] = useState(""); const x = d.data;
+  const act = useAction(() => d.reload()); const [msg, setMsg] = useFlash(""); const x = d.data;
   const nextStop = x?.stops.find((s) => !s.arrived);
   const arrive = (sid: string) => { let t = ""; void act.run(async () => { const r = await schoolFetch<{ families: number }>(`${X}/trips/${x!.trip!.id}/arrive`, json("POST", { stop_id: sid })); t = `${r.families} families were told the bus has arrived.`; }).then((ok) => ok && setMsg(t)); };
   return <div className="space-y-5"><ErrorBanner message={rs.error || d.error || act.error} />{okBox(msg)}

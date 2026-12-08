@@ -14,6 +14,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const H = "/school/hr";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -30,7 +31,7 @@ export function LeaveHrPages({ tab }: { tab: "leave-types" | "approvals" | "leav
   const po = useLoad(() => (tab === "policy-rules" ? schoolFetch<Pol>(`${H}/leave-policy`) : Promise.resolve(null)), [tab]);
   const co = useLoad(() => (tab === "comp-off" ? schoolFetch<{ staff: { id: string; name: string }[]; items: { id: string; employee: string; worked_on: string; reason: string; use_by: string; status: string }[] }>(`${H}/comp-offs`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { lt.reload(); ap.reload(); po.reload(); co.reload(); });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<{ title: string; rows: [string, string | number][]; id?: string; status?: string; days?: number } | null>(null);
   const [adding, setAdding] = useState(false); const [n, setN] = useState({ name: "", days: "", carry: "No", proof: "No" });
   const [p, setP] = useState<Partial<Pol>>({});
@@ -148,7 +149,7 @@ export function PerformancePages({ tab }: { tab: PerfTab }) {
   const kr = useLoad(() => (tab === "kpis-and-kras" ? schoolFetch<{ items: { id: string; area: string; weight: number; measure: string }[]; total: number }>(`${H}/kras/${grp}`) : Promise.resolve(null)), [tab, grp]);
   const cy = useLoad(() => (tab === "appraisal-cycle" ? schoolFetch<Cyc>(`${H}/cycle`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { ap.reload(); fb.reload(); cm.reload(); inc.reload(); kr.reload(); cy.reload(); });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [adding, setAdding] = useState(false); const [a, setA] = useState({ staff_id: "", reviewer: "", period: "", rating: "", remarks: "" });
   const [view, setView] = useState<{ id: string; title: string; rows: [string, string | number][]; status: string; rating: string } | null>(null);
   const [fe, setFe] = useState<{ id: string; name: string; v: Record<string, string> } | null>(null);
@@ -243,7 +244,7 @@ export function PerformancePages({ tab }: { tab: PerfTab }) {
         tableHead={["Staff", "Reviewer", "Self", "Reviewer", "Final", "Band and increment", "Status", ""]} empty={cy.loading ? "Loading…" : "The cycle hasn't started. Press “Start the cycle”."}
         rows={rows.map((i) => [<span key="n"><b className="font-semibold text-slate-900">{i.name}</b><span className="block text-[11px] text-slate-500">{i.role}</span></span>, i.reviewer || "—", i.self ?? "—", i.reviewer_score ?? "—", i.final ?? "—", i.band ? <span key="b">{i.band} · <b>{i.inc}%</b></span> : "—", <Chip key="s" tone={T(i.status)}>{i.status}</Chip>,
           <span key="a" className="flex gap-1.5">{i.status !== "Closed" && <button type="button" className={small} onClick={() => setSc({ id: i.id, name: i.name, self: String(i.self ?? ""), rev: String(i.reviewer_score ?? "") })}>Score</button>}{i.status === "Moderation" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${H}/cycle/${i.id}`, json("PUT", { close: true })))}>Close</button>}</span>])} />
-      {msg && <p className="text-sm text-emerald-700">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <Modal open={!!sc} title={sc ? `Scores · ${sc.name}` : ""} onClose={() => setSc(null)}>{sc && <form onSubmit={saveSc} className="space-y-3"><div className="grid grid-cols-2 gap-3"><Field label="Self-review (0–5)"><input type="number" min={0} max={5} step={0.1} className={inputCls} value={sc.self} onChange={(e) => setSc({ ...sc, self: e.target.value })} /></Field><Field label="Reviewer score (0–5)"><input type="number" min={0} max={5} step={0.1} className={inputCls} value={sc.rev} onChange={(e) => setSc({ ...sc, rev: e.target.value })} /></Field></div><p className="text-xs text-slate-500">The final score is 30% self-review and 70% reviewer. The band sets the increment.</p><FormFoot close={() => setSc(null)} busy={act.busy} /></form>}</Modal>
     </div>
   );

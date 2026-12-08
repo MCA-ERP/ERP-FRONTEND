@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { ErrorBanner, Field, btnPrimary, inputCls } from "@/components/admin/ui";
+import { API_BASE, getAuthHeaders } from "@/lib/api";
 
 /**
  * Where the "Reset your password" email link lands. It is public (not behind the sign-in gate): the link
@@ -61,6 +62,8 @@ export default function ResetPasswordPage() {
     try {
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) throw new Error(updateError.message);
+      // notes the new password's date, so an expiry rule does not ask again; the reset itself is already done
+      await fetch(`${API_BASE}/auth/password-changed`, { method: "POST", headers: await getAuthHeaders() }).catch(() => undefined);
       await supabase.auth.signOut();
       setDone(true);
       window.setTimeout(() => router.replace("/login"), 2000);

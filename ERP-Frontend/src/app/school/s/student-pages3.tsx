@@ -15,6 +15,7 @@ import { Picker, useRoster, usePick } from "./student-pages2";
 import { useParents } from "./parent-pages";
 import type { RosterItem } from "./student-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const SM = "/school/students-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -211,7 +212,7 @@ export function CertificatePages({ tab }: { tab: CertTab }) {
   const act = useAction(() => cert.reload());
   const [purpose, setPurpose] = useState("Passport application");
   const [when, setWhen] = useState(todayIso());
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const d = cert.data;
   const issue = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(async () => { const r = await schoolFetch<{ item: { cert_no: string } }>(`${SM}/certificates`, json("POST", { student_id: p.id, kind: CERT_KIND[tab], purpose, issued_on: when })); setMsg(`Issued as ${r.item.cert_no}.`); })) setMsg((m) => m); };
   const print = () => {
@@ -228,7 +229,7 @@ export function CertificatePages({ tab }: { tab: CertTab }) {
     <div data-report>
       <ErrorBanner message={p.roster.error || cert.error || act.error} />
       <Picker roster={p.items} value={p.id} onChange={(id) => { p.setPick(id); setMsg(""); }} />
-      {msg && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <form onSubmit={issue} className="rounded-2xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Certificate details</h2></div>

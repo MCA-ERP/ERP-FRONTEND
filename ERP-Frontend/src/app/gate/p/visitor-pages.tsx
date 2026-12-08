@@ -13,6 +13,7 @@ import { Loading, day } from "../../teacher/t/dash-pages";
 import { useGate } from "../context";
 import { StepStrip } from "./strip";
 import { Avatar, Done, Field, Status, Table, Tile, Tiles, dash, initials, input, name, pill, post, primary, printCard, solid } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 export type VisitorTab = "check-in" | "in-campus" | "visitor-register" | "watch-list";
 interface Expected { source: "visitor" | "appointment"; id: string; name: string; mobile: string; meeting: string; host_id: string; time: string; purpose: string; details: string; pass_code: string; status: string }
@@ -49,7 +50,7 @@ function CheckIn() {
   const [f, setF] = useState(BLANK); const [expected, setExpected] = useState<Expected | null>(null);
   const [photo, setPhoto] = useState<Blob | null>(null); const [preview, setPreview] = useState(""); const picker = useRef<HTMLInputElement>(null);
   const [warn, setWarn] = useState(false); const [other, setOther] = useState(false);
-  const [done, setDone] = useState(""); const [photoError, setPhotoError] = useState("");
+  const [done, setDone] = useFlash(""); const [photoError, setPhotoError] = useState("");
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const set = (k: keyof typeof BLANK) => (e: { target: { value: string } }) => { setF((was) => ({ ...was, [k]: e.target.value })); if (k === "name" || k === "mobile") { setWarn(false); setOther(false); } };
   const clear = () => { setF(BLANK); setExpected(null); setPhoto(null); setPreview(""); setWarn(false); setOther(false); setPhotoError(""); };
@@ -181,7 +182,7 @@ interface Watch { id: string; name: string; mobile: string; reason: string; stat
 function WatchList() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ items: Watch[] }>("/gate/watch-list"), []);
   const act = useAction(reload);
-  const blank = { name: "", mobile: "", reason: "" }; const [f, setF] = useState(blank); const [done, setDone] = useState("");
+  const blank = { name: "", mobile: "", reason: "" }; const [f, setF] = useState(blank); const [done, setDone] = useFlash("");
   const add = async (e: FormEvent) => { e.preventDefault(); setDone(""); if (await act.run(() => post("/gate/watch-list", f))) { setDone(`${f.name} is waiting for the Principal's approval.`); setF(blank); } };
   return (
     <div data-report>

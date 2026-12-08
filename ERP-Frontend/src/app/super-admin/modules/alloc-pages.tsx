@@ -9,6 +9,7 @@ import { Tag } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, SchoolBar, small, smallPrimary } from "../schools/pages/shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 // ═════════════ School module allocation ═════════════
 export type AllocTab = "enable" | "disable" | "assign";
@@ -26,7 +27,7 @@ function Allocate({ school, tab }: { school: SchoolRow; tab: AllocTab }) {
   const act = useAction(access.reload);
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const mods = (access.data?.modules ?? []) as Acc[];
   const info = (code: string) => cat.data?.modules.find((m) => m.code === code);
   useEffect(() => { setPicked(new Set(mods.filter((m) => m.effective).map((m) => m.code))); setSaved(false); }, [access.data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -92,7 +93,7 @@ function Allocate({ school, tab }: { school: SchoolRow; tab: AllocTab }) {
           ))}
         </div>
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-          {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+          {saved && <Toast>Saved</Toast>}
           <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => setPicked(new Set(mods.filter((m) => m.effective).map((m) => m.code)))}>Discard</button>
           <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>{act.busy ? "Saving…" : "Save modules"}</button>
         </div>
@@ -115,7 +116,7 @@ export function ModulePricing({ tab }: { tab: PricingTab }) {
   const plans = useLoad(() => adminFetch<{ plans: { name: string; sort_order: number }[] }>("/plans"), []);
   const act = useAction(reload);
   const [edit, setEdit] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<PriceData["bundles"][number] | null>(null);
@@ -151,7 +152,7 @@ export function ModulePricing({ tab }: { tab: PricingTab }) {
                 : <input key="p" type="number" min={0} step="0.01" aria-label={`${m.name} price`} className={`${inputCls} max-w-[7rem]`} value={edit[m.code] ?? String(m.addon_price_paise / 100)} onChange={(e) => { setEdit({ ...edit, [m.code]: e.target.value }); setSaved(false); }} />,
             ])} />
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-            {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit({}); setSaved(false); }}>Discard</button>
             <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !dirty.length}>{act.busy ? "Saving…" : "Save prices"}</button>
           </div>

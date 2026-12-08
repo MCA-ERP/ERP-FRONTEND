@@ -10,6 +10,7 @@ import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { Tiles, pill } from "../../hr/h/ui";
 import { Done, FILE, Filtered, L, Note } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 interface Pt { lat: number; lng: number }
 interface Route { name: string; areas: string[]; students: number; ride: number; km: number; stops: (Pt & { name: string; area: string; homes: number })[] }
@@ -52,7 +53,7 @@ export function PlannerPage() {
   const [asked, setAsked] = useState(rules);
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<Data>(`/transport/planner?seats=${asked.seats}&longest=${asked.longest}&walk=${asked.walk}`), [asked]);
   const act = useAction(reload);
-  const [confirm, setConfirm] = useState(false); const [done, setDone] = useState("");
+  const [confirm, setConfirm] = useState(false); const [done, setDone] = useFlash("");
   const p = x?.plan ?? null;
   const apply = async () => { let n = 0; if (await act.run(async () => { n = (await schoolFetch<{ routes: number }>("/transport/planner/apply", json("POST", { seats: Number(asked.seats), longest: Number(asked.longest), walk: Number(asked.walk) }))).routes; })) { setConfirm(false); setDone(`${n} draft routes saved under Routes & Stops. Nothing running has changed: set their timings, put them into use, give them vehicles and move the students.`); } };
   const upload = async (file: File | undefined) => {

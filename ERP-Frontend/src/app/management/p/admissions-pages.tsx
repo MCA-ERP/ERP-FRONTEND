@@ -10,6 +10,7 @@ import { SearchSelect } from "@/components/ui/search-select";
 import { Head, redBtn } from "../../teacher/t/head";
 import { useCan } from "./form";
 import { BLUE, BarRows, Empty, Grid, Loading, Note, Page, Table, Tile, blueBtn, cell, dmy, num, pillBtn } from "./ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const NONE = "No school here has admissions in its plan.";
 
@@ -69,7 +70,7 @@ const TONE: Record<string, "good" | "warn" | "bad" | "info" | "mute"> = { Confir
 export function TrackingPage() {
   const can = useCan()("admissions");
   const { data: d, error, reload } = useLoad(() => schoolFetch<Tracking>("/management/seat-tracking"), []);
-  const [busy, setBusy] = useState(""); const [problem, setProblem] = useState(""); const [done, setDone] = useState("");
+  const [busy, setBusy] = useState(""); const [problem, setProblem] = useState(""); const [done, setDone] = useFlash("");
   const act = async (key: string, path: string, body: unknown, say: (r: { school?: string; expired?: number; offered?: number }) => string) => {
     setBusy(key); setProblem(""); setDone("");
     try { setDone(say(await schoolFetch(path, json("POST", body)))); reload(); }
@@ -89,7 +90,7 @@ export function TrackingPage() {
     <div data-report>
       <Head title="Seat Tracking" subtitle="Every seat offered, from offer to confirmed admission. An offer past its date can be released to the next family on the waitlist." action={can && d?.releasable ? <button type="button" disabled={!!busy} className={redBtn} onClick={release}>Release expired and offer next ({d.releasable})</button> : undefined} />
       <ErrorBanner message={error || problem} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       {!d ? !error && <Loading /> : (
         <>
           <Grid min={150}>{d.counts.map((c) => <div key={c.status} className={`rounded-2xl border px-4 py-3.5 ${c.status === "Expired" ? "border-[#f5c2c0] bg-[#fff5f5]" : "border-slate-200 bg-white"}`}><p className="text-[21px] font-bold tabular-nums text-slate-900">{c.count}</p><p className="text-xs text-slate-500">{c.status}</p></div>)}</Grid>
@@ -113,7 +114,7 @@ export function MeritPage() {
   const can = useCan()("admissions");
   const [school, setSchool] = useState(""); const [programme, setProgramme] = useState("");
   const { data: d, error } = useLoad(() => schoolFetch<Merit>(`/management/merit-list?school=${school}&programme=${encodeURIComponent(programme)}`), [school, programme]);
-  const [busy, setBusy] = useState(false); const [problem, setProblem] = useState(""); const [done, setDone] = useState("");
+  const [busy, setBusy] = useState(false); const [problem, setProblem] = useState(""); const [done, setDone] = useFlash("");
   const p = d?.programme;
   const publish = async () => {
     if (!d || !p || !window.confirm(`No portal publishes merit lists to families yet. Ask the school's Admissions team to publish the ${p.name} list?`)) return;
@@ -131,7 +132,7 @@ export function MeritPage() {
     <div data-report>
       <Head title="Merit Lists" subtitle="Ranked automatically from the assessment results. Seats on merit go from the top; everyone else is on the waitlist." action={can && p ? <button type="button" disabled={busy} className={redBtn} onClick={() => void publish()}>Publish merit list</button> : undefined} />
       <ErrorBanner message={error || problem} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       {!d ? !error && <Loading /> : !p ? <Empty title="No merit list yet" note="It appears once a school sets up its admission programmes in the Admissions portal." /> : (
         <>
           <div className="mb-1 flex flex-wrap gap-2.5">

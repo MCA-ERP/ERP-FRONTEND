@@ -12,6 +12,7 @@ import { useParent } from "../context";
 import { PctBars } from "./academic-more";
 import { ChildBar, DataTable, Empty, Lbl, Loaded, Note, Select, Status, Tiles, bluePill, bold, dmy, pill, row, useChildPath, useGet } from "./kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Tally { days: number; present: number; absent: number; late: number; leave: number; pct: number | null }
 interface Att {
@@ -77,7 +78,7 @@ export function LeaveHistory() {
   const r = useAttendance();
   const blank = { leave_type: LEAVE_TYPES[0], from_date: "", to_date: "", note: "" };
   const [f, setF] = useState(blank);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(r.reload);
   const field = `${inputCls} !py-1.5 text-[12.5px]`;
   const send = () => act.run(async () => {
@@ -108,7 +109,7 @@ export function LeaveHistory() {
               <Lbl label="Reason"><SearchSelect className={field} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })}>{LEAVE_TYPES.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Lbl>
               <Lbl label="Note for the class teacher" className="sm:col-span-3"><textarea className={`${field} min-h-20`} maxLength={1000} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Lbl>
             </div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="button" className={pill} onClick={() => { setF(blank); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !child || !f.from_date}>Apply for leave</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={pill} onClick={() => { setF(blank); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !child || !f.from_date}>Apply for leave</button></div>
           </Panel>
         </form>
         <Loaded r={r}>{(a) => {

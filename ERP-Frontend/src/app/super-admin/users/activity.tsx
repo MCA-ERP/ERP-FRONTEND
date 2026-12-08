@@ -5,6 +5,7 @@ import { adminFetch, json, qs, type Paged } from "@/lib/admin-api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Pagination, Th, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { deviceName, reasonLabel, small } from "./shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Ev {
   id: string; email: string; success: boolean; reason: string; ip_address: string | null; user_agent: string | null; created_at: string;
@@ -39,12 +40,12 @@ export function Events({ failed, blockable = false }: { failed: boolean; blockab
   const { data, error, loading } = useLoad(() => adminFetch<Hist & { locked?: Locked[] }>(`/login-activity/${path}${qs({ search: q, page })}`), [path, q, page]);
   const locked = useLoad(() => (failed ? adminFetch<Hist & { locked: Locked[] }>("/login-activity/failed?pageSize=1") : Promise.resolve(null)), [failed]);
   const act = useAction(locked.reload);
-  const [blockNote, setBlockNote] = useState("");
+  const [blockNote, setBlockNote] = useFlash("");
 
   return (
     <>
       <ErrorBanner message={error || locked.error || act.error} />
-      {blockNote && <p role="status" className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{blockNote}</p>}
+      {blockNote && <Toast>{blockNote}</Toast>}
       {failed && !!locked.data?.locked.length && (
         <div className="mb-6">
           <Panel title="Locked right now" sub="Locked after too many wrong passwords. They unlock by themselves, or you can unlock them.">

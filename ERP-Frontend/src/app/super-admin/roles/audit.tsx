@@ -6,6 +6,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Pagination, Th, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, small, type RoleRow } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Change { id: string; role_id: string | null; role_name: string; change_type: string; summary: string; added: string[]; removed: string[]; actor_name: string | null; created_at: string; roles: { display_name: string } | null }
 interface Version { id: string; change_type: string; summary: string; added: string[]; removed: string[]; snapshot: { permissions: string[]; modules: string[]; denied_pages: string[]; data_scope: string }; actor_name: string | null; created_at: string }
@@ -69,7 +70,7 @@ function History() {
   const [roleId, setRoleId] = useState("");
   const hist = useLoad(() => (roleId ? adminFetch<{ versions: Version[] }>(`/role-config/roles/${roleId}/history`) : Promise.resolve(null)), [roleId]);
   const act = useAction(hist.reload);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const role = roles.data?.roles.find((r) => r.id === roleId);
 
   const restore = (v: Version, index: number) => {
@@ -86,7 +87,7 @@ function History() {
     <Panel title="History" sub="Versions of each role over time. Restore any earlier version.">
       <div className="space-y-4 p-5">
         <ErrorBanner message={roles.error || hist.error || act.error} />
-        {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+        {msg && <Toast>{msg}</Toast>}
         <SearchSelect className={`${inputCls} max-w-xs`} aria-label="Role" value={roleId} onChange={(e) => { setRoleId(e.target.value); setMsg(""); }}><option value="">Choose a role</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect>
         {roleId && (
           <ol className="divide-y divide-slate-100 rounded-xl border border-slate-200">

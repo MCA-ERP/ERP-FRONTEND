@@ -11,6 +11,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { Foot, FormFoot, okBox } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const L = "/school/lib";
 interface B { id: string; book_no: string; title: string; author: string; category: string; publisher: string; copies: number; available: number; status: string }
@@ -20,7 +21,7 @@ export function BookPages({ tab }: { tab: "add-book" | "book-list" | "edit-book"
   const b = useLoad(() => schoolFetch<{ categories: string[]; publishers: string[]; items: B[] }>(`${L}/books`), []);
   const act = useAction(() => b.reload());
   const blank = { book_no: "", title: "", author: "", category: "", publisher: "", copies: "1", available: "1" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<B | null>(null);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<B | null>(null);
   const [pick, setPick] = useState(""); const [e, setE] = useState<Partial<Record<keyof B, string>>>({});
   const x = b.data; const items = x?.items ?? []; const err = b.error || act.error;
   const lists = <><datalist id="lib-cat">{x?.categories.map((c) => <option key={c} value={c} />)}</datalist><datalist id="lib-pub">{x?.publishers.map((c) => <option key={c} value={c} />)}</datalist></>;

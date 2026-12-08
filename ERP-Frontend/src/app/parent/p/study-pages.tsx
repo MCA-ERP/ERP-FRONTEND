@@ -12,6 +12,7 @@ import { useParent } from "../context";
 import { ChildBar, DataTable, Empty, Loaded, Note, Pairs, Status, Tiles, bluePill, bold, dmy, pill, row, useChildPath, useGet } from "./kit";
 import { sendFile } from "./send-file";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 const daysTo = (iso: string) => Math.round((Date.parse(iso) - Date.parse(todayIso())) / 86400000);
@@ -91,7 +92,7 @@ export function SubmitWork() {
   const { child } = useParent();
   const r = useWork();
   const act = useAction(r.reload);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const upload = (w: Work, file: File) => act.run(async () => {
     setDone("");
     await sendFile(`/parent/work/${w.type === "Homework" ? "homework" : "assignment"}/${w.id}/file?child=${child?.id}`, file);
@@ -104,7 +105,7 @@ export function SubmitWork() {
       <div className="space-y-4">
         <ChildBar />
         <ErrorBanner message={act.error} />
-        {done && <Note tone="green">{done}</Note>}
+        {done && <Toast>{done}</Toast>}
         <Loaded r={r}>{(d) => {
           const all = [...d.homework, ...d.assignments].sort((a, b) => b.due_on.localeCompare(a.due_on));
           const todo = all.filter(waiting);

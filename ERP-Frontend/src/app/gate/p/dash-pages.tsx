@@ -14,6 +14,7 @@ import { useGate } from "../context";
 import { goTo } from "./menu-config";
 import { StepStrip } from "./strip";
 import { Avatar, Done, Field, Status, Table, Tile, Tiles, initials, input, name, pill, post, solid } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 export interface Inside { id: string; name: string; badge: string; purpose: string; details: string; meeting: string; in_time: string | null; overstaying: boolean }
 interface Coming { key: string; kind: "visitor" | "Student" | "Staff" | "Material"; title: string; tag: string; sub: string; status: string; mark: string }
@@ -108,7 +109,7 @@ export function Settings() {
   const { data, error, loading } = useLoad(() => schoolFetch<{ items: Setting[] }>("/gate/settings"), []);
   const [ask, setAsk] = useState<Setting | null>(null);
   const [change, setChange] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   const send = async (e: FormEvent) => {
     e.preventDefault(); if (!ask) return;

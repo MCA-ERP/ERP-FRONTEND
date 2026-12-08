@@ -12,6 +12,7 @@ import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { goTo } from "./menu-config";
 import { Avatar, Buttons, Done, Field, Status, StepStrip, Table, Tile, Tiles, day, input, name, note, num, pill, post, solid, when } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 interface Dash {
   date: string; time: string;
@@ -114,7 +115,7 @@ export function Settings() {
   const { data, error, loading } = useLoad(() => schoolFetch<{ items: Setting[] }>("/health-desk/settings"), []);
   const [ask, setAsk] = useState<Setting | null>(null);
   const [change, setChange] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   const send = async (e: FormEvent) => {
     e.preventDefault(); if (!ask) return;

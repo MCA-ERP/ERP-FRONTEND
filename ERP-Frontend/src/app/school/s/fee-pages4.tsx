@@ -12,6 +12,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const F = "/school/fees";
 const money = (n: number) => (Math.abs(n) >= 1e7 ? `₹${(n / 1e7).toFixed(2)} Cr` : Math.abs(n) >= 1e5 ? `₹${(n / 1e5).toFixed(1)} L` : inr(n));
@@ -27,7 +28,7 @@ interface QItem { key: string; student_id: string; term: number; step_key: strin
 function Queue() {
   const q = useLoad(() => schoolFetch<{ items: QItem[]; going_out: number; overdue_steps: number; skipped: number; skipped_paid: number; skipped_concession: number; calls: number }>(`${F}/reminder-queue`), []);
   const act = useAction(() => q.reload());
-  const [msg, setMsg] = useState(""); const [search, setSearch] = useState("");
+  const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState("");
   const send = async (keys?: string[]) => { let t = ""; if (await act.run(async () => { const r = await schoolFetch<{ sent: number; not_connected: number; no_parent: number }>(`${F}/reminder-queue/send`, json("POST", keys ? { keys } : {})); t = `${r.sent} sent in the parent app.${r.not_connected ? ` ${r.not_connected} use a channel that is not connected yet.` : ""}${r.no_parent ? ` ${r.no_parent} have no parent on file.` : ""}`; })) setMsg(t); };
   const go = useRef(send);
   useEffect(() => { go.current = send; });
@@ -86,7 +87,7 @@ export function ReconPages({ tab }: { tab: "live-status" | "gateway-settlements"
   const rules = useLoad(() => (tab === "matching-rules" ? schoolFetch<{ items: { key: string; order: number; rule: string; how: string; posts: string; on: boolean }[] }>(`${F}/recon/rules`) : Promise.resolve(null)), [tab]);
   const aud = useLoad(() => (tab === "audit-log" ? schoolFetch<{ items: { id: string; at: string; who: string; action: string; item: string; details: string; journal: string | null }[] }>(`${F}/recon/audit`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { live.reload(); stl.reload(); pay.reload(); exc.reload(); bank.reload(); rules.reload(); aud.reload(); });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [rec, setRec] = useState(false); const [f, setF] = useState({ ref: "", on: nowIst(), fee: "" });
   const [cr, setCr] = useState<Stl | null>(null); const [g, setG] = useState({ amount: "", on: nowIst(), ref: "" });
   const [up, setUp] = useState(false); const [csv, setCsv] = useState("");

@@ -11,6 +11,7 @@ import { Head } from "../../teacher/t/head";
 import { Empty, Loading, day } from "../../teacher/t/dash-pages";
 import { StepStrip } from "./strip";
 import { Avatar, Done, Field, Status, Table, Tile, Tiles, dash, initials, input, name, post, primary } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 export type MovementTab = "on-campus" | "staff-in-out" | "late-arrivals" | "gate-log";
 const note = "mb-4 rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-3.5 py-2.5 text-[12.5px] text-slate-800";
@@ -87,7 +88,7 @@ interface Late { date: string; time: string; bell: string; school_wide: number; 
 function LateArrivals() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<Late>("/gate/movement/late"), []);
   const act = useAction(reload);
-  const [f, setF] = useState({ student_id: "", arrived_at: "", reason: "" }); const [done, setDone] = useState("");
+  const [f, setF] = useState({ student_id: "", arrived_at: "", reason: "" }); const [done, setDone] = useFlash("");
   const student = f.student_id || x?.students[0]?.id || ""; const at = f.arrived_at || x?.time || "";
   const save = async (e: FormEvent) => {
     e.preventDefault(); setDone("");

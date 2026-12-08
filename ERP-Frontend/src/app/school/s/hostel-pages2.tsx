@@ -13,6 +13,7 @@ import { Row, day, small } from "./dash-pages";
 import { inr, okBox, primaryCls } from "./fee-pages";
 import { BedPages, HostelAttendancePages, MessPages } from "./hostel-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/hostel";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -29,7 +30,7 @@ const DlBtn = ({ name, rows }: { name: string; rows: [string, number][] }) => <b
 type Dish = { name: string; peanuts: boolean };
 const SLOTS: [("morning" | "lunch" | "evening"), string, string][] = [["morning", "Morning snack", "10:30 – 10:45"], ["lunch", "Lunch", "12:40 – 13:20"], ["evening", "Evening snack", "15:00 – 15:10"]];
 export function DayMenuPage() {
-  const d = useLoad(() => schoolFetch<{ today: string; week_start: string; published: boolean; allergy_opted: number; days: { date: string; name: string; short: string; slots: Record<"morning" | "lunch" | "evening", Dish[]> }[] }>(`${V}/day-menu`), []); const act = useAction(() => d.reload()); const [sel, setSel] = useState(""); const [ed, setEd] = useState<Record<"morning" | "lunch" | "evening", Dish[]> | null>(null); const [msg, setMsg] = useState(""); const x = d.data;
+  const d = useLoad(() => schoolFetch<{ today: string; week_start: string; published: boolean; allergy_opted: number; days: { date: string; name: string; short: string; slots: Record<"morning" | "lunch" | "evening", Dish[]> }[] }>(`${V}/day-menu`), []); const act = useAction(() => d.reload()); const [sel, setSel] = useState(""); const [ed, setEd] = useState<Record<"morning" | "lunch" | "evening", Dish[]> | null>(null); const [msg, setMsg] = useFlash(""); const x = d.data;
   const cur = x?.days.find((y) => y.date === (sel || x.today)) ?? x?.days[0]; const err = d.error || act.error;
   const set = (slot: "morning" | "lunch" | "evening", k: number, p: Partial<Dish>) => ed && setEd({ ...ed, [slot]: ed[slot].map((y, j) => (j === k ? { ...y, ...p } : y)) });
   const save = async () => { if (cur && ed && await act.run(() => schoolFetch(`${V}/day-menu`, json("PUT", { date: cur.date, ...ed })))) setEd(null); };
@@ -63,7 +64,7 @@ export function ChargesPage() {
 type Comp = { id: string; code: string; student: string; room_code: string; issue: string; assigned_to: string; status: string; raised_on: string };
 export function HostelComplaintPages({ tab }: { tab: "new-complaint" | "assignment" | "resolution" }) {
   const d = useLoad(() => schoolFetch<{ students: { id: string; name: string; room: string }[]; staff: string[]; items: Comp[] }>(`${V}/complaints`), []); const act = useAction(() => d.reload());
-  const blank = { student_id: "", issue: "", assigned_to: "", raised_on: nowIst() }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Comp | null>(null); const [who, setWho] = useState(""); const x = d.data; const err = d.error || act.error;
+  const blank = { student_id: "", issue: "", assigned_to: "", raised_on: nowIst() }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const [search, setSearch] = useState(""); const [v, setV] = useState<Comp | null>(null); const [who, setWho] = useState(""); const x = d.data; const err = d.error || act.error;
   if (tab === "new-complaint") {
     const sid = f.student_id || x?.students[0]?.id || ""; const room = x?.students.find((s) => s.id === sid)?.room ?? "";
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string }>(`${V}/complaints`, json("POST", { student_id: sid, issue: f.issue, assigned_to: f.assigned_to || undefined, raised_on: f.raised_on })); c = r.code; })) { setF(blank); setMsg(`${c} saved. It appears in ${f.assigned_to ? "Assignment" : "Resolution"}.`); } };
@@ -107,7 +108,7 @@ export function HostelReportPages({ tab }: { tab: "occupancy" | "attendance" | "
 // ═════════════ canteen counter ═════════════
 export function CanteenPage() {
   const d = useLoad(() => schoolFetch<{ students: { id: string; name: string }[]; items: { id: string; name: string; price: number; peanuts: boolean }[]; sales: { student: string; items: string; amount: number; sold_at: string }[] }>(`${V}/canteen`), []);
-  const [sid, setSid] = useState(""); const [bill, setBill] = useState<Record<string, number>>({}); const [msg, setMsg] = useState(""); const [add, setAdd] = useState({ name: "", price: "", peanuts: false }); const [top, setTop] = useState(""); const [q, setQ] = useState(""); const x = d.data;
+  const [sid, setSid] = useState(""); const [bill, setBill] = useState<Record<string, number>>({}); const [msg, setMsg] = useFlash(""); const [add, setAdd] = useState({ name: "", price: "", peanuts: false }); const [top, setTop] = useState(""); const [q, setQ] = useState(""); const x = d.data;
   const cur = sid || x?.students[0]?.id || ""; const card = useLoad(() => (cur ? schoolFetch<{ name: string; class_label: string; registration_no: string; balance: number; daily_limit: number; spent_today: number; blocked: string[] }>(`${V}/canteen/card/${cur}`) : Promise.resolve(null)), [cur]); const c = card.data; const act = useAction(() => { d.reload(); card.reload(); });
   const lines = Object.entries(bill).filter(([, n]) => n > 0); const total = lines.reduce((n, [id, k]) => n + k * (x?.items.find((i) => i.id === id)?.price ?? 0), 0); const err = d.error || card.error || act.error;
   const sell = () => { setMsg(""); void act.run(async () => { const r = await schoolFetch<{ amount: number; balance: number }>(`${V}/canteen/sell`, json("POST", { student_id: cur, lines: lines.map(([item_id, qty]) => ({ item_id, qty })) })); setBill({}); setMsg(`Charged ${inr(r.amount)}. Wallet is now ${inr(r.balance)}.`); }); };

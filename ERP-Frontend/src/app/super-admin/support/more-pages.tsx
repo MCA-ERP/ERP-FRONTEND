@@ -10,6 +10,7 @@ import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../schools/p
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { TicketPanel, type SupportTicket } from "./tickets";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const raised = (iso: string) => { const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
@@ -247,7 +248,7 @@ export function EscalationPages({ tab }: { tab: EscTab }) {
 function ServiceLevels() {
   const sla = useLoad(() => adminFetch<{ policies: Pol[] }>("/support/sla"), []);
   const [d, setD] = useState<Record<string, { first: number; fix: number }>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(sla.reload);
   const reset = () => setD(Object.fromEntries((sla.data?.policies ?? []).map((p) => [p.priority, { first: p.first_response_hours, fix: p.resolution_hours }])));
   useEffect(() => { reset(); setSaved(false); }, [sla.data]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -272,7 +273,7 @@ function ServiceLevels() {
             <span key="e" className="text-[13px] text-slate-800">{NEXT[p.priority] ? `Raised to ${NEXT[p.priority]} after ${dur(x.first)} without a reply, or ${dur(x.fix)} without a fix` : "Already the highest priority"}</span>]; })} />
         <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">A ticket that misses a target goes up one priority level automatically. Time is counted on the clock and pauses while a ticket waits on the school.</p>
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-          {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+          {saved && <Toast>Saved</Toast>}
           <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { reset(); setSaved(false); }}>Discard</button>
           <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy}>{act.busy ? "Saving…" : "Save service levels"}</button>
         </div>

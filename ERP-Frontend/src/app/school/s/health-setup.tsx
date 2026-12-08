@@ -10,6 +10,7 @@ import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 import { Field, FormCard, ListPanel, has } from "./fo-pages";
 import { day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
+import { useFlash } from "@/components/admin/toast";
 
 /** What the Health & Counselling portal reads from the School Admin: the sick room, the school doctor, screening camps. */
 const V = "/school/health";
@@ -17,7 +18,7 @@ interface Setup { beds: number; hours: string; days: string[]; doctor: { name: s
 
 function MedicalRoom() {
   const d = useLoad(() => schoolFetch<Setup>(`${V}/setup`), []);
-  const [edited, setEdited] = useState<Setup | null>(null); const [booked, setBooked] = useState<string | null>(null); const [msg, setMsg] = useState("");
+  const [edited, setEdited] = useState<Setup | null>(null); const [booked, setBooked] = useState<string | null>(null); const [msg, setMsg] = useFlash("");
   const act = useAction(() => { setEdited(null); setBooked(null); d.reload(); });
   const f = edited ?? d.data;
   if (!f) return <ErrorBanner message={d.error} />;

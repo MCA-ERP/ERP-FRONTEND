@@ -9,6 +9,7 @@ import { ErrorBanner, Field, inputCls } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
 import { useCan } from "./form";
 import { Note, Page, Status, Table, blueBtn, cell, dmy } from "./ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 // ═════════════ staff movement ═════════════
 interface Move { id: string; staff_name: string; role_title: string; from: string; to: string; move_type: string; from_date: string; status: string }
@@ -74,7 +75,7 @@ function MoveForm({ schools, types, onDone }: { schools: Moves["schools"]; types
 interface Access { roles: { key: string; role: string; scope: string; options: { value: string; label: string }[]; modules: string; who: string; fixed: boolean }[] }
 export function AccessPage() {
   const can = useCan()("access");
-  const [error, setError] = useState(""); const [saved, setSaved] = useState("");
+  const [error, setError] = useState(""); const [saved, setSaved] = useFlash("");
   return (
     <Page<Access> path="/management/access">
       {(d, reload) => {
@@ -86,7 +87,7 @@ export function AccessPage() {
         return (
           <>
             <ErrorBanner message={error} />
-            {saved && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{saved}</p>}
+            {saved && <Toast>{saved}</Toast>}
             <Table title="Access by role" noun="roles" head={["Role", "Can see", "Modules", "Who"]}
               rows={d.roles.map((r) => {
                 const label = r.options.find((o) => o.value === r.scope)?.label ?? r.options[0]?.label ?? "";

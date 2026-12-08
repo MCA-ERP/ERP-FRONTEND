@@ -14,6 +14,7 @@ import { Head, redBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { SearchBox, blueBtn, smallBtn } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="break-all font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -70,7 +71,7 @@ export function UpcomingClasses({ go }: { go: (tab: string) => void }) {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<Classes>("/teacher/online/classes"), []);
   const act = useAction(reload);
   const [q, setQ] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const items = (data?.upcoming ?? []).filter((c) => !q || `${c.class_label} ${c.topic} ${c.platform}`.toLowerCase().includes(q.toLowerCase()));
   const copy = async (c: Cls) => { try { await navigator.clipboard.writeText(c.link); setNote(`Link copied for ${c.class_label}.`); } catch { setNote(c.link); } };
   return (
@@ -78,7 +79,7 @@ export function UpcomingClasses({ go }: { go: (tab: string) => void }) {
       <Head title="Upcoming" subtitle="Your live and upcoming online classes." action={<button type="button" className={redBtn} onClick={() => go("schedule")}>Schedule a class</button>} />
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
-      {note && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{note}</p>}
+      {note && <Toast>{note}</Toast>}
       {data && (
         <Panel title="Upcoming online classes" sub={`${data.upcoming.length} classes`} right={<ExportPrint name="upcoming-online-classes" head={["Section", "Topic", "When", "Duration", "Platform", "Status"]} rows={items.map((c) => [c.class_label, c.topic, `${c.date} ${c.time}`, `${c.duration} min`, c.platform, c.state ?? ""])} />}>
           <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search upcoming online classes" /></div>

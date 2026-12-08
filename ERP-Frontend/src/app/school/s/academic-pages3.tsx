@@ -13,6 +13,7 @@ import { Field, FormCard, ListPanel, has, pct, useStaff } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -167,7 +168,7 @@ export function CalendarPages({ tab }: { tab: CalTab }) {
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Ev | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const blank = { title: "", event_date: todayIso(), end_date: "", kind: "Event", audience: "Everyone", note: "" };
   const [hide, setHide] = useState<string[]>([]);

@@ -14,6 +14,7 @@ import { Field, FormCard, ListPanel } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const Foot = ({ close }: { close: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
 const mask = (m: string) => { const d = (m ?? "").replace(/\D/g, ""); return d.length >= 10 ? `+91 ${d.slice(-10, -5)} ${d.slice(-5)}` : m || "—"; };
@@ -118,7 +119,7 @@ function BulkImport() {
   const act = useAction(() => undefined);
   const [lines, setLines] = useState<Line[]>([]);
   const [fileError, setFileError] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useFlash("");
   const G = setup.data?.grades ?? [];
   const check = (cells: string[], row: number): Line => {
     const [name = "", cls = "", section = "", dob = "", father = "", mobile = ""] = cells.map((c) => c.trim());
@@ -162,7 +163,7 @@ function BulkImport() {
         <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per student. Dates as DD/MM/YYYY. The class must match a class name exactly.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
         <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before importing</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
       </div>
-      {result && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{result}</p>}
+      {result && <Toast>{result}</Toast>}
       <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Importing…" : "Import valid rows"}</button>}>
         <SimpleTable head={["Row", ...COLS, "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.name, l.cls, l.section, l.dob, l.father, l.mobile, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
       </Panel>

@@ -14,6 +14,7 @@ import { printHtml } from "../../school/s/fo-pages";
 import { Barcode, svgText } from "../../school/s/library-pages2";
 import { DeskCard, ScanBox, findCopy, useDesk, useExamples, type Found } from "./desk";
 import { Done, Field, Status, StepStrip, Table, Tile, Tiles, card, day, inr, input, name, note, num, pill, post, primary, solid, useFind } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 const Foot = ({ children }: { children: React.ReactNode }) => <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 px-5 py-3.5">{children}</div>;
 const CardHead = ({ title }: { title: string }) => <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">{title}</h2></div>;
@@ -100,7 +101,7 @@ export function Catalogue() {
 function BookCopies({ book, changed }: { book: Title; changed: () => void }) {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<{ items: Copy[] }>("/library/copies"), [book.id]);
   const act = useAction(() => { reload(); changed(); });
-  const [count, setCount] = useState("1"); const [done, setDone] = useState("");
+  const [count, setCount] = useState("1"); const [done, setDone] = useFlash("");
   const mine = (data?.items ?? []).filter((c) => c.book_id === book.id);
   const add = async (e: FormEvent) => {
     e.preventDefault(); setDone("");
@@ -129,7 +130,7 @@ function BookCopies({ book, changed }: { book: Title; changed: () => void }) {
 export function AddBook() {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<{ categories: string[]; next_accession: number }>("/library/books/new"), []);
   const blank = { title: "", author: "", publisher: "", isbn: "", year: String(new Date().getFullYear()), category: "", price: "", copies: "1", source: "Purchase", source_ref: "" };
-  const [f, setF] = useState(blank); const [done, setDone] = useState("");
+  const [f, setF] = useState(blank); const [done, setDone] = useFlash("");
   const act = useAction(reload);
   const category = f.category || data?.categories[0] || "";
   const set = (k: keyof typeof blank) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });

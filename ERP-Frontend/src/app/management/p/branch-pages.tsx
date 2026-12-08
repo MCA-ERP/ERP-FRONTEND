@@ -9,6 +9,7 @@ import { ErrorBanner, Modal } from "@/components/admin/ui";
 import { Row } from "../../school/s/dash-pages";
 import { AddButton, FormDialog, useCan } from "./form";
 import { BLUE, BarRows, Grid, Note, Page, Status, Table, Tile, cell, dmy, num, pc, pillBtn } from "./ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 // ═════════════ branch profiles ═════════════
 interface Profile { id: string; label: string; area: string; since: number | null; students: number; capacity: number; staff: number; classes: string; head: string; routes: string[]; hostels: string[] }
@@ -127,7 +128,7 @@ export function BranchConfigPage() {
 function ConfigForm({ d, reload }: { d: Settings; reload: () => void }) {
   const can = useCan()("branch-config");
   const [v, setV] = useState<Config>(d.config); const [touched, setTouched] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useState("");
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [done, setDone] = useFlash("");
   const save = async () => {
     setBusy(true); setError(""); setDone("");
     try { const r = await schoolFetch<{ applied: string[] }>("/management/branch-settings", json("POST", Object.fromEntries(touched.map((k) => [k, v[k]])))); setDone(`Saved to ${r.applied.join(", ") || "no school"}.`); setTouched([]); reload(); }
@@ -137,7 +138,7 @@ function ConfigForm({ d, reload }: { d: Settings; reload: () => void }) {
   return (
     <>
       <ErrorBanner message={error} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <Panel title="Campus configuration">
         <ul>
           {SWITCHES.map(([k, label, hint]) => (

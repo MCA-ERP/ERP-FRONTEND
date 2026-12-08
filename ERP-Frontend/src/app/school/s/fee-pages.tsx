@@ -14,6 +14,7 @@ import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const F = "/school/fees";
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -40,7 +41,7 @@ export function FeeConfigPages({ tab }: { tab: CfgTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<{ title: string; rows: [string, string | number][]; patch?: [string, string] } | null>(null);
   const [adding, setAdding] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [f, setF] = useState({ name: "", category_id: "", frequency: "Term-wise", optional: "No", classes: "" });
   const err = <ErrorBanner message={cats.error || hds.error || grp.error || act.error} />;
   const empty = !cats.data?.items.length && !grp.data?.items.length;
@@ -201,7 +202,7 @@ export function FeeCollectionPages({ tab }: { tab: CollectTab }) {
   const s = useStudent();
   const status = useLoad(() => (tab === "collect-fee" && s.id ? schoolFetch<Dues>(`${F}/dues/${s.id}`) : Promise.resolve(null)), [tab, s.id]);
   const pay = useLoad(() => (tab !== "collect-fee" ? schoolFetch<{ items: { id: string; receipt_no: string; student: string; class_label: string; fee: string; total: number; mode: string; collected_at: string; paid_on: string; status: string }[] }>(`${F}/payments?collected_at=${tab === "counter-collection" ? "Counter" : "Online"}`) : Promise.resolve(null)), [tab]);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
   const act = useAction(() => pay.reload());
@@ -239,7 +240,7 @@ export function StudentFeePages({ tab }: { tab: AssignTab }) {
   const act = useAction(() => { plan.reload(); con.reload(); });
   const [d, setD] = useState<Record<string, string>>({});
   const [b, setB] = useState({ grade_id: "", section_id: "", group_id: "", terms: "40,35,25", skip: true, sib: true });
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Conc | null>(null);
   const [adding, setAdding] = useState(false);

@@ -15,6 +15,7 @@ import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { Bars, PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -117,7 +118,7 @@ export function MarksEntry({ component }: { component: "Internal" | "Theory" | "
   const s = sheet.data;
   const [edit, setEdit] = useState<{ for: Sheet; v: Record<string, { marks: string; absent: boolean }> } | null>(null);
   const act = useAction(sheet.reload);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const vals = s ? (edit?.for === s ? edit.v : Object.fromEntries(s.students.map((x) => [x.id, { marks: x.marks === null ? "" : String(x.marks), absent: x.absent }]))) : {};
   const setVal = (id: string, patch: Partial<{ marks: string; absent: boolean }>) => s && setEdit({ for: s, v: { ...vals, [id]: { ...vals[id], ...patch } } });
   const grade = (p: number) => s?.bands.find((b) => p >= b.min)?.grade ?? "";
@@ -146,7 +147,7 @@ export function MarksEntry({ component }: { component: "Internal" | "Theory" | "
                 <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Marks" }, { h: "%" }, { h: "Grade" }, { h: "Absent" }]} empty="There are no students in this section." rows={s.students.map((x) => { const v = vals[x.id]; const p = v.absent || v.marks === "" || Number.isNaN(Number(v.marks)) ? null : Math.round((Number(v.marks) / s.max) * 100); return [x.roll_no, <b key="n" className="font-semibold text-slate-900">{x.name}</b>,
                   <input key="m" type="number" min={0} max={s.max} step="0.5" disabled={locked || v.absent} aria-label={`${x.name} marks`} value={v.marks} onChange={(e) => setVal(x.id, { marks: e.target.value })} className="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-[13px] disabled:bg-slate-50" />, p === null ? "—" : `${p}%`, p === null ? "—" : <Chip key="g" tone="mute">{grade(p)}</Chip>,
                   <input key="a" type="checkbox" disabled={locked} aria-label={`${x.name} absent`} checked={v.absent} onChange={(e) => setVal(x.id, { absent: e.target.checked, marks: e.target.checked ? "" : v.marks })} className="size-4 accent-[#0294CE]" />]; })} />
-                {!locked && <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="text-sm font-semibold text-emerald-700">{done}</span>}{bad && <span className="text-sm text-rose-700">Marks must be between 0 and {s.max}.</span>}<button type="button" disabled={act.busy || bad} className={`${btnGhost} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(false)}>Save draft</button><button type="button" disabled={act.busy || bad} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(true)}>Submit for verification</button></div>}
+                {!locked && <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}{bad && <span className="text-sm text-rose-700">Marks must be between 0 and {s.max}.</span>}<button type="button" disabled={act.busy || bad} className={`${btnGhost} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(false)}>Save draft</button><button type="button" disabled={act.busy || bad} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(true)}>Submit for verification</button></div>}
               </Panel>
             </>
           )}
@@ -164,7 +165,7 @@ export function CoScholastic() {
   const { data, error, loading, reload } = useLoad(() => (sec ? schoolFetch<Co>(`/teacher/exams/coscholastic/${sec}?term=${encodeURIComponent(term)}`) : Promise.resolve(null)), [sec, term]);
   const [edit, setEdit] = useState<{ for: Co; v: Record<string, string> } | null>(null);
   const act = useAction(reload);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const key = (sid: string, a: string) => `${sid}|${a}`;
   const val = (sid: string, a: string) => (data && edit?.for === data && edit.v[key(sid, a)] !== undefined ? edit.v[key(sid, a)] : data?.students.find((s) => s.id === sid)?.grades[a] ?? "");
   const setVal = (sid: string, a: string, v: string) => data && setEdit({ for: data, v: { ...(edit?.for === data ? edit.v : {}), [key(sid, a)]: v } });
@@ -185,7 +186,7 @@ export function CoScholastic() {
           {data && (
             <Panel title={`${data.class_label} · ${term}`} sub="Grade A / B / C">
               <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, ...data.areas.map((a) => ({ h: a.name }))]} empty="There are no students in this section." rows={data.students.map((s) => [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, ...data.areas.map((a) => <select key={a.name} aria-label={`${s.name} ${a.name}`} value={val(s.id, a.name)} onChange={(e) => setVal(s.id, a.name, e.target.value)} className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[13px]"><option value="">—</option><option>A</option><option>B</option><option>C</option></select>)])} />
-              <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" disabled={act.busy} className={`${btnPrimary} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void save()}>Save grades</button></div>
+              <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" disabled={act.busy} className={`${btnPrimary} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void save()}>Save grades</button></div>
             </Panel>
           )}
         </div>
@@ -265,7 +266,7 @@ export function HolisticCard() {
   const stu = data?.students.find((s) => s.id === pick) ?? data?.students[0];
   const [edit, setEdit] = useState<{ id: string; domains: Record<string, string>; comment: string } | null>(null);
   const cur = stu ? (edit?.id === stu.id ? edit : { id: stu.id, domains: Object.keys(stu.domains).length ? stu.domains : Object.fromEntries((data?.domains ?? []).map((d) => [d, "Proficient"])), comment: stu.comment }) : null;
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const save = async (e: FormEvent) => { e.preventDefault(); if (!cur) return; setDone(""); if (await act.run(() => schoolFetch("/teacher/exams/holistic", json("POST", { section_id: sec, student_id: cur.id, domains: cur.domains, comment: cur.comment })))) { setEdit(null); setDone("Saved."); } };
   return (
     <div data-report>
@@ -284,7 +285,7 @@ export function HolisticCard() {
                 <span role="radiogroup" aria-label={d} className="flex gap-5">{data.levels.map((l) => <label key={l} className="flex items-center gap-1.5 text-slate-700"><input type="radio" name={`${stu.id}-${d}`} checked={cur.domains[d] === l} onChange={() => setEdit({ ...cur, domains: { ...cur.domains, [d]: l } })} className="size-3.5 accent-[#0294CE]" />{l}</label>)}</span></div>
             ))}</div>
             <div className="px-5 pb-4 pt-2"><L label="Teacher's comment"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={1000} value={cur.comment} onChange={(e) => setEdit({ ...cur, comment: e.target.value })} /></L></div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="submit" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="submit" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save</button></div>
           </form>
         </div>
       )}

@@ -15,6 +15,7 @@ import { offerLetter } from "../../school/s/hr-pages3";
 import { Head, redBtn } from "../../teacher/t/head";
 import { Table, Tile, Tiles, name, pill, solid } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /** HR's own recruitment and onboarding screens. They work on the same records as the School Admin's HR screens. */
 const H = "/school/hr";
@@ -61,7 +62,7 @@ const needs = (x: Op) => [x.req_qualification, x.needs_bed ? "B.Ed." : "", x.nee
 
 export function CareersPage() {
   const p = useOpenings(); const act = useAction(() => p.reload());
-  const [dept, setDept] = useState(""); const [apply, setApply] = useState<Op | null>(null); const [msg, setMsg] = useState("");
+  const [dept, setDept] = useState(""); const [apply, setApply] = useState<Op | null>(null); const [msg, setMsg] = useFlash("");
   const blank = { name: "", current_org: "", city: "", qualification: "", experience: "", expected_annual: "" }; const [f, setF] = useState(blank);
   const open = (p.data?.items ?? []).filter((x) => x.status !== "Closed");
   const depts = [...new Set(open.map((x) => x.department).filter(Boolean))].sort();
@@ -70,7 +71,7 @@ export function CareersPage() {
   const input = (k: keyof typeof blank, label: string, extra: object = {}) => <Field label={label}><input className={inputCls} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} {...extra} /></Field>;
   return (
     <div className="space-y-4"><Head title="Careers Page" subtitle="A preview of the school's careers page with the open posts. It is not published on a public address yet; applications you enter here go into the Resume Database." /><ErrorBanner message={p.error} />
-      {msg && <p className="rounded-xl border border-[#bfe3d5] bg-[#eef8f3] px-4 py-2.5 text-[13px] text-[#065740]">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <div className="rounded-2xl bg-[#026f9b] px-6 py-5 text-white"><p className="text-xl font-bold">{p.data?.school || "School"} · Careers</p><p className="mt-1 text-[13px] text-white/90">Teach where children grow.{p.data?.campuses ? ` ${p.data.campuses} ${p.data.campuses === 1 ? "campus" : "campuses"}` : ""}</p></div>
       <div className="flex flex-wrap gap-2">{["", ...depts].map((d) => <button key={d || "all"} type="button" className={chip(dept === d)} onClick={() => setDept(d)}>{d || "All"}</button>)}</div>
       {!shown.length ? empty(p.loading ? "Loading…" : "No open posts.") : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{shown.map((x) => <div key={x.id} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4"><p className="text-[15px] font-bold text-slate-900">{x.position}</p>{x.department && <p className="text-[12px] text-slate-500">{x.department}</p>}{needs(x) && <p className="mt-2 text-[13px] text-slate-700"><b>You need:</b> {needs(x)}</p>}{x.description && <p className="mt-1 text-[13px] text-slate-600">{x.description}</p>}<div className="mt-auto pt-3"><button type="button" className={solid} onClick={() => { setApply(x); setMsg(""); }}>Apply</button></div></div>)}</div>}
@@ -86,7 +87,7 @@ const ruleOf = (x: Op): Rule => ({ req_qualification: x.req_qualification, needs
 
 export function ScreeningRules() {
   const p = useOpenings(); const act = useAction(() => p.reload());
-  const [edit, setEdit] = useState<Record<string, Rule>>({}); const [msg, setMsg] = useState("");
+  const [edit, setEdit] = useState<Record<string, Rule>>({}); const [msg, setMsg] = useFlash("");
   const items = (p.data?.items ?? []).filter((x) => x.status !== "Closed");
   const set = (x: Op, part: Partial<Rule>) => { setMsg(""); setEdit((all) => ({ ...all, [x.id]: { ...(all[x.id] ?? ruleOf(x)), ...part } })); };
   const save = async (e: FormEvent) => {
@@ -96,7 +97,7 @@ export function ScreeningRules() {
   const cell = "px-4 py-2.5";
   return (
     <form onSubmit={save} className="space-y-4"><Head title="Screening Rules" subtitle="Minimum requirements for each post. Applications are checked against them automatically, so the shortlist starts with people who qualify." /><ErrorBanner message={p.error || act.error} />
-      {msg && <p className="rounded-xl border border-[#bfe3d5] bg-[#eef8f3] px-4 py-2.5 text-[13px] text-[#065740]">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <Panel title="Screening rules" sub={`${items.length} ${items.length === 1 ? "post" : "posts"}`}>
         <div className="overflow-x-auto"><table className="w-full min-w-[860px] text-[13px]"><thead><tr className="bg-slate-50 text-left text-[11px] uppercase text-slate-500">{["Post", "Minimum qualification", "B.Ed. needed", "CTET / TET needed", "Minimum experience", "Maximum salary a year"].map((h) => <th key={h} className={cell}>{h}</th>)}</tr></thead>
           <tbody>{items.map((x) => { const r = edit[x.id] ?? ruleOf(x); return <tr key={x.id} className="border-t border-slate-100"><td className={cell}>{name(x.position, x.department)}</td>

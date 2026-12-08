@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnPrimary, useLoad } from "@/components/admin/ui";
 import { useTeacher } from "../context";
 import { Head, redBtn, whiteBtn } from "./head";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export const day = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
 export const dayShort = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
@@ -240,7 +241,7 @@ export function CheckIn() {
   const [geoErr, setGeoErr] = useState(() => (typeof navigator !== "undefined" && !navigator.geolocation ? "This browser cannot share your location." : ""));
   const [selfie, setSelfie] = useState(false);
   const [camera, setCamera] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const act = useAction(reload);
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -267,7 +268,7 @@ export function CheckIn() {
               : where.inside ? <div className="flex items-start gap-3 rounded-xl bg-[#d9efe8] px-4 py-3"><span className="mt-1.5 size-3 shrink-0 rounded-full bg-[#065740]" /><div><p className="text-[13px] font-semibold text-slate-900">You are inside {where.campus ?? "the campus"}</p><p className="text-[11px] text-slate-700">{where.located && where.distance_m !== null ? `${where.distance_m} m from the campus${where.accuracy_m ? ` · location accurate to ${Math.round(where.accuracy_m)} m` : ""}` : "The school has not set the campus location yet, so any place counts."}</p></div></div>
               : <div className="flex items-start gap-3 rounded-xl bg-[#fce0df] px-4 py-3"><span className="mt-1.5 size-3 shrink-0 rounded-full bg-[#ac2c28]" /><div><p className="text-[13px] font-semibold text-slate-900">You are outside {where.campus ?? "the campus"}</p><p className="text-[11px] text-slate-700">{where.distance_m} m away. If you check in, the School Admin reviews it.</p></div></div>}
             <p className="mt-3 text-[12px] text-slate-500">{t?.checked_in ? `Last: checked in at ${t.in}${t.out ? ` · checked out at ${t.out}` : ""}` : t?.waiting_for_review ? "Your check-in is with the School Admin to review." : "You have not checked in today."}</p>
-            {msg && <p role="status" className="mt-2 text-[13px] font-semibold text-[#065740]">{msg}</p>}
+            {msg && <Toast>{msg}</Toast>}
             <div className="mt-3 flex gap-2">
               {!t?.out && <button type="button" onClick={() => setCamera(true)} className={whiteBtn}>{selfie ? "Retake selfie" : "Take selfie"}</button>}
               {!t?.checked_in && !t?.waiting_for_review && <button type="button" disabled={!selfie || !where || act.busy} onClick={() => submit("in")} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Check in</button>}

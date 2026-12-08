@@ -16,6 +16,7 @@ import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
 import { parseCsv } from "./student-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const PM = "/school/parents-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -68,7 +69,7 @@ function AddParent() {
   const act = useAction(() => undefined);
   const blank = { full_name: "", relation: "Father", phone: "", email: "", occupation: "", student_id: "", address: "", create_login: true };
   const [f, setF] = useState(blank);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const kids = roster.data?.items ?? [];
   const sid = f.student_id || kids[0]?.id || "";
   const submit = async (e: FormEvent) => {
@@ -79,7 +80,7 @@ function AddParent() {
   return (
     <div className="space-y-4">
       <ErrorBanner message={roster.error} />
-      {done && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <FormCard title="New parent" onSubmit={submit} onDiscard={() => { setF(blank); setDone(""); }} busy={act.busy} error={act.error}>
         <Field label="Full name"><input className={inputCls} required minLength={2} maxLength={200} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></Field>
         <Field label="Relation"><SearchSelect className={inputCls} value={f.relation} onChange={(e) => setF({ ...f, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>
@@ -101,7 +102,7 @@ function BulkParents() {
   const act = useAction(() => undefined);
   const [lines, setLines] = useState<Line[]>([]);
   const [fileError, setFileError] = useState("");
-  const [result, setResult] = useState("");
+  const [result, setResult] = useFlash("");
   const by = new Map((roster.data?.items ?? []).map((r) => [r.registration_no.toLowerCase(), r]));
   const check = (cells: string[], row: number): Line => {
     const [name = "", relation = "", mobile = "", email = "", adm = ""] = cells.map((c) => c.trim());
@@ -137,7 +138,7 @@ function BulkParents() {
         <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per parent. Relation is Father, Mother or Guardian.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
         <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before importing</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
       </div>
-      {result && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{result}</p>}
+      {result && <Toast>{result}</Toast>}
       <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Importing…" : "Import valid rows"}</button>}>
         <SimpleTable head={["Row", "Parent", "Relation", "Mobile", "Email", "Student", "Class", "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.name, l.relation, l.mobile, l.email, l.student, l.cls, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
       </Panel>
@@ -201,7 +202,7 @@ export function ParentProfilePages({ tab }: { tab: ProfTab }) {
   const one = useLoad(() => (id ? schoolFetch<Full>(`${PM}/${id}`) : Promise.resolve(null)), [id]);
   const act = useAction(() => { one.reload(); list.reload(); });
   const [f, setF] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   // while the next parent loads, the last one's details are not shown under the new name
   const p = one.data?.id === id ? one.data : null;
   const v = (k: string, d = "") => f[k] ?? ((p as unknown as Record<string, string> | null)?.[k] || d);
@@ -234,7 +235,7 @@ export function ParentProfilePages({ tab }: { tab: ProfTab }) {
           <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-20`} maxLength={400} value={v("address")} onChange={(e) => set("address", e.target.value)} /></Field></div>
           {inp("city", "City", { max: 100 })}{inp("pincode", "PIN code", { max: 10 })}
         </>}
-        {saved && <p role="status" className="text-sm font-semibold text-emerald-700 sm:col-span-2 lg:col-span-5">Saved</p>}
+        {saved && <Toast>Saved</Toast>}
       </FormCard>}
       {!p && !one.loading && !list.loading && <p className="py-8 text-center text-sm text-slate-400">{parents.length ? "No parent in this class and section." : "No parents yet."}</p>}
     </div>
@@ -305,7 +306,7 @@ export function ParentAccessPages({ tab }: { tab: AccessTab }) {
   const { data, error, loading, reload } = useParents();
   const act = useAction(reload);
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const all = data?.items ?? [];
   const base = tab === "create-login" ? all.filter((p) => p.login === "Not installed") : all;
   const rows = base.filter((p) => has({ n: p.name, s: p.students.map((k) => k.name), m: p.mobile }, search));
@@ -314,7 +315,7 @@ export function ParentAccessPages({ tab }: { tab: AccessTab }) {
   return (
     <div data-report>
       <ErrorBanner message={error || act.error} />
-      {msg && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+      {msg && <Toast>{msg}</Toast>}
       <ListPanel title={title} noun="parents" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Student", "Mobile", "Login"]} exportRows={rows.map((p) => [p.name, p.students.map((k) => k.name).join("; "), p.mobile, loginLabel(p)])}
         tableHead={["Parent", "Student", "Mobile", "Login", ""]} empty={loading ? "Loading…" : tab === "create-login" ? "Every parent already has a login." : "No parents yet."}
         rows={rows.map((p) => [<b key="n" className="font-semibold text-slate-900">{p.name}</b>, kidLinks(p.students.slice(0, 1)), p.mobile || "—", <Chip key="l" tone={tone(p.login)}>{p.login === "Not installed" && tab !== "create-login" ? "Not installed" : p.login}</Chip>,

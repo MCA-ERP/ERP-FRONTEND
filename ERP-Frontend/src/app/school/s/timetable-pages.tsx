@@ -13,6 +13,7 @@ import { Row, small } from "./dash-pages";
 import { CalendarPages } from "./academic-pages3";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
@@ -34,7 +35,7 @@ export function AttendanceSettingsPages({ tab }: { tab: SettingsTab }) {
   const { data, error, reload } = useLoad(() => schoolFetch<Cfg>(`${S}/att-settings`), []);
   const act = useAction(reload);
   const [d, setD] = useState<Partial<Cfg>>({});
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const c = data ? { ...data, ...d } : null;
   const set = <K extends keyof Cfg>(k: K, v: Cfg[K]) => { setD((o) => ({ ...o, [k]: v })); setSaved(""); };
   const save = async () => { setSaved(""); if (await act.run(() => schoolFetch(`${S}/att-settings`, json("PUT", d)))) { setD({}); setSaved("Saved"); } };
@@ -130,7 +131,7 @@ export function ClassTimetablePages({ tab }: { tab: ClassTtTab }) {
   const staff = useLoad(() => (tab === "generation-rules" ? schoolFetch<{ items: { id: string; name: string }[] }>(`${S}/front-office/staff`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { grid.reload(); pub.reload(); auto.reload(); rules.reload(); });
   const [cells, setCells] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [search, setSearch] = useState("");
   const [by, setBy] = useState<"section" | "teacher">("section");
   const [pick, setPick] = useState("");
@@ -192,7 +193,7 @@ export function ClassTimetablePages({ tab }: { tab: ClassTtTab }) {
           <div className="flex justify-end border-t border-slate-100 px-5 py-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || words.trim().length < 5} onClick={() => void apply()}>{act.busy ? "Working…" : "Apply and regenerate"}</button></div></div>
         <ListPanel title="Rules added in plain words" noun="rules" search="" onSearch={() => undefined} hideSearch exportName="plain-word-rules" head={["You asked", "Understood as"]} exportRows={(r?.words ?? []).map((w) => [w.asked, w.understood])}
           tableHead={["You asked", "Understood as"]} empty="None yet. The generator uses the rules on the Generation Rules tab." rows={(r?.words ?? []).map((w) => [w.asked, w.understood])} />
-        {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">{msg}</p>}
+        {msg && <Toast>{msg}</Toast>}
       </div>
     );
   }

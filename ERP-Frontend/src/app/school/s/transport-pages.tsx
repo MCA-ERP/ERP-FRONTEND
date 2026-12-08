@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, okBox } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const X = "/school/tr";
 interface V { id: string; reg_no: string; vtype: string; seats: number; route: string; fitness_until: string | null; gps: string; status: string; fitness: string }
@@ -22,7 +23,7 @@ export function VehiclePages({ tab }: { tab: "add-vehicle" | "vehicle-list" | "v
   const v = useLoad(() => schoolFetch<{ routes: string[]; items: V[]; docs: D[] }>(`${X}/vehicles`), []);
   const act = useAction(() => v.reload());
   const blank = { reg_no: "", vtype: "Bus", seats: "24", route: "", fitness_until: "", gps: "Online" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<V | null>(null);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<V | null>(null);
   const [adding, setAdding] = useState(false); const [dc, setDc] = useState({ vehicle_id: "", doc_type: "Insurance", file_name: "", valid_until: "" });
   const err = v.error || act.error; const x = v.data;
   if (tab === "add-vehicle") {

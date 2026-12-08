@@ -12,6 +12,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { RulesPages } from "./academic-pages4";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const sel = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13px] text-slate-900";
@@ -31,7 +32,7 @@ export function ExamConfigPages({ tab }: { tab: ExamCfgTab }) {
   const [form, setForm] = useState<ExamType | "new" | null>(null);
   const [f, setF] = useState({ name: "", weightage: "", included: false, max_marks: "", max_marks_alt: "", classes: "", status: "Active" });
   const [d, setD] = useState<Partial<Marks>>({});
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   if (tab === "grading-system") return <RulesPages tab="grading-system" />;
   const err = <ErrorBanner message={types.error || marks.error || act.error} />;
   if (tab === "marks-settings") {
@@ -40,7 +41,7 @@ export function ExamConfigPages({ tab }: { tab: ExamCfgTab }) {
     const pick = (k: "enter_as" | "round" | "entry_days", opts: string[]) => <SearchSelect className={sel} aria-label={k} value={c?.[k] ?? ""} onChange={(e) => set(k, e.target.value)}>{opts.map((o) => <option key={o}>{o}</option>)}</SearchSelect>;
     const save = async () => { setSaved(""); if (await act.run(() => schoolFetch(`${S}/marks-settings`, json("PUT", d)))) { setD({}); setSaved("Saved"); } };
     return (
-      <div>{err}{saved && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{saved}</p>}
+      <div>{err}{saved && <Toast>{saved}</Toast>}
         {c && <div className="rounded-2xl border border-slate-200 bg-white"><div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">Marks settings</h2></div>
           <Rl title="Enter marks as">{pick("enter_as", ["Marks", "Percentage", "Grade"])}</Rl>
           <Rl title="Round off percentages">{pick("round", ["To whole number", "To 1 decimal", "To 2 decimals"])}</Rl>

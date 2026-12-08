@@ -9,6 +9,7 @@ import { ErrorBanner } from "@/components/admin/ui";
 import { Head } from "../../teacher/t/head";
 import { useParent } from "../context";
 import { ChildBar, DataTable, Lbl, Loaded, Note, Pairs, Status, bluePill, bold, dmy, row, useChildPath, useGet } from "./kit";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /** A resident child's hostel: the bed, outings, and what a parent may send the hostel. */
 interface Stay {
@@ -23,14 +24,14 @@ const field = "w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 t
 /** One small form: sends, says what happened, and reloads the page. */
 function Send({ title, path, body, button, ready, reset, reload, done, children }: { title: string; path: string; body: object; button: string; ready: boolean; reset: () => void; reload: () => void; done: string; children: ReactNode }) {
   const act = useAction(() => reload());
-  const [said, setSaid] = useState("");
+  const [said, setSaid] = useFlash("");
   const send = (e: FormEvent) => { e.preventDefault(); setSaid(""); void act.run(() => schoolFetch(path, json("POST", body))).then((ok) => { if (ok) { reset(); setSaid(done); } }); };
   return (
     <Panel title={title}>
       <form onSubmit={send}>
         <ErrorBanner message={act.error} />
         <div className="space-y-3 p-4">{children}</div>
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{said && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{said}</span>}<button type="submit" className={bluePill} disabled={act.busy || !ready}>{button}</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3">{said && <Toast>{said}</Toast>}<button type="submit" className={bluePill} disabled={act.busy || !ready}>{button}</button></div>
       </form>
     </Panel>
   );

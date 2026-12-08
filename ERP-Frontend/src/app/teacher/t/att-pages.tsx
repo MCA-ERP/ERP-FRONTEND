@@ -13,6 +13,7 @@ import { Head, whiteBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn, usePickedSection, Bars } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const pctText = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
 const good = (v: number | null | undefined) => (v === null || v === undefined ? "text-slate-500" : v >= 90 ? "text-[#065740]" : v < 85 ? "text-[#ac2c28]" : "text-slate-900");
@@ -31,7 +32,7 @@ export function MarkAttendance() {
   const [date, setDate] = useState(todayIso());
   const sheet = useLoad(() => (sec ? schoolFetch<Sheet>(`/teacher/attendance/sheet/${sec}?date=${date}`) : Promise.resolve(null)), [sec, date]);
   const [edit, setEdit] = useState<{ for: Sheet; marks: Record<string, string> } | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const act = useAction(sheet.reload);
   const s = sheet.data;
   const marks: Record<string, string> = s ? (edit?.for === s ? edit.marks : Object.fromEntries(s.students.filter((x) => x.status).map((x) => [x.id, x.status as string]))) : {};
@@ -61,7 +62,7 @@ export function MarkAttendance() {
                 </tbody></table></div>
               <div className="flex items-center gap-3 border-t border-slate-100 px-5 py-3">
                 <span className="text-[12px] text-slate-500">{missing ? `${missing} not marked yet` : "Everyone is marked"}</span>
-                {saved && <span role="status" className="text-sm font-semibold text-emerald-700">{saved}</span>}
+                {saved && <Toast>{saved}</Toast>}
                 <button type="button" disabled={act.busy || missing > 0 || !s.students.length} className={`${btnPrimary} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void save()}>{act.busy ? "Saving…" : s.marked ? "Update attendance" : "Save attendance"}</button>
               </div>
             </Panel>
@@ -83,7 +84,7 @@ export function EditRequest() {
   const stu = f.student || sheet.data?.students[0]?.id || "";
   const marked = useLoad(() => (stu ? schoolFetch<{ marked: string }>(`/teacher/attendance/marked/${stu}?date=${f.date}`) : Promise.resolve(null)), [stu, f.date]);
   const act = useAction(reqs.reload);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [q, setQ] = useState("");
   const [view, setView] = useState<Req | null>(null);
   const items = useMemo(() => (reqs.data?.items ?? []).filter((r) => !q || `${r.code} ${r.student} ${r.reason} ${r.status}`.toLowerCase().includes(q.toLowerCase())), [reqs.data, q]);
@@ -110,7 +111,7 @@ export function EditRequest() {
               <L label="Reason"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={300} placeholder="For example, the student was at the sports trials" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></L>
               {regs.data.sections.length > 1 && <L label="Class"><SearchSelect className={`${inputCls} w-auto`} value={sec} onChange={(e) => pick(e.target.value)}>{regs.data.sections.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></L>}
             </div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, reason: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !stu} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send request</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, reason: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !stu} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send request</button></div>
           </form>
           <Panel title="My edit requests" sub={`${reqs.data?.items.length ?? 0} requests`} right={<ExportPrint name="my-edit-requests" head={["Request no.", "Date", "Class", "Student", "Marked", "Should be", "Reason", "Status"]} rows={items.map((r) => [r.code, r.date, r.class_label, r.student, r.marked, r.should_be, r.reason, r.status])} />}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my edit requests" /></div>

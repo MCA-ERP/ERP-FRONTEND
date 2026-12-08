@@ -11,6 +11,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Field, FormCard, ListPanel, has } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 interface Alum { id: string; full_name: string; batch_year: number; last_class: string | null; studied: string | null; now_at: string | null; email: string | null; phone: string | null; helps_as: "Active" | "Given" | "Upcoming" | null; given_amount: number; given_on: string | null }
 interface Ev { id: string; title: string; event_date: string; audience: string | null }
@@ -29,7 +30,7 @@ export function AlumniPages({ tab }: { tab: AlumniTab }) {
   const blank = { full_name: "", batch_year: String(thisYear), last_class: "", now_at: "" };
   const [f, setF] = useState(blank);
   const [ef, setEf] = useState({ title: "", event_date: new Date().toISOString().slice(0, 10), audience: "" });
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const all = data?.items ?? [];
   const events = data?.events ?? [];
   const rows = all.filter((a) => has(a, search));
@@ -67,7 +68,7 @@ export function AlumniPages({ tab }: { tab: AlumniTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      {done && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <FormCard title="Add alumnus" cols="lg:grid-cols-4" onSubmit={submit} onDiscard={() => { setF(blank); setDone(""); }} busy={act.busy} error={act.error}>
         <Field label="Name"><input className={inputCls} required minLength={2} maxLength={150} value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></Field>
         <Field label="Batch (year left)"><input type="number" min={1900} max={2100} className={inputCls} required value={f.batch_year} onChange={(e) => setF({ ...f, batch_year: e.target.value })} /></Field>

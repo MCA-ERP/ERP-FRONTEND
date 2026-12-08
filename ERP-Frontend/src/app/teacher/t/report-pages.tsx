@@ -13,6 +13,7 @@ import { Head, redBtn, whiteBtn } from "./head";
 import { Empty, Loading } from "./dash-pages";
 import { Bars, PillSelect, SearchBox, smallBtn, usePickedSection } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
 const pctText = (v: number | null | undefined) => (v === null || v === undefined ? "—" : `${v}%`);
@@ -104,7 +105,7 @@ export function ReportStudent() {
   const act = useAction(reload);
   const [edit, setEdit] = useState<{ for: SR; v: string } | null>(null);
   const text = data ? (edit?.for === data ? edit.v : data.remark) : "";
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const save = async (share: boolean) => { setDone(""); if (await act.run(() => schoolFetch("/teacher/reports/remark", json("POST", { student_id: stu, remark: text, share })))) { setEdit(null); setDone(share ? "Saved and sent to the parent." : "Saved."); } };
   return (
     <div data-report>
@@ -126,7 +127,7 @@ export function ReportStudent() {
                   {!data.assessments.length ? <Empty text="No marks have been entered yet." /> : <div className="space-y-3 px-5 py-4">{data.assessments.map((a) => <div key={a.name} className="flex items-center gap-3 text-[12.5px]"><span className="w-32 shrink-0 text-slate-900">{a.name}</span><span className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-[#41afda]" style={{ width: `${a.score === null ? 0 : (a.score / a.max) * 100}%` }} /></span><span className="w-28 text-right tabular-nums text-slate-700">{a.score ?? "—"} / {a.max}{a.class_average !== null ? ` · class ${a.class_average}` : ""}</span></div>)}</div>}
                 </Panel>
                 <Panel title="Teacher's remark" right={<button type="button" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-3 !py-1 text-[12px]`} onClick={() => void save(false)}>Save</button>}>
-                  <div className="p-5"><label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Remark for the report</span><textarea className={`${inputCls} min-h-[7rem]`} maxLength={500} value={text} onChange={(e) => setEdit({ for: data, v: e.target.value })} /></label>{done && <p role="status" className="mt-2 text-sm font-semibold text-emerald-700">{done}</p>}</div>
+                  <div className="p-5"><label className="block"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">Remark for the report</span><textarea className={`${inputCls} min-h-[7rem]`} maxLength={500} value={text} onChange={(e) => setEdit({ for: data, v: e.target.value })} /></label>{done && <Toast>{done}</Toast>}</div>
                 </Panel>
               </div>
             </>

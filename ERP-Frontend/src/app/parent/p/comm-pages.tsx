@@ -13,6 +13,7 @@ import { sectionHref } from "./menu-config";
 import { ChildBar, DataTable, Empty, Loaded, Note, Select, Status, Tiles, bluePill, bold, dmy, initials, pill, row, useChildPath, useGet } from "./kit";
 import { useRouter } from "next/navigation";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const field = `${inputCls} !py-1.5 text-[12.5px]`;
 const when = (iso: string) => (iso ? new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "");
@@ -136,7 +137,7 @@ function Settings({ d, reload }: { d: Notify; reload: () => void }) {
   const start = () => Object.fromEntries(d.settings.map((s) => [s.key, s.on]));
   const [on, setOn] = useState<Record<string, boolean>>(start);
   const [language, setLanguage] = useState(d.language);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(reload);
   return (
     <form onSubmit={(e) => { e.preventDefault(); setDone(""); void act.run(async () => { await schoolFetch("/parent/notify-settings", json("PUT", { prefs: on, language })); setDone("Saved."); }); }}>
@@ -146,7 +147,7 @@ function Settings({ d, reload }: { d: Notify; reload: () => void }) {
           {d.settings.map((s) => <li key={s.key} className="flex items-center gap-3 px-4 py-3"><span className="mr-auto"><span className="block text-[13px] text-slate-900">{s.label}</span><span className="block text-[11.5px] text-slate-500">{s.about}</span></span><Toggle checked={on[s.key]} onChange={(v: boolean) => { setOn({ ...on, [s.key]: v }); setDone(""); }} label={s.label} /></li>)}
           <li className="flex items-center gap-3 px-4 py-3 text-[13px] text-slate-900"><span className="mr-auto">Language</span><SearchSelect aria-label="Language" className={`${field} !w-36`} value={language} onChange={(e) => setLanguage(e.target.value)}>{["English", "Hindi", "Telugu"].map((l) => <option key={l}>{l}</option>)}</SearchSelect></li>
         </ul>
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3"><span role="status" className="mr-auto text-[12.5px] text-slate-600">{done || "Your choices are saved for when the school switches on SMS and email."}</span><button type="button" className={pill} onClick={() => { setOn(start()); setLanguage(d.language); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !d.can_save}>Save</button></div>
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3"><span className="mr-auto text-[12.5px] text-slate-600">Your choices are saved for when the school switches on SMS and email.</span>{done && <Toast>{done}</Toast>}<button type="button" className={pill} onClick={() => { setOn(start()); setLanguage(d.language); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !d.can_save}>Save</button></div>
       </Panel>
     </form>
   );

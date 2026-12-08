@@ -15,6 +15,7 @@ import { Head, redBtn } from "./head";
 import { Empty, Loading, day } from "./dash-pages";
 import { PillSelect, SearchBox, blueBtn, smallBtn } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="whitespace-pre-wrap font-medium text-slate-900">{v}</dd></div>)}</dl>;
@@ -43,7 +44,7 @@ export function HomeworkCreate() {
   const [f, setF] = useState(blank);
   const [fileKey, setFileKey] = useState(0);
   const [fileErr, setFileErr] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [q, setQ] = useState("");
   const [view, setView] = useState<HW | null>(null);
   const sec = data?.sections.find((s) => s.id === (f.section_id || data.sections[0]?.id));
@@ -71,7 +72,7 @@ export function HomeworkCreate() {
                 </div>
               </div>
             )}
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save homework</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save homework</button></div>
           </form>
           <Panel title="Recent homework" sub={`${data.items.length} homework`} right={<ExportPrint name="my-homework" head={["Ref.", "Class", "Subject", "Title", "Given on", "Due", "Submitted", "Status"]} rows={items.map((h) => [h.code, h.class_label, h.subject, h.title, h.given_on, h.due_on, `${h.submitted_pct}%`, h.status])} />}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search recent homework" /></div>
@@ -92,7 +93,7 @@ export function HomeworkEdit() {
   const h = open.find((x) => x.id === pick) ?? open[0];
   const [edit, setEdit] = useState<{ for: string; title: string; due_on: string; status: string } | null>(null);
   const cur = h ? (edit?.for === h.id ? edit : { for: h.id, title: h.title, due_on: h.due_on, status: h.status }) : null;
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const save = async (e: FormEvent) => { e.preventDefault(); setDone(""); if (h && cur && await act.run(() => schoolFetch(`/teacher/homework/${h.id}`, json("PATCH", { title: cur.title, due_on: cur.due_on, status: cur.status })))) { setEdit(null); setDone("Saved."); } };
   return (
     <div data-report>
@@ -111,7 +112,7 @@ export function HomeworkEdit() {
               <L label="Title"><input className={inputCls} required minLength={3} maxLength={200} value={cur.title} onChange={(e) => setEdit({ ...cur, title: e.target.value })} /></L>
               <div className="grid gap-4 sm:grid-cols-2"><L label="Due"><WheelDatePicker className={inputCls} required min={h.given_on} value={cur.due_on} onChange={(e) => setEdit({ ...cur, due_on: e.target.value })} /></L><L label="Submitted so far"><input className={inputCls} readOnly disabled value={`${h.submitted_pct}%`} /></L></div>
             </div>
-            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save changes</button></div>
+            <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setEdit(null); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save changes</button></div>
           </form>
         </div>
       )}
@@ -174,7 +175,7 @@ function SubTable({ kind }: { kind: "pending" | "submitted" | "late" }) {
   const [q, setQ] = useState("");
   const [view, setView] = useState<Sub | null>(null);
   const [work, setWork] = useState<Sub | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const all = data?.[kind] ?? [];
   const items = all.filter((s) => !q || `${s.student} ${s.class_label} ${s.code} ${s.title}`.toLowerCase().includes(q.toLowerCase()));
   const post = (path: string, s: Sub, msg?: string) => void act.run(async () => { await schoolFetch(`/teacher/homework/submissions/${path}`, json("POST", { homework_id: s.homework_id, student_id: s.student_id })); if (msg) setNote(msg); });
@@ -185,7 +186,7 @@ function SubTable({ kind }: { kind: "pending" | "submitted" | "late" }) {
       <Head title={copy[0]} subtitle={copy[1]} />
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
-      {note && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{note}</p>}
+      {note && <Toast>{note}</Toast>}
       {data && (
         <div className="space-y-5">
           <Tiles items={kind === "submitted" ? [{ label: "Submissions", value: all.length, sub: "This year" }, { label: "Submitted", value: all.length - checked, sub: share(all.length - checked, all.length) }, { label: "Checked", value: checked, sub: share(checked, all.length) }] : [{ label: "Submissions", value: all.length, sub: "This year" }, { label: copy[0], value: all.length, sub: all.length ? "100% of shown" : "" }]} />
@@ -224,7 +225,7 @@ export function AssignmentCreate() {
   const blank = { section_id: "", title: "", max_marks: "20", due_on: plusDays(10), instructions: "", rubric: "", assign_now: false };
   const [f, setF] = useState(blank);
   const [fileKey, setFileKey] = useState(0);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const sec = data?.sections.find((s) => s.id === (f.section_id || data.sections[0]?.id));
   const submit = async (e: FormEvent) => { e.preventDefault(); setDone(""); if (await act.run(() => schoolFetch("/teacher/assignments", json("POST", { title: f.title, section_id: sec?.id, max_marks: Number(f.max_marks), due_on: f.due_on, instructions: f.instructions, rubric_name: f.rubric || undefined, assign_now: f.assign_now })))) { setF({ ...blank, section_id: f.section_id }); setFileKey((k) => k + 1); setDone(f.assign_now ? "Assignment assigned." : "Assignment saved as a draft."); } };
   return (
@@ -248,7 +249,7 @@ export function AssignmentCreate() {
                 <label className="flex items-center gap-2 self-end pb-2 text-[12.5px] text-slate-900"><input type="checkbox" checked={f.assign_now} onChange={(e) => setF({ ...f, assign_now: e.target.checked })} className="size-4 accent-[#0294CE]" />Assign to the section now</label></div>
             </div>
           )}
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">{done}</span>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save assignment</button></div>
+          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save assignment</button></div>
         </form>
       )}
     </div>
@@ -260,7 +261,7 @@ export function AssignmentAssign({ go }: { go: (tab: string) => void }) {
   const act = useAction(reload);
   const [q, setQ] = useState("");
   const [view, setView] = useState<AS | null>(null);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   const all = data?.items ?? [];
   const items = all.filter((a) => !q || `${a.code} ${a.title} ${a.class_label}`.toLowerCase().includes(q.toLowerCase()));
   const c = (s: string) => all.filter((a) => a.status === s).length;
@@ -269,7 +270,7 @@ export function AssignmentAssign({ go }: { go: (tab: string) => void }) {
       <Head title="Assign" subtitle="Assign drafts to a section. Students and parents get a notification with the due date." action={<button type="button" className={redBtn} onClick={() => go("create")}>+ New assignment</button>} />
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
-      {note && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{note}</p>}
+      {note && <Toast>{note}</Toast>}
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Assignments", value: all.length, sub: "This year" }, { label: "Assigned", value: c("Assigned"), sub: share(c("Assigned"), all.length) }, { label: "Draft", value: c("Draft"), sub: share(c("Draft"), all.length) }]} />
@@ -332,7 +333,7 @@ export function EvaluationMarks() {
   // a file a parent uploaded opens in a new tab through a link that expires after two minutes
   const file = useAction(() => undefined);
   const openFile = (student: string) => void file.run(async () => { const r = await schoolFetch<{ url: string }>(`/teacher/work-file?kind=assignment&work=${id}&student=${student}`); window.open(r.url, "_blank", "noopener,noreferrer"); });
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const vals: Record<string, string> = data ? (edit?.for === data ? edit.v : Object.fromEntries(data.students.map((s) => [s.student_id, s.marks === null ? "" : String(s.marks)]))) : {};
   const setVal = (sid: string, v: string) => data && setEdit({ for: data, v: { ...vals, [sid]: v } });
   const bad = data ? data.students.some((s) => vals[s.student_id] !== "" && (Number(vals[s.student_id]) < 0 || Number(vals[s.student_id]) > data.max_marks || Number.isNaN(Number(vals[s.student_id])))) : false;
@@ -352,7 +353,7 @@ export function EvaluationMarks() {
               <Panel title={data.title} sub={`Out of ${data.max_marks}`}>
                 <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Submission" }, { h: "Marks" }, { h: "%" }, { h: "Grade" }]} empty="There are no students in this section." rows={data.students.map((s) => { const v = vals[s.student_id]; const p = v === "" || Number.isNaN(Number(v)) ? null : Math.round((Number(v) / data.max_marks) * 100); return [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, <span key="s" className="flex flex-wrap items-center gap-2"><Chip tone={s.status === "Late" ? "warn" : s.status === "Not submitted" ? "mute" : s.status === "Checked" ? "good" : "info"}>{s.status}</Chip>{s.file_name && <button type="button" className="text-[12px] font-semibold text-[#026f9b] underline" onClick={() => openFile(s.student_id)}>{s.file_name}</button>}</span>,
                   <input key="m" type="number" min={0} max={data.max_marks} step="0.5" aria-label={`${s.name} marks`} value={v ?? ""} onChange={(e) => setVal(s.student_id, e.target.value)} className="w-20 rounded border border-slate-300 bg-white px-2 py-1 text-[13px]" />, p === null ? "—" : `${p}%`, p === null ? "—" : <Chip key="g" tone="mute">{grade(p)}</Chip>]; })} />
-                <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="text-sm font-semibold text-emerald-700">{done}</span>}{bad && <span className="text-sm text-rose-700">Marks must be between 0 and {data.max_marks}.</span>}
+                <div className="flex items-center gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}{bad && <span className="text-sm text-rose-700">Marks must be between 0 and {data.max_marks}.</span>}
                   <button type="button" disabled={act.busy || bad} className={`${btnGhost} ml-auto !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(false)}>Save marks</button><button type="button" disabled={act.busy || bad} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => void send(true)}>{data.published ? "Publish again" : "Publish marks"}</button></div>
               </Panel>
             </>
@@ -369,7 +370,7 @@ export function EvaluationFeedback() {
   const [edit, setEdit] = useState<{ for: Marks; v: Record<string, string> } | null>(null);
   const act = useAction(reload);
   const [q, setQ] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const [view, setView] = useState<Marks["students"][number] | null>(null);
   const rows = (data?.students ?? []).filter((s) => s.marks !== null);
   const fb = (s: Marks["students"][number]) => (data && edit?.for === data && edit.v[s.student_id] !== undefined ? edit.v[s.student_id] : s.feedback || suggest(s.percent));
@@ -385,7 +386,7 @@ export function EvaluationFeedback() {
       {list.data && open.length > 0 && (
         <div className="space-y-5">
           <PillSelect label="Assignment" value={id} onChange={(v) => { setPick(v); setEdit(null); setDone(""); }} options={open.map((a) => ({ value: a.id, label: `${a.code} · ${a.class_label} · ${a.title}` }))} />
-          {done && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">{done}</p>}
+          {done && <Toast>{done}</Toast>}
           {data && (
             <Panel title={`Feedback · ${data.code}`} sub={`${rows.length} students`} right={<ExportPrint name="assignment-feedback" head={["Roll", "Student", "Marks", "Feedback"]} rows={shown.map((s) => [s.roll_no, s.name, `${s.marks}/${data.max_marks}`, fb(s)])} />}>
               <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search feedback · ${data.code.toLowerCase()}`} /></div>

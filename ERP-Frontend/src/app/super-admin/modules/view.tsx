@@ -9,6 +9,7 @@ import { Catalogue } from "./catalogue";
 import { Configuration } from "./config";
 import { Pricing, Updates } from "./pricing-updates";
 import { Switch } from "./shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type Tab = "catalogue" | "plans" | "school" | "config" | "pricing" | "updates";
 
@@ -36,7 +37,7 @@ function PlanMapping() {
   const { data, error, loading, reload } = useLoad(() => adminFetch<PlanMatrix>("/plan-modules"), []);
   const [edits, setEdits] = useState<Record<string, Set<string>>>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [actionError, setActionError] = useState("");
 
   useEffect(() => setEdits({}), [data]);
@@ -79,7 +80,7 @@ function PlanMapping() {
         sub="Tick the modules each plan includes"
         right={
           <div className="flex items-center gap-3">
-            {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={btnPrimary} disabled={!dirtyPlans.length || saving} onClick={save}>
               {saving ? "Saving…" : `Save ${dirtyPlans.length ? `(${dirtyPlans.length})` : "changes"}`}
             </button>

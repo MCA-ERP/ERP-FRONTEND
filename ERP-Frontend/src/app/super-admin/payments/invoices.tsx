@@ -14,6 +14,7 @@ import {
   btnGhost, btnPrimary, inputCls, useDebounced, useLoad,
 } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const METHODS = ["UPI", "Card", "Net banking", "Bank transfer", "Cheque", "Cash", "Other"];
 const toPaise = (rupees: string) => Math.round(Number(rupees) * 100);
@@ -168,7 +169,7 @@ export function InvoicePanel({ id, onChange, onRecorded }: { id: string; onChang
   const [pay, setPay] = useState({ amount: "", method: "Bank transfer", reference: "", paid_on: "" });
   const [refund, setRefund] = useState<{ id: string; max: number } | null>(null);
   const [refundF, setRefundF] = useState({ amount: "", reason: "" });
-  const [asked, setAsked] = useState(false);
+  const [asked, setAsked] = useFlash(false);
 
   if (!detail.data) return <p className="py-8 text-center text-sm text-slate-400">{detail.error || "Loading…"}</p>;
   const { invoice } = detail.data;
@@ -193,7 +194,7 @@ export function InvoicePanel({ id, onChange, onRecorded }: { id: string; onChang
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || detail.error} />
-      {asked && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Sent for approval. Someone else decides it under Refunds → Refund requests.</p>}
+      {asked && <Toast>Sent for approval. Someone else decides it under Refunds → Refund requests.</Toast>}
       <InvoiceView
         detail={detail.data}
         paymentActions={(pid, remaining) =>

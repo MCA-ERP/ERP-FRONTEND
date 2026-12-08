@@ -15,6 +15,7 @@ import { useTransport } from "../context";
 import { StepStrip } from "./strip";
 import { Bar, Filtered, L, Note, PillSelect, select } from "./ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export interface Node { id: string | null; name: string; due: string; done: boolean; students: number | null }
 export interface Run { id: string; route: string; vehicle: string; reg_no: string; driver: string; trip_id: string; state: string; late: number; running: boolean; started: string; stops: Node[]; last: string; next_id: string; next: string; next_due: string; on_board: number }
@@ -50,7 +51,7 @@ function LiveTrips() {
   const tick = useTick();
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<Board>("/transport/live"), [tick]);
   const act = useAction(() => { reload(); refreshBadges(); });
-  const [pick, setPick] = useState(""); const [delay, setDelay] = useState(false); const [f, setF] = useState({ minutes: "", note: "" }); const [done, setDone] = useState("");
+  const [pick, setPick] = useState(""); const [delay, setDelay] = useState(false); const [f, setF] = useState({ minutes: "", note: "" }); const [done, setDone] = useFlash("");
   const run = x?.routes.find((r) => r.id === pick) ?? x?.routes.find((r) => r.state === "Delayed") ?? x?.routes.find((r) => r.running) ?? x?.routes[0];
   const start = () => run && void act.run(() => schoolFetch(`/school/tr/trips/start/${run.id}`, json("POST", {})));
   const reach = () => run && void act.run(() => schoolFetch(`/school/tr/trips/${run.trip_id}/arrive`, json("POST", { stop_id: run.next_id })));
@@ -60,7 +61,7 @@ function LiveTrips() {
       <Head title="Live Trips" subtitle={x ? `${x.type === "Morning" ? "Morning pickup" : "Afternoon drop"} trips right now (${x.now}). Pick a route to follow its bus.` : "Pick a route to follow its bus."} />
       <StepStrip active="tracking" />
       <ErrorBanner message={error || (delay ? "" : act.error)} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <Loading on={loading && !x} />
       {x && <div className="space-y-4">
         <Tiles>
@@ -153,7 +154,7 @@ function DriverApp() {
   const [pick, setPick] = useState("");
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<Driver>(`/transport/driver${pick ? `?route_id=${pick}` : ""}`), [pick, tick]);
   const act = useAction(reload);
-  const [sos, setSos] = useState(false); const [done, setDone] = useState("");
+  const [sos, setSos] = useState(false); const [done, setDone] = useFlash("");
   const r = x?.route ?? null;
   const alert = async () => { if (!r) return; let code = ""; if (await act.run(async () => { code = (await schoolFetch<{ code: string }>("/transport/sos", json("POST", { route_id: r.id }))).code; })) { setSos(false); setDone(`The school was alerted (request ${code}). Call the school office as well.`); } };
   const gate = (s: Node) => s.id === null;
@@ -161,7 +162,7 @@ function DriverApp() {
     <div>
       <Head title="Today’s Trip" subtitle={r ? `What the driver sees on ${r.route}${r.reg_no ? ` (${r.reg_no})` : ""}. Tapping Arrived at each stop alerts the parents waiting there and gives the next stop its arrival time.` : "What the driver sees on the route."} />
       <ErrorBanner message={error || (sos ? "" : act.error)} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-800">{done}</p>}
+      {done && <Toast>{done}</Toast>}
       <Loading on={loading && !x} />
       {x && (!r ? <p className="py-10 text-center text-sm text-slate-400">No active routes yet.</p> : <div className="grid items-start gap-8 lg:grid-cols-[18.5rem_1fr]">
         <div className="rounded-[28px] border-[7px] border-[#1d2b3a] bg-white p-3">

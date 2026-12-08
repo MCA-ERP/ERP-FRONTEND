@@ -8,6 +8,8 @@
  *   many browsers do not all return at the same instant. Saving is never repeated automatically.
  */
 
+import { saving } from "./save-signal";
+
 export const MAX_READS = 8;
 export const READ_TIMEOUT_MS = 30_000;
 export const WRITE_TIMEOUT_MS = 90_000;
@@ -124,6 +126,7 @@ export async function apiJson<T>(url: string, init: RequestInit = {}, options: A
   const method = (init.method ?? "GET").toUpperCase();
   const reading = method === "GET" || method === "HEAD";
   const timeoutMs = options.timeoutMs ?? (reading ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS);
+  const saved = saving(method, url);
   let reply: Reply;
   try {
     if (reading) reply = await shared(url, init, timeoutMs);
@@ -137,6 +140,7 @@ export async function apiJson<T>(url: string, init: RequestInit = {}, options: A
       }
     }
   } catch (err) {
+    saved(false);
     if (err instanceof ApiError) {
       throw new ApiError(reading ? "The server is taking too long to answer. Please try again." : "The server is taking too long to answer. Check whether your change was saved before trying again.", err.status);
     }
@@ -144,6 +148,7 @@ export async function apiJson<T>(url: string, init: RequestInit = {}, options: A
   }
   // parsed separately for each caller, so one screen changing its copy does not change another's
   const body = parse(reply.text);
+  saved(reply.status >= 200 && reply.status < 300);
   if (reply.status < 200 || reply.status >= 300) {
     throw new ApiError((typeof body.error === "string" && body.error) || (options.failed?.(reply.status) ?? `Request failed (${reply.status}).`), reply.status);
   }

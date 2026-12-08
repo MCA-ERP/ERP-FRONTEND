@@ -11,6 +11,7 @@ import { useParent } from "../context";
 import { ChildBar, DataTable, Empty, Loaded, Note, Pairs, Status, Tiles, bluePill, bold, dmy, inr, pill, row, useChildPath, useGet } from "./kit";
 import { sendFile } from "./send-file";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const field = `${inputCls} !py-1.5 text-[12.5px]`;
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -147,7 +148,7 @@ export function BusAlerts() {
 }
 function Rules({ extra, name, reload }: { extra: NonNullable<Bus["extra"]>; name: string; reload: () => void }) {
   const [v, setV] = useState(extra.rules);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(reload);
   const tick = (k: "reach" | "late" | "off", label: string) => <label className="flex items-center gap-2.5 text-[13px] text-slate-900"><input type="checkbox" className="size-4 accent-[#0294CE]" checked={v[k]} onChange={(e) => { setV({ ...v, [k]: e.target.checked }); setDone(""); }} />{label}</label>;
   return (
@@ -158,7 +159,7 @@ function Rules({ extra, name, reload }: { extra: NonNullable<Bus["extra"]>; name
           <label className="block text-[12.5px] font-medium text-slate-900">Bus is … away<SearchSelect className={`${field} mt-1 !w-48`} value={v.away} onChange={(e) => { setV({ ...v, away: Number(e.target.value) }); setDone(""); }}>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n} {n === 1 ? "stop" : "stops"}</option>)}</SearchSelect></label>
           {tick("reach", "When the bus reaches my stop")}{tick("late", "If the bus is more than 10 minutes late")}{tick("off", `When ${name} gets off (card tap)`)}
         </div>
-        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3"><span role="status" className="mr-auto text-[12.5px] text-slate-600">{done || "Your choices are saved for when the school switches on bus alerts."}</span><button type="submit" className={bluePill} disabled={act.busy || !extra.can_save}>Save</button></div>
+        <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-4 py-3"><span className="mr-auto text-[12.5px] text-slate-600">Your choices are saved for when the school switches on bus alerts.</span>{done && <Toast>{done}</Toast>}<button type="submit" className={bluePill} disabled={act.busy || !extra.can_save}>Save</button></div>
       </Panel>
     </form>
   );
@@ -198,7 +199,7 @@ function SendHealth({ kind, title, reload }: { kind: "Medical note" | "Vaccinati
   const [details, setDetails] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [round, setRound] = useState(0);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(reload);
   const clear = () => { setDetails(""); setFile(null); setRound((n) => n + 1); };
   const send = () => act.run(async () => {
@@ -215,7 +216,7 @@ function SendHealth({ kind, title, reload }: { kind: "Medical note" | "Vaccinati
           {note && <label className="block text-[12.5px] font-medium text-slate-900">What&apos;s changed<textarea required minLength={3} maxLength={300} placeholder="New allergy, medicine, condition or doctor's advice" className={`${field} mt-1 min-h-20`} value={details} onChange={(e) => setDetails(e.target.value)} /></label>}
           <label className="block text-[12.5px] font-medium text-slate-900">{note ? "Doctor's note" : "Card or certificate"}<input key={round} type="file" accept="application/pdf,image/png,image/jpeg" className={`${field} mt-1`} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
         </div>
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="button" className={pill} onClick={() => { clear(); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !child}>{note ? "Send to school nurse" : "Upload"}</button></div>
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={pill} onClick={() => { clear(); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !child}>{note ? "Send to school nurse" : "Upload"}</button></div>
       </Panel>
     </form>
   );
@@ -257,13 +258,13 @@ export function IssuedBooks() {
 const fineRate = (d: Library | null) => (d?.rules?.per_day ? inr(d.rules.per_day) : "");
 export function BookDueDates() {
   const { child } = useParent();
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   return (
     <LibraryPage title="Due Dates" subtitle={(_, d) => `Return or renew books before the due date${fineRate(d) ? ` to avoid a fine of ${fineRate(d)} a day` : ""}.`}>{(d, reload) => { const list = [...out(d)].sort((a, b) => a.due_on.localeCompare(b.due_on)); return (
       <>
         <ErrorBanner message={act.error} />
-        {done && <Note tone="green">{done}</Note>}
+        {done && <Toast>{done}</Toast>}
         <DataTable title="Due dates" sub={`${list.length} books`} name="book-due-dates" search head={[{ h: "Due" }, { h: "In" }, { h: "Book" }, { h: "Renewed" }]} empty="No book is out."
           rows={list.map((i) => {
             const n = daysTo(i.due_on); const left = n === 0 ? "Today" : n === 1 ? "Tomorrow" : n > 0 ? `${n} days` : `${-n} days late`;

@@ -13,6 +13,7 @@ import { Row, day, small } from "./dash-pages";
 import { Bar, CollectBox, Foot, FormFoot, Pill, Rw, Sec, StudentBar, inr, okBox, pillSel, primaryCls, printReceipt, tone, useStudent } from "./fee-pages";
 import type { Rcpt } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const F = "/school/fees";
 const redBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-[#ac2c28] disabled:opacity-50";
@@ -32,7 +33,7 @@ export function PendingList({ kind, title }: { kind: Kind; title?: string }) {
   const d = useLoad(() => schoolFetch<{ items: PRow[] }>(`${F}/pending/${kind}`), [kind]);
   const act = useAction(() => d.reload());
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<PRow | null>(null);
   const [pay, setPay] = useState<PRow | null>(null);
   const all = d.data?.items ?? []; const rows = all.filter((x) => has(x, search));
@@ -65,7 +66,7 @@ function InstallmentSetup() {
   const l = useLoad(() => schoolFetch<Inst>(`${F}/installments`), []);
   const act = useAction(() => l.reload());
   const [d, setD] = useState<Partial<{ n: number; split: string; dates: string; disc: string; rem: string }>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const c = l.data;
   if (!c) return <div><ErrorBanner message={l.error} /><p className="py-10 text-center text-sm text-slate-400">Loading…</p></div>;
   const n = d.n ?? c.terms.length; const split = d.split ?? c.terms.map((t) => `${t}%`).join(" · "); const dates = d.dates ?? c.due_dates.join(" · "); const disc = d.disc ?? `${c.year_discount}%`; const rem = d.rem ?? c.reminders;
@@ -155,7 +156,7 @@ function LateFeeSetup() {
   const l = useLoad(() => schoolFetch<{ enabled: boolean; grace: number; per_day: number; max: number; waive: boolean }>(`${F}/late-fee`), []);
   const act = useAction(() => l.reload());
   const [d, setD] = useState<Partial<{ enabled: boolean; grace: number; per: string; max: string; waive: boolean }>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const c = l.data;
   if (!c) return <div><ErrorBanner message={l.error} /><p className="py-10 text-center text-sm text-slate-400">Loading…</p></div>;
   const v = { enabled: d.enabled ?? c.enabled, grace: d.grace ?? c.grace, per: d.per ?? `₹${c.per_day} a day`, max: d.max ?? `₹${c.max.toLocaleString("en-IN")}`, waive: d.waive ?? c.waive };
@@ -177,7 +178,7 @@ function FineRulesSetup() {
   const l = useLoad(() => schoolFetch<{ lost_id: number; lost_book: number; damage: string; waiver: string }>(`${F}/fine-rules`), []);
   const act = useAction(() => l.reload());
   const [d, setD] = useState<Partial<{ id: string; book: string; damage: string; waiver: string }>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const c = l.data;
   if (!c) return <div><ErrorBanner message={l.error} /><p className="py-10 text-center text-sm text-slate-400">Loading…</p></div>;
   const v = { id: d.id ?? `₹${c.lost_id}`, book: d.book ?? `₹${c.lost_book}`, damage: d.damage ?? c.damage, waiver: d.waiver ?? c.waiver };

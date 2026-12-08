@@ -16,6 +16,7 @@ import { KvForm, Line, Shell, STORED, sw } from "./settings-pages";
 import { MENU } from "./menu-config";
 import { TemplateList } from "./comm-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const KV = "/settings2/kv";
@@ -47,7 +48,7 @@ type U = { id: string; name: string; role: string; login: string; last_login: st
 const ROLE_OPTS = ["Faculty", "ClassTeacher", "Accountant", "Librarian", "Receptionist", "SchoolNurse", "Counsellor", "TransportManager", "MessManager", "StoreIncharge", "ExamCoordinator", "HR", "Registrar", "FrontOfficeSecurity"];
 export function UserPages({ tab }: { tab: "create-user" | "activate" | "deactivate" }) {
   const d = useLoad(() => schoolFetch<{ items: U[] }>(`${S}/settings2/users`), []); const act = useAction(() => d.reload()); const [v, setV] = useState<U | null>(null);
-  const blank = { name: "", email: "", mobile: "", staff_type: "Non-teaching", role: "Receptionist" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState("");
+  const blank = { name: "", email: "", mobile: "", staff_type: "Non-teaching", role: "Receptionist" }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash("");
   const set = (u: U, active: boolean) => void act.run(() => schoolFetch(`${S}/settings2/users/${u.id}`, json("POST", { active }))).then((ok) => ok && setV(null));
   if (tab === "create-user") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${S}/hr/employees`, json("POST", { name: f.name, email: f.email, mobile: f.mobile || undefined, staff_type: f.staff_type, role: f.role })))) { setF(blank); setMsg("Saved. The user appears in Activate / Deactivate."); } };
@@ -69,7 +70,7 @@ const DEFAULT_MENU: Record<string, string[]> = { "School Admin": ALL, Principal:
 export function RolePages({ tab }: { tab: "role-setup" | "permission-assignment" }) {
   const r = useLoad(() => (tab === "role-setup" ? schoolFetch<{ items: { id: string; display_name: string; description: string | null; users: number; custom: boolean; own: boolean }[] }>(`${S}/settings2/roles`) : Promise.resolve(null)), [tab]);
   const m = useLoad(() => (tab === "permission-assignment" ? schoolFetch<{ roles: string[]; custom: string[]; map: Record<string, string[]> | null }>(`${S}/settings2/role-menus`) : Promise.resolve(null)), [tab]);
-  const act = useAction(() => { m.reload(); r.reload(); }); const [f, setF] = useState<Record<string, string[]> | null>(null); const [msg, setMsg] = useState("");
+  const act = useAction(() => { m.reload(); r.reload(); }); const [f, setF] = useState<Record<string, string[]> | null>(null); const [msg, setMsg] = useFlash("");
   const [adding, setAdding] = useState(false); const [nf, setNf] = useState({ display_name: "", description: "", copy: "" });
   if (tab === "role-setup") {
     const all = r.data?.items ?? [];
@@ -100,7 +101,7 @@ export function RolePages({ tab }: { tab: "role-setup" | "permission-assignment"
 
 // ═════════════ approval workflow ═════════════
 export function SettingsApprovalPages({ tab }: { tab: "approval-levels" | "approval-routing" }) {
-  const d = useLoad(() => (tab === "approval-levels" ? schoolFetch<{ rows: string[][] }>(`${S}/settings2/levels`) : Promise.resolve(null)), [tab]); const act = useAction(() => d.reload()); const [f, setF] = useState<string[][] | null>(null); const [msg, setMsg] = useState("");
+  const d = useLoad(() => (tab === "approval-levels" ? schoolFetch<{ rows: string[][] }>(`${S}/settings2/levels`) : Promise.resolve(null)), [tab]); const act = useAction(() => d.reload()); const [f, setF] = useState<string[][] | null>(null); const [msg, setMsg] = useFlash("");
   if (tab === "approval-routing") return <KvForm base={KV} group="approval_routing" title="Approval routing" note={STORED} defs={[{ k: "on_leave", label: "If an approver is on leave", kind: "select", options: ["Send to their backup", "Skip to next level", "Wait"] }, { k: "escalate_days", label: "Escalate if not approved within", kind: "select", options: ["1", "2", "3", "5"], suffix: "days" }, { k: "mobile", label: "Approve from the mobile app", kind: "toggle" }, { k: "digest", label: "Email a daily digest of pending approvals", hint: "At 9:00 am", kind: "toggle" }]} />;
   const rows = f ?? d.data?.rows; if (!rows) return <ErrorBanner message={d.error || ""} />;
   const set = (i: number, j: number, v: string) => setF(rows.map((r, k) => (k === i ? r.map((c, l) => (l === j ? v : c)) : r)));

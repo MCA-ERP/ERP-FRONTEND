@@ -16,6 +16,7 @@ import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { IdCard, PhotoEditor, printIdCards } from "@/components/admin/id-card";
 import type { IdSettings, IdStudent } from "@/components/admin/id-card";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const SM = "/school/students-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -107,7 +108,7 @@ export function StudentProfilePages({ tab }: { tab: ProfileTab }) {
 
 function ProfileForm({ s, tab, reload }: { s: Student; tab: ProfileTab; reload: () => void }) {
   const [f, setF] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(reload);
   const parts = { "personal-details": "personal", "academic-details": "academic", "contact-details": "contact" } as const;
   const base: Record<string, string> = tab === "personal-details" ? { ...s.personal } : tab === "academic-details" ? { previous_school: s.academic.previous_school, medium: s.academic.medium, second_language: s.academic.second_language } : { ...s.contact };
@@ -138,7 +139,7 @@ function ProfileForm({ s, tab, reload }: { s: Student; tab: ProfileTab; reload: 
         {ro("Father's mobile", s.guardians.find((g) => g.relation === "Father")?.phone ?? "—")}{ro("Mother's mobile", s.guardians.find((g) => g.relation === "Mother")?.phone ?? "—")}
         {inp("email", "Email", { type: "email", max: 255 })}{inp("emergency_name", "Emergency contact", { max: 100 })}{inp("emergency_phone", "Emergency mobile", { max: 30 })}
       </>}
-      {saved && <p role="status" className="text-sm font-semibold text-emerald-700 sm:col-span-2 lg:col-span-5">Saved</p>}
+      {saved && <Toast>Saved</Toast>}
     </FormCard>
   );
 }
@@ -166,7 +167,7 @@ function ParentForm({ s, tab, reload }: { s: Student; tab: ParentTab; reload: ()
   const g = s.guardians.find((x) => (rel === "Guardian" ? !["Father", "Mother"].includes(x.relation) : x.relation === rel));
   const base = { full_name: g?.full_name ?? "", phone: g?.phone === "-" ? "" : g?.phone ?? "", occupation: g?.occupation ?? "", email: g?.email ?? "", qualification: g?.qualification ?? "", income: incomeLabel(g?.annual_income), guardian_relation: rel === "Guardian" ? g?.relation ?? "Grandparent" : "", can_pick_up: g?.can_pick_up ?? false };
   const [f, setF] = useState(base);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(reload);
   const set = <K extends keyof typeof base>(k: K, x: (typeof base)[K]) => { setSaved(false); setF({ ...f, [k]: x }); };
   const submit = async (e: FormEvent) => {
@@ -185,7 +186,7 @@ function ParentForm({ s, tab, reload }: { s: Student; tab: ParentTab; reload: ()
         <Field label="Qualification"><input className={inputCls} maxLength={100} value={f.qualification} onChange={(e) => set("qualification", e.target.value)} /></Field></>}
       {rel === "Father" && <Field label="Annual income"><SearchSelect className={inputCls} value={f.income} onChange={(e) => set("income", e.target.value)}>{INCOME.map((o) => <option key={o} value={o}>{o || "—"}</option>)}</SearchSelect></Field>}
       {rel === "Guardian" && <label className="flex items-center gap-2 text-[12.5px] font-medium text-slate-900 sm:col-span-2 lg:col-span-5"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={f.can_pick_up} onChange={(e) => set("can_pick_up", e.target.checked)} />Allowed to pick up the student</label>}
-      {saved && <p role="status" className="text-sm font-semibold text-emerald-700 sm:col-span-2 lg:col-span-5">Saved</p>}
+      {saved && <Toast>Saved</Toast>}
     </FormCard>
   );
 }
@@ -248,7 +249,7 @@ function IdDesign() {
   const card = useLoad(() => (p.id ? schoolFetch<CardData>(`${SM}/${p.id}/card`) : Promise.resolve(null)), [p.id]);
   const act = useAction(reload);
   const [d, setD] = useState<IdSettings | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (data) setD(data); }, [data]);
   const set = (k: Partial<IdSettings>) => { setSaved(false); setD((x) => (x ? { ...x, ...k } : x)); };
   const submit = async (e: FormEvent) => { e.preventDefault(); if (d && (await act.run(() => schoolFetch(`${SM}/id/settings`, json("PUT", { template: d.template, valid_until: d.valid_until, signature: d.signature, show: d.show }))))) setSaved(true); };
@@ -266,7 +267,7 @@ function IdDesign() {
           <div><p className="mb-2 text-[12.5px] font-medium text-slate-900">Show on the card</p><div className="flex flex-wrap gap-2">{SHOW.map((k) => <label key={k} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-[13px]"><input type="checkbox" className="size-4 accent-[#026f9b]" checked={!!d.show[k]} onChange={(e) => set({ show: { ...d.show, [k]: e.target.checked } })} />{k}</label>)}</div></div>
         </div>}
         {loading && <p className="p-5 text-sm text-slate-400">Loading…</p>}
-        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { if (data) setD(data); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !d}>Save design</button></div>
+        <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { if (data) setD(data); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !d}>Save design</button></div>
       </form>
       <Panel title="Preview" sub="Front"><div className="p-5">{d && card.data ? <IdCard cfg={d} s={card.data.student} /> : <p className="py-8 text-center text-sm text-slate-400">{p.items.length ? "Loading…" : "Add a student to see a preview."}</p>}</div></Panel>
     </div>
@@ -362,7 +363,7 @@ export function PromotionPages({ tab }: { tab: PromoTab }) {
   const [cls, setCls] = useState("");
   const [chosen, setChosen] = useState<Record<string, boolean>>({});
   const [target, setTarget] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const all = data?.items ?? [];
   const next = (data?.years ?? []).filter((y) => y.id !== data?.year?.id);
   const targetId = target || next[0]?.id || "";
@@ -378,7 +379,7 @@ export function PromotionPages({ tab }: { tab: PromoTab }) {
     return (
       <div className="space-y-5" data-report>
         <ErrorBanner message={error || act.error} />{note}
-        {msg && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{msg}</p>}
+        {msg && <Toast>{msg}</Toast>}
         <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
           <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Class<SearchSelect aria-label="Class" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={gid} onChange={(e) => { setCls(e.target.value); setChosen({}); }}>{(data?.grades ?? []).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect></label>
           <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Into<SearchSelect aria-label="Next academic year" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={targetId} onChange={(e) => setTarget(e.target.value)}>{next.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</SearchSelect></label>

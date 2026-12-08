@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/cert";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -76,7 +77,7 @@ export function RepoDocumentPages({ tab }: { tab: "student-documents" | "staff-d
 
 // ═════════════ school events ═════════════
 export function AddEventPage() {
-  const o = useLoad(() => schoolFetch<{ venues: string[]; staff: string[]; audiences: string[] }>(`/school/events/options`), []); const act = useAction(() => undefined); const blank = { title: "", date: nowIst(), venue: "", staff: "", aud: "Whole school" }; const [f, setF] = useState(blank); const [msg, setMsg] = useState(""); const x = o.data;
+  const o = useLoad(() => schoolFetch<{ venues: string[]; staff: string[]; audiences: string[] }>(`/school/events/options`), []); const act = useAction(() => undefined); const blank = { title: "", date: nowIst(), venue: "", staff: "", aud: "Whole school" }; const [f, setF] = useState(blank); const [msg, setMsg] = useFlash(""); const x = o.data;
   const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`/school/calendar`, json("POST", { title: f.title, event_date: f.date, kind: "Event", audience: f.aud, note: `${f.venue || x?.venues[0] || ""} · ${f.staff || x?.staff[0] || ""}`, published: true })))) { setF(blank); setMsg("Saved. It appears in Event Calendar."); } };
   return <div>{okBox(msg)}<FormCard title="Add Event" cols="lg:grid-cols-5" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={o.error || act.error}>
     <Field label="Event"><input className={inputCls} required minLength={2} maxLength={200} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field><Field label="Date"><WheelDatePicker required className={inputCls} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>

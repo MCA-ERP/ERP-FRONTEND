@@ -11,6 +11,7 @@ import { ListPanel, has } from "../../school/s/fo-pages";
 import { inr } from "../../school/s/fee-pages";
 import { Head } from "../../teacher/t/head";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-5 py-2 text-[13px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const pillBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400";
@@ -97,7 +98,7 @@ export function GenerateInvoices({ go }: { go: (tab: string) => void }) {
   const [term, setTerm] = useState(0); const [cls, setCls] = useState("");
   const r = useLoad(() => schoolFetch<GenData>(`/accounts/invoices/generate?${term ? `term=${term}&` : ""}class_label=${encodeURIComponent(cls)}`), [term, cls]);
   const act = useAction(() => r.reload());
-  const [msg, setMsg] = useState(""); const [q, setQ] = useState("");
+  const [msg, setMsg] = useFlash(""); const [q, setQ] = useState("");
   const x = r.data;
   if (!x) return <><Head title="Generate Invoices" /><ErrorBanner message={r.error} /><p className="py-10 text-center text-sm text-slate-400">Loading…</p></>;
   const rows = x.items.filter((m) => has(m, q));
@@ -107,7 +108,7 @@ export function GenerateInvoices({ go }: { go: (tab: string) => void }) {
     <div className="space-y-5">
       <Head title="Generate Invoices" subtitle={`Create ${name} invoices from each student's dues, then send them to parents.`} />
       <ErrorBanner message={r.error || act.error} />
-      {msg && <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">{msg} <button type="button" className="font-semibold underline" onClick={() => go("invoices")}>View invoices</button></p>}
+      {msg && <Toast>{msg} <button type="button" className="font-semibold underline" onClick={() => go("invoices")}>View invoices</button></Toast>}
       <Panel title={`Generate invoices · ${name}`} sub={x.due_date ? `Due ${dmy(x.due_date)}` : ""}>
         <div className="grid gap-4 p-5 md:grid-cols-2">
           <label className="text-[12px] text-slate-700">Instalment<SearchSelect className={`${inputCls} mt-1`} value={x.term} onChange={(e) => setTerm(Number(e.target.value))}>{x.terms.map((t) => <option key={t.term} value={t.term}>{t.name} · due {dmy(t.due_date)}</option>)}</SearchSelect></label>

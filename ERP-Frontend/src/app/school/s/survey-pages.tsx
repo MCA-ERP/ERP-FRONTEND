@@ -13,6 +13,7 @@ import { day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const V = "/school/comm";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -26,7 +27,7 @@ type Survey = { id: string; title: string; audience: string; opens_on: string; c
 type Tpl = { key: string; name: string; audience: string; kind: string; questions: string[][] };
 export function SurveyPages({ tab }: { tab: "surveys" | "create-survey" | "survey-results" | "teacher-feedback" }) {
   const d = useLoad(() => schoolFetch<{ items: Survey[]; templates: Tpl[]; open: number; answers: number; teacher: { pct: number; answers: number; eligible: number } | null; parent: { pct: number; closes_on: string } | null }>(`${V}/surveys`), []); const act = useAction(() => d.reload()); const go = useGoTab(); const x = d.data; const err = d.error || act.error;
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState("");
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const blank = { title: "", tpl: "parent", audience: "Parents", opens_on: nowIst(), closes_on: nowIst(), anonymous: false, kind: "Survey" }; const [f, setF] = useState(blank); const [qs, setQs] = useState<{ text: string; kind: string; options: string }[] | null>(null);
   const [sel, setSel] = useState(picked); const res = useLoad(() => (tab === "survey-results" && (sel || x?.items[0]?.id) ? schoolFetch<{ survey: { title: string; kind: string }; answered: number; eligible: number; groups: [string, number][]; questions: { id: string; text: string; kind: string; avg?: number | null; dist?: [string, number][]; written?: string[] }[] }>(`${V}/surveys/${sel || x?.items[0]?.id}/results`) : Promise.resolve(null)), [tab, sel, x?.items.length]);
   const tf = useLoad(() => (tab === "teacher-feedback" ? schoolFetch<{ items: { teacher: string; responses: number; average: number | null }[] }>(`${V}/teacher-feedback`) : Promise.resolve(null)), [tab]);

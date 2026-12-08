@@ -14,6 +14,7 @@ import { useParents } from "./parent-pages";
 import { useRoster } from "./student-pages2";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -111,7 +112,7 @@ export function AttendanceEntryPages({ tab }: { tab: EntryTab }) {
   const sheet = useLoad(() => (id ? schoolFetch<Sheet>(`${S}/attendance/sheet?section_id=${id}&date=${date}`) : Promise.resolve(null)), [id, date]);
   const act = useAction(() => sheet.reload());
   const [marks, setMarks] = useState<Record<string, St>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const sh = sheet.data;
   const cur = (sid: string, was: St | null) => marks[sid] ?? was ?? "P";
   const set = (sid: string, st: St) => { setMarks((m) => ({ ...m, [sid]: st })); setMsg(""); };

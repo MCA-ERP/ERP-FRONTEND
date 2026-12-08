@@ -6,6 +6,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast } from "@/components/admin/toast";
 
 export type SVal = string | number | boolean | string[];
 
@@ -52,7 +53,7 @@ export function SettingsCard({ title, sub, s, saveLabel = "Save", onSubmit, chil
       {s.error && <div className="px-5 pt-4"><ErrorBanner message={s.error} /></div>}
       {children}
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-        {s.saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+        {s.saved && <Toast>Saved</Toast>}
         <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={s.discard}>Discard</button>
         <button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={s.busy || !s.ready}>{s.busy ? "Saving…" : saveLabel}</button>
       </div>
@@ -80,10 +81,10 @@ export type Opt = [string | number | boolean, string];
 /** The options, plus the saved value when it is not one of them, so an existing setting is never hidden. */
 export const withCurrent = (opts: Opt[], v: SVal | undefined, label?: (v: SVal) => string): Opt[] => (v === undefined || opts.some((o) => o[0] === v) ? opts : [...opts, [v as string | number, label ? label(v) : String(v)]]);
 
-export function Select({ value, onChange, options, label, className = "" }: { value: SVal; onChange: (v: string | number | boolean) => void; options: Opt[]; label: string; className?: string }) {
+export function Select({ value, onChange, options, label, className = "", disabled }: { value: SVal; onChange: (v: string | number | boolean) => void; options: Opt[]; label: string; className?: string; disabled?: boolean }) {
   const opts = withCurrent(options, value);
   return (
-    <SearchSelect aria-label={label} className={`${inputCls} ${className}`} value={String(value)} onChange={(e) => onChange(opts.find((o) => String(o[0]) === e.target.value)![0])}>
+    <SearchSelect aria-label={label} disabled={disabled} className={`${inputCls} ${className}`} value={String(value)} onChange={(e) => onChange(opts.find((o) => String(o[0]) === e.target.value)![0])}>
       {opts.map(([v, text]) => <option key={String(v)} value={String(v)}>{text}</option>)}
     </SearchSelect>
   );
@@ -98,11 +99,11 @@ export function ToggleLine({ label, hint, checked, onChange, disabled }: { label
     </div>
   );
 }
-export function SelectLine({ label, hint, value, onChange, options }: { label: string; hint?: string; value: SVal; onChange: (v: string | number | boolean) => void; options: Opt[] }) {
+export function SelectLine({ label, hint, value, onChange, options, disabled }: { label: string; hint?: string; value: SVal; onChange: (v: string | number | boolean) => void; options: Opt[]; disabled?: boolean }) {
   return (
     <div className={rowCls}>
       <div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">{label}</p>{hint && <p className="text-xs text-slate-500">{hint}</p>}</div>
-      <Select label={label} value={value} onChange={onChange} options={options} className="!w-auto min-w-[9rem]" />
+      <Select label={label} value={value} onChange={onChange} options={options} disabled={disabled} className="!w-auto min-w-[9rem]" />
     </div>
   );
 }

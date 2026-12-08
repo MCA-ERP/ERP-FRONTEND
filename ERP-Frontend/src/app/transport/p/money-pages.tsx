@@ -11,6 +11,7 @@ import { Head, redBtn } from "../../teacher/t/head";
 import { Loading, day } from "../../teacher/t/dash-pages";
 import { Tile, Tiles, name, pill } from "../../hr/h/ui";
 import { Bar, Done, Filtered, L, PillSelect } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 interface Term { amount: number; paid: number; billed: boolean; state: string }
 interface Fees {
@@ -24,7 +25,7 @@ const terms = (list: number[]) => (!list.length ? "No term due yet" : list.lengt
 
 function RouteWise({ go }: { go: (tab: string, extra?: Record<string, string>) => void }) {
   const { data: x, error, loading } = useFees();
-  const [ask, setAsk] = useState(false); const [change, setChange] = useState(""); const [done, setDone] = useState("");
+  const [ask, setAsk] = useState(false); const [change, setChange] = useState(""); const [done, setDone] = useFlash("");
   const act = useAction(() => undefined);
   const send = async (e: FormEvent) => { e.preventDefault(); let text = ""; if (await act.run(async () => { const r = await schoolFetch<{ code: string; told: number }>("/transport/fees/ask", json("POST", { change })); text = `Request ${r.code} sent to Fee & Finance.${r.told ? "" : " No accountant login was found, so ask the School Admin too."}`; })) { setAsk(false); setChange(""); setDone(text); } };
   return (
@@ -67,7 +68,7 @@ const termTone = (s: string) => (s === "Paid" ? "good" : s === "Overdue" ? "bad"
 function StudentFees({ route }: { route?: string }) {
   const { data: x, error, loading, reload } = useFees();
   const act = useAction(reload);
-  const [pick, setPick] = useState(route ?? ""); const [show, setShow] = useState("all"); const [done, setDone] = useState("");
+  const [pick, setPick] = useState(route ?? ""); const [show, setShow] = useState("all"); const [done, setDone] = useFlash("");
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const rows = (x?.students ?? []).filter((s) => (!pick || s.route === pick) && (show === "all" || (show === "pending" ? s.pending > 0 : show === "overdue" ? s.terms.some((t) => t.state === "Overdue") : s.pending === 0)));
   const due = rows.filter((s) => s.pending > 0 && s.reminded_on !== today);

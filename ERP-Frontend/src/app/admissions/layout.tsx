@@ -1,5 +1,6 @@
 "use client";
 
+import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
 import { usePoll } from "@/lib/use-poll";
@@ -137,7 +138,7 @@ export default function AdmissionsLayout({ children }: { children: ReactNode }) 
                         {mod.sections.filter((sec) => !NEEDS[`${key}/${sec.key}`] || NEEDS[`${key}/${sec.key}`].some((m) => ctx.hasModule(m))).map((sec) => {
                           const href = sectionHref(key, sec.key);
                           const on = pathname === href || (key === "dashboard" && sec.key === "admissions-dashboard" && pathname === "/admissions");
-                          return <Link key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}><MenuIcon label={sec.label} />{sec.label}</Link>;
+                          return <SideLink key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-bold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}><MenuIcon label={sec.label} />{sec.label}</SideLink>;
                         })}
                       </div>
                     )}
@@ -148,7 +149,7 @@ export default function AdmissionsLayout({ children }: { children: ReactNode }) 
             {slim && fly && shownMenu[fly.key] && (
               <div data-fly="" role="menu" aria-label={shownMenu[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - shownMenu[fly.key].sections.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
                 <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{shownMenu[fly.key].label}</p>
-                {shownMenu[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}><MenuIcon label={sec.label} />{sec.label}</Link>; })}
+                {shownMenu[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <SideLink key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-bold text-slate-900" : "text-slate-800"}`}><MenuIcon label={sec.label} />{sec.label}</SideLink>; })}
               </div>
             )}
           </aside>

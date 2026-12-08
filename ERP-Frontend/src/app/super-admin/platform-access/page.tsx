@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminFetch, json, type Permission, type Role } from "@/lib/admin-api";
 import { Panel } from "@/components/admin/dash";
 import { Badge, ErrorBanner, PageHeader, Th, btnPrimary, useLoad } from "@/components/admin/ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const AREAS: { key: string; label: string }[] = [
   { key: "dashboard", label: "Dashboard" }, { key: "schools", label: "School management" }, { key: "subscriptions", label: "Subscriptions & plans" },
@@ -23,7 +24,7 @@ export default function PlatformAccessPage() {
   const [roleId, setRoleId] = useState("");
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
@@ -100,7 +101,7 @@ export default function PlatformAccessPage() {
         right={
           <div className="flex items-center gap-3">
             {locked && <Badge tone="blue">Full access · fixed</Badge>}
-            {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={btnPrimary} disabled={locked || !dirty || saving} onClick={save}>{saving ? "Saving…" : "Save changes"}</button>
           </div>
         }

@@ -13,6 +13,7 @@ import { Field, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school/attendance";
 const todayIso = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -41,7 +42,7 @@ export function StaffAttendancePages({ tab }: { tab: StaffTab }) {
   const staffAll = useLoad(() => schoolFetch<{ items: SStaff[] }>(`${S}/staff/sheet?date=${todayIso()}`), []);
   const act = useAction(() => { sheet.reload(); dept.reload(); geo.reload(); });
   const [marks, setMarks] = useState<Record<string, { status?: St; in_time?: string; out_time?: string }>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ staff_id: "", method: "Mobile app", place: "Main campus", distance_m: "", geo_status: "Inside", selfie: "Matched" });
@@ -184,7 +185,7 @@ export function RfidPages({ tab }: { tab: RfidTab }) {
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("All");
   const [show, setShow] = useState("All");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [open, setOpen] = useState<"" | "reader" | "tap">("");
   const [f, setF] = useState({ kind: "RFID", label: "RFID reader", location: "", mode: "Entry", student_id: "", device_id: "", how: "RFID", direction: "In", note: "" });
   const err = <ErrorBanner message={readers.error || cards.error || scans.error || sync.error || alerts.error || roster.error || act.error} />;

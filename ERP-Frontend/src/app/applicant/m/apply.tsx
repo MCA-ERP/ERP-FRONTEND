@@ -12,6 +12,7 @@ import { sectionHref } from "./menu-config";
 import { send as sendDoc, type DocRow } from "./docs";
 import { Chip, Head, Loading, Note, brandBtn, dmy, inr, printRows, redBtn, toneOf, whiteBtn } from "./kit";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const classOnly = (c: string) => c.replace(/\s*·.*$/, "");
 const go = (m: string, s: string, tab?: string) => `${sectionHref(m, s)}${tab ? `?tab=${tab}` : ""}`;
@@ -100,7 +101,7 @@ export function NewApplication() {
   const [cls, setCls] = useState("");
   const [f, setF] = useState<Record<string, string>>({ child: "", gender: "Female" });
   const act = useAction(() => undefined);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const [agree, setAgree] = useState(false);
   const set = (k: string, v: string) => { setF((x) => ({ ...x, [k]: v })); setSaved(""); };
   useEffect(() => { // a draft is picked up where it was left; "Start application" from the eligibility check brings the programme and date of birth
@@ -154,7 +155,7 @@ export function NewApplication() {
                 <Field label="Gender"><SearchSelect className={inputCls} value={f.gender ?? "Female"} onChange={(e) => set("gender", e.target.value)}>{["Female", "Male", "Other"].map((g) => <option key={g}>{g}</option>)}</SearchSelect></Field>
                 {txt("languages", "Languages spoken at home", "For example, English, Telugu")}{txt("prev_school", "Pre-school", "Name and city")}
               </div>
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span className="mr-auto text-[12.5px] text-[#065740]">{saved}</span>}<button type="button" className={brandBtn} disabled={act.busy || (f.child ?? "").trim().length < 2 || !f.dob} onClick={() => void save(2)}>Save and continue</button></div>
+              <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>{saved}</Toast>}<button type="button" className={brandBtn} disabled={act.busy || (f.child ?? "").trim().length < 2 || !f.dob} onClick={() => void save(2)}>Save and continue</button></div>
             </Panel>
           )}
           {step === 2 && (
@@ -168,7 +169,7 @@ export function NewApplication() {
                 <div className="sm:col-span-2 lg:col-span-3"><Field label="Address"><textarea className={`${inputCls} min-h-20`} value={f.address ?? ""} maxLength={300} onChange={(e) => set("address", e.target.value)} /></Field></div>
                 <div className="sm:col-span-2 lg:col-span-3"><Field label="Health notes (optional)"><input className={inputCls} value={f.health_notes ?? ""} maxLength={300} onChange={(e) => set("health_notes", e.target.value)} /></Field></div>
               </div>
-              <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <span className="mr-auto text-[12.5px] text-[#065740]">{saved}</span>}<button type="button" className={whiteBtn} onClick={() => setStep(1)}>Back</button><button type="button" className={brandBtn} disabled={act.busy} onClick={() => void save(3)}>Save and continue</button></div>
+              <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{saved && <Toast>{saved}</Toast>}<button type="button" className={whiteBtn} onClick={() => setStep(1)}>Back</button><button type="button" className={brandBtn} disabled={act.busy} onClick={() => void save(3)}>Save and continue</button></div>
             </Panel>
           )}
           {step === 3 && (

@@ -17,6 +17,7 @@ import { AcademicReportPages } from "./academic-pages4";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const L = "/school/lms";
 const primaryCls = "rounded-full bg-[#026f9b] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -52,7 +53,7 @@ export function HomeworkPages({ tab }: { tab: HwTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Hw | null>(null);
   const [pick, setPick] = useState("");
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { section_id: "", subject_id: "", title: "", given_by: "", given_on: todayIso(), due_on: todayIso(), submitted_pct: "", attach: "", status: "Active" };
   const [f, setF] = useState<Record<string, string>>(blank);
   const all = data?.items ?? [];
@@ -121,7 +122,7 @@ export function AssignmentPages({ tab }: { tab: AsTab }) {
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<As | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { title: "", section_id: "", subject_id: "", assigned_by: "", due_on: todayIso(), max_marks: "20" };
   const [f, setF] = useState(blank);
   const all = data?.items ?? [];
@@ -169,7 +170,7 @@ export function MaterialPages({ tab }: { tab: MatTab }) {
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Mat | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { title: "", kind: "Notes", section_id: "", subject_id: "", attach: "", uploaded_by: "", uploaded_on: todayIso() };
   const [f, setF] = useState(blank);
   const err = <ErrorBanner message={error || r.error || act.error} />;
@@ -217,7 +218,7 @@ export function OnlineClassPages({ tab }: { tab: SesTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Ses | null>(null);
   const [att, setAtt] = useState("");
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { name: "", section_id: "", teacher_id: "", session_date: todayIso(), session_time: "09:00", link: "" };
   const [f, setF] = useState(blank);
   const err = <ErrorBanner message={error || r.error || act.error} />;
@@ -266,7 +267,7 @@ export function OnlineTestPages({ tab }: { tab: TestTab }) {
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Tst | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { name: "", section_id: "", subject_id: "", questions: "", minutes: "20", attempted: "", average: "" };
   const [f, setF] = useState(blank);
   const err = <ErrorBanner message={error || r.error || act.error} />;

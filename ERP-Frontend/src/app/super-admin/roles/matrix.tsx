@@ -5,6 +5,7 @@ import { adminFetch, json, type Permission, type Role } from "@/lib/admin-api";
 import { Panel, TabBar } from "@/components/admin/dash";
 import { Badge, ErrorBanner, btnPrimary, useLoad } from "@/components/admin/ui";
 import { AREAS } from "./shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 /**
  * A grid of rows (menus or approvals) by roles. Ticking a cell grants that permission to that role.
@@ -19,7 +20,7 @@ function Grid({
   const idByCode = useMemo(() => new Map(perms.map((p) => [p.code, p.id])), [perms]);
   const [edits, setEdits] = useState<Record<string, Set<string>>>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [error, setError] = useState("");
   useEffect(() => setEdits({}), [roles]);
 
@@ -51,7 +52,7 @@ function Grid({
     <>
       <ErrorBanner message={error} />
       <div className="mb-3 flex items-center justify-end gap-3">
-        {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+        {saved && <Toast>Saved</Toast>}
         <button type="button" className={btnPrimary} disabled={!dirty.length || saving} onClick={save}>{saving ? "Saving…" : `Save${dirty.length ? ` (${dirty.length} role${dirty.length === 1 ? "" : "s"})` : ""}`}</button>
       </div>
       <div className="overflow-x-auto">

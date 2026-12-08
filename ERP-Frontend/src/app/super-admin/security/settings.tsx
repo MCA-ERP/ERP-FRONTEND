@@ -7,6 +7,7 @@ import { Panel, useAction } from "@/components/admin/dash";
 import { Pills } from "@/components/admin/pills";
 import { Badge, ErrorBanner, Th, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 type View = "password" | "mfa" | "sessions";
 type Item =
@@ -61,7 +62,7 @@ function Group({ view }: { view: View }) {
   const g = GROUPS[view];
   const { data, error, reload } = useLoad(() => adminFetch<{ settings: Record<string, unknown> }>("/settings"), []);
   const [draft, setDraft] = useState<Record<string, string | boolean>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const { error: actionError, busy, run } = useAction(reload);
 
   useEffect(() => {
@@ -97,7 +98,7 @@ function Group({ view }: { view: View }) {
           </div>
         ))}
         <div className="flex items-center justify-end gap-3">
-          {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+          {saved && <Toast>Saved</Toast>}
           <button type="submit" className={btnPrimary} disabled={busy || !data}>Save</button>
         </div>
       </form>

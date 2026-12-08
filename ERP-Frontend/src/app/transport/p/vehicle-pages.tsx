@@ -20,6 +20,8 @@ import { useTransport } from "../context";
 import { goTo } from "./menu-config";
 import { StepStrip } from "./strip";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
+import { saving } from "@/lib/save-signal";
 
 interface Vehicle { id: string; name: string; reg_no: string; model: string; seats: number; year: number | null; route: string; gps: string; status: string; documents: string; block: string }
 interface Doc { id: string | null; vehicle_id: string; vehicle: string; reg_no: string; doc_type: string; file_name: string; valid_until: string | null; state: string }
@@ -35,6 +37,7 @@ async function sendScan(vehicle: string, docType: string, file: File) {
   const res = await fetch(`${API_BASE}/transport/vehicles/${vehicle}/scan?doc_type=${encodeURIComponent(docType)}&name=${encodeURIComponent(file.name)}`, { method: "POST", headers, body: file });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.error || `Could not upload ${file.name}.`);
+  saving("POST", "/transport/vehicles/scan")(true);
 }
 const L = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}</label>;
 
@@ -95,7 +98,7 @@ function AddVehicle({ go }: { go: (tab: string) => void }) {
   const [dates, setDates] = useState<Record<string, string>>({});
   const [scans, setScans] = useState<{ file: File; doc: string }[]>([]);
   const [fileErr, setFileErr] = useState("");
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(() => { reload(); refreshBadges(); });
   const next = `Bus ${(x?.items ?? []).reduce((n, v) => Math.max(n, Number(v.name.match(/^bus\s+(\d+)$/i)?.[1] ?? 0)), x?.items.length ?? 0) + 1}`;
   const pick = (list: File[]) => {
@@ -121,7 +124,7 @@ function AddVehicle({ go }: { go: (tab: string) => void }) {
       <Head title="Add Vehicle" subtitle="Add a vehicle and register its documents. It can be given a route once the documents are in." />
       <StepStrip active="vehicles" />
       <ErrorBanner message={error} />
-      {done && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-800">{done} <button type="button" className="font-semibold underline" onClick={() => go("fleet")}>See the fleet</button></p>}
+      {done && <Toast>{done} <button type="button" className="font-semibold underline" onClick={() => go("fleet")}>See the fleet</button></Toast>}
       <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New vehicle</h2></div>
         {act.error && <div className="px-5 pt-4"><ErrorBanner message={act.error} /></div>}

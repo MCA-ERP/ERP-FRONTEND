@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminFetch, json, type Permission, type Role } from "@/lib/admin-api";
 import { Badge, Card, ErrorBanner, btnPrimary, useLoad } from "@/components/admin/ui";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 export function RolePermissions() {
   const roles = useLoad(() => adminFetch<{ roles: Role[] }>("/roles"), []);
@@ -11,7 +12,7 @@ export function RolePermissions() {
   const [selectedId, setSelectedId] = useState("");
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const [actionError, setActionError] = useState("");
 
   const selected = roles.data?.roles.find((r) => r.id === selectedId);
@@ -97,7 +98,7 @@ export function RolePermissions() {
                   {locked && <div className="mt-2"><Badge tone="blue">Full access · fixed</Badge></div>}
                 </div>
                 <div className="flex items-center gap-3">
-                  {saved && <span className="text-sm font-semibold text-mca-green">Saved</span>}
+                  {saved && <Toast>Saved</Toast>}
                   <button type="button" className={btnPrimary} disabled={locked || !dirty || saving} onClick={save}>
                     {saving ? "Saving…" : "Save changes"}
                   </button>

@@ -8,6 +8,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, ToggleRow, small, smallPrimary } from "../schools/pages/shared";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -85,7 +86,7 @@ function EmailProvider() {
   const dns = useLoad(() => adminFetch<{ domain: string | null; checks: { name: string; status: "Verified" | "Missing" | "Unknown"; detail: string }[] }>("/integrations/email-dns"), []);
   const set = useLoad(() => adminFetch<{ settings: Record<string, unknown> }>("/settings"), []);
   const [track, setTrack] = useState(true);
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   const act = useAction(set.reload);
   useEffect(() => { if (set.data) setTrack(set.data.settings["communication.track_email_opens"] !== false); }, [set.data]);
   const tone = { Verified: "good", Missing: "bad", Unknown: "mute" } as const;
@@ -100,7 +101,7 @@ function EmailProvider() {
         {!dns.data?.checks.length && <p className="px-5 py-6 text-sm text-slate-500">{dns.loading ? "Checking…" : "Set the sender address first (Settings › Email & SMS)."}</p>}
         <div className="px-5"><ToggleRow label="Track opens" checked={track} onChange={(v) => { setTrack(v); setSaved(false); }} /></div>
         <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-          {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+          {saved && <Toast>Saved</Toast>}
           <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => set.data && setTrack(set.data.settings["communication.track_email_opens"] !== false)}>Discard</button>
           <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy} onClick={async () => { if (await act.run(() => adminFetch("/settings", json("PUT", { values: { "communication.track_email_opens": track } })))) setSaved(true); }}>Save provider settings</button>
         </div>
@@ -167,14 +168,14 @@ function Hooks() {
   const [view, setView] = useState<WebhookRow | null>(null);
   const [f, setF] = useState({ url: "", events: [] as string[] });
   const [secret, setSecret] = useState("");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useFlash("");
   useEffect(() => { const h = (e: Event) => { if ((e as CustomEvent).detail === "integrations/webhooks") { setF({ url: "", events: [] }); setSecret(""); setOpen(true); } }; window.addEventListener("mca-cta", h); return () => window.removeEventListener("mca-cta", h); }, []);
   const rows = (hooks.data?.webhooks ?? []).filter((h) => has(h.url, search));
   const test = (h: WebhookRow) => act.run(async () => { const r = await adminFetch<{ success: boolean; status_code: number | null; error: string | null }>(`/integrations/webhooks/${h.id}/test`, json("POST", {})); setNote(r.success ? `Test delivered (${r.status_code}).` : `Test failed: ${r.error ?? r.status_code}`); });
   return (
     <div className="space-y-5">
       <ErrorBanner message={hooks.error || meta.error || act.error} />
-      {note && <p role="status" className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800">{note}</p>}
+      {note && <Toast>{note}</Toast>}
       <Panel title="Webhooks" sub={`${rows.length} endpoints`} right={<ExportPrint name="webhooks" head={["Endpoint", "Events", "Last delivery"]} rows={rows.map((h) => [h.url, h.events.join(", "), h.last_delivery ? (h.last_delivery.success ? "Success" : "Failed") : ""])} />}>
         <Search v={search} set={setSearch} label="Search webhooks" />
         <SimpleTable head={[{ h: "Endpoint" }, { h: "Events" }, { h: "Last delivery" }, { h: "" }]} empty={hooks.loading ? "Loading…" : "No webhooks yet."}

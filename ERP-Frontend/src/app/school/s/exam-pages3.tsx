@@ -15,6 +15,7 @@ import { useRoster } from "./student-pages2";
 import { parseCsv } from "./student-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const EX = "/school/exams";
@@ -40,7 +41,7 @@ export function QuestionPages({ tab }: { tab: QTab }) {
   const act = useAction(() => bank.reload());
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Q | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { grade_id: "", subject_id: "", chapter: "", qtype: "MCQ", marks: "1", difficulty: "Easy", added_by: "" };
   const [f, setF] = useState(blank);
   const all = bank.data?.items ?? [];
@@ -103,7 +104,7 @@ function MarksSheet({ component }: { component: string }) {
   const sheet = useLoad(() => (eid && sid && bid ? schoolFetch<MSheet>(`${EX}/marks?exam_id=${eid}&section_id=${sid}&subject_id=${bid}&component=${component}`) : Promise.resolve(null)), [eid, sid, bid, component]);
   const act = useAction(() => sheet.reload());
   const [d, setD] = useState<Record<string, { marks?: string; absent?: boolean }>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const sh = sheet.data;
   const val = (s: MSheet["students"][number]) => ({ marks: d[s.id]?.marks ?? (s.marks === null ? "" : String(s.marks)), absent: d[s.id]?.absent ?? s.absent });
   const patch = (id: string, p: { marks?: string; absent?: boolean }) => { setD((o) => ({ ...o, [id]: { ...o[id], ...p } })); setMsg(""); };
@@ -140,7 +141,7 @@ function BulkEntry() {
   const act = useAction(() => undefined);
   const [lines, setLines] = useState<Line[]>([]);
   const [fileError, setFileError] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const kids = new Map((roster.data?.items ?? []).map((r) => [r.registration_no.toLowerCase(), r]));
   const check = (c: string[], row: number): Line => {
     const [adm = "", student = "", subject = "", exam = "", marks = "", max = ""] = c.map((x) => x.trim());
@@ -179,7 +180,7 @@ function Coscholastic() {
   const co = useLoad(() => (sid ? schoolFetch<Co>(`${EX}/coscholastic?section_id=${sid}&term=${encodeURIComponent(term)}`) : Promise.resolve(null)), [sid, term]);
   const act = useAction(() => co.reload());
   const [d, setD] = useState<Record<string, string>>({});
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const c = co.data;
   const secL = secs.data?.items.find((x) => x.id === sid)?.label ?? "";
   const key = (id: string, a: string) => `${id}|${a}`;

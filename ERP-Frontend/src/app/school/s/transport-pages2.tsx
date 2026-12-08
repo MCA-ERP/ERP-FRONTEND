@@ -13,6 +13,7 @@ import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, inr, okBox, primaryCls } from "./fee-pages";
 import { VehiclePages } from "./transport-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { useFlash } from "@/components/admin/toast";
 
 const X = "/school/tr";
 const nowIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
@@ -30,7 +31,7 @@ export function DriverPages({ tab }: { tab: "driver-registration" | "license" | 
   const d = useLoad(() => schoolFetch<{ staff: Staff[]; linkable: boolean; vehicles: { id: string; reg_no: string }[]; items: Dr[] }>(`${X}/drivers`), []);
   const act = useAction(() => d.reload());
   const blank = { name: "", licence_no: "", licence_until: "", vehicle_id: "", mobile: "", police: "Pending", staff_id: "" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<Dr | null>(null);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<Dr | null>(null);
   if (tab === "documents") return <VehiclePages tab="vehicle-documents" />;
   const err = d.error || act.error; const x = d.data;
   if (tab === "driver-registration") {
@@ -64,7 +65,7 @@ export function AttendantPages({ tab }: { tab: "add-attendant" | "staff-allocati
   const a = useLoad(() => schoolFetch<{ staff: Staff[]; linkable: boolean; routes: { id: string; name: string }[]; vehicles: { id: string; reg_no: string }[]; items: At[] }>(`${X}/attendants`), []);
   const act = useAction(() => a.reload());
   const blank = { name: "", route_id: "", vehicle_id: "", mobile: "", shift: "Morning + afternoon", staff_id: "", police: "Pending" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [pick, setPick] = useState(""); const x = a.data;
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [pick, setPick] = useState(""); const x = a.data;
   if (tab === "add-attendant") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${X}/attendants`, json("POST", { name: f.name, route_id: f.route_id || null, vehicle_id: f.vehicle_id || null, mobile: f.mobile, shift: f.shift, ...(f.staff_id ? { staff_id: f.staff_id } : {}), ...(x?.linkable ? { police: f.police } : {}) })))) { setF(blank); setMsg("Saved. It appears in the attendants list."); } };
     return <div>{okBox(msg)}<FormCard title="Add Attendant" cols="lg:grid-cols-5" onSubmit={save} onDiscard={() => { setF(blank); setMsg(""); }} busy={act.busy} error={a.error || act.error}>
@@ -96,7 +97,7 @@ export function RoutePages({ tab }: { tab: "add-route" | "route-list" | "route-d
   const det = useLoad(() => (tab === "route-details" && id ? schoolFetch<Rt & { items: { id: string; name: string; ord: number; pickup: string; drop: string; students: number }[] }>(`${X}/routes/${id}`) : Promise.resolve(null)), [tab, id]);
   const act = useAction(() => r.reload());
   const blank = { name: "", area: "", distance_km: "", first_pickup: "", at_school: "" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<Rt | null>(null);
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<Rt | null>(null);
   const err = r.error || det.error || act.error;
   if (tab === "add-route") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${X}/routes`, json("POST", { name: f.name, area: f.area, distance_km: Number(f.distance_km) || 0, first_pickup: f.first_pickup || null, at_school: f.at_school || null })))) { setF(blank); setMsg("Saved. It appears in Route List."); } };
@@ -129,7 +130,7 @@ export function StopPages({ tab }: { tab: "add-stop" | "stop-sequence" | "stop-t
   const s = useLoad(() => schoolFetch<{ routes: { id: string; name: string }[]; items: { id: string; route_id: string; name: string; route: string; ord: number; pickup: string; drop: string; status: string; students: number }[] }>(`${X}/stops`), []);
   const act = useAction(() => s.reload());
   const blank = { name: "", route_id: "", ord: "1", pickup: "", drop: "" }; const [f, setF] = useState(blank);
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const x = s.data;
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const x = s.data;
   const [view, setView] = useState<NonNullable<typeof x>["items"][number] | null>(null); const [tm, setTm] = useState({ pickup: "", drop: "" });
   if (tab === "add-stop") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${X}/stops`, json("POST", { name: f.name, route_id: f.route_id || x?.routes[0]?.id, ord: Number(f.ord), pickup: f.pickup || null, drop: f.drop || null })))) { setF({ ...blank, route_id: f.route_id, ord: String(Number(f.ord) + 1) }); setMsg("Saved. It appears in Stop Sequence."); } };
@@ -155,7 +156,7 @@ export function StudentAllocationPages({ tab }: { tab: "assign-route" | "assign-
   const a = useLoad(() => schoolFetch<{ per_term: number; routes: { id: string; name: string }[]; stops: { id: string; route_id: string; name: string; ord: number }[]; students: { id: string; name: string; class_label: string }[]; items: Al[] }>(`${X}/allocations`), []);
   const act = useAction(() => a.reload());
   const [f, setF] = useState({ student_id: "", route_id: "", stop_id: "", from: nowIst() });
-  const [search, setSearch] = useState(""); const [msg, setMsg] = useState(""); const [view, setView] = useState<Al | null>(null); const [nr, setNr] = useState({ route_id: "", stop_id: "" });
+  const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash(""); const [view, setView] = useState<Al | null>(null); const [nr, setNr] = useState({ route_id: "", stop_id: "" });
   const x = a.data; if (!x) return <Loading e={a.error} />;
   const route = f.route_id || x.routes[0]?.id || ""; const stopsOf = (r: string) => x.stops.filter((s) => s.route_id === r);
   const free = x.students.filter((s) => !x.items.some((i) => i.student_id === s.id));

@@ -13,6 +13,7 @@ import { Head, whiteBtn } from "../../teacher/t/head";
 import { Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { Actions, Buttons, Done, Field, Lines, Status, StepStrip, Table, Tile, Tiles, Who, clock, day, input, num, pill, plusDays, post, solid, todayIst, useFind } from "./ui";
+import { useFlash } from "@/components/admin/toast";
 
 const API = "/health-desk";
 const sub = (p: { class_label: string; registration_no: string }) => `${p.class_label} · ${p.registration_no}`;
@@ -58,7 +59,7 @@ export function HealthProfiles() {
   const { allowed } = useHealth(); const find = useFind();
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ can_add_details: boolean; counts: { students: number; allergies: number; severe: number; conditions: number; stale: number }; items: Profile[] }>(`${API}/profiles`), []);
   const act = useAction(reload);
-  const [open, setOpen] = useState(""); const [edit, setEdit] = useState<Profile | null>(null); const [done, setDone] = useState("");
+  const [open, setOpen] = useState(""); const [edit, setEdit] = useState<Profile | null>(null); const [done, setDone] = useFlash("");
   const save = async (e: FormEvent) => {
     e.preventDefault(); if (!edit || !x) return;
     const body = { blood_group: edit.blood_group, allergies: edit.allergies, conditions: edit.conditions, contact1_name: edit.contact1_name, contact1_mobile: edit.contact1_mobile, contact2_name: edit.contact2_name, contact2_mobile: edit.contact2_mobile,
@@ -131,7 +132,7 @@ export function Vaccinations() {
   const { allowed } = useHealth();
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ vaccines: string[]; counts: { students: number; typhoid: number; td: number }; items: Vax[] }>(`${API}/vaccinations`), []);
   const act = useAction(reload);
-  const [done, setDone] = useState(""); const [give, setGive] = useState<Vax | null>(null); const [picked, setPicked] = useState<string[]>([]);
+  const [done, setDone] = useFlash(""); const [give, setGive] = useState<Vax | null>(null); const [picked, setPicked] = useState<string[]>([]);
   const dueOf = (v: Vax) => (x?.vaccines ?? []).filter((n) => v.vax[n] === "Due");
   const remind = (v: Vax) => { setDone(""); void act.run(async () => { await post(`${API}/vaccinations/${v.id}/remind`); setDone(`${v.name}'s parents were reminded.`); }); };
   const save = async (e: FormEvent) => { e.preventDefault(); if (give && await act.run(() => post(`${API}/vaccinations/${give.id}/given`, { vaccines: picked }))) { setDone(`Marked given for ${give.name}.`); setGive(null); } };
@@ -174,7 +175,7 @@ export function MedicationConsent() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ date: string; students: { id: string; name: string }[]; items: Med[] }>(`${API}/medication`), []);
   const act = useAction(() => { reload(); refreshBadges(); });
   const blank = () => ({ student_id: "", medicine: "", dose: "", dose_when: "12:30 daily", until: plusDays(7), consent: "no" });
-  const [f, setF] = useState(blank); const [done, setDone] = useState("");
+  const [f, setF] = useState(blank); const [done, setDone] = useFlash("");
   const run = (fn: () => Promise<unknown>, text: string) => { setDone(""); void act.run(fn).then((ok) => ok && setDone(text)); };
   const add = async (e: FormEvent) => {
     e.preventDefault(); setDone("");
@@ -228,7 +229,7 @@ export function ParentConsents() {
   const { allowed, refreshBadges } = useHealth();
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ items: Consent[]; updates: Update[] }>(`${API}/consents`), []);
   const act = useAction(() => { reload(); refreshBadges(); });
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const decide = (path: string, action: string, text: string) => { setDone(""); void act.run(() => post(path, { action })).then((ok) => ok && setDone(text)); };
   const child = (r: { child: string; class_label: string; parent: string }) => <span><b className="block font-semibold text-slate-900">{[r.child, r.class_label].filter(Boolean).join(" · ")}</b><span className="block text-[11px] text-[#026f9b]">{r.parent}</span></span>;
   const file = (name: string, path: string) => name && <button type="button" className="block text-[11.5px] font-semibold text-[#026f9b] hover:underline" onClick={() => openDoc(path, act.run)}>View {name}</button>;

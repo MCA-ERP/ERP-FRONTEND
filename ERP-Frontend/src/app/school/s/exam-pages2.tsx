@@ -14,6 +14,7 @@ import { Field, FormCard, ListPanel, has, pct, printHtml } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const EX = "/school/exams";
@@ -45,7 +46,7 @@ export function ExamSetupPages({ tab }: { tab: SetupTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Exam | null>(null);
   const [pick, setPick] = useState("");
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { name: "", exam_type_id: "", classes: "1 – 12", starts_on: todayIso(), ends_on: todayIso(), status: "Draft" };
   const [f, setF] = useState<Record<string, string>>(blank);
   const all = exams.data?.items ?? [];
@@ -117,7 +118,7 @@ export function ExamSchedulePages({ tab }: { tab: ScheduleTab }) {
   const subjects = useLoad(() => (tab === "subject-schedule" ? schoolFetch<{ items: { id: string; name: string }[] }>(`${S}/subject-rows`) : Promise.resolve(null)), [tab]);
   const act = useAction(() => { papers.reload(); sheet.reload(); seat.reload(); exams.reload(); });
   const [search, setSearch] = useState("");
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<Paper | null>(null);
   const [adding, setAdding] = useState(false);
   const [chart, setChart] = useState("");

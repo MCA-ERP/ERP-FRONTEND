@@ -9,6 +9,7 @@ import { ErrorBanner, inputCls } from "@/components/admin/ui";
 import { Head, whiteBtn } from "../../teacher/t/head";
 import { useParent } from "../context";
 import { ChildBar, DataTable, Empty, Loaded, Note, Select, Status, Tiles, bluePill, bold, dm, dmy, inr, row, useChildPath, useGet } from "./kit";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const sub = "text-[13px] font-bold text-slate-900";
 /** Bars on a 0–100 scale; `mark` draws the comparison tick. */
@@ -51,7 +52,7 @@ function HolisticBody({ d, reload }: { d: Holistic; reload: () => void }) {
   const [term, setTerm] = useState("");
   const c = d.items.find((x) => x.term === term) ?? d.items[d.items.length - 1];
   const [note, setNote] = useState<string | null>(null);
-  const [done, setDone] = useState("");
+  const [done, setDone] = useFlash("");
   const act = useAction(reload);
   return (
     <>
@@ -75,7 +76,7 @@ function HolisticBody({ d, reload }: { d: Holistic; reload: () => void }) {
           <Panel title="Your observation at home">
             <ErrorBanner message={act.error} />
             <label className="block px-5 py-4 text-[12.5px] font-medium text-slate-900">What have you noticed this term?<textarea className={`${inputCls} mt-1 min-h-24`} maxLength={1000} value={note ?? c.note} onChange={(e) => { setNote(e.target.value); setDone(""); }} /></label>
-            <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{done && <span role="status" className="mr-auto text-[13px] font-semibold text-emerald-700">{done}</span>}<button type="submit" className={bluePill} disabled={act.busy}>Save</button></div>
+            <div className="flex items-center justify-end gap-3 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="submit" className={bluePill} disabled={act.busy}>Save</button></div>
           </Panel>
         </form>
       )}

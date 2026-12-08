@@ -12,6 +12,7 @@ import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../schools/p
 import { createItem, dataText, dayEnd, dayStart, toDay, updateItem, useItems } from "./shared";
 import { SitemapPanel } from "./seo";
 import { SearchSelect } from "@/components/ui/search-select";
+import { Toast, useFlash } from "@/components/admin/toast";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const day = (iso: string | null | undefined) => (iso ? fmtDay(iso.slice(0, 10)) : "—");
@@ -301,7 +302,7 @@ export function FaqPages({ tab }: { tab: FaqTab }) {
   const [catView, setCatView] = useState<string | null>(null);
   const [f, setF] = useState({ question: "", category: "General", answer: "" });
   const [draft, setDraft] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useFlash(false);
   useCta("cms/faq", () => { setF({ question: "", category: "General", answer: "" }); setOpen(true); });
   const cat = (q: CmsItem) => dataText(q, "category") || "General";
   const cats = [...new Set(items.map(cat))];
@@ -323,7 +324,7 @@ export function FaqPages({ tab }: { tab: FaqTab }) {
             ))}
           </div>
           <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">
-            {saved && <span role="status" className="mr-auto text-sm font-semibold text-emerald-700">Saved</span>}
+            {saved && <Toast>Saved</Toast>}
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={!dirty.length} onClick={() => { setDraft({}); setSaved(false); }}>Discard</button>
             <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={!dirty.length || busy} onClick={async () => { if (await run(async () => { for (const id of dirty) await updateItem(id, { body: draft[id] }); })) { setDraft({}); setSaved(true); } }}>Save answers</button>
           </div>

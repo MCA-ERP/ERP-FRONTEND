@@ -11,6 +11,7 @@ import { Field, FormCard, ListPanel, has, pct, useStaff } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
+import { useFlash } from "@/components/admin/toast";
 
 const S = "/school";
 const Foot = ({ close }: { close: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
@@ -35,7 +36,7 @@ export function ClassPages({ tab }: { tab: ClassTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Cls | null>(null);
   const [pick, setPick] = useState("");
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { name: "", stage: "Pre-primary", sections: "3", students: "", campus_id: "" };
   const [f, setF] = useState<Record<string, string>>(blank);
   const all = data?.items ?? [];
@@ -100,7 +101,7 @@ export function SectionPages({ tab }: { tab: SectionTab }) {
   const act = useAction(() => secs.reload());
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Sec | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const [pending, setPending] = useState<Record<string, string>>({});
   const blank = { grade_id: "", name: "", class_teacher_id: "", room: "", capacity: "" };
   const [f, setF] = useState(blank);
@@ -159,7 +160,7 @@ export function SubjectPages({ tab }: { tab: SubjectTab }) {
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Sub | null>(null);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const blank = { name: "", code: "", category: "Language", range: "all", subject_type: "Theory" };
   const [f, setF] = useState(blank);
   const all = data?.items ?? [];
@@ -214,7 +215,7 @@ export function SubjectAllocationPages({ tab }: { tab: AllocTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<TeacherRow | null>(null);
   const [adding, setAdding] = useState(false);
-  const [saved, setSaved] = useState("");
+  const [saved, setSaved] = useFlash("");
   const [f, setF] = useState({ teacher_id: "", subject_id: "", section_id: "", periods: "5" });
   const err = <ErrorBanner message={grid.error || tw.error || staff.error || act.error} />;
   if (tab === "class-wise-subject") {

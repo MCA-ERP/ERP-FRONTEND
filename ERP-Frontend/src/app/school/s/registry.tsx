@@ -34,6 +34,7 @@ import { EmergencyPages, EntryExitPages, CampusGatePassPages, PassPages, Visitor
 import { CertTemplatePages, IssueCertificatePages } from "./cert-pages";
 import { SettingsApprovalPages, AuditPages, CommSettingsPages, DocumentSettingsPages, DpdpPages, IntegrationPage, NotificationPages, RolePages, UserPages } from "./settings-pages2";
 import { RoleCategoryPage } from "./role-pages";
+import { SchoolWebsitePage } from "./website-pages";
 import { AcademicPages, SchoolAttendanceSettings, CampusPages, ClassConfigPages, ExamSettingsPages, FeeSettingsPages, TimingPages } from "./settings-pages";
 import { CustomReportPages, ExportCenterPages, LibraryBooksReport, SchoolProfilePages } from "./report-pages2";
 import { AcademicReports, AttendanceReports, ExamReports, FeeReports, HrReports, StudentReports } from "./report-pages";
@@ -342,6 +343,7 @@ const table: Record<string, Render> = {
   "reports/custom-reports": (p) => <CustomReportPages tab={p === "saved-reports" ? "saved-reports" : "report-builder"} key={p} />,
   "reports/export-center": (p) => <ExportCenterPages tab={p === "pdf" ? "pdf" : p === "csv" ? "csv" : p === "print" ? "print" : "excel"} key={p} />,
   "settings/school-profile": (p) => <SchoolProfilePages tab={p === "address" ? "address" : p === "logo" ? "logo" : "general-details"} key={p} />,
+  "settings/school-website": () => <SchoolWebsitePage />,
   "settings/campuses": (p) => <CampusPages tab={p === "campus-settings" ? "campus-settings" : "campus-details"} key={p} />,
   "settings/academic-settings": (p) => <AcademicPages tab={p === "board" ? "board" : p === "medium" ? "medium" : "academic-year"} key={p} />,
   "settings/school-timings": (p) => <TimingPages tab={p === "periods" ? "periods" : p === "breaks" ? "breaks" : "working-days"} key={p} />,

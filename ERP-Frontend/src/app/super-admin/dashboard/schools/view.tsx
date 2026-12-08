@@ -1,6 +1,7 @@
 "use client";
 
-import type { SchoolRow } from "@/lib/admin-api";
+import { useState } from "react";
+import { adminFetch, type SchoolRow } from "@/lib/admin-api";
 import { DashboardPage, Panel, PlanTag, SimpleTable, StatusPill, fmtDay, groupCount, isInactive, isLive, num } from "@/components/admin/dash";
 import { CountBars, Tag, Tiles, ViewButton } from "@/components/admin/dash-ui";
 import { useRange } from "@/components/admin/range";
@@ -16,6 +17,22 @@ const REASON: Record<string, string> = {
 
 export default function SchoolStatisticsPage({ tab = "total" }: { tab?: Tab }) {
   const range = useRange();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState("");
+  const alertSchool = async (s: SchoolRow) => {
+    setBusy(s.id);
+    setNote("");
+    try {
+      const r = await adminFetch<{ school: number; platform: number }>(`/subscriptions/schools/${s.id}/trial-alert`, { method: "POST" });
+      setNote(r.school + r.platform > 0
+        ? `${s.name}: alert sent (${r.school} to the school, ${r.platform} to Super Admin).`
+        : `${s.name}: nothing new was sent. It already went out today, or no email, SMS or WhatsApp provider is set up.`);
+    } catch (e) {
+      setNote(e instanceof Error ? e.message : "The alert could not be sent.");
+    } finally {
+      setBusy("");
+    }
+  };
 
   return (
     <DashboardPage title="School statistics" subtitle="Schools by status, board, state and plan.">
@@ -38,7 +55,10 @@ export default function SchoolStatisticsPage({ tab = "total" }: { tab?: Tab }) {
                 num(s.students),
                 <StatusPill key="st" status={s.status} />,
                 last === "reason" ? REASON[s.status] ?? "—" : last === "renews" ? fmtDay(s.trial_ends_on ?? s.renews_on) : fmtDay(s.created_at.slice(0, 10)),
-                <ViewButton key="v" href={`/super-admin/schools/${s.id}`} />,
+                <span key="v" className="flex items-center justify-end gap-1.5">
+                  {s.status === "Trial" && <button type="button" disabled={busy === s.id} onClick={() => void alertSchool(s)} className="whitespace-nowrap rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">Send alert</button>}
+                  <ViewButton href={`/super-admin/schools/${s.id}`} />
+                </span>,
               ])}
             />
           </Panel>
@@ -46,6 +66,7 @@ export default function SchoolStatisticsPage({ tab = "total" }: { tab?: Tab }) {
 
         return (
           <>
+            {note && <p role="status" className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">{note}</p>}
             {tab === "total" && (
               <>
                 <Tiles items={[

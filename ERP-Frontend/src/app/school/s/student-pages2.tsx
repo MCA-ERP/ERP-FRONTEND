@@ -11,9 +11,11 @@ import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
-import { Field, FormCard, ListPanel, has, pct, printHtml } from "./fo-pages";
+import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
+import { IdCard, PhotoEditor, printIdCards } from "@/components/admin/id-card";
+import type { IdSettings, IdStudent } from "@/components/admin/id-card";
 
 const SM = "/school/students-mgmt";
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -56,7 +58,7 @@ export function Picker({ roster, value, onChange, choose = false }: { roster: Ro
       <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
         <SearchSelect aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
           {choose ? <option value="">{filtered.length ? "Select a student" : "No matching students"}</option> : !filtered.length && <option value="">No matching students</option>}
-          {options.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
+          {options.map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
         </SearchSelect>
       </label>
       {cur && <Chip tone={cur.status === "Enrolled" ? "good" : "mute"}>{cur.status === "Enrolled" ? "Active" : cur.status}</Chip>}
@@ -222,7 +224,7 @@ export function StudentDocumentPages({ tab }: { tab: DocTab }) {
         <Foot close={() => setView(null)} left={<>{view.status !== "Verified" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Verified")}>Verify</button>}{view.status !== "Expired" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Expired")}>Mark expired</button>}{view.status !== "Missing" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Missing")}>Mark missing</button>}</>} /></>}</Modal>
       <Modal open={adding} title={`Add ${type.toLowerCase()}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
           <Field label="File name (note only; uploading is not available yet)"><input className={inputCls} maxLength={150} value={f.file_name} onChange={(e) => setF({ ...f, file_name: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -232,24 +234,7 @@ export function StudentDocumentPages({ tab }: { tab: DocTab }) {
 }
 
 // ═════════════ Student ID ═════════════
-interface IdSettings { school: string; place: string; template: string; valid_until: string; signature: string; show: Record<string, boolean> }
-interface CardData { settings: IdSettings; student: { name: string; registration_no: string; class_label: string; blood_group: string; parent_phone: string; address: string } }
-const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-const mDate = (iso: string) => { const d = new Date(iso); return `${d.getDate()} ${d.toLocaleString("en-IN", { month: "short" })} ${d.getFullYear()}`; };
-
-function IdCard({ cfg, s }: { cfg: IdSettings; s: CardData["student"] }) {
-  const on = (k: string) => cfg.show[k];
-  const rows: [string, string, string][] = [["Admission no.", "Adm. no.", s.registration_no], ["Class", "Class", s.class_label], ["Blood group", "Blood", s.blood_group || "—"], ["Parent mobile", "Parent", s.parent_phone || "—"], ["Address", "Address", s.address || "—"]];
-  return (
-    <div className="mx-auto w-[220px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md">
-      <div className="bg-[#0294ce] px-3 py-2.5 text-center text-white"><b className="block text-[13px]">{cfg.school}</b><small className="text-[10px] opacity-90">{cfg.place}</small></div>
-      {on("Photo") && <div className="mx-auto mt-3 grid size-16 place-items-center rounded-xl border-2 border-white bg-[#dceff9] text-xl font-bold text-[#026f9b] shadow-[0_0_0_1px_#e5e7eb]">{initials(s.name)}</div>}
-      <p className="mt-1.5 text-center text-[14px] font-bold text-slate-900">{s.name}</p>
-      <dl className="grid grid-cols-[4.2rem_1fr] gap-x-2 gap-y-0.5 px-4 py-2 text-[11px]">{rows.filter(([k]) => on(k)).map(([k, l, v]) => <div key={k} className="contents"><dt className="text-slate-500">{l}</dt><dd className="font-semibold text-slate-900">{v}</dd></div>)}</dl>
-      <div className="flex items-center justify-between bg-[#f3f9fd] px-3 py-1.5 text-[10px] text-slate-600">{on("QR code") ? <span className="grid size-6 place-items-center rounded bg-slate-900 text-[8px] font-bold text-white">QR</span> : <span />}<span>Valid till {mDate(cfg.valid_until)}</span></div>
-    </div>
-  );
-}
+interface CardData { settings: IdSettings; student: IdStudent }
 
 export type IdTab = "id-card-design" | "generate-id" | "print-id";
 export function StudentIdPages({ tab }: { tab: IdTab }) {
@@ -293,16 +278,25 @@ function IdGenerate() {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<{ items: CardRow[] }>(`${SM}/id/cards`), []);
   const act = useAction(reload);
   const [search, setSearch] = useState("");
+  const [photoFor, setPhotoFor] = useState<CardRow | null>(null);
   const all = data?.items ?? [];
   const rows = all.filter((r) => has(r, search));
+  const made = rows.filter((r) => r.card === "Generated").map((r) => r.id);
   const gen = (body: object) => act.run(() => schoolFetch(`${SM}/id/generate`, json("POST", body)));
+  const printMade = () => act.run(async () => {
+    const cards: IdStudent[] = [];
+    let settings: IdSettings | null = null;
+    for (let i = 0; i < made.length; i += 100) { const r = await schoolFetch<{ settings: IdSettings; cards: IdStudent[] }>(`${SM}/id/print?ids=${made.slice(i, i + 100).join(",")}`); settings = r.settings; cards.push(...r.cards); }
+    if (settings) printIdCards(settings, cards);
+  });
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
-      <div className="flex justify-end"><button type="button" onClick={() => void gen({ all: true })} disabled={act.busy} className="rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#ac2c28] disabled:opacity-60">Generate all</button></div>
+      <div className="flex flex-wrap justify-end gap-2.5"><button type="button" className={`${btnGhost} !px-4 !py-2 text-[13px]`} disabled={act.busy || !made.length} onClick={() => void printMade()}>Print generated cards</button><button type="button" onClick={() => void gen({ all: true })} disabled={act.busy} className="rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#ac2c28] disabled:opacity-60">Generate all</button></div>
       <ListPanel title="Students" noun="students" search={search} onSearch={setSearch} exportName="id-cards" head={["Student", "Class", "Admission no.", "Photo", "ID card"]} exportRows={rows.map((r) => [r.name, r.class_label, r.registration_no, r.photo, r.card])}
         tableHead={["Student", "Class", "Admission no.", "Photo", "ID card", ""]} empty={loading ? "Loading…" : "No students yet."}
-        rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.class_label, r.registration_no, <Chip key="p" tone={r.photo === "Verified" ? "good" : r.photo === "Pending" ? "warn" : "bad"}>{r.photo}</Chip>, <Chip key="c" tone={r.card === "Generated" ? "info" : "warn"}>{r.card}</Chip>, <button key="g" type="button" className={small} disabled={act.busy} onClick={() => void gen({ ids: [r.id] })}>Generate</button>] as ReactNode[])} />
+        rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.class_label, r.registration_no, <Chip key="p" tone={r.photo === "Verified" ? "good" : r.photo === "Pending" ? "warn" : "bad"}>{r.photo}</Chip>, <Chip key="c" tone={r.card === "Generated" ? "info" : "warn"}>{r.card}</Chip>, <span key="g" className="flex flex-wrap gap-1.5"><button type="button" className={small} onClick={() => setPhotoFor(r)}>{r.photo === "Missing" ? "Upload photo" : "Change photo"}</button><button type="button" className={small} disabled={act.busy} onClick={() => void gen({ ids: [r.id] })}>Generate</button></span>] as ReactNode[])} />
+      {photoFor && <PhotoEditor name={photoFor.name} path={`${SM}/${photoFor.id}/photo`} onClose={() => setPhotoFor(null)} onSaved={reload} />}
     </div>
   );
 }
@@ -311,13 +305,7 @@ function IdPrint() {
   const p = usePick();
   const card = useLoad(() => (p.id ? schoolFetch<CardData>(`${SM}/${p.id}/card`) : Promise.resolve(null)), [p.id]);
   const c = card.data;
-  const print = () => {
-    if (!c) return;
-    const on = (k: string) => c.settings.show[k];
-    const s = c.student;
-    const line = (k: string, l: string, v: string) => (on(k) ? `<tr><td>${l}</td><td><b>${v.replace(/</g, "&lt;")}</b></td></tr>` : "");
-    printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>ID card</title><style>@page{size:54mm 86mm;margin:0}body{margin:0;font:11px system-ui,Arial,sans-serif}.c{width:54mm;height:86mm;box-sizing:border-box;border:1px solid #ddd}.h{background:#0294ce;color:#fff;text-align:center;padding:6px}.h b{display:block;font-size:12px}.p{width:50px;height:50px;margin:8px auto 2px;border-radius:8px;background:#dceff9;color:#026f9b;display:grid;place-items:center;font-size:18px;font-weight:700}.n{text-align:center;font-size:13px;font-weight:700}table{margin:6px 10px;border-collapse:collapse}td{padding:1px 6px 1px 0;font-size:10px}.f{position:absolute;bottom:4mm;right:4mm;font-size:9px;color:#555}</style></head><body><div class="c"><div class="h"><b>${c.settings.school.replace(/</g, "&lt;")}</b>${c.settings.place.replace(/</g, "&lt;")}</div>${on("Photo") ? `<div class="p">${initials(s.name)}</div>` : ""}<div class="n">${s.name.replace(/</g, "&lt;")}</div><table>${line("Admission no.", "Adm. no.", s.registration_no)}${line("Class", "Class", s.class_label)}${line("Blood group", "Blood", s.blood_group || "—")}${line("Parent mobile", "Parent", s.parent_phone || "—")}${line("Address", "Address", s.address || "—")}</table><div class="f">Valid till ${mDate(c.settings.valid_until)}</div></div></body></html>`);
-  };
+  const print = () => { if (c) printIdCards(c.settings, [c.student]); };
   return (
     <div data-report>
       <ErrorBanner message={p.roster.error || card.error} />

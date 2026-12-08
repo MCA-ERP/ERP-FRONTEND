@@ -22,12 +22,13 @@ interface Data {
   docs: Record<string, Doc>;
   campusName: string; campusHead: string; campusAddress: string; campusPin: string;
   plan: string; start: "trial" | "paid";
+  customName: string; customPrice: string; customLimit: string; trialDays: string;
   adminName: string; adminEmail: string; adminPhone: string;
   modules: Record<string, boolean>;
 }
 const blank: Data = {
   name: "", branch: "", board: "CBSE", type: TYPES[0], medium: "English", classes: CLASSES[2], students: "", udise: "", affiliation: "", established: "", city: "", state: "Telangana", email: "", phone: "",
-  docs: {}, campusName: "Main campus", campusHead: "", campusAddress: "", campusPin: "", plan: "", start: "trial", adminName: "", adminEmail: "", adminPhone: "", modules: {},
+  docs: {}, campusName: "Main campus", campusHead: "", campusAddress: "", campusPin: "", plan: "", start: "trial", customName: "", customPrice: "", customLimit: "", trialDays: "", adminName: "", adminEmail: "", adminPhone: "", modules: {},
 };
 
 const needsBoardDocs = (board: string) => board !== "Play school" && board !== "Montessori";
@@ -49,11 +50,20 @@ export function AddSchool() {
   const [done, setDone] = useState<{ id: string; password: string; email: string } | null>(null);
   const [partial, setPartial] = useState<string | null>(null);
 
+  const trialSettings = useLoad(() => adminFetch<{ settings: { trial_days: number } }>("/subscriptions/trials").catch(() => null), []);
   const set = <K extends keyof Data>(k: K, v: Data[K]) => setD((x) => ({ ...x, [k]: v }));
   const planList = plans.data?.plans ?? [];
-  const plan = planList.find((p) => p.code === d.plan) ?? planList[Math.min(1, planList.length - 1)];
+  const isCustom = d.plan === "custom";
+  const basePlan = planList[Math.min(1, planList.length - 1)];
+  const plan = isCustom
+    ? ({ code: "custom", name: d.customName.trim() || "Custom plan", price_per_student_paise: Math.round((Number(d.customPrice) || 0) * 100), student_limit: Number(d.customLimit) || null } as Plan)
+    : planList.find((p) => p.code === d.plan) ?? basePlan;
   const students = Number(d.students) || 0;
-  const included = useMemo(() => new Set(matrix.data?.plans.find((p) => p.code === plan?.code)?.module_codes ?? []), [matrix.data, plan?.code]);
+  // a custom plan starts from the usual plan's modules; they are switched on and off in the Modules step
+  const moduleSource = isCustom ? basePlan?.code : plan?.code;
+  const included = useMemo(() => new Set(matrix.data?.plans.find((p) => p.code === moduleSource)?.module_codes ?? []), [matrix.data, moduleSource]);
+  const defaultTrial = trialSettings.data?.settings.trial_days ?? 14;
+  const trialDays = d.trialDays === "" ? defaultTrial : Number(d.trialDays);
   const isOn = (code: string) => d.modules[code] ?? included.has(code);
   const chosenModules = (matrix.data?.modules ?? []).filter((m) => m.is_core || isOn(m.code));
   const docRows = [...DOC_REG.map((t) => ({ t, cat: "registration" as const })), ...(needsBoardDocs(d.board) ? DOC_AFF.map((t) => ({ t, cat: "affiliation" as const })) : [])];
@@ -74,7 +84,13 @@ export function AddSchool() {
       if (!d.campusName.trim()) return "Enter the campus name.";
       if (!d.campusAddress.trim()) return "Enter the campus address.";
     }
-    if (s === 3 && !plan) return "Choose a plan.";
+    if (s === 3) {
+      if (!plan) return "Choose a plan.";
+      if (isCustom && d.customName.trim().length < 2) return "Name the custom plan.";
+      if (isCustom && !(d.customPrice !== "" && Number(d.customPrice) >= 0 && Number(d.customPrice) <= 100000)) return "Enter the price per student.";
+      if (isCustom && d.customLimit !== "" && !(Number.isInteger(Number(d.customLimit)) && Number(d.customLimit) >= 1)) return "The student limit is a whole number, or empty for unlimited.";
+      if (d.start === "trial" && !(Number.isInteger(trialDays) && trialDays >= 1 && trialDays <= 365)) return "The trial is from 1 to 365 days.";
+    }
     if (s === 4) {
       if (d.adminName.trim().length < 2) return "Enter the admin's name.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.adminEmail.trim())) return "Enter a valid admin email.";
@@ -102,7 +118,11 @@ export function AddSchool() {
         name: d.name.trim(), branch: d.branch.trim() || null, type: d.type, board: d.board, city: d.city.trim(), state: d.state, contact_email: d.email.trim(), contact_phone: d.phone.trim() || null,
         medium_of_instruction: d.medium, classes_offered: d.classes, student_estimate: students, udise_code: d.udise.trim() || null,
         affiliation_number: d.affiliation.trim() || null, established_year: d.established ? Number(d.established) : null,
-        plan_code: plan!.code, status: d.start === "trial" ? "Trial" : "Active",
+        ...(isCustom
+          ? { custom_plan: { name: d.customName.trim(), price_per_student_paise: plan.price_per_student_paise, student_limit: plan.student_limit, module_codes: chosenModules.map((m) => m.code) } }
+          : { plan_code: plan!.code }),
+        status: d.start === "trial" ? "Trial" : "Active",
+        ...(d.start === "trial" && d.trialDays !== "" ? { trial_days: trialDays } : {}),
         admin: { first_name: first, last_name: rest.join(" ") || "Admin", email: d.adminEmail.trim(), password },
       }));
       id = created.school.id;
@@ -135,7 +155,7 @@ export function AddSchool() {
     return (
       <div className="space-y-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
         <h2 className="text-lg font-semibold text-emerald-900">{d.name} is registered</h2>
-        <p className="text-sm text-emerald-900">The school, its campus and admin account are set up{d.start === "trial" ? " and a 14-day trial has started" : ""}.</p>
+        <p className="text-sm text-emerald-900">The school, its campus and admin account are set up{d.start === "trial" ? ` and a ${trialDays}-day trial has started` : ""}.</p>
         <dl className="grid gap-1 text-sm text-slate-800">
           <div className="flex gap-2"><dt className="w-40 text-slate-500">Admin sign-in</dt><dd>{done.email}</dd></div>
           <div className="flex gap-2"><dt className="w-40 text-slate-500">Temporary password</dt><dd className="font-mono">{done.password}</dd></div>
@@ -231,12 +251,21 @@ export function AddSchool() {
                   </label>
                 );
               })}
+              <label className={`relative flex cursor-pointer flex-col gap-1 rounded-2xl border p-4 ${isCustom ? "border-[#41afda] bg-[#f3f9fd] ring-1 ring-[#41afda]" : "border-slate-200"}`}>
+                <input type="radio" name="plan" className="absolute right-3 top-3 accent-[#026f9b]" checked={isCustom} onChange={() => { set("plan", "custom"); set("modules", {}); }} />
+                <b className="text-[15px]">Custom plan</b>
+                <span className="text-xs text-slate-500">Your own price, student limit and modules, for this school only.</span>
+              </label>
             </div>
+            {isCustom && (<>
+              {text("customName", "Plan name", { req: true })}{text("customPrice", "Price per student a year (₹)", { type: "number", req: true })}{text("customLimit", "Student limit", { type: "number", hint: "Leave empty for unlimited" })}
+            </>)}
             <Field label="Start with">
               <select className={inputCls} value={d.start} onChange={(e) => set("start", e.target.value as Data["start"])}>
-                <option value="trial">14-day free trial</option><option value="paid">Paid subscription from today</option>
+                <option value="trial">Free trial</option><option value="paid">Paid subscription from today</option>
               </select>
             </Field>
+            {d.start === "trial" && <Field label="Trial length (days)"><input type="number" min={1} max={365} className={inputCls} value={d.trialDays === "" ? String(defaultTrial) : d.trialDays} onChange={(e) => set("trialDays", e.target.value)} /></Field>}
           </>)}
 
           {step === 4 && (<>
@@ -263,14 +292,14 @@ export function AddSchool() {
               {([
                 ["School", `${d.name} · ${d.board} · ${d.medium} medium`, 0], ["Branch", d.branch.trim() || "—", 0], ["Location", `${d.city}, ${d.state}`, 0], ["Students", students.toLocaleString("en-IN"), 0],
                 ["Documents", `${docRows.filter(({ t }) => hasDoc(t)).length} added`, 1], ["Campus", `${d.campusName} · ${d.campusAddress}`, 2],
-                ["Plan", `${plan?.name ?? ""} · ${d.start === "trial" ? "14-day free trial" : "Paid from today"}`, 3],
+                ["Plan", `${plan?.name ?? ""} · ${d.start === "trial" ? `${trialDays}-day free trial` : "Paid from today"}`, 3],
                 ["Annual value", plan ? `${money(plan.price_per_student_paise * students)} + GST` : "", 3], ["School admin", `${d.adminName} · ${d.adminEmail}`, 4],
                 ["Modules", `${chosenModules.length} · ${chosenModules.map((m) => m.name).join(", ")}`, 5],
               ] as [string, string, number][]).map(([k, v, to]) => (
                 <div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd>{v} <button type="button" className="ml-1 text-xs font-semibold text-[#026f9b] hover:underline" onClick={() => setStep(to)}>Edit</button></dd></div>
               ))}
               <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] sm:col-span-2">
-                Activating creates the school, its campus and admin account, turns on {chosenModules.length} modules{d.start === "trial" ? ", and starts a 14-day trial" : ", and starts the paid subscription"}.
+                Activating creates the school, its campus and admin account, turns on {chosenModules.length} modules{d.start === "trial" ? `, and starts a ${trialDays}-day trial` : ", and starts the paid subscription"}.
               </p>
               {partial && error && (
                 <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] sm:col-span-2">

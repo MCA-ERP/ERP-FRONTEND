@@ -1,5 +1,6 @@
 "use client";
 
+import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -23,6 +24,8 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 
 const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: UserRound, mywork: Briefcase, "front-office": Landmark, admission: FileText, students: Users, parents: UsersRound, academics: GraduationCap, attendance: CalendarCheck, timetable: Clock, examinations: ClipboardCheck, lms: Monitor, fees: IndianRupee, hr: Briefcase, payroll: Wallet, transport: Bus, library: Library, inventory: Package, communication: MessageSquare, hostel: BedDouble, visitors: ShieldCheck, health: HeartPulse, certificates: Award, activities: Trophy, reports: BarChart3, settings: Settings };
 
+const OTHER_PAGES: Record<string, string> = { "/school/billing": "Plan & Billing", "/school/help": "Help & Support", "/school/support": "Support Requests", "/school/setup": "School Setup" };
+
 export default function SchoolLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -33,8 +36,8 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
   const [school, setSchool] = useState<{ name: string; code: string; logo?: string | null } | null>(null);
   const [error, setError] = useState("");
   const moduleNow = pathname.split("/")[2] ?? "";
-  const [shutState, setShutState] = useState<{ at: string; map: Record<string, boolean> }>({ at: "", map: {} });
-  const shut = shutState.at === moduleNow ? shutState.map : {}; // moving to another module starts fresh: the module you opened shows its submenu
+  // only one module is open at a time; moving to another module starts fresh and shows that one
+  const [pick, setPick] = useState<{ at: string; key: string | null } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [slim, setSlim] = useState(() => { try { return typeof window !== "undefined" && localStorage.getItem("school-sidebar") === "slim"; } catch { return false; } });
   const [assistOpen, setAssistOpen] = useState(false);
@@ -115,15 +118,16 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
             <p className={`text-[11px] font-medium uppercase tracking-wide text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{ctx.user.roleDisplayName ?? ctx.user.role}</p>
           </div>
           <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {Object.entries(MENU).filter(([k]) => BUILT.has(k)).map(([k, m]): [string, (typeof MENU)[string]] => [k, { ...m, sections: sectionsFor(k, ctx.hasModule, own) }]).filter(([k, m]) => m.sections.length > 0 && (!allowed || allowed.includes(k))).map(([key, mod], idx, all) => {
+            {/* My Profile is opened from the menu under the person's name, not from here */}
+            {Object.entries(MENU).filter(([k]) => BUILT.has(k) && k !== "profile").map(([k, m]): [string, (typeof MENU)[string]] => [k, { ...m, sections: sectionsFor(k, ctx.hasModule, own) }]).filter(([k, m]) => m.sections.length > 0 && (!allowed || allowed.includes(k))).map(([key, mod], idx, all) => {
               const inside = key === "dashboard" ? pathname === "/school" || pathname.startsWith("/school/dashboard") : pathname.startsWith(`/school/${key}`);
               const ModIcon = ICONS[key] ?? LayoutDashboard;
-              const open = shut[key] === undefined ? inside : !shut[key];
+              const open = pick && pick.at === moduleNow ? pick.key === key : inside;
               const heading = idx === 0 || GROUP[all[idx - 1][0]] !== GROUP[key] ? GROUP[key] : "";
               return (
                 <div key={key}>
-                  {heading && <p className={`px-2 pb-1 pt-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{heading}</p>}
-                  <button type="button" aria-expanded={open} title={mod.label} onClick={(e) => { if (slim && window.matchMedia("(min-width: 1024px)").matches) { const r = e.currentTarget.getBoundingClientRect(); setFly(fly?.key === key ? null : { key, top: r.top }); return; } setShutState({ at: moduleNow, map: { ...shut, [key]: open } }); }}
+                  {heading && <p className={`mb-0.5 mt-2.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-[#0294ce]/25 via-[#0294ce]/10 to-transparent text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{heading === "Overview" ? "Home" : heading}</p>}
+                  <button type="button" aria-expanded={open} title={mod.label} onClick={(e) => { if (slim && window.matchMedia("(min-width: 1024px)").matches) { const r = e.currentTarget.getBoundingClientRect(); setFly(fly?.key === key ? null : { key, top: r.top }); return; } setPick({ at: moduleNow, key: open ? null : key }); }}
                     className={`flex w-full items-center gap-3 rounded-full px-3 py-2 text-left text-[13.5px] ${slim ? "lg:justify-center lg:px-0" : ""} ${inside ? "font-bold text-slate-900" : "font-medium text-slate-800 hover:bg-white/50"}`}>
                     <ModIcon className="size-[18px] shrink-0" aria-hidden="true" />
                     <span className={`flex-1 ${slim ? "lg:hidden" : ""}`}>{mod.label}</span>
@@ -134,18 +138,20 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
                       {mod.sections.map((sec) => {
                         const href = sectionHref(key, sec.key);
                         const on = pathname === href;
-                        return <Link key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}>{sec.label}</Link>;
+                        return <Link key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}><MenuIcon label={sec.label} />{sec.label}</Link>;
                       })}
                     </div>
                   )}
                 </div>
               );
             })}
+            {/* pages reached from an alert or the account menu: listed while you are on them, so the sidebar shows where you are */}
+            {OTHER_PAGES[pathname] && <Link href={pathname} aria-current="page" className={`mt-2 rounded-full bg-white px-3 py-2 text-[13.5px] font-semibold text-slate-900 shadow-sm ${slim ? "lg:hidden" : ""}`}>{OTHER_PAGES[pathname]}</Link>}
           </nav>
           {slim && fly && MENU[fly.key] && sectionsFor(fly.key, ctx.hasModule, own).length > 0 && (
             <div data-fly="" role="menu" aria-label={MENU[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - sectionsFor(fly.key, ctx.hasModule, own).length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
               <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{MENU[fly.key].label}</p>
-              {sectionsFor(fly.key, ctx.hasModule, own).map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
+              {sectionsFor(fly.key, ctx.hasModule, own).map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}><MenuIcon label={sec.label} />{sec.label}</Link>; })}
             </div>
           )}
         </aside>
@@ -160,7 +166,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
             <SchoolBell />
             <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.user.roleDisplayName ?? ctx.user.role} />
           </header>
-          <main className="mx-auto max-w-6xl p-6">{children}</main>
+          <main className="w-full p-6">{children}</main>
         </div>
       </div>
       <RecordPage portal="school" home="/school" />

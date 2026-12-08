@@ -205,7 +205,7 @@ export function Special() {
       <Modal open={open} title="Set a special price" onClose={() => setOpen(false)}>
         <form onSubmit={save} className="space-y-3">
           <ErrorBanner message={act.error} />
-          <Field label="School"><SearchSelect className={inputCls} required value={f.school} onChange={(e) => setF({ ...f, school: e.target.value })}><option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+          <Field label="School"><SearchSelect className={inputCls} required value={f.school} onChange={(e) => setF({ ...f, school: e.target.value })}><option value="">Choose a school</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}</SearchSelect></Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="₹ per student / year"><input type="number" min={0} step="0.01" className={inputCls} required value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} /></Field>
             <Field label="From"><WheelDatePicker className={inputCls} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></Field>

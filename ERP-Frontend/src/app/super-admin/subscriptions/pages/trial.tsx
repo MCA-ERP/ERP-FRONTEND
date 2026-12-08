@@ -5,7 +5,7 @@ import { adminFetch, json } from "@/lib/admin-api";
 import { armPrint, downloadCsv } from "@/components/admin/csv";
 import { Panel, SimpleTable, daysTo, fmtDay, num, useAction } from "@/components/admin/dash";
 import { Chip, ViewButton } from "@/components/admin/dash-ui";
-import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
+import { Modal, ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../../schools/pages/shared";
 import { RenewModal } from "../renew-modal";
 import { useBillingForm } from "./billing";
@@ -54,6 +54,8 @@ function Expiry() {
   const { data, error, loading, reload } = useLoad(() => adminFetch<TrialData>("/subscriptions/trials"), []);
   const act = useAction(reload);
   const [renew, setRenew] = useState<{ id: string; name: string } | null>(null);
+  const [ending, setEnding] = useState<{ id: string; name: string; date: string } | null>(null);
+  const saveEnd = async () => { if (ending && (await act.run(() => adminFetch(`/subscriptions/schools/${ending.id}/trial-end`, json("PATCH", { date: ending.date }))))) setEnding(null); };
   const [s1, setS1] = useState("");
   const [s2, setS2] = useState("");
   const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
@@ -69,6 +71,7 @@ function Expiry() {
             <div key="s"><p className="font-semibold text-slate-900">{t.name}</p><p className="text-xs text-slate-400">{t.code}</p></div>, t.plan_name ?? "—", num(t.students), fmtDay(t.trial_ends_on), daysTo(t.trial_ends_on) ?? "—", <Chip key="c" tone="info">Trial</Chip>,
             <span key="a" className="flex gap-1.5">
               <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/subscriptions/schools/${t.id}/extend-trial`, json("POST", { days: 7 })))}>Extend 7 days</button>
+              <button type="button" className={small} onClick={() => setEnding({ id: t.id, name: t.name, date: t.trial_ends_on ?? new Date().toLocaleDateString("en-CA") })}>Set end date</button>
               <button type="button" className={smallPrimary} onClick={() => setRenew({ id: t.id, name: t.name })}>Convert to paid</button>
               <ViewButton href={`/super-admin/subscriptions/${t.id}`} />
             </span>,
@@ -79,6 +82,13 @@ function Expiry() {
         <SimpleTable head={[{ h: "School" }, { h: "Ended" }, { h: "Result" }, { h: "" }]} empty={loading ? "Loading…" : "No trial has ended lately."}
           rows={past.map((e) => [<b key="s" className="font-semibold text-slate-900">{e.institutions?.name ?? "—"}</b>, fmtDay(e.created_at.slice(0, 10)), <Chip key="c" tone="bad">Expired</Chip>, <ViewButton key="v" href={`/super-admin/subscriptions/${e.institution_id}`} />])} />
       </Panel>
+      <Modal open={!!ending} title={ending ? `Trial end date · ${ending.name}` : ""} onClose={() => setEnding(null)}>{ending && (
+        <div className="space-y-3">
+          <ErrorBanner message={act.error} />
+          <Labelled label="Trial ends on"><input type="date" className={inputCls} min={new Date().toLocaleDateString("en-CA")} value={ending.date} onChange={(e) => setEnding({ ...ending, date: e.target.value })} /></Labelled>
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={small} onClick={() => setEnding(null)}>Cancel</button><button type="button" className={smallPrimary} disabled={act.busy || !ending.date} onClick={() => void saveEnd()}>Save</button></div>
+        </div>
+      )}</Modal>
       <RenewModal school={renew} onClose={() => setRenew(null)} onDone={reload} />
     </div>
   );

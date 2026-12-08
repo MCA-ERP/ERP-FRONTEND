@@ -1,5 +1,6 @@
 "use client";
 
+import { useSeenAlerts } from "@/components/admin/seen-alerts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePoll } from "@/lib/use-poll";
 import Link from "next/link";
@@ -97,7 +98,8 @@ export function SchoolBell() {
   const load = () => schoolFetch<{ alerts: Alert[]; total: number }>("/school/topbar/notifications").then(setData, () => undefined);
   useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   usePoll(load, 60_000);
-  const total = data?.total ?? 0;
+  const { shown, open: seeAlert } = useSeenAlerts("school", data?.alerts ?? []);
+  const total = shown.length;
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-label={total ? `Notifications, ${total} need attention` : "Notifications"} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)}
@@ -109,18 +111,18 @@ export function SchoolBell() {
         <div role="dialog" aria-label="Notifications" className="absolute right-0 top-full z-50 mt-1.5 w-[22rem] max-w-[92vw] rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
           <p className="px-3 pb-1 pt-2 text-sm font-bold text-slate-900">Needs your attention</p>
           {!data && <p className="px-3 py-4 text-sm text-slate-400">Loading…</p>}
-          {data && !data.alerts.length && <p className="px-3 py-4 text-sm text-slate-500">Nothing needs attention right now.</p>}
+          {data && !shown.length && <p className="px-3 py-4 text-sm text-slate-500">Nothing needs attention right now.</p>}
           <ul className="max-h-[60vh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {data?.alerts.map((a) => (
+            {shown.map((a) => (
               <li key={a.key}>
-                <Link href={a.href} onClick={() => setOpen(false)} className="flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50">
+                <Link href={a.href} onClick={() => { setOpen(false); seeAlert(a); }} className="flex items-start gap-3 rounded-xl px-3 py-2.5 hover:bg-slate-50">
                   <span className={`mt-1.5 size-2 shrink-0 rounded-full ${DOT[a.severity]}`} aria-hidden="true" />
                   <span className="min-w-0"><span className="block text-sm font-semibold text-slate-900">{a.title}</span><span className="block text-xs text-slate-500">{a.detail}</span></span>
                 </Link>
               </li>
             ))}
           </ul>
-          <p className="border-t border-slate-100 px-3 py-2 text-[11px] text-slate-400">This list is worked out from live data, so an item disappears once it is dealt with.</p>
+          <p className="border-t border-slate-100 px-3 py-2 text-[11px] text-slate-400">Alerts stay until they are dealt with. Other notices leave once you open them.</p>
         </div>
       )}
     </div>

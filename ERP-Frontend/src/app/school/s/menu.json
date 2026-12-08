@@ -5084,6 +5084,16 @@
         ]
       },
       {
+       "key": "school-website",
+       "label": "School Website",
+       "pages": [
+        {
+         "key": "design",
+         "title": "School Website"
+        }
+       ]
+      },
+      {
         "key": "campuses",
         "label": "Campuses",
         "pages": [

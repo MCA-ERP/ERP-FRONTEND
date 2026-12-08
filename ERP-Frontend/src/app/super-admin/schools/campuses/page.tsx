@@ -46,7 +46,7 @@ export default function CampusesPage() {
           <input className={`${inputCls} max-w-xs`} placeholder="Search campus, code or city…" aria-label="Search campuses" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <SearchSelect className={`${inputCls} max-w-xs`} aria-label="School" value={school} onChange={(e) => { setSchool(e.target.value); setPage(1); }}>
             <option value="">All schools</option>
-            {schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}
           </SearchSelect>
         </div>
         <div className="overflow-x-auto">
@@ -92,7 +92,7 @@ export default function CampusesPage() {
         <div className="mb-3">
           <Field label="School">
             <SearchSelect className={inputCls} value={target} onChange={(e) => setTarget(e.target.value)}>
-              {schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              {schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}
             </SearchSelect>
           </Field>
         </div>

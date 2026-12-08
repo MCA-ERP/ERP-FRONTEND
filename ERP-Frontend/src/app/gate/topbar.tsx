@@ -78,7 +78,7 @@ export function GateSearch({ modules }: { modules: [string, { label: string; sec
   );
 }
 
-interface Note { key: string; title: string; href: string; read: boolean }
+interface Note { key: string; title: string; href: string; read: boolean; tone?: string }
 /** The bell: what needs the security desk now. Each line opens the page where it is dealt with. */
 export function GateBell() {
   const { badges, refreshBadges } = useGate();
@@ -86,7 +86,7 @@ export function GateBell() {
   const [items, setItems] = useState<Note[] | null>(null);
   const close = useCallback(() => setOpen(false), []);
   const ref = useDismiss(open, close);
-  useEffect(() => { if (open) schoolFetch<{ items: Note[] }>("/gate/notifications").then((r) => setItems(r.items), () => setItems([])); }, [open]);
+  useEffect(() => { if (open) schoolFetch<{ items: Note[] }>("/gate/notifications").then((r) => setItems(r.items.filter((i) => !i.read || i.tone === "bad" || i.tone === "warn")), () => setItems([])); }, [open]);
   const n = badges.unread;
   return (
     <div ref={ref} className="relative">

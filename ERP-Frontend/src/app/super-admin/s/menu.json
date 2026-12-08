@@ -20,6 +20,32 @@
     ]
    },
    {
+    "key": "alerts",
+    "label": "Alerts & Notifications",
+    "pages": [
+     {
+      "key": "notifications",
+      "title": "Notifications",
+      "description": "Everything that happened that you may want to know about, newest first."
+     },
+     {
+      "key": "subscription",
+      "title": "Subscription Alerts",
+      "description": "Trials ending, renewals due and expired subscriptions."
+     },
+     {
+      "key": "payment",
+      "title": "Payment Alerts",
+      "description": "Failed, pending and overdue payments."
+     },
+     {
+      "key": "security",
+      "title": "Security Alerts",
+      "description": "Suspicious sign-ins and security warnings."
+     }
+    ]
+   },
+   {
     "key": "schools",
     "label": "School Statistics",
     "pages": [
@@ -138,27 +164,6 @@
       "description": "Jobs, backups and other things the platform did."
      }
     ]
-   },
-   {
-    "key": "alerts",
-    "label": "Alerts",
-    "pages": [
-     {
-      "key": "subscription",
-      "title": "Subscription Alerts",
-      "description": "Trials ending, renewals due and expired subscriptions."
-     },
-     {
-      "key": "payment",
-      "title": "Payment Alerts",
-      "description": "Failed, pending and overdue payments."
-     },
-     {
-      "key": "security",
-      "title": "Security Alerts",
-      "description": "Suspicious sign-ins and security warnings."
-     }
-    ]
    }
   ]
  },
@@ -188,6 +193,27 @@
     ]
    },
    {
+    "key": "profile",
+    "label": "School Profile",
+    "pages": [
+     {
+      "key": "basic",
+      "title": "Basic Details",
+      "description": "The school's identity, board and size."
+     },
+     {
+      "key": "contact",
+      "title": "Contact Details",
+      "description": "Address and the people to contact at the school."
+     },
+     {
+      "key": "branding",
+      "title": "Logo & Branding",
+      "description": "How the school appears in its portal, apps, receipts and report cards."
+     }
+    ]
+   },
+   {
     "key": "education-groups",
     "label": "Education Groups",
     "pages": [
@@ -195,6 +221,85 @@
       "key": "groups",
       "title": "Education Groups",
       "description": "Schools that belong together, their management logins and group rules."
+     }
+    ]
+   },
+   {
+    "key": "campus",
+    "label": "Campus Management",
+    "pages": [
+     {
+      "key": "add",
+      "title": "Add Campus",
+      "description": "Add another branch or campus to a school."
+     },
+     {
+      "key": "list",
+      "title": "Campus List",
+      "description": "Every campus across all schools."
+     },
+     {
+      "key": "details",
+      "title": "Campus Details",
+      "description": "Everything about one campus."
+     }
+    ]
+   },
+   {
+    "key": "configuration",
+    "label": "School Configuration",
+    "pages": [
+     {
+      "key": "academic",
+      "title": "Academic Settings",
+      "description": "Academic year, terms, grading and attendance rules for the school."
+     },
+     {
+      "key": "regional",
+      "title": "Regional Settings",
+      "description": "Country, time zone, currency and formats for this school."
+     },
+     {
+      "key": "language",
+      "title": "Language",
+      "description": "Languages the school's portal, apps and documents use."
+     }
+    ]
+   },
+   {
+    "key": "admin",
+    "label": "School Admin",
+    "pages": [
+     {
+      "key": "create",
+      "title": "Create Admin",
+      "description": "Add an administrator account for a school."
+     },
+     {
+      "key": "assign",
+      "title": "Assign Admin",
+      "description": "Choose who is the primary admin for each school."
+     },
+     {
+      "key": "access",
+      "title": "Admin Access",
+      "description": "What each school admin can do inside their school portal."
+     }
+    ]
+   },
+   {
+    "key": "documents",
+    "label": "School Documents",
+    "pages": [
+     {
+      "key": "registration",
+      "title": "Registration Documents",
+      "description": "Certificates that prove the school is registered."
+     },
+     {
+      "key": "affiliation",
+      "title": "Affiliation Documents",
+      "description": "Board affiliation certificates and NOCs."
      }
     ]
    },
@@ -225,90 +330,6 @@
     ]
    },
    {
-    "key": "profile",
-    "label": "School Profile",
-    "pages": [
-     {
-      "key": "basic",
-      "title": "Basic Details",
-      "description": "The school's identity, board and size."
-     },
-     {
-      "key": "contact",
-      "title": "Contact Details",
-      "description": "Address and the people to contact at the school."
-     },
-     {
-      "key": "branding",
-      "title": "Logo & Branding",
-      "description": "How the school appears in its portal, apps, receipts and report cards."
-     }
-    ]
-   },
-   {
-    "key": "configuration",
-    "label": "School Configuration",
-    "pages": [
-     {
-      "key": "academic",
-      "title": "Academic Settings",
-      "description": "Academic year, terms, grading and attendance rules for the school."
-     },
-     {
-      "key": "regional",
-      "title": "Regional Settings",
-      "description": "Country, time zone, currency and formats for this school."
-     },
-     {
-      "key": "language",
-      "title": "Language",
-      "description": "Languages the school's portal, apps and documents use."
-     }
-    ]
-   },
-   {
-    "key": "campus",
-    "label": "Campus Management",
-    "pages": [
-     {
-      "key": "add",
-      "title": "Add Campus",
-      "description": "Add another branch or campus to a school."
-     },
-     {
-      "key": "list",
-      "title": "Campus List",
-      "description": "Every campus across all schools."
-     },
-     {
-      "key": "details",
-      "title": "Campus Details",
-      "description": "Everything about one campus."
-     }
-    ]
-   },
-   {
-    "key": "admin",
-    "label": "School Admin",
-    "pages": [
-     {
-      "key": "create",
-      "title": "Create Admin",
-      "description": "Add an administrator account for a school."
-     },
-     {
-      "key": "assign",
-      "title": "Assign Admin",
-      "description": "Choose who is the primary admin for each school."
-     },
-     {
-      "key": "access",
-      "title": "Admin Access",
-      "description": "What each school admin can do inside their school portal."
-     }
-    ]
-   },
-   {
     "key": "status",
     "label": "School Status",
     "pages": [
@@ -331,22 +352,6 @@
       "key": "reactivate",
       "title": "Reactivate",
       "description": "Bring back suspended, expired or deactivated schools."
-     }
-    ]
-   },
-   {
-    "key": "documents",
-    "label": "School Documents",
-    "pages": [
-     {
-      "key": "registration",
-      "title": "Registration Documents",
-      "description": "Certificates that prove the school is registered."
-     },
-     {
-      "key": "affiliation",
-      "title": "Affiliation Documents",
-      "description": "Board affiliation certificates and NOCs."
      }
     ]
    },
@@ -420,6 +425,38 @@
     ]
    },
    {
+    "key": "trial",
+    "label": "Trial Management",
+    "pages": [
+     {
+      "key": "period",
+      "title": "Trial Period",
+      "description": "How free trials work for new schools."
+     },
+     {
+      "key": "expiry",
+      "title": "Trial Expiry",
+      "description": "Trials ending soon and what happened to past trials."
+     }
+    ]
+   },
+   {
+    "key": "school",
+    "label": "School Subscription",
+    "pages": [
+     {
+      "key": "details",
+      "title": "Subscription Details",
+      "description": "One school's subscription, billing and usage."
+     },
+     {
+      "key": "plan",
+      "title": "Assigned Plan",
+      "description": "The plan this school is on and what it includes."
+     }
+    ]
+   },
+   {
     "key": "list",
     "label": "Subscription List",
     "pages": [
@@ -446,38 +483,6 @@
     ]
    },
    {
-    "key": "school",
-    "label": "School Subscription",
-    "pages": [
-     {
-      "key": "details",
-      "title": "Subscription Details",
-      "description": "One school's subscription, billing and usage."
-     },
-     {
-      "key": "plan",
-      "title": "Assigned Plan",
-      "description": "The plan this school is on and what it includes."
-     }
-    ]
-   },
-   {
-    "key": "renewal",
-    "label": "Renewal Management",
-    "pages": [
-     {
-      "key": "upcoming",
-      "title": "Upcoming Renewals",
-      "description": "Subscriptions renewing in the next 90 days."
-     },
-     {
-      "key": "history",
-      "title": "Renewal History",
-      "description": "Past renewals, upgrades and lapses."
-     }
-    ]
-   },
-   {
     "key": "change",
     "label": "Upgrade / Downgrade",
     "pages": [
@@ -499,18 +504,18 @@
     ]
    },
    {
-    "key": "trial",
-    "label": "Trial Management",
+    "key": "renewal",
+    "label": "Renewal Management",
     "pages": [
      {
-      "key": "period",
-      "title": "Trial Period",
-      "description": "How free trials work for new schools."
+      "key": "upcoming",
+      "title": "Upcoming Renewals",
+      "description": "Subscriptions renewing in the next 90 days."
      },
      {
-      "key": "expiry",
-      "title": "Trial Expiry",
-      "description": "Trials ending soon and what happened to past trials."
+      "key": "history",
+      "title": "Renewal History",
+      "description": "Past renewals, upgrades and lapses."
      }
     ]
    },
@@ -1014,6 +1019,22 @@
     ]
    },
    {
+    "key": "assignment",
+    "label": "Role Assignment",
+    "pages": [
+     {
+      "key": "assign",
+      "title": "Assign Users",
+      "description": "Give someone a role."
+     },
+     {
+      "key": "reassign",
+      "title": "Reassign Users",
+      "description": "Move people from one role to another."
+     }
+    ]
+   },
+   {
     "key": "permissions",
     "label": "Permission Management",
     "pages": [
@@ -1036,6 +1057,53 @@
       "key": "delete",
       "title": "Delete",
       "description": "Who can delete records in each menu."
+     }
+    ]
+   },
+   {
+    "key": "menu",
+    "label": "Menu Permissions",
+    "pages": [
+     {
+      "key": "modules",
+      "title": "Module Access",
+      "description": "Which school roles can open each module."
+     },
+     {
+      "key": "menus",
+      "title": "Menu Access",
+      "description": "Pick a platform role and choose what it can do in each menu."
+     },
+     {
+      "key": "pages",
+      "title": "Page Access",
+      "description": "Choose which pages inside a menu a role or school role can open."
+     }
+    ]
+   },
+   {
+    "key": "data",
+    "label": "Data Permissions",
+    "pages": [
+     {
+      "key": "own",
+      "title": "Own Records",
+      "description": "Only records about themselves or their own children. For parents and students."
+     },
+     {
+      "key": "class",
+      "title": "Assigned Class",
+      "description": "Only the classes and subjects they are assigned to."
+     },
+     {
+      "key": "campus",
+      "title": "Campus",
+      "description": "Every record on their campus, not other campuses."
+     },
+     {
+      "key": "school",
+      "title": "School",
+      "description": "Every record in the school, across all campuses."
      }
     ]
    },
@@ -1101,69 +1169,6 @@
     ]
    },
    {
-    "key": "menu",
-    "label": "Menu Permissions",
-    "pages": [
-     {
-      "key": "modules",
-      "title": "Module Access",
-      "description": "Which school roles can open each module."
-     },
-     {
-      "key": "menus",
-      "title": "Menu Access",
-      "description": "Pick a platform role and choose what it can do in each menu."
-     },
-     {
-      "key": "pages",
-      "title": "Page Access",
-      "description": "Choose which pages inside a menu a role or school role can open."
-     }
-    ]
-   },
-   {
-    "key": "data",
-    "label": "Data Permissions",
-    "pages": [
-     {
-      "key": "own",
-      "title": "Own Records",
-      "description": "Only records about themselves or their own children. For parents and students."
-     },
-     {
-      "key": "class",
-      "title": "Assigned Class",
-      "description": "Only the classes and subjects they are assigned to."
-     },
-     {
-      "key": "campus",
-      "title": "Campus",
-      "description": "Every record on their campus, not other campuses."
-     },
-     {
-      "key": "school",
-      "title": "School",
-      "description": "Every record in the school, across all campuses."
-     }
-    ]
-   },
-   {
-    "key": "assignment",
-    "label": "Role Assignment",
-    "pages": [
-     {
-      "key": "assign",
-      "title": "Assign Users",
-      "description": "Give someone a role."
-     },
-     {
-      "key": "reassign",
-      "title": "Reassign Users",
-      "description": "Move people from one role to another."
-     }
-    ]
-   },
-   {
     "key": "audit",
     "label": "Permission Audit",
     "pages": [
@@ -1185,6 +1190,38 @@
   "label": "Payment Management",
   "area": "payments",
   "sections": [
+   {
+    "key": "gateway",
+    "label": "Payment Gateway",
+    "pages": [
+     {
+      "key": "config",
+      "title": "Gateway Configuration",
+      "description": "Which gateways collect payments and how."
+     },
+     {
+      "key": "api",
+      "title": "API Settings",
+      "description": "Keys, webhooks and mode for the payment gateways."
+     }
+    ]
+   },
+   {
+    "key": "school",
+    "label": "School Payments",
+    "pages": [
+     {
+      "key": "subscription",
+      "title": "Subscription Payments",
+      "description": "First-time subscriptions and instalments."
+     },
+     {
+      "key": "renewal",
+      "title": "Renewal Payments",
+      "description": "Payments for renewals."
+     }
+    ]
+   },
    {
     "key": "transactions",
     "label": "Transactions",
@@ -1208,22 +1245,6 @@
       "key": "pending",
       "title": "Pending",
       "description": "Payments started but not yet confirmed."
-     }
-    ]
-   },
-   {
-    "key": "school",
-    "label": "School Payments",
-    "pages": [
-     {
-      "key": "subscription",
-      "title": "Subscription Payments",
-      "description": "First-time subscriptions and instalments."
-     },
-     {
-      "key": "renewal",
-      "title": "Renewal Payments",
-      "description": "Payments for renewals."
      }
     ]
    },
@@ -1275,22 +1296,6 @@
     ]
    },
    {
-    "key": "gateway",
-    "label": "Payment Gateway",
-    "pages": [
-     {
-      "key": "config",
-      "title": "Gateway Configuration",
-      "description": "Which gateways collect payments and how."
-     },
-     {
-      "key": "api",
-      "title": "API Settings",
-      "description": "Keys, webhooks and mode for the payment gateways."
-     }
-    ]
-   },
-   {
     "key": "tax",
     "label": "Tax Management",
     "pages": [
@@ -1334,32 +1339,6 @@
   "area": "support",
   "sections": [
    {
-    "key": "tickets",
-    "label": "Tickets",
-    "pages": [
-     {
-      "key": "all",
-      "title": "All Tickets",
-      "description": "Every ticket from schools. Open one to reply."
-     },
-     {
-      "key": "open",
-      "title": "Open",
-      "description": "New tickets nobody has replied to yet."
-     },
-     {
-      "key": "pending",
-      "title": "Pending",
-      "description": "Tickets being worked on or waiting on the school."
-     },
-     {
-      "key": "resolved",
-      "title": "Resolved",
-      "description": "Tickets that are fixed or closed."
-     }
-    ]
-   },
-   {
     "key": "categories",
     "label": "Ticket Categories",
     "pages": [
@@ -1386,6 +1365,32 @@
     ]
    },
    {
+    "key": "tickets",
+    "label": "Tickets",
+    "pages": [
+     {
+      "key": "all",
+      "title": "All Tickets",
+      "description": "Every ticket from schools. Open one to reply."
+     },
+     {
+      "key": "open",
+      "title": "Open",
+      "description": "New tickets nobody has replied to yet."
+     },
+     {
+      "key": "pending",
+      "title": "Pending",
+      "description": "Tickets being worked on or waiting on the school."
+     },
+     {
+      "key": "resolved",
+      "title": "Resolved",
+      "description": "Tickets that are fixed or closed."
+     }
+    ]
+   },
+   {
     "key": "assignment",
     "label": "Assignment",
     "pages": [
@@ -1398,6 +1403,22 @@
       "key": "reassign",
       "title": "Reassign Ticket",
       "description": "Move tickets between agents."
+     }
+    ]
+   },
+   {
+    "key": "escalations",
+    "label": "Escalations",
+    "pages": [
+     {
+      "key": "priority",
+      "title": "Priority",
+      "description": "Response and resolution targets for each priority."
+     },
+     {
+      "key": "history",
+      "title": "Escalation History",
+      "description": "Tickets that were escalated, and why."
      }
     ]
    },
@@ -1435,22 +1456,6 @@
       "key": "requests",
       "title": "Feature Requests",
       "description": "Ideas from schools, with votes."
-     }
-    ]
-   },
-   {
-    "key": "escalations",
-    "label": "Escalations",
-    "pages": [
-     {
-      "key": "priority",
-      "title": "Priority",
-      "description": "Response and resolution targets for each priority."
-     },
-     {
-      "key": "history",
-      "title": "Escalation History",
-      "description": "Tickets that were escalated, and why."
      }
     ]
    }
@@ -1493,27 +1498,6 @@
     ]
    },
    {
-    "key": "financial",
-    "label": "Financial Reports",
-    "pages": [
-     {
-      "key": "revenue",
-      "title": "Revenue",
-      "description": "Revenue by month and by plan."
-     },
-     {
-      "key": "collection",
-      "title": "Collection",
-      "description": "How much of what's invoiced gets collected."
-     },
-     {
-      "key": "outstanding",
-      "title": "Outstanding",
-      "description": "Money billed but not yet received."
-     }
-    ]
-   },
-   {
     "key": "subscriptions",
     "label": "Subscription Reports",
     "pages": [
@@ -1531,6 +1515,27 @@
       "key": "churn",
       "title": "Churn",
       "description": "Schools that left, and why."
+     }
+    ]
+   },
+   {
+    "key": "financial",
+    "label": "Financial Reports",
+    "pages": [
+     {
+      "key": "revenue",
+      "title": "Revenue",
+      "description": "Revenue by month and by plan."
+     },
+     {
+      "key": "collection",
+      "title": "Collection",
+      "description": "How much of what's invoiced gets collected."
+     },
+     {
+      "key": "outstanding",
+      "title": "Outstanding",
+      "description": "Money billed but not yet received."
      }
     ]
    },

@@ -31,6 +31,15 @@ async function sendDetails(profileId: string): Promise<string> {
   return `Temporary password: ${r.temporary_password}`;
 }
 
+/** Turns one sign-in off or back on. */
+function LoginSwitch({ id, name, active, busy, run }: { id: string; name: string; active: boolean; busy: boolean; run: (fn: () => Promise<unknown>) => Promise<unknown> }) {
+  const go = () => {
+    if (active && !window.confirm(`Deactivate ${name}'s sign-in? They will be signed out.`)) return;
+    void run(() => adminFetch(`/user-directory/${id}/state`, json("POST", { state: active ? "disable" : "enable" })));
+  };
+  return <button type="button" className={small} disabled={busy} onClick={go}>{active ? "Deactivate" : "Activate"}</button>;
+}
+
 // ═════════════ Student accounts ═════════════
 interface Stu {
   id: string; registration_no: string; first_name: string; last_name: string; user_profile_id: string | null; institutions: { name: string } | null;
@@ -73,7 +82,7 @@ export function StudentLogins() {
             <div key="n"><p className="font-semibold text-slate-900">{s.first_name} {s.last_name}</p><p className="text-xs text-slate-400">{className(s) || "—"}</p></div>,
             s.institutions?.name ?? "—", s.registration_no, s.user_profiles?.email.split("@")[0] ?? "—",
             <Chip key="st" tone={status(s)[1]}>{status(s)[0]}</Chip>, when(s.user_profiles?.last_login_at, "Never"),
-            <button key="a" type="button" className={small} disabled={act.busy} onClick={() => make(s)}>{s.user_profile_id ? "Send login details" : "Create account"}</button>,
+            <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy} onClick={() => make(s)}>{s.user_profile_id ? "Send login details" : "Create account"}</button>{s.user_profile_id && <LoginSwitch id={s.user_profile_id} name={`${s.first_name} ${s.last_name}`} active={s.user_profiles?.status === "active"} busy={act.busy} run={act.run} />}</span>,
           ])} />
         {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
       </Panel>
@@ -115,7 +124,7 @@ export function ParentLogins() {
             p.institutions?.name ?? "—", masked(p.phone),
             !p.user_profile_id ? <Chip key="s" tone="mute">No login</Chip> : p.user_profiles?.status === "active" ? <Chip key="s" tone="good">Active</Chip> : <Chip key="s" tone="mute">Inactive</Chip>,
             when(p.user_profiles?.last_login_at, "—"),
-            <button key="a" type="button" className={small} disabled={act.busy} onClick={() => make(p)}>{p.user_profile_id ? "Send login details" : "Create account"}</button>,
+            <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy} onClick={() => make(p)}>{p.user_profile_id ? "Send login details" : "Create account"}</button>{p.user_profile_id && <LoginSwitch id={p.user_profile_id} name={p.full_name} active={p.user_profiles?.status === "active"} busy={act.busy} run={act.run} />}</span>,
           ])} />
         {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
       </Panel>
@@ -214,7 +223,7 @@ function EditAccount() {
             <Labelled label="Email or login ID"><input className={inputCls} value={u.email} disabled readOnly /></Labelled>
             <Labelled label="Account type"><input className={inputCls} value={typeOfUser(u)} disabled readOnly /></Labelled>
             <Labelled label="School"><input className={inputCls} value={u.institutions?.name ?? "Platform team"} disabled readOnly /></Labelled>
-            <Labelled label="Status"><select className={inputCls} value={status} onChange={(e) => { setStatus(e.target.value); setSaved(false); }}><option value="active">Active</option><option value="suspended">Turned off</option></select></Labelled>
+            <Labelled label="Status"><select className={inputCls} value={status} onChange={(e) => { setStatus(e.target.value); setSaved(false); }}><option value="active">Active</option><option value="suspended">Inactive</option></select></Labelled>
           </div>
         </FormCard>
       )}

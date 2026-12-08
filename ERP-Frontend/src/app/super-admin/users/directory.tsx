@@ -118,10 +118,13 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
         const status = (u: Row) => (isLocked(u) ? <Chip tone="bad">Locked</Chip> : u.status === "active" ? <Chip tone="good">Active</Chip> : <Chip tone="mute">Inactive</Chip>);
         const person = (u: Row, light: boolean) => <div><p className="font-semibold text-slate-900">{u.first_name} {u.last_name}</p><p className={light ? "text-xs text-slate-500" : "text-xs text-slate-400"}>{u.email}</p></div>;
         const resetBtn = (u: Row) => <button type="button" className={small} onClick={() => { setReset(u); setResetMode("temporary"); setResetPw(""); setResetResult(""); }}>Reset password</button>;
-        const details = (u: Row) => <button type="button" className={small} onClick={() => openEdit(u)}>View details</button>;
+        const details = (u: Row) => <button type="button" className={small} onClick={() => openEdit(u)}>Edit</button>;
+        const toggle = (u: Row) => (u.status === "active"
+          ? <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Deactivate ${u.first_name}'s account? They will be signed out.`) && stateAct(u, "disable")}>Deactivate</button>
+          : <button type="button" className={small} disabled={act.busy} onClick={() => stateAct(u, "enable")}>Activate</button>);
         const unlock = (u: Row) => <button type="button" className="rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67]" disabled={act.busy} onClick={() => stateAct(u, "unlock")}>Unlock</button>;
         const typeOf = (u: Row) => { const n = u.roles?.name ?? ""; return n === "SuperAdmin" ? "Super Admin" : !u.institution_id ? "Support staff" : n === "InstitutionAdmin" ? "School admin" : n === "Principal" ? "Principal" : n === "Faculty" ? "Teacher" : u.roles?.display_name ?? "—"; };
-        const acts = (u: Row, extra?: boolean) => <span key="a" className="flex gap-1.5">{isLocked(u) ? unlock(u) : extra ? (u.status === "active" ? resetBtn(u) : <button type="button" className={small} disabled={act.busy} onClick={() => stateAct(u, "enable")}>Enable</button>) : resetBtn(u)}{details(u)}</span>;
+        const acts = (u: Row) => <span key="a" className="flex gap-1.5">{isLocked(u) ? unlock(u) : resetBtn(u)}{details(u)}{toggle(u)}</span>;
         const L = {
           super: { t: ["Super Admins", "super-admins", "Search super admins"], head: ["Name", "Status", "Last sign-in"], row: (u: Row) => [person(u, true), status(u), lastIn(u.last_login_at, true, "—"), acts(u)], csv: (u: Row) => [u.status] },
           support: { t: ["Platform team", "platform-team", "Search platform team"], head: ["Name", "Role", "Two-factor", "Status", "Last sign-in"], row: (u: Row) => [person(u, true), <Tag key="r">{u.roles?.display_name || "—"}</Tag>, <Chip key="t" tone={twoFactor ? "good" : "mute"}>{twoFactor ? "On" : "Off"}</Chip>, status(u), lastIn(u.last_login_at, true, "—"), acts(u)], csv: (u: Row) => [u.roles?.display_name, twoFactor ? "On" : "Off", u.status] },
@@ -130,7 +133,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
           teachers: { t: ["Teachers", "teachers", "Search teachers"], head: ["Name", "School", "Subject", "Classes", "Status", "Last sign-in"], row: (u: Row) => [person(u, false), u.institutions?.name ?? "—", "—", u.classes ?? "—", status(u), lastIn(u.last_login_at, true, "Never"), acts(u)], csv: (u: Row) => [u.institutions?.name, "", u.classes, u.status] },
           accountants: { t: ["Accountants", "accountants", "Search accountants"], head: ["Name", "School", "Role", "Status", "Last sign-in"], row: (u: Row) => [person(u, false), u.institutions?.name ?? "—", <Tag key="r">{u.roles?.display_name ?? "—"}</Tag>, status(u), lastIn(u.last_login_at, true, "Never"), acts(u)], csv: (u: Row) => [u.institutions?.name, u.roles?.display_name, u.status] },
           otherstaff: { t: ["Other staff", "other-staff", "Search other staff"], head: ["Name", "School", "Role", "Status", "Last sign-in"], row: (u: Row) => [person(u, false), u.institutions?.name ?? "—", <Tag key="r">{u.roles?.display_name ?? "—"}</Tag>, status(u), lastIn(u.last_login_at, true, "Never"), acts(u)], csv: (u: Row) => [u.institutions?.name, u.roles?.display_name, u.status] },
-          directory: { t: [({ "": "All users", active: "Active users", inactive: "Inactive users", locked: "Locked users" } as Record<string, string>)[fixedState ?? ""] ?? "All users", "users", `Search ${fixedState ? fixedState + " " : "all "}users`], head: ["Name", "Type", "School", "Status", "Last sign-in"], row: (u: Row) => [person(u, false), <Tag key="ty">{typeOf(u)}</Tag>, u.institutions?.name ?? "Platform team", status(u), lastIn(u.last_login_at, true, "—"), acts(u, true)], csv: (u: Row) => [typeOf(u), u.institutions?.name ?? "Platform team", u.status] },
+          directory: { t: [({ "": "All users", active: "Active users", inactive: "Inactive users", locked: "Locked users" } as Record<string, string>)[fixedState ?? ""] ?? "All users", "users", `Search ${fixedState ? fixedState + " " : "all "}users`], head: ["Name", "Type", "School", "Status", "Last sign-in"], row: (u: Row) => [person(u, false), <Tag key="ty">{typeOf(u)}</Tag>, u.institutions?.name ?? "Platform team", status(u), lastIn(u.last_login_at, true, "—"), acts(u)], csv: (u: Row) => [typeOf(u), u.institutions?.name ?? "Platform team", u.status] },
         }[layout];
         const head = [...L.head.map((h) => ({ h })), { h: "" }];
         const ft = layout === "directory" ? GROUPS.filter(([k]) => k) : null;
@@ -174,7 +177,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
             </SearchSelect>
           )}
           <SearchSelect className={`${inputCls} max-w-[14rem]`} aria-label="School" value={school} onChange={(e) => { setSchool(e.target.value); setPage(1); }}>
-            <option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            <option value="">All schools</option>{schools.data?.items.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}
           </SearchSelect>
           <input className={`${inputCls} max-w-xs`} placeholder="Search name, email or phone…" aria-label="Search users" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         </div>
@@ -189,7 +192,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
                   <td className="px-4 py-3"><Badge tone="blue">{u.roles?.display_name || "—"}</Badge></td>
                   <td className="px-4 py-3 text-slate-600">{u.institutions?.name || "Platform"}</td>
                   <td className="px-4 py-3">
-                    {isLocked(u) ? <Badge tone="red">Locked</Badge> : u.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone={u.status === "pending" ? "blue" : "gray"}>{u.status === "suspended" ? "Turned off" : u.status}</Badge>}
+                    {isLocked(u) ? <Badge tone="red">Locked</Badge> : u.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone={u.status === "pending" ? "blue" : "gray"}>{u.status === "pending" ? "Pending" : "Inactive"}</Badge>}
                     {u.must_change_password && <p className="mt-1 text-xs text-amber-700">Has not set own password</p>}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{u.last_login_at ? fmtDate(u.last_login_at) : "Never"}</td>
@@ -250,7 +253,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
             <Field label="Role"><SearchSelect className={inputCls} required value={form.role} onChange={set("role")}><option value="" disabled>Select role…</option>{roles.data?.roles.map((r) => <option key={r.id} value={r.name}>{r.display_name}</option>)}</SearchSelect></Field>
             <Field label="School"><SearchSelect className={inputCls} value={form.institution_id} onChange={set("institution_id")}><option value="">None (platform team)</option>{schools.data?.items.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</SearchSelect></Field>
           </div>
-          {editing !== "new" && <Field label="Status"><select className={inputCls} value={form.status} onChange={set("status")}><option value="active">Active</option><option value="suspended">Turned off</option><option value="pending">Pending</option></select></Field>}
+          {editing !== "new" && <Field label="Status"><select className={inputCls} value={form.status} onChange={set("status")}><option value="active">Active</option><option value="suspended">Inactive</option>{form.status === "pending" && <option value="pending">Pending</option>}</select></Field>}
           <div className="flex justify-end gap-2 pt-2"><button type="button" className={btnGhost} onClick={() => setEditing(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>{act.busy ? "Saving…" : "Save"}</button></div>
         </form>
       </Modal>

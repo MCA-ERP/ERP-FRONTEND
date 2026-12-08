@@ -85,7 +85,7 @@ export function PrincipalBell() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<{ key: string; title: string; href: string; read: boolean }[] | null>(null);
   const ref = useDismiss(open, () => setOpen(false));
-  useEffect(() => { if (open) schoolFetch<{ items: { key: string; title: string; href: string; read: boolean }[] }>("/principal/notifications").then((r) => setItems(r.items), () => setItems([])); }, [open]);
+  useEffect(() => { if (open) schoolFetch<{ items: { key: string; title: string; href: string; read: boolean; tone?: string }[] }>("/principal/notifications").then((r) => setItems(r.items.filter((i) => !i.read || i.tone === "bad" || i.tone === "warn")), () => setItems([])); }, [open]);
   const n = badges.unread;
   return (
     <div ref={ref} className="relative">

@@ -23,6 +23,7 @@ export const MENU: Record<string, MenuModule> = {
   classes: { label: "My Classes", group: "Teaching", sections: [
     { key: "assigned-classes", label: "Assigned Classes", pages: [{ key: "class-list", title: "Class List" }, { key: "section-list", title: "Section List" }] },
     { key: "student-directory", label: "Student Directory", pages: [{ key: "student-list", title: "Student List" }, { key: "student-profile", title: "Student Profile" }, { key: "health-alerts", title: "Health Alerts" }] },
+    { key: "id-cards", label: "ID Cards", pages: [{ key: "photos-and-cards", title: "Photos and Cards" }] },
     { key: "house-points", label: "House Points", pages: [{ key: "award-points", title: "Award Points" }] },
   ] },
   attendance: { label: "Attendance", group: "Teaching", sections: [

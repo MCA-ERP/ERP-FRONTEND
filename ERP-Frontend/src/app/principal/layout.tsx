@@ -1,5 +1,6 @@
 "use client";
 
+import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
 import { usePoll } from "@/lib/use-poll";
 import { usePathname, useRouter } from "next/navigation";
@@ -114,7 +115,8 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
               <p className={`text-[11px] font-medium uppercase tracking-wide text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>Principal</p>
             </div>
             <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {modules.map(([key, mod], idx, all) => {
+              {/* My Profile's pages are in the menu under the person's name, not here */}
+              {modules.filter(([k]) => k !== "profile").map(([key, mod], idx, all) => {
                 const inside = key === "dashboard" ? pathname === "/principal" || pathname.startsWith("/principal/dashboard") : pathname.startsWith(`/principal/${key}`);
                 const ModIcon = ICONS[key] ?? LayoutDashboard;
                 const open = pick && pick.at === (pathname.split("/")[2] ?? "") ? pick.key === key : inside;
@@ -122,7 +124,7 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
                 const badge = key === "approvals" ? ctx.badges.approvals : 0;
                 return (
                   <div key={key}>
-                    {heading && <p className={`px-2 pb-1 pt-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{heading}</p>}
+                    {heading && <p className={`mb-0.5 mt-2.5 px-2 py-1.5 rounded-lg bg-gradient-to-r from-[#0294ce]/25 via-[#0294ce]/10 to-transparent text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{heading === "Overview" ? "Home" : heading}</p>}
                     <button type="button" aria-expanded={open} title={mod.label} onClick={(e) => { if (slim && window.matchMedia("(min-width: 1024px)").matches) { const r = e.currentTarget.getBoundingClientRect(); setFly(fly?.key === key ? null : { key, top: r.top }); return; } setPick({ at: pathname.split("/")[2] ?? "", key: open ? null : key }); }}
                       className={`flex w-full items-center gap-3 rounded-full px-3 py-2 text-left text-[13.5px] ${slim ? "lg:justify-center lg:px-0" : ""} ${inside ? "font-bold text-slate-900" : "font-medium text-slate-800 hover:bg-white/50"}`}>
                       <ModIcon className="size-[18px] shrink-0" aria-hidden="true" />
@@ -135,7 +137,7 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
                         {mod.sections.map((sec) => {
                           const href = sectionHref(key, sec.key);
                           const on = pathname === href || (key === "dashboard" && sec.key === "overview" && pathname === "/principal");
-                          return <Link key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}>{sec.label}</Link>;
+                          return <Link key={sec.key} href={href} aria-current={on ? "page" : undefined} className={`rounded-full px-3 py-1.5 text-[13px] ${on ? "bg-white font-semibold text-slate-900 shadow-sm" : "text-slate-800 hover:bg-white/50"}`}><MenuIcon label={sec.label} />{sec.label}</Link>;
                         })}
                       </div>
                     )}
@@ -146,7 +148,7 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
             {slim && fly && shownMenu[fly.key] && (
               <div data-fly="" role="menu" aria-label={shownMenu[fly.key].label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - shownMenu[fly.key].sections.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[200px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
                 <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{shownMenu[fly.key].label}</p>
-                {shownMenu[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{sec.label}</Link>; })}
+                {shownMenu[fly.key].sections.map((sec) => { const href = sectionHref(fly.key, sec.key); return <Link key={sec.key} role="menuitem" href={href} onClick={() => setFly(null)} aria-current={pathname === href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${pathname === href ? "font-semibold text-slate-900" : "text-slate-800"}`}><MenuIcon label={sec.label} />{sec.label}</Link>; })}
               </div>
             )}
           </aside>
@@ -159,9 +161,9 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
               <PrincipalSearch modules={modules} />
               {ctx.hasModule("school_assistant") && <Assist scope="school" push inline onOpenChange={setAssistOpen} />}
               <PrincipalBell />
-              <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
+              <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} pages={modules.find(([k]) => k === "profile")?.[1].sections ?? []} />
             </header>
-            <main key={epoch} className="mx-auto max-w-6xl p-6">{(pathname === "/principal" || pathname === "/principal/dashboard/overview") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+            <main key={epoch} className="w-full p-6">{(pathname === "/principal" || pathname === "/principal/dashboard/overview") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="principal" home="/principal" />

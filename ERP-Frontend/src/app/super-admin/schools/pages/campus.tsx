@@ -72,7 +72,7 @@ function AddCampus() {
     <div className="space-y-5">
       <FormCard title="New campus" saveLabel="Add campus" onSubmit={submit} onDiscard={() => setF({ ...f, name: "", address: "", head: "" })} busy={busy} error={error} saved={!!done} disabled={!school}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Labelled label="School"><SearchSelect className={inputCls} value={school?.id ?? ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{list.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Labelled>
+          <Labelled label="School"><SearchSelect className={inputCls} value={school?.id ?? ""} onChange={(e) => setF({ ...f, school: e.target.value })}>{list.map((s) => <option key={s.id} value={s.id} data-status={s.status}>{s.name}</option>)}</SearchSelect></Labelled>
           <Labelled label="Campus name"><input className={inputCls} required maxLength={255} placeholder="e.g. North campus" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Labelled>
           <Labelled label="City"><input className={inputCls} placeholder={school?.city ?? ""} value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} /></Labelled>
         </div>

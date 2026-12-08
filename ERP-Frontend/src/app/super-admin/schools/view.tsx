@@ -288,7 +288,7 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
               </Field>
               <Field label="Starting status">
                 <select className={inputCls} value={form.status} onChange={set("status")}>
-                  <option value="Trial">Trial (14 days)</option>
+                  <option value="Trial">Free trial</option>
                   <option value="Active">Active (paid)</option>
                   <option value="Pending">Pending approval</option>
                 </select>

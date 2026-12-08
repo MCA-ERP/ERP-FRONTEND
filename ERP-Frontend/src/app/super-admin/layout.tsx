@@ -1,5 +1,6 @@
 "use client";
 
+import { MenuIcon } from "@/components/admin/menu-icon";
 import Image from "next/image";
 import { usePoll } from "@/lib/use-poll";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
@@ -41,19 +42,19 @@ const ALERTS_HREF = sectionHref("dashboard", "alerts");
 
 const NAV: Item[] = [
   { group: "Overview", href: "/super-admin", label: "Dashboard", icon: LayoutDashboard, area: "dashboard", children: kids("dashboard", { overview: { href: "/super-admin" }, revenue: { area: "payments" } }) },
-  { group: "Schools & plans", href: sectionHref("schools", "registration"), label: "School Management", icon: Building2, area: "schools", badge: "schools", children: kids("schools") },
+  { group: "Schools & Subscriptions", href: sectionHref("schools", "registration"), label: "School Management", icon: Building2, area: "schools", badge: "schools", children: kids("schools") },
   { href: sectionHref("subscriptions", "plans"), label: "Subscription Management", icon: Repeat, area: "subscriptions", children: kids("subscriptions") },
-  { href: sectionHref("modules", "catalogue"), label: "Module Management", icon: Puzzle, area: "modules", children: kids("modules") },
-  { group: "People & access", href: sectionHref("users", "platform"), label: "User Management", icon: Users, area: "users", children: kids("users") },
-  { href: sectionHref("roles", "catalogue"), label: "Role & Permissions", icon: ShieldCheck, area: "roles", children: kids("roles", {}, [{ href: "/super-admin/platform-access", label: "Platform access" }]) },
-  { group: "Operations", href: sectionHref("payments", "transactions"), label: "Payment Management", icon: Landmark, area: "payments", children: kids("payments") },
-  { href: sectionHref("support", "tickets"), label: "Support Management", icon: Headphones, area: "support", badge: "support", children: kids("support") },
-  { href: sectionHref("reports", "schools"), label: "Reports & Analytics", icon: BarChart3, area: "reports", children: kids("reports") },
+  { group: "People & Access", href: sectionHref("users", "platform"), label: "User Management", icon: Users, area: "users", children: kids("users") },
+  { href: sectionHref("roles", "catalogue"), label: "Role & Permissions", icon: ShieldCheck, area: "roles", children: kids("roles").flatMap((c) => (c.href === sectionHref("roles", "audit") ? [{ href: "/super-admin/platform-access", label: "Platform Access" }, c] : [c])) },
+  { group: "Operations", href: sectionHref("payments", "gateway"), label: "Payment Management", icon: Landmark, area: "payments", children: kids("payments") },
+  { href: sectionHref("support", "categories"), label: "Support Management", icon: Headphones, area: "support", badge: "support", children: kids("support") },
+  { group: "Platform Management", href: sectionHref("modules", "catalogue"), label: "Module Management", icon: Puzzle, area: "modules", children: kids("modules") },
+  { href: sectionHref("integrations", "payment"), label: "Integration Management", icon: Plug, area: "integrations", children: kids("integrations") },
   { group: "Outreach", href: sectionHref("communication", "announcements"), label: "Communication", icon: MessageSquare, area: "communication", children: kids("communication") },
   { href: sectionHref("cms", "pages"), label: "Website / CMS", icon: LayoutTemplate, area: "cms", children: kids("cms") },
-  { group: "Platform", href: sectionHref("integrations", "payment"), label: "Integration Management", icon: Plug, area: "integrations", children: kids("integrations") },
-  { href: sectionHref("security", "login"), label: "Security & Audit", icon: Lock, area: "security", children: kids("security") },
-  { href: sectionHref("system-settings", "general"), label: "System Settings", icon: SlidersHorizontal, area: "settings", children: kids("system-settings") },
+  { group: "Reports & Analytics", href: sectionHref("reports", "schools"), label: "Reports & Analytics", icon: BarChart3, area: "reports", children: kids("reports") },
+  { group: "Security & Compliance", href: sectionHref("security", "login"), label: "Security & Audit", icon: Lock, area: "security", children: kids("security") },
+  { group: "System Administration", href: sectionHref("system-settings", "general"), label: "System Settings", icon: SlidersHorizontal, area: "settings", children: kids("system-settings") },
 ];
 void FileBarChart;
 
@@ -61,6 +62,17 @@ const matches = (pathname: string, href: string) => (href === "/super-admin" ? p
 /** The most specific link that fits the address, so a child does not also light up its parent's other links. */
 /** A page that is not a menu link (like /super-admin/schools or /super-admin/support) still belongs to the menu group of the same area, so that group opens. */
 const groupByArea = (pathname: string, hrefs: string[]) => { const seg = pathname.split("/")[2]; return seg ? hrefs.find((h) => h.startsWith(`/super-admin/${seg}/`)) ?? null : null; };
+/** Pages opened from a list, a button or an alert that have no menu link of their own, and the link each one belongs to. */
+const BELONGS: [RegExp, string][] = [
+  [/^\/super-admin\/schools\/(applications|approval)$/, sectionHref("schools", "registration")],
+  [/^\/super-admin\/schools\/campuses$/, sectionHref("schools", "campus")],
+  [/^\/super-admin\/schools\/[0-9a-f-]{36}$/, sectionHref("schools", "directory")],
+  [/^\/super-admin\/subscriptions\/[0-9a-f-]{36}$/, sectionHref("subscriptions", "school")],
+  [/^\/super-admin\/modules\/[a-z0-9_]+$/, sectionHref("modules", "catalogue")],
+  [/^\/super-admin\/audit-logs$/, sectionHref("security", "audit")],
+];
+/** The address to light up in the sidebar: its own when it is a menu link, otherwise the link it belongs to. */
+const shownAs = (pathname: string, hrefs: string[]) => (hrefs.includes(pathname) ? pathname : BELONGS.find(([re]) => re.test(pathname))?.[1] ?? pathname);
 const bestOf = (pathname: string, hrefs: string[]) => hrefs.filter((h) => matches(pathname, h)).sort((a, b) => b.length - a.length)[0] ?? null;
 
 /** Platform staff: SuperAdmin, or a user with no school who holds at least one platform permission. */
@@ -89,9 +101,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
   }, [fly]);
   const [badges, setBadges] = useState<{ schools: number; support: number; alerts: number }>({ schools: 0, support: 0, alerts: 0 });
-  const [supportEmail, setSupportEmail] = useState("");
   useEffect(() => {
-    fetch(`${API_BASE}/public/branding`).then((r) => r.json()).then((b) => { setSupportEmail(String(b.support_email ?? "")); setLocaleConfig(b.locale); }).catch(() => undefined);
+    fetch(`${API_BASE}/public/branding`).then((r) => r.json()).then((b) => { setLocaleConfig(b.locale); }).catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -154,7 +165,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const [shut, setShut] = useState<Record<string, boolean>>({});
   const openGroup = useMemo(() => {
     const all = items.flatMap((i) => [i.href, ...(i.children?.map((c) => c.href) ?? [])]);
-    const cur = bestOf(pathname, all) ?? groupByArea(pathname, all);
+    const cur = bestOf(shownAs(pathname, all), all) ?? groupByArea(pathname, all);
     return items.find((i) => [i.href, ...(i.children?.map((c) => c.href) ?? [])].includes(cur ?? ""))?.href ?? null;
   }, [items, pathname]);
   useEffect(() => { setShut({}); }, [openGroup]);
@@ -174,7 +185,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   if (!user) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Checking access…</div>;
 
   const allHrefs = items.flatMap((i) => [i.href, ...(i.children?.map((c) => c.href) ?? [])]);
-  const current = bestOf(pathname, allHrefs);
+  const current = bestOf(shownAs(pathname, allHrefs), allHrefs);
 
   const sidebar = (
     <aside
@@ -193,7 +204,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             </Link>
             <button type="button" onClick={toggleSlim} aria-label={slim ? "Open sidebar" : "Close sidebar"} title={slim ? "Open sidebar" : "Close sidebar"} className="absolute -right-3.5 top-7 z-30 hidden size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-[#0294CE] lg:flex">{slim ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}</button>
           </div>
-          <p className={`text-xs font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>Super Admin · Portal 01</p>
+          <p className={`text-xs font-semibold text-slate-900 ${slim ? "lg:hidden" : ""}`}>Super Admin</p>
         </div>
         <button type="button" aria-label="Close menu" className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-600 hover:bg-white/60 lg:hidden" onClick={() => setNavOpen(false)}><X className="size-5" aria-hidden="true" /></button>
       </div>
@@ -209,7 +220,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           const count = item.badge ? badges[item.badge] : 0;
           return (
             <div key={item.href} className="flex flex-col gap-0.5">
-              {item.group && <p className={`px-2.5 pb-1.5 pt-3 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{item.group}</p>}
+              {item.group && <p className={`mb-0.5 mt-2.5 px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-[#0294ce]/25 via-[#0294ce]/10 to-transparent text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#026f9b] ${slim ? "lg:hidden" : ""}`}>{item.group === "Overview" ? "Home" : item.group}</p>}
               <Link
                 href={item.href}
                 aria-current={onParent ? "page" : undefined}
@@ -231,7 +242,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                       <Link key={k.href} href={k.href} aria-current={on ? "page" : undefined}
                         className={`rounded-full px-2.5 py-1.5 text-[13px] transition ${on ? "bg-white font-semibold shadow-[0_1px_2px_rgba(2,111,155,0.12)]" : "font-medium hover:bg-[#0294ce]/10"}`}>
                         <span className="flex items-center gap-2">
-                          <span className="min-w-0 flex-1">{k.label}</span>
+                          <span className="min-w-0 flex-1"><MenuIcon label={k.label} />{k.label}</span>
                           {k.href === ALERTS_HREF && badges.alerts > 0 && <span className="rounded-full bg-white px-[7px] text-[11px] font-bold leading-[18px] text-[#ac2c28]" aria-label={`${badges.alerts} open`}>{badges.alerts}</span>}
                         </span>
                       </Link>
@@ -249,7 +260,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         return (
           <div data-fly="" role="menu" aria-label={it.label} style={{ top: Math.min(fly.top, (typeof window !== "undefined" ? window.innerHeight : 800) - 60 - it.children.length * 34) }} className="fixed left-[72px] z-40 max-h-[80vh] min-w-[210px] overflow-y-auto rounded-xl border border-slate-200 bg-white py-1.5 shadow-xl">
             <p className="px-4 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-[#026f9b]">{it.label}</p>
-            {it.children.map((k) => <Link key={k.href} role="menuitem" href={k.href} onClick={() => setFly(null)} aria-current={current === k.href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${current === k.href ? "font-semibold text-slate-900" : "text-slate-800"}`}>{k.label}</Link>)}
+            {it.children.map((k) => <Link key={k.href} role="menuitem" href={k.href} onClick={() => setFly(null)} aria-current={current === k.href ? "page" : undefined} className={`block px-4 py-1.5 text-[13px] hover:bg-slate-50 ${current === k.href ? "font-semibold text-slate-900" : "text-slate-800"}`}><MenuIcon label={k.label} />{k.label}</Link>)}
           </div>
         );
       })()}
@@ -278,10 +289,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             { label: "Two-factor authentication", icon: ShieldCheck, href: "/super-admin/account?tab=2fa" },
             { label: "My login activity", icon: Clock, href: "/super-admin/account?tab=activity" },
             ...(can("settings") ? [{ label: "System settings", icon: SlidersHorizontal, href: "/super-admin/settings" }] : []),
-            { label: "Help & support", icon: HelpCircle, href: supportEmail ? `mailto:${supportEmail}` : undefined },
+            { label: "Help & support", icon: HelpCircle, href: "/super-admin/support/tickets" },
           ]} />
         </header>
-        <main className="mx-auto max-w-6xl p-4 sm:p-6">{(pathname === "/super-admin" || pathname === "/super-admin/dashboard/overview") && <WelcomeBoard name={user.fullName?.trim() || user.email.split("@")[0]} school="My Class Assist" />}{children}</main>
+        <main className="w-full p-4 sm:p-6">{(pathname === "/super-admin" || pathname === "/super-admin/dashboard/overview") && <WelcomeBoard name={user.fullName?.trim() || user.email.split("@")[0]} school="My Class Assist" />}{children}</main>
       </div>
       <RecordPage portal="super-admin" home="/super-admin" />
       <ReportHost />

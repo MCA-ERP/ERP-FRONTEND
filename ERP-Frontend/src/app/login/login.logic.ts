@@ -1,10 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
-import { API_BASE, fetchServerUser, homePathFor } from "@/lib/api";
+import { API_BASE, fetchServerUser, handOverServerUser, homePathFor } from "@/lib/api";
 import { hostKindOf, portalFor, siblingHost } from "@/lib/hosts";
 
 const DEVICE_KEY = "mca_trusted_device";
@@ -57,7 +57,8 @@ export function useLoginLogic() {
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState<"error" | "success">("error");
 
-  // Domain configurations
+  // true while the form is signing someone in, so the listener below does not do the same work a second time
+  const formSignIn = useRef(false);
 
   // ── 1. Check existing verified session on mount ────────────────────────
   useEffect(() => {
@@ -95,7 +96,7 @@ export function useLoginLogic() {
     }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" && session?.user) {
+      if (event === "SIGNED_IN" && session?.user && !formSignIn.current) {
         const { user, access_token } = session;
         if (isUserVerified(user)) {
           // Defer: supabase-js holds an auth lock while this callback runs.
@@ -131,6 +132,7 @@ export function useLoginLogic() {
     let serverUser;
     try {
       serverUser = await fetchServerUser(accessToken);
+      handOverServerUser(accessToken, serverUser);
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : "Could not verify your ERP access.");
       setFeedbackType("error");
@@ -162,7 +164,7 @@ export function useLoginLogic() {
   };
 
   // ── 4. Helper: Multi-Tenant / Subdomain Redirect ───────────────────────
-  const persistAndRedirect = (profile: VerifiedUserProfile) => {
+  const persistAndRedirect = (profile: VerifiedUserProfile): boolean => {
     if (typeof window !== "undefined") {
       window.sessionStorage.setItem("erp_user_id", profile.id);
       window.sessionStorage.setItem("erp_user_email", profile.email);
@@ -182,22 +184,18 @@ export function useLoginLogic() {
         if (process.env.NEXT_PUBLIC_COOKIE_DOMAIN) {
           // the sign-in is shared across the addresses, so carry on there
           window.location.href = `${there}${profile.home}`;
-          return;
+          return true;
         }
         // separate sign-ins per address: end this one and point to the right place
         void supabase.auth.signOut();
         setFeedback(staff ? `This is the school sign-in. Platform team members sign in at ${there}/login.` : `This address is for the platform team. Schools sign in at ${there}/login.`);
         setFeedbackType("error");
-        return;
+        return false;
       }
     }
 
-    if (profile.mustChangePassword) {
-      router.replace("/change-password");
-      return;
-    }
-
-    router.replace(profile.home);
+    router.replace(profile.mustChangePassword ? "/change-password" : profile.home);
+    return true;
   };
 
   // ── 5. Strict User Sign-In Handler ────────────────────────────────────
@@ -227,6 +225,7 @@ export function useLoginLogic() {
     }
 
     setIsSubmitting(true);
+    let opening = false; // the button stays busy until the portal takes over the screen
     try {
       const body = await postLogin("/auth/login", { email: cleanEmail, password, deviceToken: readDeviceToken() });
       if (!body) return;
@@ -237,12 +236,12 @@ export function useLoginLogic() {
         setFeedback("");
         return;
       }
-      await completeSignIn(body);
+      opening = await completeSignIn(body);
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : "An unexpected network error occurred. Please try again.");
       setFeedbackType("error");
     } finally {
-      setIsSubmitting(false);
+      if (!opening) setIsSubmitting(false);
     }
   };
 
@@ -269,32 +268,32 @@ export function useLoginLogic() {
   };
 
   /** The backend approved the sign-in: give the session to the Supabase client and go to the right portal. */
-  const completeSignIn = async (body: { token: string; refreshToken: string }) => {
+  const completeSignIn = async (body: { token: string; refreshToken: string }): Promise<boolean> => {
+    formSignIn.current = true;
     const { data, error } = await supabase.auth.setSession({ access_token: body.token, refresh_token: body.refreshToken });
     if (error || !data.session) {
       setFeedback(error?.message ?? "Could not start your session. Please try again.");
       setFeedbackType("error");
-      return;
+      return false;
     }
     if (!data?.user) {
       setFeedback("Authentication failed: User account not found.");
       setFeedbackType("error");
-      return;
+      return false;
     }
     if (!isUserVerified(data.user)) {
       setFeedback("Your account requires email confirmation before you can sign in.");
       setFeedbackType("error");
       await supabase.auth.signOut();
-      return;
+      return false;
     }
-    setFeedbackType("success");
-    setFeedback("Signed in. Opening your portal…");
+    setFeedback("");
     const profile = await resolveUserProfile(data.user, data.session.access_token);
     if (!profile) {
       await supabase.auth.signOut();
-      return;
+      return false;
     }
-    persistAndRedirect(profile);
+    return persistAndRedirect(profile);
   };
 
   // ── Step two: the code sent to the person's phone ─────────────────────
@@ -308,13 +307,14 @@ export function useLoginLogic() {
     }
     if (!challenge) return;
     setIsSubmitting(true);
+    let opening = false;
     try {
       const body = await postLogin("/auth/login/verify", { email: email.toLowerCase().trim(), password, challenge_id: challenge.id, code, trust_device: trustDevice });
       if (!body) return;
       if (body.deviceToken) writeDeviceToken(body.deviceToken);
-      await completeSignIn(body);
+      opening = await completeSignIn(body);
     } finally {
-      setIsSubmitting(false);
+      if (!opening) setIsSubmitting(false);
     }
   };
 

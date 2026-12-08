@@ -27,6 +27,7 @@ export const MENU: Record<string, MenuModule> = {
       p("group-dashboard", "Group Dashboard", ""),
       p("institutions", "Institutions", "Every institution in the group, its board or university, legal entity and head."),
       p("campus-map", "Campus Map", "Where each campus is. Tap a pin to open that institution."),
+      p("plan-details", "Plan Details", "The plan each institution is on, with its student limit and trial or renewal date. Plans are changed by the platform team."),
     ] },
     { key: "drill-down", label: "Drill-down", pages: [
       p("explore", "Explore", "Pick an institution to drill into. Then pick a campus, then a class."),

@@ -8,12 +8,15 @@ import { Check, ChevronDown, Search } from "lucide-react";
 /**
  * A drop-in for `<select>`: the same props and `<option>` children. A short list stays an ordinary dropdown; a long one
  * (more than SEARCH_FROM choices) opens with a search box, and with Class and Section filters when the choices name a
- * class, so one person can be found among thousands.
+ * class, so one person can be found among thousands. A picker of records (school, student, staff...) is always
+ * searchable, and options that carry `data-status` add a status filter.
  */
 const SEARCH_FROM = 10;
 const SHOWN = 100;
+const RECORD = /^(school|student|child|staff|teacher|parent|employee|member|applicant|application|route|vehicle|item|book|branch)\b/i;
+const statusName = (s: string) => (s === "suspended" ? "Inactive" : s.charAt(0).toUpperCase() + s.slice(1));
 
-interface Choice { value: string; label: string; disabled: boolean; klass: string; section: string }
+interface Choice { value: string; label: string; disabled: boolean; klass: string; section: string; status: string }
 
 const textOf = (node: ReactNode): string => {
   if (node === null || node === undefined || typeof node === "boolean") return "";
@@ -26,11 +29,11 @@ const CLASS = /\bClass\s+([A-Za-z0-9]+)(?:[\s-]+([A-Z]))?(?=$|\s*[·,)(|—–]|
 function choicesOf(children: ReactNode, out: Choice[] = []): Choice[] {
   Children.forEach(children, (child) => {
     if (!isValidElement(child)) return;
-    const el = child as ReactElement<{ children?: ReactNode; value?: string | number; disabled?: boolean }>;
+    const el = child as ReactElement<{ children?: ReactNode; value?: string | number; disabled?: boolean; "data-status"?: string }>;
     if (el.type === "option") {
       const label = textOf(el.props.children);
       const found = CLASS.exec(label);
-      out.push({ value: String(el.props.value ?? label), label, disabled: !!el.props.disabled, klass: found?.[1] ?? "", section: found?.[2] ?? "" });
+      out.push({ value: String(el.props.value ?? label), label, disabled: !!el.props.disabled, klass: found?.[1] ?? "", section: found?.[2] ?? "", status: statusName(el.props["data-status"] ?? "") });
     } else if (el.type === Fragment || el.type === "optgroup") choicesOf(el.props.children, out);
   });
   return out;
@@ -39,7 +42,8 @@ const sorted = (list: string[]) => [...new Set(list.filter(Boolean))].sort((a, b
 
 export function SearchSelect({ children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   const choices = useMemo(() => choicesOf(children), [children]);
-  if (choices.length <= SEARCH_FROM) return <select {...props}>{children}</select>;
+  const record = RECORD.test(props["aria-label"] ?? "") || choices.some((c) => c.status);
+  if (choices.length <= SEARCH_FROM && !record) return <select {...props}>{children}</select>;
   return <Searchable {...props} choices={choices} />;
 }
 
@@ -48,6 +52,7 @@ function Searchable({ choices, value, onChange, className = "", disabled, requir
   const [query, setQuery] = useState("");
   const [klass, setKlass] = useState("");
   const [section, setSection] = useState("");
+  const [status, setStatus] = useState("");
   const [active, setActive] = useState(0);
   const [at, setAt] = useState({ top: 0, left: 0, width: 320, height: 360 });
   const button = useRef<HTMLButtonElement>(null);
@@ -78,8 +83,9 @@ function Searchable({ choices, value, onChange, className = "", disabled, requir
   const withClass = choices.filter((c) => c.klass).length >= choices.length / 2;
   const classes = withClass ? sorted(choices.map((c) => c.klass)) : [];
   const sections = withClass ? sorted(choices.filter((c) => !klass || c.klass === klass).map((c) => c.section)) : [];
+  const statuses = sorted(choices.map((c) => c.status));
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const found = choices.filter((c) => (!klass || c.klass === klass) && (!section || c.section === section) && words.every((w) => c.label.toLowerCase().includes(w)));
+  const found = choices.filter((c) => (!klass || c.klass === klass) && (!section || c.section === section) && (!status || c.status === status) && words.every((w) => c.label.toLowerCase().includes(w)));
   const list = found.slice(0, SHOWN);
 
   const show = () => { if (disabled) return; setQuery(""); setActive(0); place(); setOpen(true); };
@@ -120,6 +126,9 @@ function Searchable({ choices, value, onChange, className = "", disabled, requir
                 <select aria-label="Class" value={klass} onChange={(e) => { setKlass(e.target.value); setSection(""); setActive(0); }} className={filter}><option value="">All classes</option>{classes.map((c) => <option key={c} value={c}>Class {c}</option>)}</select>
                 <select aria-label="Section" value={section} onChange={(e) => { setSection(e.target.value); setActive(0); }} className={filter}><option value="">All sections</option>{sections.map((s) => <option key={s} value={s}>Section {s}</option>)}</select>
               </div>
+            )}
+            {statuses.length > 0 && (
+              <select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setActive(0); }} className={filter}><option value="">All statuses</option>{statuses.map((s) => <option key={s} value={s}>{s}</option>)}</select>
             )}
           </div>
           <ul role="listbox" className="min-h-0 flex-1 overflow-y-auto py-1">

@@ -171,7 +171,7 @@ export function CorrectionPages({ tab }: { tab: CorrTab }) {
         <Foot close={() => setView(null)} left={view.status === "Pending" ? <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(view, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="New correction request" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id} data-status={k.status}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.att_date} onChange={(e) => setF({ ...f, att_date: e.target.value })} /></Field>
             <Field label="Should be"><SearchSelect className={inputCls} value={f.should_be} onChange={(e) => setF({ ...f, should_be: e.target.value })}>{STATUS_LABEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect></Field>

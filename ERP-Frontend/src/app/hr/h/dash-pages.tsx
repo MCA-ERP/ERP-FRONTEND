@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertsAndNotifications, severityOf } from "@/components/admin/alerts-view";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { json } from "@/lib/admin-api";
@@ -9,7 +10,7 @@ import { Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { PayrollRuns as MonthlyPayrollTable } from "./payroll-pages";
-import { Head, redBtn, whiteBtn } from "../../teacher/t/head";
+import { Head, redBtn } from "../../teacher/t/head";
 import { Empty, Loading, day } from "../../teacher/t/dash-pages";
 import { useHr } from "../context";
 import { inPlan } from "./menu-config";
@@ -35,7 +36,6 @@ const STEPS: [string, string][] = [
 const PAY_ORDER = ["Calculated", "Verified", "Approved", "Paid"];
 export const statusName: Record<string, string> = { Draft: "Not started", Calculated: "Calculated", Verified: "HR verified", Approved: "Approved", Paid: "Paid" };
 
-const greeting = () => { const h = Number(new Date().toLocaleString("en-IN", { hour: "numeric", hour12: false, timeZone: "Asia/Kolkata" })); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
 const pill = "rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-slate-900 hover:border-slate-400";
 
 function Tile({ label, value, sub, tone = "blue" }: { label: string; value: string | number; sub: string; tone?: "blue" | "green" | "amber" }) {
@@ -82,15 +82,14 @@ function Tracker({ x }: { x: Over }) {
 }
 
 export function Overview() {
-  const { user, hasModule } = useHr();
+  const { hasModule } = useHr();
   const router = useRouter();
   const { data: x, error, loading } = useLoad(() => schoolFetch<Over>("/hr/overview"), []);
   const payroll = inPlan("payroll", hasModule);
   const done = x?.steps.filter(Boolean).length ?? 0;
-  const first = (user.fullName ?? "").split(/\s+/)[0];
   return (
     <div data-report>
-      <Head title="Overview" subtitle={`${greeting()}${first ? `, ${first}` : ""}. Here's HR today${x ? `, ${day(x.date)}` : ""}.`} action={payroll ? <button type="button" className={redBtn} onClick={() => router.push("/hr/payroll/payroll-processing?tab=generate-payroll")}>Calculate payroll</button> : undefined} />
+      <Head title="Overview" subtitle="How HR is doing today." action={payroll ? <button type="button" className={redBtn} onClick={() => router.push("/hr/payroll/payroll-processing?tab=generate-payroll")}>Calculate payroll</button> : undefined} />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
       {x && (
@@ -152,33 +151,18 @@ export function PayrollStatus() {
 interface Note { key: string; mark: string; tone: "warn" | "info" | "bad"; title: string; detail: string; href: string; read: boolean }
 export function Notifications() {
   const { refreshBadges } = useHr();
+  const router = useRouter();
   const { data, error, loading, reload } = useLoad(() => schoolFetch<{ items: Note[]; total: number }>("/hr/notifications"), []);
   const act = useAction(() => { reload(); refreshBadges(); });
   const read = (keys?: string[]) => act.run(() => schoolFetch("/hr/notifications/read", json("POST", keys ? { keys } : {})));
-  const items = data?.items ?? [];
-  const tone = { warn: "bg-[#f8ecd6] text-[#8a5a0b]", info: "bg-[#dceff9] text-[#026f9b]", bad: "bg-[#fce0df] text-[#ac2c28]" };
   return (
     <div>
-      <Head title="Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." action={<button type="button" className={whiteBtn} disabled={act.busy || !data?.total} onClick={() => void read()}>Mark all as read</button>} />
+      <Head title="Alerts & Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." />
       <ErrorBanner message={error || act.error} />
-      <Loading on={loading && !data} />
-      {data && (
-        <Panel title="All notifications" sub={`${data.total} unread`}>
-          {items.length ? (
-            <ul className="divide-y divide-slate-100">
-              {items.map((n) => (
-                <li key={n.key}>
-                  <Link href={n.href} onClick={() => { if (!n.read) void read([n.key]); }} className={`flex items-start gap-3 px-4 py-3 hover:bg-slate-50 ${n.read ? "" : "bg-[#f8fbfd]"}`}>
-                    <span className={`grid size-7 shrink-0 place-items-center rounded-lg text-[12px] font-bold ${tone[n.tone]}`} aria-hidden="true">{n.mark}</span>
-                    <span className="min-w-0 flex-1"><span className={`block text-[13px] text-slate-900 ${n.read ? "" : "font-semibold"}`}>{n.title}</span><span className="block text-[11.5px] text-slate-500">{n.detail}</span></span>
-                    {!n.read && <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#0294CE]" aria-label="Unread" />}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <Empty text="Nothing new. You are up to date." />}
-        </Panel>
-      )}
+      <AlertsAndNotifications loading={loading && !data} busy={act.busy}
+        items={(data?.items ?? []).map((n) => ({ key: n.key, title: n.title, detail: n.detail, mark: n.mark, severity: severityOf(n.tone), unread: !n.read }))}
+        onOpen={(key) => { const n = data?.items.find((x) => x.key === key); if (!n) return; if (!n.read) void read([n.key]); router.push(n.href); }}
+        onReadAll={() => { void read(); }} />
     </div>
   );
 }

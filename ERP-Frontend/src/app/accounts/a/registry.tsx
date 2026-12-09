@@ -11,7 +11,9 @@ import { DueList, GenerateInvoices, Invoices } from "./bill-pages";
 import { ExpenseSummary, Expenses, StudentLedger, Vendors } from "./books-pages";
 import { BalanceSheet, BankRecon, ChartOfAccounts, GeneralLedger, IncomeExpenditure, Journal, TrialBalance } from "./gl-pages";
 import { CategoryWise, ClassWise } from "./rep-pages";
+import { AdmissionFees } from "./admfee-pages";
 import type { MenuPage } from "./menu-config";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string) => void;
 
@@ -36,8 +38,9 @@ export function renderPage(module: string, section: string, page: MenuPage, go: 
     case "dashboard/payroll-approval/approval-history": return <PayrollApprovalPages key={k} tab="approval-history" />;
     case "dashboard/payroll-approval/payment-register": return <SalaryPaymentPages key={k} tab="payment-register" />;
     case "dashboard/payroll-approval/payment-status": return <SalaryPaymentPages key={k} tab="payment-status" />;
-    case "dashboard/help-desk/raise-a-request": return <RaiseRequest key={k} />;
-    case "dashboard/help-desk/my-requests": return <MyRequests key={k} go={go} />;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <RaiseRequest key={k} />;
+    case "help/help-desk/my-requests": return <MyRequests key={k} go={go} />;
     case "dashboard/school-calendar/month-view": return <MonthView key={k} />;
     case "dashboard/school-calendar/coming-up": return <ComingUp key={k} />;
     case "concessions/concessions/concession-register": return <ConcessionRegister key={k} />;
@@ -61,6 +64,7 @@ export function renderPage(module: string, section: string, page: MenuPage, go: 
     case "accounting/bank-reconciliation/bank-reconciliation": return <BankRecon key={k} />;
     case "reports/finance-reports/class-wise": return <ClassWise key={k} />;
     case "reports/finance-reports/category-wise": return <CategoryWise key={k} />;
+    case "fee-collection/fee-collection/admission-fees": return <AdmissionFees key={k} />;
     case "mywork/my-payslips/payslips": return <Payslips key={k} />;
   }
   const from = page.src ?? (school ? ([school[0], school[1], page.key] as [string, string, string]) : null);

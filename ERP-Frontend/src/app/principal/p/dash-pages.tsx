@@ -33,8 +33,6 @@ export function Bar({ name, years, year: y, onYear }: { name: string; years?: Ba
 /** Help desk and calendar: the shared staff screens with this portal's bar above them. */
 export const WithBar = ({ name, children }: { name: string; children: ReactNode }) => <div data-report><Bar name={name} />{children}</div>;
 
-const hello = () => { const h = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" })); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; };
-const todayText = () => new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
 function useTab<T>(tab: string) {
   const [yr, setYr] = useState("");
@@ -84,13 +82,12 @@ function Routine() {
 }
 
 export function SchoolStatistics() {
-  const { user } = usePrincipal(); const router = useRouter();
+  const router = useRouter();
   const { r, yr, setYr, d } = useTab<Stats>("statistics");
-  const first = (user.fullName ?? "").split(/\s+/).slice(-1)[0];
   const open = (d?.waiting_total ?? 0) > 0;
   return (
     <div>
-      <Head title="School Statistics" subtitle={`${hello()}${first ? `, ${first}` : ""}. Here's the school today, ${todayText()}.`} action={open ? <button type="button" className={redBtn} onClick={() => router.push("/principal/approvals/approval-centre?tab=admissions")}>Review {d!.waiting_total} approval{d!.waiting_total === 1 ? "" : "s"}</button> : undefined} />
+      <Head title="School Statistics" subtitle="How the school is doing today." action={open ? <button type="button" className={redBtn} onClick={() => router.push("/principal/approvals/approval-centre?tab=admissions")}>Review {d!.waiting_total} approval{d!.waiting_total === 1 ? "" : "s"}</button> : undefined} />
       <Frame name="school-statistics" d={d} yr={yr} setYr={setYr} error={r.error}>
         <Routine />
         {!d ? <Loading /> : (() => {

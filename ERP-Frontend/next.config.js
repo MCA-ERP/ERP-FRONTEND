@@ -11,6 +11,7 @@ const originOf = (value) => {
 
 const supabaseOrigin = originOf(process.env.NEXT_PUBLIC_SUPABASE_URL || "");
 const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000");
+const sentryOrigin = originOf(process.env.NEXT_PUBLIC_SENTRY_DSN || "");
 
 // Content-Security-Policy. Next.js needs inline scripts without a nonce setup, so script-src keeps
 // 'unsafe-inline'; everything else is limited to what the app really loads.
@@ -25,6 +26,7 @@ const csp = [
     supabaseOrigin,
     supabaseOrigin && supabaseOrigin.replace(/^http/, "ws"),
     apiOrigin,
+    sentryOrigin,
     "https://*.razorpay.com",
     isDev ? "ws://localhost:*" : null,
   ]
@@ -42,7 +44,7 @@ const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(), payment=(self \"https://checkout.razorpay.com\")" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=(self), payment=(self \"https://checkout.razorpay.com\")" },
   ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=15552000; includeSubDomains" }]),
 ];
 

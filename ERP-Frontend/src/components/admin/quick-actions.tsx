@@ -220,9 +220,13 @@ export function QuickActionsButton({ portal, actions }: { portal: string; action
           aria-expanded={open}
           aria-haspopup="dialog"
           title="Quick Actions"
-          className={`flex size-9 items-center justify-center rounded-full border transition ${open ? "border-[#0294ce] bg-[#e0f2fe] text-[#026f9b]" : "border-slate-200 bg-white text-slate-700 hover:border-[#41afda] hover:text-[#026f9b]"}`}
+          className={[
+            "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-2.5 text-xs font-bold text-amber-900 shadow-sm transition md:px-4",
+            open ? "border-amber-500 bg-amber-200" : "border-amber-300 bg-amber-100 hover:border-amber-400 hover:bg-amber-200",
+          ].join(" ")}
         >
-          <Zap className="size-4" aria-hidden="true" />
+          <Zap className="size-4 fill-amber-400 text-amber-600" aria-hidden="true" />
+          <span className="hidden md:inline">Quick Actions</span>
         </button>
 
         {open && (

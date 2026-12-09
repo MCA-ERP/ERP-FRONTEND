@@ -255,8 +255,8 @@ export function DataPermissions({ tab }: { tab: DataTab }) {
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
       <p className="rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-3.5 py-2.5 text-[12.5px] text-slate-800"><b>{SCOPE_INFO[tab][0]}:</b> {SCOPE_INFO[tab][1]}</p>
-      <Panel title="Roles with this scope" sub={`${rows.length} roles`} right={<ExportPrint name={`${tab}-scope-roles`} head={["Role", "What they do", "Users", "Scope"]} rows={rows.map((r) => [r.display_name, r.description, r.user_count, SCOPE_INFO[tab][0]])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search roles with this scope" aria-label="Search roles" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Roles with this scope" sub={`${rows.length} roles`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search roles with this scope" aria-label="Search roles" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name={`${tab}-scope-roles`} head={["Role", "What they do", "Users", "Scope"]} rows={rows.map((r) => [r.display_name, r.description, r.user_count, SCOPE_INFO[tab][0]])} /></div>
         <SimpleTable head={[{ h: "Role" }, { h: "What they do" }, { h: "Users", right: true }, { h: "Scope" }]} empty={loading ? "Loading…" : "No roles."}
           rows={rows.map((r) => [<b key="n" className="font-semibold text-slate-900">{r.display_name}</b>, r.description ?? "—", num(r.user_count),
             <select key="s" aria-label={`${r.display_name} scope`} className={`${inputCls} max-w-[11rem]`} value={tab} disabled={fixed || act.busy || r.name === "InstitutionAdmin"} title={fixed ? "Fixed for this kind of role" : undefined}
@@ -300,8 +300,8 @@ function Assign() {
         <Labelled label="Person"><SearchSelect className={inputCls} value={person?.id ?? ""} onChange={(e) => { setPersonId(e.target.value); setSaved(false); }}>{list.map((p) => <option key={p.id} value={p.id}>{p.first_name} {p.last_name} · {p.institutions?.name ?? "Platform team"}</option>)}</SearchSelect></Labelled>
         <Labelled label="Role"><SearchSelect className={`${inputCls} max-w-[16rem]`} value={role?.id ?? ""} onChange={(e) => { setRoleId(e.target.value); setSaved(false); }}>{allowed.map((r) => <option key={r.id} value={r.id}>{r.display_name}</option>)}</SearchSelect></Labelled>
       </FormCard>
-      <Panel title="Recent assignments" sub={`${items.length} assignments`} right={<ExportPrint name="recent-assignments" head={["Role", "Details", "Date", "Assigned by"]} rows={items.map((c) => [c.roles?.display_name ?? c.role_name, c.summary, when(c.created_at), c.actor_name])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search recent assignments" aria-label="Search recent assignments" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Recent assignments" sub={`${items.length} assignments`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search recent assignments" aria-label="Search recent assignments" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="recent-assignments" head={["Role", "Details", "Date", "Assigned by"]} rows={items.map((c) => [c.roles?.display_name ?? c.role_name, c.summary, when(c.created_at), c.actor_name])} /></div>
         <SimpleTable head={[{ h: "Role" }, { h: "Details" }, { h: "Date" }, { h: "Assigned by" }, { h: "" }]} empty={recent.loading ? "Loading…" : "No assignments yet."}
           rows={items.map((c) => [<Tag key="r">{c.roles?.display_name ?? c.role_name}</Tag>, c.summary, fmtDay(c.created_at.slice(0, 10)), c.actor_name ?? "System", <button key="v" type="button" className={small} onClick={() => setView(c)}>View details</button>])} />
       </Panel>
@@ -323,8 +323,8 @@ function Reassign() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={roles.error || staff.error || act.error} />
-      <Panel title="Staff roles" sub={`${rows.length} people`} right={<ExportPrint name="staff-roles" head={["Person", "School", "Current role"]} rows={rows.map((u) => [`${u.first_name} ${u.last_name}`, u.institutions?.name, u.roles?.display_name])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search staff roles" aria-label="Search staff roles" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Staff roles" sub={`${rows.length} people`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search staff roles" aria-label="Search staff roles" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="staff-roles" head={["Person", "School", "Current role"]} rows={rows.map((u) => [`${u.first_name} ${u.last_name}`, u.institutions?.name, u.roles?.display_name])} /></div>
         <SimpleTable head={[{ h: "Person" }, { h: "School" }, { h: "Current role" }, { h: "New role" }, { h: "" }]} empty={staff.loading ? "Loading…" : "No staff."}
           rows={rows.map((u) => {
             const to = pick[u.id] ?? school.find((r) => r.name === u.roles?.name)?.id ?? "";
@@ -364,8 +364,8 @@ export function PermissionAudit({ tab }: { tab: AuditTab }) {
     return (
       <div className="space-y-5">
         <ErrorBanner message={error} />
-        <Panel title="Permission changes" sub={`${items.length} changes`} right={<ExportPrint name="permission-changes" head={["Time", "Changed by", "Role", "Permission", "Before", "After"]} rows={items.map((c) => [when(c.created_at), c.actor_name, name(c), beforeAfter(c).what, beforeAfter(c).before, beforeAfter(c).after])} />}>
-          <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search permission changes" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <Panel title="Permission changes" sub={`${items.length} changes`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search permission changes" aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="permission-changes" head={["Time", "Changed by", "Role", "Permission", "Before", "After"]} rows={items.map((c) => [when(c.created_at), c.actor_name, name(c), beforeAfter(c).what, beforeAfter(c).before, beforeAfter(c).after])} /></div>
           <SimpleTable head={[{ h: "Time" }, { h: "Changed by" }, { h: "Role" }, { h: "Permission" }, { h: "Before" }, { h: "After" }, { h: "" }]} empty={loading ? "Loading…" : "No changes recorded."}
             rows={items.map((c) => { const b = beforeAfter(c); return [when(c.created_at), c.actor_name ?? "System", <b key="r" className="font-semibold text-slate-900">{name(c)}</b>, b.what, <Tag key="b">{b.before}</Tag>, <Tag key="a">{b.after}</Tag>, <button key="v" type="button" className={small} onClick={() => setView(c)}>View details</button>]; })} />
         </Panel>
@@ -379,8 +379,8 @@ export function PermissionAudit({ tab }: { tab: AuditTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Role versions" sub={`${versions.length} versions`} right={<ExportPrint name="role-versions" head={["Role", "Version", "Date", "By", "Change"]} rows={versions.map((c) => [name(c), `v${ver(c)}`, c.created_at.slice(0, 10), c.actor_name, c.summary])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search role versions" aria-label="Search role versions" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Role versions" sub={`${versions.length} versions`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search role versions" aria-label="Search role versions" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="role-versions" head={["Role", "Version", "Date", "By", "Change"]} rows={versions.map((c) => [name(c), `v${ver(c)}`, c.created_at.slice(0, 10), c.actor_name, c.summary])} /></div>
         <SimpleTable head={[{ h: "Role" }, { h: "Version" }, { h: "Date" }, { h: "By" }, { h: "Change" }, { h: "" }]} empty={loading ? "Loading…" : "No versions."}
           rows={versions.map((c) => [<b key="r" className="font-semibold text-slate-900">{name(c)}</b>, `v${ver(c)}`, fmtDay(c.created_at.slice(0, 10)), c.actor_name ?? "System", c.summary,
             <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy || c.role_name === "SuperAdmin"} onClick={() => window.confirm(`Put ${name(c)} back to this version? The current version stays in the history.`) && act.run(() => adminFetch(`/role-config/roles/${c.role_id}/restore`, json("POST", { change_id: c.id })))}>Restore</button><button type="button" className={small} onClick={() => setView(c)}>View details</button></span>])} />

@@ -10,14 +10,14 @@ const p = (key: string, title: string, subtitle: string, heading?: string): Menu
 
 /** The menu as this login's role sees it. */
 export const menuFor = (pages: readonly string[]): [string, MenuModule][] => Object.entries(MENU)
-  .map(([k, m]): [string, MenuModule] => [k, { ...m, sections: m.sections.filter((s) => pages.includes(`${k}/${s.key}`)) }]).filter(([, m]) => m.sections.length > 0);
+  .map(([k, m]): [string, MenuModule] => [k, { ...m, sections: m.sections.filter((s) => k === "help" || pages.includes(`${k}/${s.key}`)) }]).filter(([, m]) => m.sections.length > 0);
 
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
     { key: "group-dashboard", label: "Group Dashboard", pages: [
       p("overview", "Overview", "Every branch at a glance: students, attendance, money and what needs a decision."),
       p("branch-comparison", "Branch Comparison", "The branches side by side on the measures the committee reviews every month."),
-      p("notifications", "Notifications", "Alerts raised by the branch portals that need the committee's eye."),
+      p("notifications", "Alerts & Notifications", "Alerts raised by the branch portals that need the committee's eye."),
     ] },
     // the calendar screens draw their own headings
     { key: "school-calendar", label: "School Calendar", pages: [p("month-view", "Month View", ""), p("coming-up", "Coming Up", "")] },
@@ -114,6 +114,12 @@ export const MENU: Record<string, MenuModule> = {
   ] },
   reports: { label: "Reports", group: "Insights", sections: [
     { key: "reports", label: "Reports", pages: [p("consolidated-reports", "Consolidated Reports", "Consolidated reports for committee meetings. Download as Excel, CSV or PDF."), p("committee-brief", "Committee Brief", "A one-page summary to take into the next management committee meeting.")] },
+  ] },
+  // open to every member whatever their role; these screens draw their own headings
+  help: { label: "Help & Support", group: "Insights", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [p("help-centre", "Help Centre", "")] },
+    { key: "contact", label: "Contact My Class Assist", pages: [p("contact", "Contact My Class Assist", "")] },
+    { key: "my-tickets", label: "My Tickets", pages: [p("my-tickets", "My Tickets", "")] },
   ] },
 };
 

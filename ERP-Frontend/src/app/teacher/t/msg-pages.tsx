@@ -35,8 +35,8 @@ export function Inbox() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Inbox" sub={`${data.items.length} messages`} right={<ExportPrint name="parent-inbox" head={["Ref.", "From", "Message", "Received", "Status"]} rows={items.map((m) => [m.code, m.from, `${m.subject}: ${m.preview}`, m.received, m.status])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search inbox" /></div>
+        <Panel title="Inbox" sub={`${data.items.length} messages`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search inbox" /><ExportPrint name="parent-inbox" head={["Ref.", "From", "Message", "Received", "Status"]} rows={items.map((m) => [m.code, m.from, `${m.subject}: ${m.preview}`, m.received, m.status])} /></div>
           <SimpleTable head={[{ h: "Ref." }, { h: "From" }, { h: "Message" }, { h: "Received" }, { h: "Status" }, { h: "" }]} empty="No parent has written to you yet." rows={items.map((m) => [m.code,
             <div key="f"><p className="font-semibold text-slate-900">{m.from}</p><p className="text-[11px] text-slate-500">{m.student}</p></div>, <div key="m" className="max-w-md whitespace-normal"><p className="font-semibold text-slate-900">{m.subject}</p><p className="text-[11px] text-slate-500">{m.preview}</p></div>, day(m.received), <Chip key="s" tone={stTone(m.status)}>{m.status}</Chip>,
             <span key="a" className="flex gap-1.5"><button type="button" className={blueBtn} onClick={() => setReply({ m, body: "" })}>Reply</button>{m.status === "Unread" && <button type="button" disabled={act.busy} className={smallBtn} onClick={() => read(m)}>Mark read</button>}<button type="button" className={smallBtn} onClick={() => { setView(m); if (m.status === "Unread") read(m); }}>View details</button></span>])} />
@@ -90,8 +90,8 @@ export function SentMessages() {
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, subject: "", body: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send message</button></div>
           </form>
-          <Panel title="Sent" sub={`${data.items.length} messages`} right={<ExportPrint name="sent-messages" head={["To", "Student", "Class", "Subject", "Sent", "Channel", "Status"]} rows={items.map((m) => [m.to, m.student, m.class_label, m.subject, m.sent, m.channel, m.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search sent" /></div>
+          <Panel title="Sent" sub={`${data.items.length} messages`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search sent" /><ExportPrint name="sent-messages" head={["To", "Student", "Class", "Subject", "Sent", "Channel", "Status"]} rows={items.map((m) => [m.to, m.student, m.class_label, m.subject, m.sent, m.channel, m.status])} /></div>
             <SimpleTable head={[{ h: "To" }, { h: "Student" }, { h: "Class" }, { h: "Subject" }, { h: "Sent" }, { h: "Channel" }, { h: "Status" }, { h: "" }]} empty="You have not sent a message yet." rows={items.map((m) => [m.to, m.student, m.class_label, m.subject, day(m.sent), m.channel, <Chip key="s" tone={m.status === "Read" ? "mute" : "good"}>{m.status}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(m)}>View details</button>])} />
           </Panel>
         </div>
@@ -121,8 +121,8 @@ export function Replies() {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Replies", value: all.length, sub: "This year" }, { label: "Read", value: all.length - unread, sub: sh(all.length - unread) }, { label: "Unread", value: unread, sub: sh(unread) }]} />
-          <Panel title="Replies" sub={`${all.length} replies`} right={<ExportPrint name="parent-replies" head={["Parent", "Student", "Class", "Re", "Reply", "Received", "Status"]} rows={items.map((m) => [m.parent, m.student, m.class_label, m.re, m.reply, m.received, m.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search replies" /></div>
+          <Panel title="Replies" sub={`${all.length} replies`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search replies" /><ExportPrint name="parent-replies" head={["Parent", "Student", "Class", "Re", "Reply", "Received", "Status"]} rows={items.map((m) => [m.parent, m.student, m.class_label, m.re, m.reply, m.received, m.status])} /></div>
             <SimpleTable head={[{ h: "Parent" }, { h: "Student" }, { h: "Class" }, { h: "Re" }, { h: "Reply" }, { h: "Received" }, { h: "Status" }, { h: "" }]} empty="No parent has replied to your messages yet." rows={items.map((m) => [m.parent, m.student, m.class_label, m.re, <span key="r" className="whitespace-normal">{m.reply}</span>, day(m.received), <Chip key="s" tone={m.status === "Unread" ? "warn" : "mute"}>{m.status}</Chip>, <span key="a" className="flex gap-1.5">{m.status === "Unread" && <button type="button" disabled={act.busy} className={smallBtn} onClick={() => read(m)}>Mark read</button>}<button type="button" className={smallBtn} onClick={() => { setView(m); if (m.status === "Unread") read(m); }}>View details</button></span>])} />
           </Panel>
         </div>

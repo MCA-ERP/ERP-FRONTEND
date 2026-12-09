@@ -48,10 +48,11 @@ export function Table({ title, noun, exportName, head, rows, empty, search = tru
   const [q, setQ] = useState(initialSearch); const [picks, setPicks] = useState<string[]>([]);
   const shown = rows.filter((r) => (!q.trim() || r.find.toLowerCase().includes(q.trim().toLowerCase())) && filters.every((_, i) => !picks[i] || r.tags?.includes(picks[i])));
   return (
-    <Panel title={title} sub={`${shown.length} ${noun}`} right={<span className="flex flex-wrap items-center gap-2">{extra}<ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} /></span>}>
+    <Panel title={title} sub={`${shown.length} ${noun}`} right={<span className="flex flex-wrap items-center gap-2">{extra}{!search && <ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} />}</span>}>
       {search && <div className="flex flex-wrap gap-2 border-b border-slate-100 px-4 py-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} className="w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] outline-none focus:border-[#41afda]" />
         {filters.map((f, i) => <select key={f.all} aria-label={f.all} value={picks[i] ?? ""} onChange={(e) => { const next = [...picks]; next[i] = e.target.value; setPicks(next); }} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] outline-none focus:border-[#41afda]"><option value="">{f.all}</option>{f.options.map((o) => <option key={o}>{o}</option>)}</select>)}
+        <ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} />
       </div>}
       <SimpleTable head={head.map((h) => ({ h }))} empty={empty} rows={shown.map((r) => r.cells)} />
     </Panel>

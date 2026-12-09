@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportError } from "@/lib/monitor";
 
 /** Shown in place of a screen that crashed, so the menu and the rest of the portal keep working. */
 export function PageError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportError(error);
   }, [error]);
   return (
     <div role="alert" className="flex min-h-[60vh] items-center justify-center p-6">

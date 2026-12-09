@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
@@ -51,6 +52,8 @@ function CodeBoxes({ value, onChange, disabled }: { value: string; onChange: (v:
 /** Sign-in: one page for everyone (platform team, school staff, students and parents). Where they land is decided by their role after sign-in. */
 export default function LoginView() {
   const L = useLoginLogic();
+
+  if (L.isOpening) return <PortalLoader />;
 
   if (L.isCheckingSession) {
     return (

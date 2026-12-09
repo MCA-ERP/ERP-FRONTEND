@@ -5,8 +5,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Panel } from "@/components/admin/dash";
 import { Chip } from "@/components/admin/dash-ui";
-import { downloadCsv } from "@/components/admin/csv";
-import { pill } from "../../gate/p/ui";
+import { ExportPrint } from "@/components/admin/export-print";
 import { StepStrip } from "./strip";
 
 /** Small pieces shared by the Health portal's pages. */
@@ -54,11 +53,11 @@ export function Table({ title, noun, exportName, head, rows, empty, search = tru
   const found = rows.filter((r) => (!q.trim() || r.find.toLowerCase().includes(q.trim().toLowerCase())) && (!pick || !!r.group?.includes(pick)));
   const shown = sort ? [...found].sort((a, b) => compare(a.out[sort.at], b.out[sort.at]) * (sort.up ? 1 : -1)) : found;
   return (
-    <Panel title={title} sub={`${shown.length} ${noun}`} right={<button type="button" className={pill} onClick={() => downloadCsv(exportName, head.filter(Boolean), shown.map((r) => r.out))}>Export</button>}>
+    <Panel title={title} sub={`${shown.length} ${noun}`} right={search ? undefined : <ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} />}>
       {search && <div data-noprint="" className="flex flex-wrap gap-2 border-b border-slate-100 px-4 py-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} className="w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] outline-none focus:border-[#41afda]" />
         {filter && <select aria-label={`Filter ${title.toLowerCase()}`} value={pick} onChange={(e) => setPick(e.target.value)} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] outline-none focus:border-[#41afda]"><option value="">All</option>{filter.map((o) => <option key={o}>{o}</option>)}</select>}
-      </div>}
+      <ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} /></div>}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50">

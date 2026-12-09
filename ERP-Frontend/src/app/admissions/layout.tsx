@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
-import { Menu, X, Briefcase, ChartColumn, ChevronDown, ClipboardCheck, FileText, GraduationCap, IndianRupee, Landmark, LayoutDashboard, MessageSquare, Settings2, SquareCheckBig, UserRound } from "lucide-react";
+import { CircleHelp, Menu, X, Briefcase, ChartColumn, ChevronDown, ClipboardCheck, FileText, GraduationCap, IndianRupee, Landmark, LayoutDashboard, MessageSquare, Settings2, SquareCheckBig, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -27,7 +28,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { AdmissionsQuickActionsButton } from "./m/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, mywork: Briefcase, enquiries: Landmark, leads: MessageSquare, applications: FileText, "online-application": FileText, verification: SquareCheckBig, "test-interview": ClipboardCheck, approval: SquareCheckBig, "fee-assignment": IndianRupee, registration: UserRound, "class-allocation": GraduationCap, "portal-accounts": Settings2, confirmation: MessageSquare, reports: ChartColumn };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, mywork: Briefcase, enquiries: Landmark, leads: MessageSquare, applications: FileText, "online-application": FileText, verification: SquareCheckBig, "test-interview": ClipboardCheck, approval: SquareCheckBig, "fee-assignment": IndianRupee, registration: UserRound, "class-allocation": GraduationCap, "portal-accounts": Settings2, confirmation: MessageSquare, reports: ChartColumn };
 
 export default function AdmissionsLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function AdmissionsLayout({ children }: { children: ReactNode }) 
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // the portal is the Admissions module: without it in the school's plan there is nothing to open
   if (!ctx.hasModule("admissions") && !ctx.hasModule("online_admissions")) return <div className="flex min-h-screen items-center justify-center p-6"><p className="max-w-sm text-center text-sm text-slate-700">Admissions is not part of your school&apos;s plan. Ask your administrator to add the module.</p></div>;
@@ -164,7 +165,8 @@ export default function AdmissionsLayout({ children }: { children: ReactNode }) 
               <AdmissionsBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
             </header>
-            <main key={epoch} className="w-full p-6">{(pathname === "/admissions" || pathname === "/admissions/dashboard/admissions-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+            {(pathname === "/admissions" || pathname === "/admissions/dashboard/admissions-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+            <main key={epoch} className="w-full p-6"><CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="admissions" home="/admissions" />

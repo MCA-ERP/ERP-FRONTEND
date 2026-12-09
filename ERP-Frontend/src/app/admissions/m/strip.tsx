@@ -12,7 +12,7 @@ export function PipelineStrip({ active, steps }: { active?: number; steps?: Step
   const own = useLoad(() => (steps ? Promise.resolve(null) : schoolFetch<{ steps: StepCount[] }>("/admissions/steps")), [steps]);
   const list = steps ?? own.data?.steps;
   return (
-    <ol className="mb-5 flex gap-2.5 overflow-x-auto pb-2 [scrollbar-width:thin]" aria-label="Admission steps">
+    <ol className="mb-5 flex gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" aria-label="Admission steps">
       {STEP_LINKS.map((s, i) => {
         const on = i + 1 === active;
         return (

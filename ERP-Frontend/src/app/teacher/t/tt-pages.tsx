@@ -98,8 +98,8 @@ export function AssignedSubstitution() {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Substitutions", value: n, sub: "Last 60 days and ahead" }, { label: "Completed", value: data.completed, sub: share(data.completed) }, { label: "Pending", value: data.pending, sub: share(data.pending) }]} />
-          <Panel title="Substitutions" sub={`${n} periods`} right={<ExportPrint name="my-substitutions" head={["Date", "Day", "Period", "Time", "Class", "Subject", "Absent teacher", "Room", "Status"]} rows={items.map((s) => [s.date, s.weekday, P(s.period), `${s.starts} - ${s.ends}`, s.class_label, s.subject, s.absent_teacher, s.room ? `Room ${s.room}` : "", s.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search substitutions" /></div>
+          <Panel title="Substitutions" sub={`${n} periods`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search substitutions" /><ExportPrint name="my-substitutions" head={["Date", "Day", "Period", "Time", "Class", "Subject", "Absent teacher", "Room", "Status"]} rows={items.map((s) => [s.date, s.weekday, P(s.period), `${s.starts} - ${s.ends}`, s.class_label, s.subject, s.absent_teacher, s.room ? `Room ${s.room}` : "", s.status])} /></div>
             <SimpleTable head={[{ h: "Date" }, { h: "Day" }, { h: "Period" }, { h: "Time" }, { h: "Class" }, { h: "Subject" }, { h: "Absent teacher" }, { h: "Room" }, { h: "Status" }, { h: "" }]} empty="You have not been asked to cover any period." rows={items.map((s) => [day(s.date), <span key="d" className="flex items-center gap-2"><b className="font-semibold text-slate-900">{s.weekday}</b>{s.today && <span className="rounded border border-slate-300 px-1.5 py-0.5 text-[10px] text-slate-600">Today</span>}</span>, <b key="p" className="font-semibold text-slate-900">{P(s.period)}</b>, `${s.starts} - ${s.ends}`, s.class_label, s.subject || "—", s.absent_teacher || "—", s.room ? `Room ${s.room}` : "—", <Chip key="s" tone={subTone(s.status)}>{s.status === "Assigned" ? "Accepted" : s.status}</Chip>,
               <span key="a" className="flex gap-1.5">{s.status === "Pending" && <button type="button" disabled={act.busy} className={blueBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/substitutions/${s.id}/accept`, json("POST", {})))}>Accept</button>}<button type="button" className={smallBtn} onClick={() => setView(s)}>View details</button></span>])} />
           </Panel>
@@ -120,8 +120,8 @@ export function FreePeriods() {
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Free periods" sub={`${data.items.length} periods`} right={<ExportPrint name="my-free-periods" head={["Date", "Day", "Period", "Time", "Status"]} rows={items.map((f) => [f.date, f.day, P(f.period), `${f.starts} - ${f.ends}`, f.status])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search free periods" /></div>
+        <Panel title="Free periods" sub={`${data.items.length} periods`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search free periods" /><ExportPrint name="my-free-periods" head={["Date", "Day", "Period", "Time", "Status"]} rows={items.map((f) => [f.date, f.day, P(f.period), `${f.starts} - ${f.ends}`, f.status])} /></div>
           <SimpleTable head={[{ h: "Date" }, { h: "Day" }, { h: "Period" }, { h: "Time" }, { h: "Status" }]} empty="You have no free periods ahead." rows={items.map((f) => [day(f.date), <span key="d" className="flex items-center gap-2"><b className="font-semibold text-slate-900">{f.day}</b>{f.today && <span className="rounded border border-slate-300 px-1.5 py-0.5 text-[10px] text-slate-600">Today</span>}</span>, P(f.period), `${f.starts} - ${f.ends}`, f.status === "Substitution" ? <Chip key="s" tone="warn">Substitution</Chip> : <Chip key="s" tone="mute">Free</Chip>])} />
         </Panel>
       )}
@@ -142,8 +142,8 @@ export function TodaysCovers() {
       <ErrorBanner message={error || err} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="My covers today" sub={`${data.items.length} covers`} right={<ExportPrint name="my-covers-today" head={["Period", "Class", "Subject", "Covering for"]} rows={items.map((c) => [P(c.period), c.class_label, c.subject, c.covering_for])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my covers today" /></div>
+        <Panel title="My covers today" sub={`${data.items.length} covers`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my covers today" /><ExportPrint name="my-covers-today" head={["Period", "Class", "Subject", "Covering for"]} rows={items.map((c) => [P(c.period), c.class_label, c.subject, c.covering_for])} /></div>
           <SimpleTable head={[{ h: "Period" }, { h: "Class" }, { h: "Subject" }, { h: "Covering for" }, { h: "" }]} empty="You have no covers today." rows={items.map((c) => [<span key="p"><b className="font-semibold text-slate-900">{P(c.period)}</b> <span className="text-slate-500">· {c.starts}</span></span>, c.class_label.replace(/^Class /, ""), c.subject || "—", c.covering_for || "—", <button key="n" type="button" className={smallBtn} onClick={() => void open(c)}>Get lesson notes</button>])} />
         </Panel>
       )}

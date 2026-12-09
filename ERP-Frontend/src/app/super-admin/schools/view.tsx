@@ -1,5 +1,6 @@
 "use client";
 
+import { BulkSchools } from "./bulk-schools";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -147,7 +148,7 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
       <PageHeader
         title="Schools"
         subtitle="Register schools, approve sign-ups and manage their plans."
-        action={<button type="button" className={btnPrimary} onClick={openCreate}>+ Add school</button>}
+        action={<div className="flex gap-2"><BulkSchools onDone={reload} /><button type="button" className={btnPrimary} onClick={openCreate}>+ Add school</button></div>}
       />
       <ErrorBanner message={error || actionError} />
       {embedded && tab === "all" && counts && (

@@ -1,12 +1,13 @@
 "use client";
 
+import { AlertsAndNotifications, severityOf } from "@/components/admin/alerts-view";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { schoolFetch } from "@/lib/school-api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { ErrorBanner, Modal, useLoad } from "@/components/admin/ui";
-import { Head, whiteBtn } from "../../teacher/t/head";
+import { Head } from "../../teacher/t/head";
 import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { useStore } from "../context";
 import { goTo } from "./menu-config";
@@ -28,7 +29,7 @@ export function Overview() {
   const most = Math.max(1, ...(x?.by_category.map((c) => c.value) ?? []));
   return (
     <div data-report>
-      <Head title="Overview" subtitle={x ? `Store and assets today · ${day(x.date)}.` : "Store and assets today."} />
+      <Head title="Overview" subtitle="Store and assets today." />
       <StepStrip />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
@@ -100,24 +101,12 @@ export function Notifications() {
   const read = (keys?: string[]) => act.run(() => post("/inventory/notifications/read", keys ? { keys } : {}));
   return (
     <div>
-      <Head title="Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." action={<button type="button" className={whiteBtn} disabled={act.busy || !data?.unread} onClick={() => void read()}>Mark all as read</button>} />
+      <Head title="Alerts & Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." />
       <ErrorBanner message={error || act.error} />
-      <Loading on={loading && !data} />
-      {data && (
-        <Panel title="All notifications">
-          {data.items.length ? (
-            <ul className="divide-y divide-slate-100">{data.items.map((n) => (
-              <li key={n.key}>
-                <button type="button" onClick={() => { if (!n.read) void read([n.key]); router.push(n.href); }} className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-50 ${n.read ? "" : "bg-[#f8fbfd]"}`}>
-                  <Avatar text={n.mark} tone={n.tone === "bad" ? "red" : n.tone === "warn" ? "amber" : "blue"} />
-                  <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-slate-900">{n.title}</span><span className="block text-[11.5px] text-slate-500">{n.note}</span><span className="block text-[11.5px] text-slate-500">{n.when}</span></span>
-                  {!n.read && <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0294CE]" aria-label="Unread" />}
-                </button>
-              </li>
-            ))}</ul>
-          ) : <Empty text="Nothing new. You are up to date." />}
-        </Panel>
-      )}
+      <AlertsAndNotifications loading={loading && !data} busy={act.busy}
+        items={(data?.items ?? []).map((n) => ({ key: n.key, title: n.title, detail: n.note, when: n.when, mark: n.mark, severity: severityOf(n.tone), unread: !n.read }))}
+        onOpen={(key) => { const n = data?.items.find((x) => x.key === key); if (!n) return; if (!n.read) void read([n.key]); router.push(n.href); }}
+        onReadAll={() => { void read(); }} />
     </div>
   );
 }

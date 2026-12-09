@@ -24,6 +24,7 @@ import { ClassDiary, CompOff, DiaryRemarks, LeaveApply, MyLeaveHistory, LeavePol
 import { ReportAcademic, ReportAttendance, ReportStudent } from "./report-pages";
 
 import { StaffSurvey, StudentFeedback } from "./feedback-pages";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string) => void;
 
@@ -36,8 +37,9 @@ export function renderPage(module: string, section: string, page: string, go: Go
     case "dashboard/my-dashboard/notifications": return <Notifications key={k} />;
     case "dashboard/my-dashboard/check-in": return <CheckIn key={k} />;
     case "dashboard/my-dashboard/event-duties": return <EventDuties key={k} />;
-    case "dashboard/help-desk/raise-a-request": return <RaiseRequest key={k} />;
-    case "dashboard/help-desk/my-requests": return <MyRequests key={k} go={go} />;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <RaiseRequest key={k} />;
+    case "help/help-desk/my-requests": return <MyRequests key={k} go={go} />;
     case "dashboard/school-calendar/month-view": return <MonthView key={k} />;
     case "dashboard/school-calendar/coming-up": return <ComingUp key={k} />;
     case "profile/personal-details/contact": return <Contact key={k} />;

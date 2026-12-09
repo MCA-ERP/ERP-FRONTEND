@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
-import { Menu, X, BarChart3, Building2, ChevronDown, DollarSign, GraduationCap, Landmark, LayoutDashboard, Settings, UserPlus, Users } from "lucide-react";
+import { CircleHelp, Menu, X, BarChart3, Building2, ChevronDown, DollarSign, GraduationCap, Landmark, LayoutDashboard, Settings, UserPlus, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -25,7 +26,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { ManagementQuickActionsButton } from "./p/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, "education-group": Landmark, branches: Building2, academics: GraduationCap, finance: DollarSign, admissions: UserPlus, staff: Users, operations: Settings, reports: BarChart3 };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, "education-group": Landmark, branches: Building2, academics: GraduationCap, finance: DollarSign, admissions: UserPlus, staff: Users, operations: Settings, reports: BarChart3 };
 
 export default function ManagementLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -89,7 +90,7 @@ export default function ManagementLayout({ children }: { children: ReactNode }) 
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   const modules = menuFor(ctx.me.pages);
   const menu = Object.fromEntries(modules);
@@ -155,7 +156,8 @@ export default function ManagementLayout({ children }: { children: ReactNode }) 
               <ManagementBell />
               <UserMenu name={ctx.me.name} email={ctx.user.email} role={ctx.me.title} />
             </header>
-            <main className="w-full p-6">{(pathname === "/management" || pathname === "/management/dashboard/group-dashboard") && <WelcomeBoard name={ctx.me.name} school={ctx.me.group} />}{children}</main>
+            {(pathname === "/management" || pathname === "/management/dashboard/group-dashboard") && <WelcomeBoard name={ctx.me.name} school={ctx.me.group} />}
+            <main className="w-full p-6">{children}</main>
           </div>
         </div>
         <RecordPage portal="management" home="/management" />

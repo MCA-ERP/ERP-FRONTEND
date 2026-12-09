@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
-import { Menu, X, BarChart3, BookOpen, CalendarCheck, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, Clock, FileText, GraduationCap, LayoutDashboard, Library, MessageSquare, Monitor, PenLine, UserRound } from "lucide-react";
+import { CircleHelp, Menu, X, BarChart3, BookOpen, CalendarCheck, CalendarDays, ChevronDown, ClipboardCheck, ClipboardList, Clock, FileText, GraduationCap, LayoutDashboard, Library, MessageSquare, Monitor, PenLine, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -26,7 +27,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { TeacherQuickActionsButton } from "./t/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: UserRound, classes: GraduationCap, attendance: CalendarCheck, timetable: Clock, subjects: Library, homework: PenLine, assignments: ClipboardList, "study-materials": FileText, "online-learning": Monitor, examinations: ClipboardCheck, communication: MessageSquare, "school-diary": BookOpen, leave: CalendarDays, reports: BarChart3 };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, profile: UserRound, classes: GraduationCap, attendance: CalendarCheck, timetable: Clock, subjects: Library, homework: PenLine, assignments: ClipboardList, "study-materials": FileText, "online-learning": Monitor, examinations: ClipboardCheck, communication: MessageSquare, "school-diary": BookOpen, leave: CalendarDays, reports: BarChart3 };
 
 export default function TeacherLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -95,7 +96,7 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   const modules = Object.entries(MENU).filter(([k]) => !MENU_MODULES[k] || MENU_MODULES[k].some((m) => ctx.hasModule(m)))
     .map(([k, m]): [string, (typeof MENU)[string]] => [k, { ...m, sections: m.sections.filter((x) => category.show(k, x.key)) }]).filter(([, m]) => m.sections.length > 0);
@@ -160,7 +161,8 @@ export default function TeacherLayout({ children }: { children: ReactNode }) {
             <TeacherBell />
             <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} pages={modules.find(([k]) => k === "profile")?.[1].sections ?? []} />
           </header>
-          <main className="w-full p-6">{(pathname === "/teacher" || pathname === "/teacher/dashboard/my-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+          {(pathname === "/teacher" || pathname === "/teacher/dashboard/my-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+          <main className="w-full p-6"><CategoryPage category={category}>{children}</CategoryPage></main>
         </div>
       </div>
       <RecordPage portal="teacher" home="/teacher" />

@@ -45,8 +45,8 @@ function Allocate({ school, tab }: { school: SchoolRow; tab: AllocTab }) {
     return (
       <div className="space-y-5">
         <ErrorBanner message={err} />
-        <Panel title="Modules not enabled" sub={`${rows.length} modules`} right={<ExportPrint name={`${school.code}-modules-not-enabled`} head={["Module", "Group", "Access", "Extra per year"]} rows={rows.map((m) => [m.name, info(m.code)?.category, m.via_plan ? "In plan" : "Add-on", m.via_plan ? "" : (price(m.code) * school.students) / 100])} />}>
-          <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search modules not enabled" aria-label="Search modules" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <Panel title="Modules not enabled" sub={`${rows.length} modules`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search modules not enabled" aria-label="Search modules" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name={`${school.code}-modules-not-enabled`} head={["Module", "Group", "Access", "Extra per year"]} rows={rows.map((m) => [m.name, info(m.code)?.category, m.via_plan ? "In plan" : "Add-on", m.via_plan ? "" : (price(m.code) * school.students) / 100])} /></div>
           <SimpleTable head={[{ h: "Module" }, { h: "Group" }, { h: "Access" }, { h: "Extra per year", right: true }, { h: "" }]} empty={access.loading ? "Loading…" : "Everything is already on."}
             rows={rows.map((m) => [
               <b key="n" className="font-semibold text-slate-900">{m.name}</b>, <Tag key="g">{info(m.code)?.category ?? ""}</Tag>,
@@ -64,8 +64,8 @@ function Allocate({ school, tab }: { school: SchoolRow; tab: AllocTab }) {
     return (
       <div className="space-y-5">
         <ErrorBanner message={err} />
-        <Panel title="Enabled modules" sub={`${rows.length} modules`} right={<ExportPrint name={`${school.code}-enabled-modules`} head={["Module", "Group", "Needed by"]} rows={rows.map((m) => [m.name, info(m.code)?.category, neededBy(m.code).join(", ")])} />}>
-          <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search enabled modules" aria-label="Search modules" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <Panel title="Enabled modules" sub={`${rows.length} modules`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search enabled modules" aria-label="Search modules" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name={`${school.code}-enabled-modules`} head={["Module", "Group", "Needed by"]} rows={rows.map((m) => [m.name, info(m.code)?.category, neededBy(m.code).join(", ")])} /></div>
           <SimpleTable head={[{ h: "Module" }, { h: "Group" }, { h: "Needed by" }, { h: "" }]} empty={access.loading ? "Loading…" : "Nothing to turn off."}
             rows={rows.map((m) => [
               <b key="n" className="font-semibold text-slate-900">{m.name}</b>, <Tag key="g">{info(m.code)?.category ?? ""}</Tag>, neededBy(m.code).join(", ") || "—",
@@ -171,8 +171,8 @@ export function ModulePricing({ tab }: { tab: PricingTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Bundles" sub={`${bundles.length} bundles`} right={<ExportPrint name="module-bundles" head={["Bundle", "Modules", "Bundle price", "Separately", "Saving"]} rows={bundles.map((b) => [b.name, b.module_codes.map((c) => name.get(c)).join(", "), b.price_per_student_paise / 100, sum(b) / 100, saving(b) + "%"])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search bundles" aria-label="Search bundles" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Bundles" sub={`${bundles.length} bundles`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search bundles" aria-label="Search bundles" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="module-bundles" head={["Bundle", "Modules", "Bundle price", "Separately", "Saving"]} rows={bundles.map((b) => [b.name, b.module_codes.map((c) => name.get(c)).join(", "), b.price_per_student_paise / 100, sum(b) / 100, saving(b) + "%"])} /></div>
         <SimpleTable head={[{ h: "Bundle" }, { h: "Modules" }, { h: "Bundle price", right: true }, { h: "Separately", right: true }, { h: "Saving", right: true }, { h: "" }]} empty={loading ? "Loading…" : "No bundles yet."}
           rows={bundles.map((b) => [<b key="n" className="font-semibold text-slate-900">{b.name}</b>, b.module_codes.map((c) => name.get(c) ?? c).join(", "), rs(b.price_per_student_paise), rs(sum(b)), <span key="s" className="text-[#065740]">{saving(b)}%</span>,
             <button key="v" type="button" className={small} onClick={() => setView(b)}>View details</button>])} />
@@ -225,8 +225,8 @@ export function ModuleVersions() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={mods.error || rel.error} />
-      <Panel title="Versions" sub={`${rows.length} modules`} right={<ExportPrint name="module-versions" head={["Module", "Live version", "Released", "Next"]} rows={rows.map((m) => [m.name, m.version, released(m.code), next(m.code)?.version])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search versions" aria-label="Search versions" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Versions" sub={`${rows.length} modules`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search versions" aria-label="Search versions" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="module-versions" head={["Module", "Live version", "Released", "Next"]} rows={rows.map((m) => [m.name, m.version, released(m.code), next(m.code)?.version])} /></div>
         <SimpleTable head={[{ h: "Module" }, { h: "Live version" }, { h: "Released" }, { h: "Next" }, { h: "" }]} empty={mods.loading ? "Loading…" : "No modules."}
           rows={rows.map((m) => {
             const n = next(m.code);

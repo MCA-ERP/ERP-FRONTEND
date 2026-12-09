@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
-import { Menu, X, Bus, CalendarCheck, ChevronDown, GraduationCap, HeartPulse, IndianRupee, LayoutDashboard, Library, MessageSquare, MessagesSquare, MonitorCheck, MonitorPlay, Trophy, Users, Utensils } from "lucide-react";
+import { CircleHelp, Menu, X, Bus, CalendarCheck, ChevronDown, GraduationCap, HeartPulse, IndianRupee, LayoutDashboard, Library, MessageSquare, MessagesSquare, MonitorCheck, MonitorPlay, Trophy, Users, Utensils } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -26,7 +27,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { ParentQuickActionsButton } from "./p/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: Users, academics: GraduationCap, attendance: CalendarCheck, fees: IndianRupee, requests: MessageSquare, communication: MessagesSquare, events: Trophy, homework: MonitorCheck, online: MonitorPlay, transport: Bus, health: HeartPulse, library: Library, mess: Utensils };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, profile: Users, academics: GraduationCap, attendance: CalendarCheck, fees: IndianRupee, requests: MessageSquare, communication: MessagesSquare, events: Trophy, homework: MonitorCheck, online: MonitorPlay, transport: Bus, health: HeartPulse, library: Library, mess: Utensils };
 
 export default function ParentLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -94,7 +95,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // a sidebar item shows when the school's plan includes it
   if (!ctx.hasModule("parent_app")) return <div className="flex min-h-screen items-center justify-center p-6"><p className="max-w-sm text-center text-sm text-slate-600">Your school&apos;s plan does not include the Parent app. Please contact the school office.</p></div>;
@@ -161,7 +162,8 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
               <ParentBell />
               <UserMenu name={ctx.me.parent.name} email={ctx.me.parent.parent_id || ctx.user.email} role={ctx.me.line} />
             </header>
-            <main className="w-full p-6">{(pathname === "/parent" || pathname === "/parent/dashboard/my-dashboard") && <WelcomeBoard name={ctx.me.parent.name} school={ctx.school.name} />}{children}</main>
+            {(pathname === "/parent" || pathname === "/parent/dashboard/my-dashboard") && <WelcomeBoard name={ctx.me.parent.name} school={ctx.school.name} />}
+            <main className="w-full p-6">{children}</main>
           </div>
         </div>
         <RecordPage portal="parent" home="/parent" />

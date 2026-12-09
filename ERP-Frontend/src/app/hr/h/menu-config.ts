@@ -36,8 +36,7 @@ const worded = (s: MenuSection, texts: Record<string, string>): MenuSection => O
 
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
-    { key: "hr-dashboard", label: "HR Dashboard", pages: [{ key: "overview", title: "Overview" }, { key: "payroll-status", title: "Payroll Status" }, { key: "notifications", title: "Notifications" }, { key: "hr-analytics", title: "HR Analytics" }, { key: "compliance-calendar", title: "Compliance Calendar" }, { key: "scheduled-reports", title: "Scheduled Reports" }, { key: "hiring-pipeline", title: "Hiring Pipeline" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+    { key: "hr-dashboard", label: "HR Dashboard", pages: [{ key: "overview", title: "Overview" }, { key: "payroll-status", title: "Payroll Status" }, { key: "notifications", title: "Alerts & Notifications" }, { key: "hr-analytics", title: "HR Analytics" }, { key: "compliance-calendar", title: "Compliance Calendar" }, { key: "scheduled-reports", title: "Scheduled Reports" }, { key: "hiring-pipeline", title: "Hiring Pipeline" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   profile: { label: "My Profile", group: "Overview", sections: [
@@ -94,6 +93,10 @@ export const MENU: Record<string, MenuModule> = {
   ] },
   reports: { label: "Reports", group: "Insights & Settings", sections: [ownPages(titled(from("hr", "hr-reports"), "employee-list", ["Staff List", "Everyone on staff."]), ["attendance", "leave", "recruitment"]), ownPages(from("payroll", "payroll-reports"), ["monthly-payroll", "annual-payroll", "deduction-report"])] },
   settings: { label: "Settings", group: "Insights & Settings", sections: [from("payroll", "payroll-settings")] },
+  help: { label: "Help & Support", group: "Insights & Settings", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+  ] },
 };
 
 const HR = ["hr_payroll"]; const PAY = ["payroll", "hr_payroll"];

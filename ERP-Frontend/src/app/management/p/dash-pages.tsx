@@ -1,5 +1,7 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { AlertsAndNotifications } from "@/components/admin/alerts-view";
 import Link from "next/link";
 import { useState } from "react";
 import { json } from "@/lib/admin-api";
@@ -91,10 +93,17 @@ export function ComparisonPage() {
 
 export function NotificationsPage() {
   const { refresh } = useManagement();
-  const read = (keys: string[]) => void schoolFetch("/management/notifications/read", json("POST", { keys })).then(refresh, () => undefined);
+  const router = useRouter();
+  const r = useLoad(() => schoolFetch<{ items: Alert[] }>("/management/notifications"), []);
+  const read = (keys: string[]) => { if (keys.length) void schoolFetch("/management/notifications/read", json("POST", { keys })).then(() => { r.reload(); refresh(); }, () => undefined); };
+  const items = r.data?.items ?? [];
   return (
-    <Page<{ items: Alert[] }> path="/management/notifications">
-      {(d) => <Table title="Alerts" noun="alerts" head={["Area", "What", "Branch", "Status"]} rows={alertRows(d.items)} actions={d.items.map((a) => open(a, () => read([a.key])))} empty="No alerts. You are up to date." />}
-    </Page>
+    <div>
+      <ErrorBanner message={r.error} />
+      <AlertsAndNotifications loading={!r.data}
+        items={items.map((a) => ({ key: a.key, title: a.what, detail: [a.area, a.branch, a.status].filter(Boolean).join(" · "), severity: "warning" as const, unread: !a.read }))}
+        onOpen={(key) => { const a = items.find((x) => x.key === key); if (!a) return; read([a.key]); router.push(a.href); }}
+        onReadAll={() => read(items.filter((a) => !a.read).map((a) => a.key))} />
+    </div>
   );
 }

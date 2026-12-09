@@ -14,14 +14,16 @@ export const MENU = data as Record<string, MenuModule>;
 export const BUILT = new Set(["dashboard", "profile", "mywork", "front-office", "admission", "students", "parents", "academics", "attendance", "timetable", "examinations", "lms", "fees", "hr", "payroll", "transport", "library", "inventory", "communication", "hostel", "visitors", "health", "certificates", "activities", "reports", "settings"]);
 
 /** The headings the sidebar groups modules under. */
-export const GROUP: Record<string, string> = { dashboard: "Overview", profile: "Overview", mywork: "Overview", "front-office": "Front Desk", admission: "Front Desk", students: "Students & Parents", parents: "Students & Parents", academics: "Academics", attendance: "Academics", timetable: "Academics", examinations: "Academics", lms: "Academics", fees: "Finance", hr: "Staff", payroll: "Staff", transport: "Operations", library: "Operations", inventory: "Operations", communication: "Engagement", hostel: "Engagement", visitors: "Engagement", health: "Engagement", certificates: "Engagement", activities: "Engagement", reports: "Insights & Settings", settings: "Insights & Settings" };
+export const GROUP: Record<string, string> = { dashboard: "Overview", profile: "Overview", mywork: "Overview", "front-office": "Front Desk & Security", admission: "Front Desk & Security", students: "Students & Parents", parents: "Students & Parents", academics: "Academics", attendance: "Academics", timetable: "Academics", examinations: "Academics", lms: "Academics", fees: "Finance", hr: "Staff", payroll: "Staff", transport: "Operations", library: "Operations", inventory: "Operations", communication: "Engagement", hostel: "Engagement", visitors: "Front Desk & Security", health: "Engagement", certificates: "Engagement", activities: "Engagement", reports: "Insights & Settings", settings: "Insights & Settings" };
 
 /** Pages every school has, whatever its plan includes of the module they sit in. */
 const IN_EVERY_PLAN = new Set(["hr/roles-and-permissions"]);
 /** The pages of a module a person's school plan and role category show them. `own` is null when no category narrows them. */
 export function sectionsFor(module: string, hasModule: (m: string) => boolean, own?: string[] | null): MenuSection[] {
   const planned = !MENU_MODULES[module] || MENU_MODULES[module].some(hasModule);
-  return (MENU[module]?.sections ?? []).filter((s) => (planned || IN_EVERY_PLAN.has(`${module}/${s.key}`)) && (!own || module === "dashboard" || own.includes(`${module}/${s.key}`)));
+  // visitors are handled under Security & Gate; the front office keeps its own screen only where that is not available
+  const atGate = hasModule("visitors") && (!own || own.includes("visitors/visitor-registration"));
+  return (MENU[module]?.sections ?? []).filter((s) => !(atGate && module === "front-office" && s.key === "visitor-management")).filter((s) => (planned || IN_EVERY_PLAN.has(`${module}/${s.key}`)) && (!own || module === "dashboard" || own.includes(`${module}/${s.key}`)));
 }
 
 /** The red button at the top right of a page: it opens another tab of the same submenu. */
@@ -36,8 +38,27 @@ export const PAGE_CTA: Record<string, { label: string; tab: string; print?: bool
   "dashboard/admission-overview/rejected": { label: "+ New admission", tab: "", href: "/school/admission/admission-application?tab=new-application" },
   "front-office/complaint-register/complaint-list": { label: "+ New Complaint", tab: "new-complaint" },
   "front-office/front-office-reports/enquiry-report": { label: "Download report", tab: "", print: true },
-  "front-office/front-office-reports/visitor-report": { label: "Download report", tab: "", print: true },
+  "front-office/front-office-reports/call-report": { label: "Download report", tab: "", print: true },
+  "front-office/front-office-reports/postal-report": { label: "Download report", tab: "", print: true },
+  "front-office/postal-management/incoming-post": { label: "+ Log post", tab: "", event: "fo-log-post" },
+  "front-office/postal-management/outgoing-post": { label: "+ Log post", tab: "", event: "fo-log-post" },
+  "front-office/postal-management/post-register": { label: "+ Log post", tab: "", event: "fo-log-post" },
+  "front-office/help-desk/all-tickets": { label: "+ New ticket", tab: "", event: "fo-new-ticket" },
+  "front-office/gate-pass/student-gate-pass": { label: "+ Add gate pass", tab: "", event: "fo-new-gate-pass" },
+  "front-office/gate-pass/staff-gate-pass": { label: "+ Add gate pass", tab: "", event: "fo-new-gate-pass" },
+  "front-office/gate-pass/approval": { label: "+ Add gate pass", tab: "", event: "fo-new-gate-pass" },
+  "visitors/student-gate-pass/approval": { label: "+ Add gate pass", tab: "request" },
+  "visitors/student-gate-pass/issue": { label: "+ Add gate pass", tab: "request" },
+  "visitors/staff-gate-pass/approval": { label: "+ Add gate pass", tab: "request" },
   "front-office/front-office-reports/complaint-report": { label: "Download report", tab: "", print: true },
+  "admission/application-processing/document-verification": { label: "+ Add document", tab: "", event: "adm-add-document" },
+  "admission/admission-documents/birth-certificate": { label: "+ Add document", tab: "", event: "adm-add-document" },
+  "admission/admission-documents/previous-school-records": { label: "+ Add document", tab: "", event: "adm-add-document" },
+  "admission/admission-documents/photos": { label: "+ Add document", tab: "", event: "adm-add-document" },
+  "admission/admission-documents/other-documents": { label: "+ Add document", tab: "", event: "adm-add-document" },
+  "admission/entrance-examination/exam-setup": { label: "+ New test", tab: "", event: "adm-new-test" },
+  "admission/entrance-examination/marks-entry": { label: "+ Marks upload", tab: "", event: "adm-upload-marks" },
+  "admission/entrance-examination/interview-schedule": { label: "+ Schedule interview", tab: "", event: "adm-schedule-interview" },
   "admission/admission-enquiry/enquiry-list": { label: "+ New Enquiry", tab: "new-enquiry" },
   "admission/admission-enquiry/enquiry-follow-up": { label: "+ New Enquiry", tab: "new-enquiry" },
   "admission/admission-reports/enquiry-report": { label: "Download report", tab: "", print: true },
@@ -159,7 +180,7 @@ export const sectionHref = (module: string, section: string) => (module === "das
 
 /** Page headings, taken from the design. {today} is replaced with the date. */
 export const PAGE_TEXT: Record<string, Record<string, [string, string]>> = {
-  "dashboard/main-dashboard": { "school-overview": ["School Overview", "How the school is doing today, {today}."], "kpi-cards": ["KPI Cards", "Headline numbers for this academic year against last year and this year's target."] },
+  "dashboard/main-dashboard": { "school-overview": ["School Overview", "How the school is doing today."], "kpi-cards": ["KPI Cards", "Headline numbers for this academic year against last year and this year's target."] },
   "dashboard/student-statistics": {
     total: ["Total", "Every student enrolled this year."], active: ["Active", "Students currently attending."],
     inactive: ["Inactive", "Students who are inactive or have withdrawn."], "new-admissions": ["New Admissions", "Students who joined this academic year."],
@@ -169,7 +190,7 @@ export const PAGE_TEXT: Record<string, Record<string, [string, string]>> = {
   "dashboard/fee-overview": { collected: ["Collected", "Fees received this academic year."], pending: ["Pending", "Fees billed and not yet paid."], overdue: ["Overdue", "Fees past their due date."] },
   "dashboard/academic-overview": { classes: ["Classes", "Classes, sections and strength."], subjects: ["Subjects", "Subjects taught and syllabus progress."], timetable: ["Timetable", "Timetable health this week."] },
   "dashboard/exam-overview": { "upcoming-exams": ["Upcoming Exams", "Exams scheduled this term."], "results-pending": ["Results Pending", "Exams where results are still being prepared."] },
-  "dashboard/alerts": { "pending-approvals": ["Pending Approvals", "Everything waiting for your decision."], reminders: ["Reminders", "Reminders for the coming weeks."] },
+  "dashboard/alerts": { notifications: ["Notifications", "Everything that happened that you may want to know about."], "pending-approvals": ["Pending Approvals", "Everything waiting for your decision."], reminders: ["Reminders", "Reminders for the coming weeks."] },
   "dashboard/recent-activity": { "user-activity": ["User Activity", "What people did in the portal recently."], "recent-changes": ["Recent Changes", "Changes to important records."] },
   "profile/personal-details": {
     contact: ["Contact", "How the school reaches you. Your official email can't be changed here."], employment: ["Employment", "Your employment record. Ask HR if anything here is wrong."],
@@ -186,18 +207,17 @@ export const PAGE_TEXT: Record<string, Record<string, [string, string]>> = {
   "front-office/telephone-management": { "incoming-calls": ["Incoming Calls", "Calls marked “Incoming”."], "outgoing-calls": ["Outgoing Calls", "Calls marked “Outgoing”."], "call-register": ["Call Register", "All calls, newest first."] },
   "front-office/complaint-register": { "new-complaint": ["New Complaint", "Fill in the details and save. It appears in Complaint List straight away."], "complaint-list": ["Complaint List", "All complaints, newest first."], resolution: ["Resolution", "Open items. Resolving closes them and tells the person who raised them."] },
   "front-office/gate-pass": { "student-gate-pass": ["Student Gate Pass", "Gate passes marked “Student”."], "staff-gate-pass": ["Staff Gate Pass", "Gate passes marked “Staff”."], approval: ["Approval", "Items waiting for a decision. Approving notifies the person who raised it."] },
-  "front-office/front-office-reports": { "enquiry-report": ["Enquiry Report", "Summary of enquiries for the current academic year."], "visitor-report": ["Visitor Report", "Summary of visitors for the current academic year."], "complaint-report": ["Complaint Report", "Summary of complaints for the current academic year."] },
+  "front-office/front-office-reports": { "enquiry-report": ["Enquiry Report", "Summary of enquiries for the current academic year."], "call-report": ["Call Report", "Summary of telephone calls."], "postal-report": ["Postal Report", "Summary of incoming and outgoing post."], "complaint-report": ["Complaint Report", "Summary of complaints for the current academic year."] },
   "front-office/help-desk": {
     "all-tickets": ["All Tickets", "Requests from parents and staff across every portal. Assign, reply and close them before the reply time runs out."],
     "categories-and-reply-times": ["Categories and Reply Times", "Which team handles each kind of request and how fast they must reply. Requests not answered in time go to the School Admin, and at twice the time to the Principal."],
     "help-desk-reports": ["Help Desk Reports", "How the help desk is doing this month."],
   },
   "admission/application-processing": { "document-verification": ["Document Verification", "Items waiting for a decision. Approving notifies the person who raised it."], "eligibility-check": ["Eligibility Check", "Checks age and previous class against admission rules."], "application-status": ["Application Status", "Where every application is in the 10-step admission flow. Move each one forward from here."] },
-  "admission/entrance-examination": { "exam-setup": ["Exam Setup", "All tests, newest first."], "exam-schedule": ["Exam Schedule", "All tests, newest first."], "marks-entry": ["Marks Entry", "Enter entrance test marks. Results update as you type."], results: ["Results", "Entrance test results. Pass mark is 40%."] },
-  "admission/interview-management": { "interview-schedule": ["Interview Schedule", "All interviews, newest first."], "interview-panel": ["Interview Panel", "All panels, newest first."], "interview-results": ["Interview Results", "Interviews marked “Completed”."] },
+  "admission/entrance-examination": { "exam-setup": ["Exam Setup", "All tests, newest first."], "marks-entry": ["Marks Entry", "Enter entrance test marks. Results update as you type."], results: ["Results", "Entrance test results. Pass mark is 40%."], "interview-schedule": ["Interview Schedule", "All interviews, newest first."], "interview-panel": ["Interview Panel", "All panels, newest first."], "interview-results": ["Interview Results", "Interviews marked “Completed”."] },
   "admission/admission-approval": { "approval-chain": ["Approval Chain", "Every application passes three levels before an offer is made. Each level has a time limit; anything waiting too long is escalated automatically and the next person is alerted."], approved: ["Approved", "Applications marked “Approved”."], rejected: ["Rejected", "Applications marked “Rejected”."], waitlisted: ["Waitlisted", "Applications marked “Waitlisted”."], "approval-levels": ["Approval Levels", "Who approves at each level, how long they have, and who is alerted if it waits too long."] },
   "admission/admission-fee": { "admission-fee-setup": ["Admission Fee Setup", "Rules for admission fee setup. Changes apply from the next working day."], "fee-collection": ["Fee Collection", "All payments, newest first."], "payment-status": ["Payment Status", "All payments, newest first."] },
-  "admission/student-registration": { "generate-admission-number": ["Generate Admission Number", "Give approved students an admission number after the admission fee is paid."], "student-id": ["Student ID", "Admission numbers given so far."], registration: ["Registration", "Students registered this year from the admission flow."], "auto-registration": ["Auto Registration", "Register students automatically once fee is paid and a class is allocated."] },
+  "admission/student-registration": { "generate-admission-number": ["Generate Admission Number", "Give approved students an admission number. The admission fee can be paid before or after."], "student-id": ["Student ID", "Admission numbers given so far."], registration: ["Registration", "Students registered this year from the admission flow."], "auto-registration": ["Auto Registration", "Register students automatically once fee is paid and a class is allocated."] },
   "admission/class-allocation": Object.fromEntries(["academic-year", "class", "section", "roll-number"].map((k) => [k, [{ "academic-year": "Academic Year", class: "Class", section: "Section", "roll-number": "Roll Number" }[k] as string, "Last step: choose year, class, section and roll number, then create the student."]])),
   "admission/admission-documents": { "birth-certificate": ["Birth Certificate", "Admission documents marked “Birth certificate”."], "previous-school-records": ["Previous School Records", "Admission documents marked “Previous school records”."], photos: ["Photos", "Admission documents marked “Photos”."], "other-documents": ["Other Documents", "Admission documents marked “Other documents”."] },
   "admission/admission-communication": { "application-confirmation": ["Application Confirmation", "Admission messages marked “Application confirmation”."], "interview-notification": ["Interview Notification", "Admission messages marked “Interview notification”."], "admission-confirmation": ["Admission Confirmation", "Admission messages marked “Admission confirmation”."] },

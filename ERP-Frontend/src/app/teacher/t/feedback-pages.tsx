@@ -58,8 +58,8 @@ export function StaffSurvey() {
       <ErrorBanner message={error || err || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Surveys for you" sub={`${data.items.length} surveys`} right={<ExportPrint name="staff-surveys" head={["Survey", "Closes", "Anonymous", "Status"]} rows={items.map((s) => [s.title, s.closes_on, s.anonymous ? "Yes" : "No", s.state])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search surveys for you" /></div>
+        <Panel title="Surveys for you" sub={`${data.items.length} surveys`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search surveys for you" /><ExportPrint name="staff-surveys" head={["Survey", "Closes", "Anonymous", "Status"]} rows={items.map((s) => [s.title, s.closes_on, s.anonymous ? "Yes" : "No", s.state])} /></div>
           <SimpleTable head={[{ h: "Survey" }, { h: "Closes" }, { h: "Anonymous" }, { h: "Status" }, { h: "" }]} empty="No survey has been sent to staff." rows={items.map((s) => [<b key="t" className="font-semibold text-slate-900">{s.title}</b>, day(s.closes_on), s.anonymous ? "Yes" : "No", <Chip key="s" tone={s.state === "Open" ? "warn" : s.state === "Answered" ? "good" : "mute"}>{s.state}</Chip>, s.state === "Open" ? <button key="a" type="button" className={blueBtn} onClick={() => void open(s)}>Answer now</button> : null])} />
         </Panel>
       )}

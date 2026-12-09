@@ -9,6 +9,7 @@ import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
+import { usePoll } from "@/lib/use-poll";
 import { Head, redBtn } from "./head";
 import { Loading } from "./dash-pages";
 import { SearchSelect } from "@/components/ui/search-select";
@@ -53,6 +54,7 @@ export function RaiseRequest({ example = "One line, for example: Bus late at my 
   const [kid, setKid] = useState(forChildren?.initial ?? "");
   const cats = useLoad(() => schoolFetch<{ items: { name: string; handled_by: string; reply_hours: number }[] }>("/teacher/help/categories"), []);
   const mine = useLoad(() => schoolFetch<Tickets>("/teacher/help/tickets"), []);
+  usePoll(mine.reload, 20_000);
   const blank = { category: "", subject: "", details: "", priority: "Normal", attachment_name: "" };
   const [f, setF] = useState(blank);
   const [fileKey, setFileKey] = useState(0);
@@ -105,6 +107,7 @@ export function RaiseRequest({ example = "One line, for example: Bus late at my 
 
 export function MyRequests({ go }: { go: (tab: string) => void }) {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<Tickets>("/teacher/help/tickets"), []);
+  usePoll(reload, 20_000);
   const [q, setQ] = useState("");
   const [view, setView] = useState<Ticket | null>(null);
   const items = useMemo(() => (data?.items ?? []).filter((t) => !q || `${t.code} ${t.subject} ${t.category} ${t.assigned_name ?? ""} ${t.status}`.toLowerCase().includes(q.toLowerCase())), [data, q]);
@@ -117,8 +120,8 @@ export function MyRequests({ go }: { go: (tab: string) => void }) {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Open", value: c?.open ?? 0 }, { label: "In progress", value: c?.in_progress ?? 0 }, { label: "Waiting on you", value: c?.waiting ?? 0, sub: c?.waiting ? "Please reply" : undefined }, { label: "Resolved", value: c?.resolved ?? 0, sub: "Rate the help you got" }]} />
-          <Panel title="My requests" sub={`${data.items.length} request${data.items.length === 1 ? "" : "s"}`} right={<ExportPrint name="my-requests" head={["Number", "Subject", "Raised", "With", "Status", "Reply time"]} rows={items.map((t) => [t.code, t.subject, when(t.created_at), t.assigned_name, t.status, t.reply_time])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my requests" aria-label="Search my requests" className="w-full bg-transparent outline-none" /></label></div>
+          <Panel title="My requests" sub={`${data.items.length} request${data.items.length === 1 ? "" : "s"}`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my requests" aria-label="Search my requests" className="w-full bg-transparent outline-none" /></label><ExportPrint name="my-requests" head={["Number", "Subject", "Raised", "With", "Status", "Reply time"]} rows={items.map((t) => [t.code, t.subject, when(t.created_at), t.assigned_name, t.status, t.reply_time])} /></div>
             <TicketTable items={items} withMeta onOpen={setView} />
           </Panel>
         </div>

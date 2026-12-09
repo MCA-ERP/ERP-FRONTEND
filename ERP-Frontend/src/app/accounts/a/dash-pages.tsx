@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertsAndNotifications, severityOf } from "@/components/admin/alerts-view";
 import { useRouter } from "next/navigation";
 import { usePoll } from "@/lib/use-poll";
 import { useState } from "react";
@@ -17,7 +18,6 @@ import { sectionHref } from "./menu-config";
 import { FlowStrip } from "./flow";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
-const whiteBtn = "rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] font-semibold text-slate-900 shadow-sm hover:border-slate-400 disabled:opacity-60";
 const pillBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
 
 /** ₹35,02,584 as shown on a tile; ₹7.8L and ₹1.2 Cr on a chart. */
@@ -145,26 +145,20 @@ export function LeadershipLive() {
 // ═════════════ notifications ═════════════
 interface Note { key: string; tone: "bad" | "warn" | "info" | "good"; title: string; note: string; when: string; read: boolean; tab?: string }
 const NOTE_HREF: Record<string, string> = { "installment-dues": sectionHref("installment-dues", "installment-dues"), reconciliation: `${sectionHref("dashboard", "finance-dashboard")}?tab=reconciliation`, insights: sectionHref("dashboard", "ai-insights") };
-const NOTE_ICON = { bad: ["!", "bg-[#fce0df] text-[#ac2c28]"], warn: ["–", "bg-[#f8ecd6] text-[#8a5a0b]"], info: ["D", "bg-[#dceff9] text-[#026f9b]"], good: ["✓", "bg-[#d9efe8] text-[#065740]"] } as const;
 
 export function Notifications() {
   const a = useAccounts(); const router = useRouter();
   const r = useLoad(() => schoolFetch<{ items: Note[]; unread: number }>("/accounts/notifications"), []);
   const act = useAction(() => { r.reload(); a.refreshBadges(); });
-  const open = (n: Note) => { void act.run(() => schoolFetch("/accounts/notifications/read", json("POST", { keys: [n.key] }))); if (n.tab && NOTE_HREF[n.tab]) router.push(NOTE_HREF[n.tab]); };
+  const read = (keys?: string[]) => act.run(() => schoolFetch("/accounts/notifications/read", json("POST", keys ? { keys } : {})));
   return (
     <div>
-      <Head title="Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." action={<button type="button" className={whiteBtn} disabled={act.busy || !r.data?.unread} onClick={() => void act.run(() => schoolFetch("/accounts/notifications/read", json("POST", {})))}>Mark all as read</button>} />
+      <Head title="Alerts & Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." />
       <ErrorBanner message={r.error || act.error} />
-      <Panel title="All notifications">
-        {!r.data ? <p className="p-6 text-center text-sm text-slate-400">Loading…</p> : !r.data.items.length ? <p className="p-6 text-center text-sm text-slate-400">Nothing new. You are up to date.</p> : <ul>{r.data.items.map((n) => (
-          <li key={n.key} className={`border-t border-slate-100 first:border-t-0 ${n.read ? "" : "bg-[#f3f9fd]"}`}><button type="button" onClick={() => open(n)} className="flex w-full items-start gap-3 px-5 py-3 text-left hover:bg-slate-50">
-            <span className={`grid size-8 shrink-0 place-items-center rounded-lg text-[13px] font-bold ${NOTE_ICON[n.tone][1]}`}>{NOTE_ICON[n.tone][0]}</span>
-            <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold text-slate-900">{n.title}</span><span className="block text-[12px] text-slate-500">{n.note}</span><span className="block text-[11.5px] text-slate-500">{n.when}</span></span>
-            {!n.read && <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#0294CE]" aria-label="Unread" />}
-          </button></li>
-        ))}</ul>}
-      </Panel>
+      <AlertsAndNotifications loading={!r.data} busy={act.busy}
+        items={(r.data?.items ?? []).map((n) => ({ key: n.key, title: n.title, detail: n.note, when: n.when, severity: severityOf(n.tone), unread: !n.read }))}
+        onOpen={(key) => { const n = r.data?.items.find((x) => x.key === key); if (!n) return; void read([n.key]); if (n.tab && NOTE_HREF[n.tab]) router.push(NOTE_HREF[n.tab]); }}
+        onReadAll={() => { void read(); }} />
     </div>
   );
 }

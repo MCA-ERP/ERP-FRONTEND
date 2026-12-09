@@ -185,3 +185,42 @@ input[type="checkbox"][role="switch"]:focus-visible { outline: 3px solid rgba(2,
 /* With MCA Assist docked on the right the page is narrower: the top bar's search gives up room first, then it wraps. */
 html[data-assist="open"] header.sticky { flex-wrap: wrap; justify-content: flex-end; }
 html[data-assist="open"] header.sticky > div:has(input[type="search"]) { flex: 1 1 9rem; max-width: 18rem; min-width: 0; }
+
+/* ── Clock wheels: each new number rolls into the window ── */
+.mca-wheel { transform: translateY(calc(-1 * var(--row))); animation: mca-roll 0.25s ease-out; }
+@keyframes mca-roll { from { transform: translateY(0); } to { transform: translateY(calc(-1 * var(--row))); } }
+@media (prefers-reduced-motion: reduce) { .mca-wheel { animation: none; } }
+
+/* a table's search line (see Panel): nothing on it may stretch across and push the rest onto a second line */
+.mca-line > select, .mca-line > label, .mca-line > span { width: auto; max-width: 20rem; }
+.mca-line > select, .mca-line > span.relative { max-width: 14rem; }
+.mca-line > input[placeholder^="Search"], .mca-line > label:has(input[placeholder^="Search"]) { width: 20rem; max-width: 100%; }
+
+/* the screen shown while a portal opens (PortalLoader). The bus slows as it nears the school and never quite stops. */
+@keyframes mca-load-drive { from { left: 2%; } 45% { left: 52%; } to { left: 66%; } }
+@keyframes mca-load-bar { from { width: 6%; } 45% { width: 68%; } to { width: 94%; } }
+@keyframes mca-load-road { to { background-position-x: -48px; } }
+@keyframes mca-load-spin { to { transform: rotate(360deg); } }
+@keyframes mca-load-bounce { 50% { transform: translateY(-2px); } }
+@keyframes mca-load-cloud { from { transform: translateX(60px); } to { transform: translateX(-120px); } }
+@keyframes mca-load-star { 40% { transform: translateY(-14px) scale(1.5); opacity: 1; } to { transform: translateY(-30px) scale(0.4); opacity: 0; } }
+.mca-load-drive { left: 2%; animation: mca-load-drive 9s cubic-bezier(0.25, 0.6, 0.4, 1) forwards; }
+.mca-load-bar { width: 6%; animation: mca-load-bar 9s cubic-bezier(0.25, 0.6, 0.4, 1) forwards; }
+.mca-load-road { background: repeating-linear-gradient(90deg, #fff 0 24px, transparent 24px 48px); animation: mca-load-road 0.45s linear infinite; }
+.mca-load-wheel { animation: mca-load-spin 0.6s linear infinite; }
+.mca-load-bounce { animation: mca-load-bounce 0.4s ease-in-out infinite; }
+.mca-load-cloud { animation: mca-load-cloud 20s linear infinite alternate; }
+.mca-load-star { animation: mca-load-star 0.6s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .mca-load * { animation: none !important; }
+  .mca-load-drive { left: 40%; }
+  .mca-load-bar { width: 60%; }
+}
+
+/* the coloured statistics cards of every portal: their own pale colour, shading a little deeper towards one corner
+   (chat bubbles share these colours and corners, and stay flat) */
+div.rounded-2xl:not(.py-2):is(.bg-\[\#dceff9\], .bg-\[\#e8f4fb\], .bg-mca-blue-sky) { background-image: linear-gradient(135deg, #e6f4fd 0%, #bde1f6 100%); background-origin: border-box; }
+div.rounded-2xl:not(.py-2).bg-\[\#c0e4f3\] { background-image: linear-gradient(135deg, #d6eef9 0%, #a6d7ef 100%); background-origin: border-box; }
+div.rounded-2xl:not(.py-2):is(.bg-\[\#d9efe8\], .bg-\[\#dff3e8\], .bg-mca-green-mint) { background-image: linear-gradient(135deg, #e5f6f0 0%, #bbe4d4 100%); background-origin: border-box; }
+div.rounded-2xl:not(.py-2):is(.bg-\[\#fce0df\], .bg-\[\#fde3e1\], .bg-\[\#fde0de\], .bg-mca-red-blush) { background-image: linear-gradient(135deg, #feeae9 0%, #f8c8c6 100%); background-origin: border-box; }
+div.rounded-2xl:not(.py-2).bg-\[\#f8ecd6\] { background-image: linear-gradient(135deg, #fcf3e2 0%, #f3dab0 100%); background-origin: border-box; }

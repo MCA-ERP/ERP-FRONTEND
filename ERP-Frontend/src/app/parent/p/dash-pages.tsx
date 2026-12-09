@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertsAndNotifications } from "@/components/admin/alerts-view";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import { schoolFetch } from "@/lib/school-api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { ColumnChart, CountBars } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal } from "@/components/admin/ui";
-import { Head, redBtn, whiteBtn } from "../../teacher/t/head";
+import { Head, redBtn } from "../../teacher/t/head";
 import { downloadIcs } from "../../teacher/t/cal-pages";
 import { useParent } from "../context";
 import { sectionHref } from "./menu-config";
@@ -213,19 +214,13 @@ export function Notifications() {
   const read = (keys?: string[]) => schoolFetch("/parent/notifications/read", json("POST", keys ? { keys } : {}));
   return (
     <>
-      <Head title="Notifications" subtitle="Everything the school told you recently. Open one to go straight to it." action={<button type="button" className={whiteBtn} disabled={act.busy || !r.data?.unread} onClick={() => void act.run(() => read())}>Mark all as read</button>} />
+      <Head title="Alerts & Notifications" subtitle="Everything the school told you recently. Open one to go straight to it." />
       <ErrorBanner message={act.error} />
       <Loaded r={r}>{(d) => (
-        <Panel title="All notifications" sub={`${d.unread} unread`}>
-          {!d.items.length && <p className="px-5 py-8 text-center text-[13px] text-slate-400">Nothing new. You are up to date.</p>}
-          <ul className="divide-y divide-slate-100">{d.items.map((n) => (
-            <li key={n.key}><button type="button" onClick={() => { if (n.unread) void read([n.key]).then(refreshMe, () => undefined); router.push(n.href); }} className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-slate-50 ${n.unread ? "bg-[#f8fbfd]" : ""}`}>
-              <Mark text={n.icon === "fee" ? "₹" : n.icon === "message" ? "M" : "N"} tone={n.icon === "fee" ? "red" : "blue"} />
-              <span className="min-w-0 flex-1"><span className="block text-[12.5px] font-semibold text-slate-900">{n.title}</span><span className="block text-[11.5px] text-slate-500">{n.text}</span><span className="block text-[11px] text-slate-500">{n.icon === "fee" ? "Today" : when(n.at)}</span></span>
-              {n.unread && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0294CE]"><span className="sr-only">Unread</span></span>}
-            </button></li>
-          ))}</ul>
-        </Panel>
+        <AlertsAndNotifications loading={false} busy={act.busy}
+          items={d.items.map((n) => ({ key: n.key, title: n.title, detail: n.text, when: n.icon === "fee" ? "Today" : when(n.at), mark: n.icon === "fee" ? "₹" : n.icon === "message" ? "M" : "N", severity: n.icon === "fee" ? ("warning" as const) : ("info" as const), unread: n.unread }))}
+          onOpen={(key) => { const n = d.items.find((x) => x.key === key); if (!n) return; if (n.unread) void read([n.key]).then(refreshMe, () => undefined); router.push(n.href); }}
+          onReadAll={() => { void act.run(() => read()); }} />
       )}</Loaded>
     </>
   );

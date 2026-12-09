@@ -16,7 +16,6 @@ const details = SCHOOL_MENU.profile.sections.find((s) => s.key === "personal-det
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
     { key: "overview", label: "Overview", pages: [{ key: "school-statistics", title: "School Statistics" }, { key: "attendance", title: "Attendance" }, { key: "fees", title: "Fees" }, { key: "admissions", title: "Admissions" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   profile: { label: "My Profile", group: "Overview", sections: [
@@ -126,7 +125,11 @@ export const MENU: Record<string, MenuModule> = {
     ] },
   ] },
   settings: { label: "Settings", group: "Decisions", sections: [
-    { key: "personal-settings", label: "Personal Settings", pages: [{ key: "profile", title: "Profile" }, { key: "password", title: "Password" }, { key: "notifications", title: "Notifications" }] },
+    { key: "personal-settings", label: "Personal Settings", pages: [{ key: "profile", title: "Profile" }, { key: "password", title: "Password" }, { key: "notifications", title: "Alerts & Notifications" }] },
+  ] },
+  help: { label: "Help & Support", group: "Decisions", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
   ] },
 };
 

@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { useSchool } from "../context";
+import { mayDecideStaffLeave } from "./leave-rule";
 import { useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
@@ -24,9 +25,9 @@ const ctl = "rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[13p
 
 // ═════════════ leave ═════════════
 export function LeaveHrPages({ tab }: { tab: "leave-types" | "approvals" | "leave-balance" | "policy-rules" | "comp-off" }) {
-  const isHr = useSchool().user.role === "HR"; // the approval chain (HOD, Vice principal, Principal) decides
+  const role = useSchool().user.role;
   const lt = useLoad(() => (tab === "leave-types" ? schoolFetch<{ items: { id: string; name: string; days_per_year: number; carry_forward: string; needs_proof: string; status: string }[] }>(`${H}/leave-types`) : Promise.resolve(null)), [tab]);
-  const ap = useLoad(() => (tab === "approvals" ? schoolFetch<{ levels: { label: string; count: number; overdue: number }[]; items: { id: string; code: string; employee: string; detail: string; leave: string; from: string; days: number; route: string[]; level: number; waiting: string; overdue: boolean; status: string }[] }>(`${H}/leave-approvals`) : Promise.resolve(null)), [tab]);
+  const ap = useLoad(() => (tab === "approvals" ? schoolFetch<{ levels: { label: string; count: number; overdue: number }[]; items: { id: string; code: string; employee: string; approver: string; detail: string; leave: string; from: string; days: number; route: string[]; level: number; waiting: string; overdue: boolean; status: string }[] }>(`${H}/leave-approvals`) : Promise.resolve(null)), [tab]);
   const bl = useLoad(() => (tab === "leave-balance" ? schoolFetch<{ year: string; items: { id: string; name: string; designation: string; department: string; casual: Bal; sick: Bal; earned: Bal; total_left: number }[] }>(`${H}/leave-balance`) : Promise.resolve(null)), [tab]);
   const po = useLoad(() => (tab === "policy-rules" ? schoolFetch<Pol>(`${H}/leave-policy`) : Promise.resolve(null)), [tab]);
   const co = useLoad(() => (tab === "comp-off" ? schoolFetch<{ staff: { id: string; name: string }[]; items: { id: string; employee: string; worked_on: string; reason: string; use_by: string; status: string }[] }>(`${H}/comp-offs`) : Promise.resolve(null)), [tab]);
@@ -59,10 +60,10 @@ export function LeaveHrPages({ tab }: { tab: "leave-types" | "approvals" | "leav
     return (
       <div className="space-y-5" data-report>{err}
         <Tiles items={x.levels.map((l) => ({ label: l.label, value: l.count, sub: l.overdue ? <span className="text-[#ac2c28]">{l.overdue} overdue</span> : "None overdue" }))} />
-        <ListPanel title="Leave waiting for approval" noun="requests" search={search} onSearch={setSearch} exportName="leave-approvals" head={["Request", "Staff", "Leave", "Route", "Waiting", "Status"]} exportRows={rows.map((i) => [i.code, i.employee, `${i.leave} · ${day(i.from)} · ${i.days} days`, i.route.join(" › "), i.waiting, i.status])}
-          tableHead={["Request", "Staff", "Leave", "Route", "Waiting", "Status", ""]} empty={ap.loading ? "Loading…" : "Nothing is waiting."}
-          rows={rows.map((i) => [i.code, <span key="e"><b className="font-semibold text-slate-900">{i.employee}</b><span className="block text-[11px] text-slate-500">{i.detail}</span></span>, <span key="l">{i.leave}<span className="block text-[11px] text-slate-500">{day(i.from)} · {i.days} {i.days === 1 ? "day" : "days"}</span></span>, <span key="r" className="flex flex-wrap gap-1">{i.route.map((r, k) => <Chip key={r} tone={k + 1 === i.level ? "info" : "mute"}>{r}</Chip>)}</span>, <span key="w" className={i.overdue ? "font-semibold text-[#ac2c28]" : ""}>{i.waiting}</span>, <Chip key="s" tone="info">{i.status}</Chip>,
-            isHr ? <span key="b" className="text-[12px] text-slate-500">{i.status}</span> : <span key="b" className="flex gap-1.5"><button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => dec(i.id, "approve")}>Approve</button><button type="button" className={small} disabled={act.busy} onClick={() => dec(i.id, "send_back")}>Send back</button></span>])} />
+        <ListPanel title="Leave waiting for approval" noun="requests" search={search} onSearch={setSearch} exportName="leave-approvals" head={["Request", "Staff", "Leave", "Route", "Approver", "Waiting", "Status"]} exportRows={rows.map((i) => [i.code, i.employee, `${i.leave} · ${day(i.from)} · ${i.days} days`, i.route.join(" › "), i.approver, i.waiting, i.status])}
+          tableHead={["Request", "Staff", "Leave", "Route", "Approver", "Waiting", "Status", ""]} empty={ap.loading ? "Loading…" : "Nothing is waiting."}
+          rows={rows.map((i) => [i.code, <span key="e"><b className="font-semibold text-slate-900">{i.employee}</b><span className="block text-[11px] text-slate-500">{i.detail}</span></span>, <span key="l">{i.leave}<span className="block text-[11px] text-slate-500">{day(i.from)} · {i.days} {i.days === 1 ? "day" : "days"}</span></span>, <span key="r" className="flex flex-wrap gap-1">{i.route.map((r, k) => <Chip key={r} tone={k + 1 === i.level ? "info" : "mute"}>{r}</Chip>)}</span>, i.approver, <span key="w" className={i.overdue ? "font-semibold text-[#ac2c28]" : ""}>{i.waiting}</span>, <Chip key="s" tone="info">{i.status}</Chip>,
+            !mayDecideStaffLeave(role, i.approver) ? <span key="b" className="text-[12px] text-slate-500">Waiting for the {i.approver}</span> : <span key="b" className="flex gap-1.5"><button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => dec(i.id, "approve")}>Approve</button><button type="button" className={small} disabled={act.busy} onClick={() => dec(i.id, "send_back")}>Send back</button></span>])} />
       </div>
     );
   }

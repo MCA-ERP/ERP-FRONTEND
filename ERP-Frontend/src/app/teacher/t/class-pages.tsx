@@ -36,8 +36,8 @@ export function ClassList({ go }: { go: (tab: string) => void }) {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Classes", value: data.classes.length, sub: `${data.sections} sections` }, { label: "Students", value: data.students, sub: "Across all sections" }, { label: "Periods a week", value: data.periods, sub: `Limit ${data.limit}` }, { label: "Class teacher", value: data.class_teacher?.label.replace(/^Class /, "Class ") ?? "—", sub: data.class_teacher ? `${data.class_teacher.students} students` : "You are not a class teacher" }]} />
-          <Panel title="Class list" sub={`${data.classes.length} ${data.classes.length === 1 ? "class" : "classes"}`} right={<ExportPrint name="my-classes" head={["Class", "Subject", "Sections", "Students", "Periods a week"]} rows={items.map((c) => [c.class, c.subject, c.sections, c.students, c.periods])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class list" /></div>
+          <Panel title="Class list" sub={`${data.classes.length} ${data.classes.length === 1 ? "class" : "classes"}`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class list" /><ExportPrint name="my-classes" head={["Class", "Subject", "Sections", "Students", "Periods a week"]} rows={items.map((c) => [c.class, c.subject, c.sections, c.students, c.periods])} /></div>
             <SimpleTable head={[{ h: "Class" }, { h: "Subject" }, { h: "Sections" }, { h: "Students" }, { h: "Periods a week" }, { h: "" }]} empty="You have no classes assigned yet." rows={items.map((c) => [<b key="c" className="font-semibold text-slate-900">{c.class}</b>, c.subject || "—", c.sections, c.students, c.periods, <button key="s" type="button" className={smallBtn} onClick={() => go("section-list")}>Sections</button>])} />
           </Panel>
         </div>
@@ -62,8 +62,8 @@ export function SectionList() {
       {data && (
         <div className="space-y-5">
           {cur && <p className="rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-4 py-3 text-[13px] text-slate-800">Working on <b>{cur.label}</b>. Change it here or from the Section box on any page.</p>}
-          <Panel title="Section list" sub={`${data.items.length} sections`} right={<ExportPrint name="my-sections" head={["Section", "Students", "Periods a week", "Room", "Class teacher", "Attendance", "Syllabus"]} rows={items.map((s) => [s.label, s.students, s.periods, s.room ? `Room ${s.room}` : "", s.class_teacher, s.attendance_pct, s.syllabus])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search section list" /></div>
+          <Panel title="Section list" sub={`${data.items.length} sections`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search section list" /><ExportPrint name="my-sections" head={["Section", "Students", "Periods a week", "Room", "Class teacher", "Attendance", "Syllabus"]} rows={items.map((s) => [s.label, s.students, s.periods, s.room ? `Room ${s.room}` : "", s.class_teacher, s.attendance_pct, s.syllabus])} /></div>
             <SimpleTable head={[{ h: "Section" }, { h: "Students" }, { h: "Periods a week" }, { h: "Room" }, { h: "Class teacher" }, { h: "Today's attendance" }, { h: "Syllabus" }, { h: "" }]} empty="You have no sections yet." rows={items.map((s) => [
               <span key="s" className="flex items-center gap-2"><b className="font-semibold text-slate-900">{s.label}</b>{s.id === sel && <Chip tone="good">Selected</Chip>}</span>, s.students, s.periods, s.room ? `Room ${s.room}` : "—", s.class_teacher || "—",
               s.today_marked ? pctText(s.attendance_pct) : s.is_mine ? <Chip key="a" tone="warn">Not marked</Chip> : "—", pctText(s.syllabus),
@@ -99,9 +99,9 @@ export function StudentList() {
         <div className="space-y-5">
           <PillSelect label="Section" value={sec} onChange={setSec} options={[{ value: "", label: "All sections" }, ...data.sections.map((s) => ({ value: s.id, label: s.label }))]} right={`${data.sections.length} sections · ${total} students`} />
           <Tiles items={data.sections.slice(0, 5).map((s) => ({ label: s.label, value: `${s.students} students`, sub: `${pctText(s.attendance_pct)} attendance${s.mine ? " · yours" : ""}` }))} />
-          <Panel title={sec ? `${data.sections.find((s) => s.id === sec)?.label ?? ""}` : "All my students"} sub={`${items.length} students`} right={<ExportPrint name="my-students" head={["Section", "Roll", "Student", "Gender", "Admission no.", "Father", "Mobile", "Attendance"]} rows={items.map((s) => [s.section, s.roll_no, s.name, s.gender, s.registration_no, s.father, s.mobile, s.attendance_pct])} />}>
+          <Panel title={sec ? `${data.sections.find((s) => s.id === sec)?.label ?? ""}` : "All my students"} sub={`${items.length} students`}>
             <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search all my students" />
-              <select aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"><option value="">Boys and girls</option><option value="male">Boys</option><option value="female">Girls</option></select></div>
+              <select aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"><option value="">Boys and girls</option><option value="male">Boys</option><option value="female">Girls</option></select><ExportPrint name="my-students" head={["Section", "Roll", "Student", "Gender", "Admission no.", "Father", "Mobile", "Attendance"]} rows={items.map((s) => [s.section, s.roll_no, s.name, s.gender, s.registration_no, s.father, s.mobile, s.attendance_pct])} /></div>
             <SimpleTable head={[{ h: "Section" }, { h: "Roll" }, { h: "Student" }, { h: "Gender" }, { h: "Admission no." }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "" }]} empty="No students match." rows={items.map((s) => [s.section, s.roll_no, <button key="n" type="button" onClick={() => open(s.id, s.section_id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, s.gender || "—", s.registration_no, s.father || "—", s.mobile || "—", pctText(s.attendance_pct), <button key="v" type="button" className={smallBtn} onClick={() => setView(s)}>View details</button>])} />
           </Panel>
         </div>
@@ -179,8 +179,8 @@ export function HealthAlerts() {
           {data && (
             <>
               <Tiles items={[{ label: "Students with alerts", value: data.alerts, sub: `of ${data.students}` }, { label: "Severe allergies", value: data.severe, sub: "Check before food or class activities" }]} />
-              <Panel title={`Health alerts · ${data.label}`} sub={`${data.alerts} students`} right={<ExportPrint name="health-alerts" head={["Roll", "Student", "Alert", "What to do"]} rows={items.map((s) => [s.roll_no, s.name, s.alert, s.what_to_do])} />}>
-                <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search health alerts · ${data.label.toLowerCase()}`} /></div>
+              <Panel title={`Health alerts · ${data.label}`} sub={`${data.alerts} students`}>
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search health alerts · ${data.label.toLowerCase()}`} /><ExportPrint name="health-alerts" head={["Roll", "Student", "Alert", "What to do"]} rows={items.map((s) => [s.roll_no, s.name, s.alert, s.what_to_do])} /></div>
                 <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Alert" }, { h: "What to do" }]} empty="No student in this class has a health alert." rows={items.map((s) => [s.roll_no, <button key="n" type="button" onClick={() => openStudent(s.id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, <Chip key="a" tone={s.severe ? "bad" : "warn"}>{s.alert}</Chip>, s.what_to_do])} />
               </Panel>
             </>

@@ -23,9 +23,8 @@ const one = (key: string, label: string, group: string, section: MenuSection, st
 
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
-    mine("transport-dashboard", "Transport Dashboard", [["overview", "Overview"], ["notifications", "Notifications"], ["settings", "Settings"], ["sent-messages", "Sent Messages"], ["staff-exit-clearance", "Staff Exit Clearance"]]),
+    mine("transport-dashboard", "Transport Dashboard", [["overview", "Overview"], ["notifications", "Alerts & Notifications"], ["settings", "Settings"], ["sent-messages", "Sent Messages"], ["staff-exit-clearance", "Staff Exit Clearance"]]),
     { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   mywork: { label: "My Work", group: "Overview", sections: [from("mywork", "my-leave", "My Leave"), { key: "my-payslips", label: "My Payslips", pages: [{ key: "payslips", title: "Payslips" }] }] },
@@ -50,6 +49,10 @@ export const MENU: Record<string, MenuModule> = {
     one("parents", "Parent Updates", "Daily Operations", mine("parent-updates", "Parent Updates", [["send-update", "Send Update"], ["sent-updates", "Sent Updates"], ["what-parents-see", "What Parents See"]]), 8),
     one("fees", "Transport Fees", "Fees", mine("transport-fees", "Transport Fees", [["route-wise", "Route-wise Fees"], ["student-fees", "Student Fees"]])),
   ]),
+  help: { label: "Help & Support", group: "Fees", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+  ] },
 };
 
 /** What a sidebar item, section or page needs in the school's plan (any one). Keys: module, module/section or module/section/page. */

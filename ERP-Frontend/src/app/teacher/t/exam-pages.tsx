@@ -47,8 +47,8 @@ function ScheduleTable({ kind }: { kind: "upcoming" | "completed" }) {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Exam schedule", value: data.upcoming.length + data.completed.length, sub: "This year" }, { label: copy[0], value: all.length, sub: share(all.length, data.upcoming.length + data.completed.length) }]} />
-          <Panel title="Exam schedule" sub={`${all.length} papers`} right={<ExportPrint name={`exam-schedule-${kind}`} head={["Exam", "Class", "Paper", "Date", "Time", "Hall", "My duty", "Status"]} rows={items.map((r) => [r.exam, r.classes, r.paper, r.date, `${r.starts} - ${r.ends}`, r.hall, r.duty, r.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search exam schedule" /></div>
+          <Panel title="Exam schedule" sub={`${all.length} papers`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search exam schedule" /><ExportPrint name={`exam-schedule-${kind}`} head={["Exam", "Class", "Paper", "Date", "Time", "Hall", "My duty", "Status"]} rows={items.map((r) => [r.exam, r.classes, r.paper, r.date, `${r.starts} - ${r.ends}`, r.hall, r.duty, r.status])} /></div>
             <SimpleTable head={[{ h: "Exam" }, { h: "Class" }, { h: "Paper" }, { h: "Date" }, { h: "Time" }, { h: "Hall" }, { h: "My duty" }, { h: "Status" }, { h: "" }]} empty={kind === "upcoming" ? "You have no upcoming exam duties." : "No exam of yours is over yet."} rows={items.map((r) => [r.exam, r.my_sections.length && r.classes.startsWith("Class ") ? `${r.classes}${r.my_sections.length ? ` (${r.my_sections.join(", ")})` : ""}` : r.classes, r.paper, day(r.date), `${r.starts} - ${r.ends}`, r.hall || "—", r.duty || "—", <Chip key="s" tone={r.upcoming ? "info" : "good"}>{r.status}</Chip>,
               <span key="a" className="flex gap-1.5">
                 {r.can_upload && <button type="button" className={smallBtn} onClick={() => { setFile(null); setUp(r); }}>{r.paper_file ? "Replace paper" : "Upload paper"}</button>}
@@ -84,8 +84,8 @@ export function MyInvigilation() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="My invigilation" sub={`${data.items.length} ${data.items.length === 1 ? "duty" : "duties"}`} right={<ExportPrint name="my-invigilation" head={["Date", "Paper", "Room", "Students", "Classes in the room"]} rows={items.map((d) => [d.date, d.paper, d.room, d.students, d.classes])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my invigilation" /></div>
+        <Panel title="My invigilation" sub={`${data.items.length} ${data.items.length === 1 ? "duty" : "duties"}`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my invigilation" /><ExportPrint name="my-invigilation" head={["Date", "Paper", "Room", "Students", "Classes in the room"]} rows={items.map((d) => [d.date, d.paper, d.room, d.students, d.classes])} /></div>
           <SimpleTable head={[{ h: "Date" }, { h: "Paper" }, { h: "Room" }, { h: "Students", right: true }, { h: "Classes in the room" }, { h: "" }]} empty="You have no invigilation duty coming up." rows={items.map((d) => [day(d.date), <b key="p" className="font-semibold text-slate-900">{d.paper}</b>, d.room || "—", d.students, d.classes, d.swap ? <Chip key="s" tone={d.swap === "Approved" ? "good" : d.swap === "Rejected" ? "bad" : "warn"}>Swap {d.swap.toLowerCase()}</Chip> : <button key="b" type="button" className={smallBtn} onClick={() => setSwap({ d, reason: "" })}>Swap duty</button>])} />
         </Panel>
       )}
@@ -219,8 +219,8 @@ export function GradebookStudents() {
           {data && (
             <>
               <Tiles items={[{ label: "Section average", value: pctText(data.average), sub: data.exams.map((e) => e.name).join(" + ") || "No marks yet" }, { label: "Highest", value: pctText(data.highest) }, { label: "Pass rate", value: pctText(data.pass_rate), sub: `${data.pass_mark}% to pass` }, { label: "Below 50%", value: data.below_50, sub: "Need support" }]} />
-              <Panel title={`Gradebook · ${data.label}`} sub={`${data.students.length} students`} right={<ExportPrint name={`gradebook-${data.label}`} head={["Roll", "Student", ...data.exams.map((e) => `${e.name} /${e.max}`), "Total /100", "Grade", "Attendance"]} rows={items.map((s) => [s.roll_no, s.name, ...s.scores, s.percent, s.grade, s.attendance])} />}>
-                <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search gradebook · ${data.label.toLowerCase()}`} /></div>
+              <Panel title={`Gradebook · ${data.label}`} sub={`${data.students.length} students`}>
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search gradebook · ${data.label.toLowerCase()}`} /><ExportPrint name={`gradebook-${data.label}`} head={["Roll", "Student", ...data.exams.map((e) => `${e.name} /${e.max}`), "Total /100", "Grade", "Attendance"]} rows={items.map((s) => [s.roll_no, s.name, ...s.scores, s.percent, s.grade, s.attendance])} /></div>
                 <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, ...data.exams.map((e) => ({ h: `${e.name} /${e.max}` })), { h: "Total /100" }, { h: "Grade" }, { h: "Attendance" }, { h: "" }]} empty="There are no students in this section." rows={items.map((s) => [s.roll_no, <button key="n" type="button" onClick={() => setView(s)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, ...s.scores.map((x) => x ?? "—"), <b key="t" className="font-semibold text-slate-900">{s.percent ?? "—"}</b>, s.grade ? <Chip key="g" tone="mute">{s.grade}</Chip> : "—", pctText(s.attendance), <button key="v" type="button" className={smallBtn} onClick={() => setView(s)}>View details</button>])} />
               </Panel>
             </>
@@ -245,8 +245,8 @@ export function GradebookClasses({ go }: { go: (tab: string) => void }) {
       {data && (
         <div className="space-y-5">
           <Panel title="Average by section" sub="%"><Bars rows={data.items.map((s) => ({ label: s.label, value: s.average, note: s.average === null ? "—" : `${s.average}%` }))} /></Panel>
-          <Panel title="Class-wise" sub={`${data.items.length} sections`} right={<ExportPrint name="gradebook-class-wise" head={["Section", "Students", "Average", "Highest", "Lowest", "Pass rate", "A1 + A2"]} rows={items.map((s) => [s.label, s.students, s.average, s.highest, s.lowest, s.pass_rate, s.top])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class-wise" /></div>
+          <Panel title="Class-wise" sub={`${data.items.length} sections`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class-wise" /><ExportPrint name="gradebook-class-wise" head={["Section", "Students", "Average", "Highest", "Lowest", "Pass rate", "A1 + A2"]} rows={items.map((s) => [s.label, s.students, s.average, s.highest, s.lowest, s.pass_rate, s.top])} /></div>
             <SimpleTable head={[{ h: "Section" }, { h: "Students" }, { h: "Average" }, { h: "Highest" }, { h: "Lowest" }, { h: "Pass rate" }, { h: "A1 + A2" }, { h: "" }]} empty="You have no classes with a subject yet." rows={items.map((s) => [<b key="s" className="font-semibold text-slate-900">{s.label}</b>, s.students, pctText(s.average), pctText(s.highest), pctText(s.lowest), pctText(s.pass_rate), s.top, <button key="o" type="button" className={smallBtn} onClick={() => { pick(s.id); go("student-wise"); }}>Open</button>])} />
           </Panel>
         </div>
@@ -310,12 +310,12 @@ export function CompBatches() {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Your students", value: data.students, sub: data.classes || undefined }, { label: "Next mock", value: data.next_mock ? day(data.next_mock.date).replace(/ \d{4}$/, "") : "—", sub: data.next_mock?.name }, { label: "Average, last mock", value: pctText(data.average_last), sub: data.change === null ? data.last_name : `${data.change >= 0 ? "↑" : "↓"} ${Math.abs(data.change)} points` }, { label: "Top scorer", value: data.top?.name ?? "—", sub: data.top ? `${data.top.score}%` : undefined }]} />
-          <Panel title="Batches" sub={`${data.batches.length} batches`} right={<ExportPrint name="my-batches" head={["Batch", "Classes", "When", "Students", "Mock average"]} rows={b.map((x) => [x.name, x.classes, x.when, x.students, x.average])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q1} onQ={setQ1} label="Search batches" /></div>
+          <Panel title="Batches" sub={`${data.batches.length} batches`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q1} onQ={setQ1} label="Search batches" /><ExportPrint name="my-batches" head={["Batch", "Classes", "When", "Students", "Mock average"]} rows={b.map((x) => [x.name, x.classes, x.when, x.students, x.average])} /></div>
             <SimpleTable head={[{ h: "Batch" }, { h: "Classes" }, { h: "When" }, { h: "Students", right: true }, { h: "Mock average", right: true }]} empty="You do not mentor a batch. The School Admin adds mentors in Competitive Prep." rows={b.map((x) => [<b key="n" className="font-semibold text-slate-900">{x.name}</b>, x.classes || "—", x.when || "—", x.students, pctText(x.average)])} />
           </Panel>
-          <Panel title="Students to watch" sub={`${w.length} students`} right={<ExportPrint name="students-to-watch" head={["Student", "Class", "Last 3 mocks", "Readiness", "Weak chapters"]} rows={w.map((s) => [s.name, s.class_label, s.last3.map((x) => `${x}%`).join(" → "), s.readiness, s.weak.join(", ")])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q2} onQ={setQ2} label="Search students to watch" /></div>
+          <Panel title="Students to watch" sub={`${w.length} students`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q2} onQ={setQ2} label="Search students to watch" /><ExportPrint name="students-to-watch" head={["Student", "Class", "Last 3 mocks", "Readiness", "Weak chapters"]} rows={w.map((s) => [s.name, s.class_label, s.last3.map((x) => `${x}%`).join(" → "), s.readiness, s.weak.join(", ")])} /></div>
             <SimpleTable head={[{ h: "Student" }, { h: "Class" }, { h: "Last 3 mocks" }, { h: "Readiness" }, { h: "Weak chapters" }]} empty="No mock results yet." rows={w.map((s) => [<b key="n" className="font-semibold text-slate-900">{s.name}</b>, s.class_label, s.last3.map((x) => `${x}%`).join(" → ") || "—", <Chip key="r" tone={rTone(s.readiness)}>{s.readiness}</Chip>, s.weak.join(", ") || "—"])} />
           </Panel>
         </div>

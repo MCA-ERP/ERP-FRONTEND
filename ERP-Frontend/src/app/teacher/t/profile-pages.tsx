@@ -19,7 +19,7 @@ import { Toast, useFlash } from "@/components/admin/toast";
 
 const L = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}{hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}</label>;
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-const Search_ = ({ q, onQ, label }: { q: string; onQ: (v: string) => void; label: string }) => <div className="border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => onQ(e.target.value)} placeholder={label} aria-label={label} className="w-full bg-transparent outline-none" /></label></div>;
+const Search_ = ({ q, onQ, label, children }: { children?: React.ReactNode; q: string; onQ: (v: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => onQ(e.target.value)} placeholder={label} aria-label={label} className="w-full bg-transparent outline-none" /></label>{children}</div>;
 const KV = ({ rows }: { rows: [string, ReactNode][] }) => <dl className="divide-y divide-slate-100 text-[13px]">{rows.map(([k, v]) => <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 py-2"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>;
 const FileBtn = "block w-full text-[13px] text-slate-700 file:mr-3 file:rounded-md file:border file:border-slate-300 file:bg-slate-50 file:px-2 file:py-1 file:text-[13px]";
 const tooBig = (f: File | undefined) => !!f && f.size > 5 * 1024 * 1024;
@@ -110,8 +110,8 @@ export function Qualification() {
       <Loading on={loading && !data} />
       {data && (
         <div className="space-y-5">
-          <Panel title="Qualifications" sub={`${data.items.length} ${data.items.length === 1 ? "qualification" : "qualifications"}`} right={<ExportPrint name="my-qualifications" head={["Qualification", "Subject", "Institution", "Year", "Result", "Status"]} rows={items.map((x) => [x.title, x.subject, x.institution, x.year, x.result, x.status])} />}>
-            <Search_ q={q} onQ={setQ} label="Search qualifications" />
+          <Panel title="Qualifications" sub={`${data.items.length} ${data.items.length === 1 ? "qualification" : "qualifications"}`}>
+            <Search_ q={q} onQ={setQ} label="Search qualifications" ><ExportPrint name="my-qualifications" head={["Qualification", "Subject", "Institution", "Year", "Result", "Status"]} rows={items.map((x) => [x.title, x.subject, x.institution, x.year, x.result, x.status])} /></Search_>
             <SimpleTable head={[{ h: "Qualification" }, { h: "Subject" }, { h: "Institution" }, { h: "Year" }, { h: "Result" }, { h: "Status" }, { h: "" }]} empty="No qualifications added yet." rows={items.map((x) => [x.title, x.subject ?? "—", x.institution, x.year, x.result ?? "—", <Chip key="s" tone={x.status === "Verified" ? "good" : "warn"}>{x.status}</Chip>, <button key="v" type="button" onClick={() => setView(x)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400">View details</button>])} />
           </Panel>
           <form onSubmit={add} className="rounded-2xl border border-slate-200 bg-white">
@@ -160,8 +160,8 @@ export function Documents() {
       {data && (
         <div className="space-y-5">
           {m.length > 0 && <p className="rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800"><b>{m.length} document{m.length > 1 ? "s" : ""} missing.</b> Upload your {m.map((x) => x.title.toLowerCase()).join(", ")}{m[0].due_on ? ` by ${day(m[0].due_on)}` : ""}.</p>}
-          <Panel title="My documents" sub={`${data.items.length} documents`} right={<ExportPrint name="my-documents" head={["Document", "Type", "Uploaded", "Valid till", "Status"]} rows={items.map((d) => [d.title, d.type, d.uploaded_on ?? "", d.valid_until ?? "", d.status])} />}>
-            <Search_ q={q} onQ={setQ} label="Search my documents" />
+          <Panel title="My documents" sub={`${data.items.length} documents`}>
+            <Search_ q={q} onQ={setQ} label="Search my documents" ><ExportPrint name="my-documents" head={["Document", "Type", "Uploaded", "Valid till", "Status"]} rows={items.map((d) => [d.title, d.type, d.uploaded_on ?? "", d.valid_until ?? "", d.status])} /></Search_>
             <SimpleTable head={[{ h: "Document" }, { h: "Type" }, { h: "Uploaded" }, { h: "Valid till" }, { h: "Status" }, { h: "" }]} empty="No documents on file yet." rows={items.map((d) => [d.title, d.type, d.uploaded_on ? day(d.uploaded_on) : "—", d.valid_until ? day(d.valid_until) : d.due_on ? `Due ${day(d.due_on)}` : "—", <Chip key="s" tone={d.status === "Verified" ? "good" : d.status === "Missing" ? "bad" : "warn"}>{d.status}</Chip>,
               <span key="a" className="flex gap-2">{d.status === "Missing" && <button type="button" onClick={() => { setPick(d.title); document.getElementById("doc-upload")?.scrollIntoView({ behavior: "smooth" }); }} className="rounded-full bg-[#026f9b] px-3 py-1 text-[12px] font-semibold text-white hover:bg-[#014a67]">Upload</button>}<button type="button" onClick={() => setView(d)} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400">View details</button></span>])} />
           </Panel>
@@ -373,8 +373,8 @@ export function Claims({ view, go, empty = "You have not submitted a claim yet."
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="My claims" sub={`${data.items.length} ${data.items.length === 1 ? "claim" : "claims"}`} right={<ExportPrint name="my-claims" head={["Claim", "Type", "For", "Date", "Amount", "Status"]} rows={items.map((c) => [c.code, c.ctype, c.description, c.claim_on, c.amount, c.status])} />}>
-          <Search_ q={q} onQ={setQ} label="Search my claims" />
+        <Panel title="My claims" sub={`${data.items.length} ${data.items.length === 1 ? "claim" : "claims"}`}>
+          <Search_ q={q} onQ={setQ} label="Search my claims" ><ExportPrint name="my-claims" head={["Claim", "Type", "For", "Date", "Amount", "Status"]} rows={items.map((c) => [c.code, c.ctype, c.description, c.claim_on, c.amount, c.status])} /></Search_>
           <SimpleTable head={[{ h: "Claim" }, { h: "Type" }, { h: "For" }, { h: "Date" }, { h: "Amount" }, { h: "Status" }]} empty={empty} rows={items.map((c) => [c.code, c.ctype, c.description, day(c.claim_on), rupees(c.amount), <Chip key="s" tone={claimTone(c.status)}>{c.status}</Chip>])} />
         </Panel>
       )}

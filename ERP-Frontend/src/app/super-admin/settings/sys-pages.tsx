@@ -16,7 +16,7 @@ import { Toast, useFlash } from "@/components/admin/toast";
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[7rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="break-words font-medium text-slate-900">{v}</dd></div>;
 const Footer = ({ on }: { on: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 const text = (v: unknown) => (typeof v === "string" ? v : "");
 
 // ═════════════ General settings ═════════════
@@ -171,8 +171,8 @@ function LanguageList() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Languages" sub={`${rows.length} languages`} right={<ExportPrint name="languages" head={["Language", "Code", "Translated", "Status"]} rows={rows.map((l) => [l.name, l.code, `${l.translated}%`, state(l)[0]])} />}>
-        <Search v={search} set={setSearch} label="Search languages" />
+      <Panel title="Languages" sub={`${rows.length} languages`}>
+        <Search v={search} set={setSearch} label="Search languages" ><ExportPrint name="languages" head={["Language", "Code", "Translated", "Status"]} rows={rows.map((l) => [l.name, l.code, `${l.translated}%`, state(l)[0]])} /></Search>
         <SimpleTable head={[{ h: "Language" }, { h: "Code" }, { h: "Translated" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No languages."}
           rows={rows.map((l) => [<b key="n" className="font-semibold text-slate-900">{l.name}</b>, l.code,
             <span key="t" className="flex items-center gap-3"><span className="h-1.5 w-40 overflow-hidden rounded-full bg-[#dceff9]"><span className="block h-full rounded-full bg-[#0294ce]" style={{ width: `${l.translated}%` }} /></span><span className="text-xs tabular-nums text-slate-700">{l.translated}%</span></span>,

@@ -9,6 +9,7 @@ import { CampusVisit, MakeEnquiry } from "./enquiry";
 import { AdmissionFee, ApplicationFee, Receipts } from "./fees";
 import { Messages } from "./messages";
 import { AdmissionCalendar, ClassesSeats, FeeStructure, Faqs, SchoolOverview, SubjectsByClass } from "./school";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 /** The screen for one tab of one section: "<module>/<tab>". */
 export function renderPage(module: string, _section: string, tab: string, setTab: (t: string) => void): ReactNode {
@@ -38,6 +39,8 @@ export function renderPage(module: string, _section: string, tab: string, setTab
     case "fees/admission-fee": return <AdmissionFee />;
     case "fees/receipts": return <Receipts />;
     case "messages/messages": return <Messages />;
+    case "help/help-centre": return <HelpCentre subtitle="Guides and answers about applying. Still unsure? Write to the admissions office." />;
+    case "help/contact-admissions": return <Messages />;
     default: return null;
   }
 }

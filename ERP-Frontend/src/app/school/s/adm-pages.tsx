@@ -7,14 +7,14 @@ import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
-import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
-import { Field, FormCard, ListPanel, has, mask, pct, todayIso, useRegister, useStaff } from "./fo-pages";
+import { ErrorBanner, Modal, btnPrimary, inputCls } from "@/components/admin/ui";
+import { Field, FormCard, ListPanel, has, mask, pct, todayIso, useRegister } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
 
 const CLASSES = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`)];
-const SOURCES = ["Website", "Referral", "Walk-in", "Phone", "Front office", "Admission fair", "Social media"];
+const SOURCES = ["Website", "Walk-in", "Social media", "Other"];
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 
 // ═════════════ Admission enquiry ═════════════
@@ -28,19 +28,19 @@ export function AdmissionEnquiryPages({ tab }: { tab: AdmEnquiryTab }) {
 
 function NewAdmEnquiry() {
   const go = useGoTab();
-  const staff = useStaff();
-  const blank = { child: "", class_sought: CLASSES[0], parent_name: "", mobile: "", source: "Website", counsellor: "", enquiry_date: todayIso() };
+  const blank = { child: "", class_sought: CLASSES[0], parent_name: "", mobile: "", source: "Website", enquiry_date: todayIso() };
   const [f, setF] = useState(blank);
+  const [otherSource, setOtherSource] = useState("");
   const act = useAction(() => undefined);
-  const submit = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/adm-enquiries", json("POST", { ...f, counsellor: f.counsellor || null })))) { setF(blank); go("enquiry-list"); } };
+  const submit = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/adm-enquiries", json("POST", { ...f, source: f.source === "Other" ? otherSource.trim() : f.source })))) { setF(blank); setOtherSource(""); go("enquiry-list"); } };
   return (
-    <FormCard title="New Enquiry" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error || staff.error}>
+    <FormCard title="New Enquiry" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error}>
       <Field label="Child"><input className={inputCls} required maxLength={150} value={f.child} onChange={(e) => setF({ ...f, child: e.target.value })} /></Field>
-      <Field label="Class sought"><SearchSelect className={inputCls} value={f.class_sought} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
+      <Field label="Class"><SearchSelect className={inputCls} value={f.class_sought} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
       <Field label="Parent"><input className={inputCls} required maxLength={150} value={f.parent_name} onChange={(e) => setF({ ...f, parent_name: e.target.value })} /></Field>
       <Field label="Mobile"><input className={inputCls} maxLength={30} inputMode="tel" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
       <Field label="Source"><SearchSelect className={inputCls} value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })}>{SOURCES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-      <Field label="Counsellor"><SearchSelect className={inputCls} value={f.counsellor} onChange={(e) => setF({ ...f, counsellor: e.target.value })}><option value="">Nobody yet</option>{(staff.data?.items ?? []).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+      {f.source === "Other" && <Field label="Which source? *"><input className={inputCls} required minLength={2} maxLength={40} value={otherSource} onChange={(e) => setOtherSource(e.target.value)} /></Field>}
       <Field label="Date"><WheelDatePicker className={inputCls} value={f.enquiry_date} onChange={(e) => setF({ ...f, enquiry_date: e.target.value })} /></Field>
     </FormCard>
   );
@@ -64,13 +64,13 @@ function AdmEnquiryList({ followOnly }: { followOnly: boolean }) {
       <ErrorBanner message={error || act.error} />
       <Tiles items={followOnly ? [{ label: "Admission enquiries", value: base.length, sub: "All records" }, { label: "Follow-up", value: n("Follow-up"), sub: pct(n("Follow-up"), base.length) }]
         : [{ label: "Admission enquiries", value: base.length, sub: "All records" }, { label: "New", value: n("New"), sub: pct(n("New"), base.length) }, { label: "Follow-up", value: n("Follow-up"), sub: pct(n("Follow-up"), base.length) }, { label: "Converted", value: n("Converted"), sub: pct(n("Converted"), base.length) }]} />
-      <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiries" head={["Enquiry no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status"]}
-        exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, r.assigned_name, day(r.enquiry_date), r.status])}
-        tableHead={["Enquiry no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission enquiries yet."}
-        rows={rows.map((r) => [r.code, <b key="c" className="font-semibold text-[#026f9b]">{r.child}</b>, r.class_sought, r.parent_name, mask(r.mobile), r.source, r.assigned_name ?? "—", day(r.enquiry_date), <Chip key="s" tone={aeTone(r.status)}>{r.status}</Chip>,
+      <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiries" head={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status"]}
+        exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.enquiry_date), r.status])}
+        tableHead={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission enquiries yet."}
+        rows={rows.map((r) => [r.code, <b key="c" className="font-semibold text-[#026f9b]">{r.child}</b>, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.enquiry_date), <Chip key="s" tone={aeTone(r.status)}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{canConvert(r) && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void convert(r)}>Convert to application</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Counsellor" v={view.assigned_name ?? "—"} /><Row k="Date" v={day(view.enquiry_date)} /><Row k="Status" v={view.status} /></dl>
+        <dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Date" v={day(view.enquiry_date)} /><Row k="Status" v={view.status} /></dl>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex gap-1.5">{view.status === "New" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Follow-up")}>Mark follow-up</button>}{canConvert(view) && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Closed")}>Close</button>}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
     </div>
   );
@@ -96,7 +96,12 @@ const blankApp = {
   parent_name: "",
   relation: "Father",
   emergency_contact: "",
-  source: "Front office",
+  source: "Walk-in",
+  source_other: "",
+  previous_school: "",
+  previous_class: "",
+  previous_board: "",
+  tc_number: "",
 };
 
 export function NewApplication() {
@@ -107,13 +112,13 @@ export function NewApplication() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const { child, class_sought, parent_name, mobile, source, applied_on, dob, gender, email, batch, relation, emergency_contact } = f;
+    const { child, class_sought, parent_name, mobile, source, applied_on, dob, gender, email, batch, relation, emergency_contact, previous_school, previous_class, previous_board, tc_number } = f;
     const payload = {
       child,
       class_sought,
       parent_name,
       mobile,
-      source,
+      source: source === "Other" ? f.source_other.trim() : source,
       applied_on: applied_on || undefined,
       details: {
         dob,
@@ -122,6 +127,10 @@ export function NewApplication() {
         batch,
         relation,
         emergency_contact,
+        previous_school,
+        previous_class,
+        previous_board,
+        tc_number,
       },
     };
     if (await act.run(() => schoolFetch("/school/front-office/adm-applications", json("POST", payload)))) {
@@ -183,8 +192,25 @@ export function NewApplication() {
       </Field>
       <Field label="Source">
         <SearchSelect className={inputCls} value={f.source} onChange={(e) => set("source", e.target.value)}>
-          {["Front office", ...SOURCES.filter((s) => s !== "Front office"), "Online"].map((x) => <option key={x} value={x}>{x}</option>)}
+          {[...SOURCES.slice(0, -1), "Online", "Other"].map((x) => <option key={x} value={x}>{x}</option>)}
         </SearchSelect>
+      </Field>
+      {f.source === "Other" && (
+        <Field label="Which source? *">
+          <input className={inputCls} required minLength={2} maxLength={40} value={f.source_other} onChange={(e) => set("source_other", e.target.value)} />
+        </Field>
+      )}
+      <Field label="Previous School">
+        <input className={inputCls} maxLength={150} placeholder="Leave empty if this is the first school" value={f.previous_school} onChange={(e) => set("previous_school", e.target.value)} />
+      </Field>
+      <Field label="Last Class Studied">
+        <input className={inputCls} maxLength={40} value={f.previous_class} onChange={(e) => set("previous_class", e.target.value)} />
+      </Field>
+      <Field label="Previous Board">
+        <input className={inputCls} maxLength={40} placeholder="CBSE, ICSE, State…" value={f.previous_board} onChange={(e) => set("previous_board", e.target.value)} />
+      </Field>
+      <Field label="Transfer Certificate No.">
+        <input className={inputCls} maxLength={40} value={f.tc_number} onChange={(e) => set("tc_number", e.target.value)} />
       </Field>
     </FormCard>
   );
@@ -204,15 +230,15 @@ export function ApplicationList({ online }: { online: boolean }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <Tiles items={online ? [{ label: "Applications", value: all.length, sub: "All records" }] : [{ label: "Applications", value: all.length, sub: "All records" }, { label: "Allocated", value: n("Allocated"), sub: pct(n("Allocated"), all.length) }, { label: "Under review", value: n("Under review"), sub: pct(n("Under review"), all.length) }, { label: "Approved", value: n("Approved"), sub: pct(n("Approved"), all.length) }]} />
-      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={online ? "online-applications" : "applications"} head={["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={online ? "online-applications" : "applications"} head={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.applied_on), r.status])}
-        tableHead={["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : "Nothing in this list yet."}
+        tableHead={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : "Nothing in this list yet."}
         rows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.applied_on), <Chip key="s" tone={apTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} />
+        <dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} />
           {Object.entries(view.details ?? {}).filter(([, v]) => v).map(([k, v]) => <Row key={k} k={k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())} v={String(v)} />)}<Row k="Status" v={view.status} /></dl>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <span className="flex gap-1.5">{view.status === "Under review" && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Approved")}>Approve</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Returned")}>Return</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Rejected")}>Reject</button></>}{view.status === "Approved" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Allocated")}>Mark allocated</button>}</span>
+          <span className="flex gap-1.5">{view.status === "Under review" && <><button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Returned")}>Return</button><span className="self-center text-[12px] text-slate-500">The Principal approves admissions.</span></>}{view.status === "Approved" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Allocated")}>Mark allocated</button>}</span>
           <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button>
         </div></>}</Modal>
     </div>

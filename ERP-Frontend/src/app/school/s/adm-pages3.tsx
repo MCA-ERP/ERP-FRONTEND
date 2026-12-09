@@ -61,7 +61,7 @@ export function ClassAllocationPages({ tab }: { tab: AllocTab }) {
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={apps.error || years.error || grades.error || sections.error || act.error} />
-      <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={`class-allocation-${tab}`} head={["Child", "Admission no.", "Class sought", "Stage"]}
+      <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={`class-allocation-${tab}`} head={["Child", "Admission no.", "Class", "Stage"]}
         exportRows={rows.map((a) => [a.child, a.admission_no, a.class_sought, a.status])}
         tableHead={["Child", "Academic year", "Class", "Section", "Roll no.", "Stage", ""]} empty={apps.loading ? "Loading…" : "Nobody is waiting for a class yet. Children appear here once they have an admission number."}
         rows={rows.map((a) => {
@@ -122,9 +122,9 @@ export function AdmissionReportPages({ tab }: { tab: ReportsTab }) {
   const ne = (s: string) => E.filter((r) => r.status === s).length;
   const na = (s: string) => A.filter((r) => r.status === s).length;
   const appTable = (list: App[], name: string) => (
-    <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={name} head={["Application", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+    <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={name} head={["Application", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
       exportRows={list.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.applied_on), r.status])}
-      tableHead={["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={apps.loading ? "Loading…" : "Nothing in this list yet."}
+      tableHead={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={apps.loading ? "Loading…" : "Nothing in this list yet."}
       rows={list.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.applied_on), <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
   );
   const sources = [...new Set([...E.map((e) => e.source), ...A.map((a) => a.source)])];
@@ -133,14 +133,14 @@ export function AdmissionReportPages({ tab }: { tab: ReportsTab }) {
       <ErrorBanner message={enq.error || apps.error} />
       {tab === "enquiry-report" && <>
         <Tiles items={[{ label: "Admission enquiries", value: E.length, sub: "All records" }, { label: "New", value: ne("New"), sub: pct(ne("New"), E.length) }, { label: "Follow-up", value: ne("Follow-up"), sub: pct(ne("Follow-up"), E.length) }, { label: "Converted", value: ne("Converted"), sub: pct(ne("Converted"), E.length) }]} />
-        <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiry-report" head={["Enquiry no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status"]}
-          exportRows={E.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, r.assigned_name, day(r.enquiry_date), r.status])}
-          tableHead={["Enquiry no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status"]} empty={enq.loading ? "Loading…" : "No enquiries yet."}
-          rows={E.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, r.assigned_name ?? "—", day(r.enquiry_date), r.status])} />
+        <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiry-report" head={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status"]}
+          exportRows={E.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.enquiry_date), r.status])}
+          tableHead={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status"]} empty={enq.loading ? "Loading…" : "No enquiries yet."}
+          rows={E.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.enquiry_date), r.status])} />
       </>}
       {tab === "application-report" && <>
         <Tiles items={[{ label: "Applications", value: A.length, sub: "All records" }, { label: "Allocated", value: na("Allocated"), sub: pct(na("Allocated"), A.length) }, { label: "Under review", value: na("Under review"), sub: pct(na("Under review"), A.length) }, { label: "Approved", value: na("Approved"), sub: pct(na("Approved"), A.length) }]} />
-        <Panel title="Class sought" sub="Count by class sought"><BarRows rows={countBy(A, (a) => a.class_sought)} /></Panel>
+        <Panel title="Class" sub="Count by class"><BarRows rows={countBy(A, (a) => a.class_sought)} /></Panel>
         {appTable(A, "application-report")}
       </>}
       {tab === "conversion-report" && (() => {
@@ -160,7 +160,7 @@ export function AdmissionReportPages({ tab }: { tab: ReportsTab }) {
         <Tiles items={[{ label: "Applications", value: na("Rejected"), sub: "Rejected" }]} />
         {appTable(A.filter((a) => a.status === "Rejected"), "rejection-report")}
       </>}
-      <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
+      <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
   );
 }

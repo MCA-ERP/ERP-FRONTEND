@@ -50,6 +50,7 @@ export function useLoginLogic() {
   // States
   const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isOpening, setIsOpening] = useState(false);
   const [step, setStep] = useState<"signin" | "forgot" | "code">("signin");
   const [challenge, setChallenge] = useState<{ id: string; channel: string; sentTo: string } | null>(null);
   const [code, setCode] = useState("");
@@ -187,8 +188,8 @@ export function useLoginLogic() {
           return true;
         }
         // separate sign-ins per address: end this one and point to the right place
-        void supabase.auth.signOut();
-        setFeedback(staff ? `This is the school sign-in. Platform team members sign in at ${there}/login.` : `This address is for the platform team. Schools sign in at ${there}/login.`);
+        void supabase.auth.signOut({ scope: "local" });
+        setFeedback("Invalid email or password.");
         setFeedbackType("error");
         return false;
       }
@@ -236,12 +237,13 @@ export function useLoginLogic() {
         setFeedback("");
         return;
       }
+      setIsOpening(true);
       opening = await completeSignIn(body);
     } catch (err) {
       setFeedback(err instanceof Error ? err.message : "An unexpected network error occurred. Please try again.");
       setFeedbackType("error");
     } finally {
-      if (!opening) setIsSubmitting(false);
+      if (!opening) { setIsSubmitting(false); setIsOpening(false); }
     }
   };
 
@@ -312,9 +314,10 @@ export function useLoginLogic() {
       const body = await postLogin("/auth/login/verify", { email: email.toLowerCase().trim(), password, challenge_id: challenge.id, code, trust_device: trustDevice });
       if (!body) return;
       if (body.deviceToken) writeDeviceToken(body.deviceToken);
+      setIsOpening(true);
       opening = await completeSignIn(body);
     } finally {
-      if (!opening) setIsSubmitting(false);
+      if (!opening) { setIsSubmitting(false); setIsOpening(false); }
     }
   };
 
@@ -378,6 +381,7 @@ export function useLoginLogic() {
     setShowPassword,
     isCheckingSession,
     isSubmitting,
+    isOpening,
     feedback,
     feedbackType,
     handleLogin,

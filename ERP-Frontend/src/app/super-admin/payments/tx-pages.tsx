@@ -32,11 +32,11 @@ export function TransactionPages({ tab, kind }: { tab: TxTab; kind?: "subscripti
     <div className="space-y-5">
       <ErrorBanner message={error} />
       <Tiles items={[{ label: "Payments", value: data ? String(data.total) : "…", sub: "Shown" }, { label: "Amount", value: lakh(total), sub: "Incl. GST" }]} />
-      <Panel title={kind === "subscription" ? "Subscription payments" : kind === "renewal" ? "Renewal payments" : TITLE[tab][0]} sub={`${data?.total ?? 0} payments`} right={<ExportPrint name={`${tab}-payments`} head={["Payment", "Invoice", "School", "Type", "Amount", "Gateway", "Method", "Status", "Date"]} rows={items.map((t) => [t.code, t.invoice_number, t.school, t.kind === "renewal" ? "Renewal" : "Subscription", t.amount_paise / 100, t.gateway, t.method, TONE[t.status][0], t.at.slice(0, 10)])} />}>
+      <Panel title={kind === "subscription" ? "Subscription payments" : kind === "renewal" ? "Renewal payments" : TITLE[tab][0]} sub={`${data?.total ?? 0} payments`}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={kind ? `Search ${kind} payments` : TITLE[tab][2]} aria-label="Search payments" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <select className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={state} onChange={(e) => { setState(e.target.value); setPage(1); }}><option value="">All statuses</option><option value="successful">Paid</option><option value="pending">Pending</option><option value="failed">Failed</option></select>
-        </div>
+        <ExportPrint name={`${tab}-payments`} head={["Payment", "Invoice", "School", "Type", "Amount", "Gateway", "Method", "Status", "Date"]} rows={items.map((t) => [t.code, t.invoice_number, t.school, t.kind === "renewal" ? "Renewal" : "Subscription", t.amount_paise / 100, t.gateway, t.method, TONE[t.status][0], t.at.slice(0, 10)])} /></div>
         <SimpleTable head={[{ h: "Payment" }, { h: "School" }, { h: "Type" }, { h: "Amount", right: true }, { h: "Gateway" }, { h: "Method" }, { h: "Status" }, { h: "Date" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing here."}
           rows={items.map((t) => [
             <div key="p"><p className="font-semibold text-slate-900">{t.code}</p><p className="text-xs text-slate-400">{t.invoice_number}</p></div>,

@@ -41,9 +41,8 @@ export function SchoolStatus({ tab }: { tab: StatusTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title={def.title} sub={`${items.length} school${items.length === 1 ? "" : "s"}`}
-        right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv(`schools-${tab}`, ["Code", "School", "Plan", "Students", "Status"], items.map((s) => [s.code, s.name, s.plan_name, s.students, s.status]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv(`schools-${tab}`, ["Code", "School", "Plan", "Students", "Status"], items.map((s) => [s.code, s.name, s.plan_name, s.students, s.status])))(); }}>Print</button></span>}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${def.title.toLowerCase()}`} aria-label="Search schools" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title={def.title} sub={`${items.length} school${items.length === 1 ? "" : "s"}`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${def.title.toLowerCase()}`} aria-label="Search schools" value={search} onChange={(e) => setSearch(e.target.value)} /><button type="button" className={small} onClick={() => downloadCsv(`schools-${tab}`, ["Code", "School", "Plan", "Students", "Status"], items.map((s) => [s.code, s.name, s.plan_name, s.students, s.status]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv(`schools-${tab}`, ["Code", "School", "Plan", "Students", "Status"], items.map((s) => [s.code, s.name, s.plan_name, s.students, s.status])))(); }}>Print</button></div>
         <SimpleTable
           head={[{ h: "School" }, { h: "Plan" }, { h: "Students", right: true }, { h: "Status" }, { h: def.last }, { h: "" }]}
           empty={loading ? "Loading…" : def.empty}

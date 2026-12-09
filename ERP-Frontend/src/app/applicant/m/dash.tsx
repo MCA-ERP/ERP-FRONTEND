@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertsAndNotifications } from "@/components/admin/alerts-view";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { json } from "@/lib/admin-api";
@@ -98,19 +99,12 @@ export function Notifications() {
   const mark = async (keys: string[]) => { if (!keys.length) return; try { await schoolFetch("/applicant/notifications/read", json("POST", { keys })); r.reload(); a.refreshBadges(); } catch { /* shown on reload */ } };
   return (
     <div>
-      <Head title="Notifications" subtitle="Updates on your application from the admissions office." action={<button type="button" className={whiteBtn} disabled={!x?.unread} onClick={() => void mark((x?.items ?? []).filter((n) => n.unread).map((n) => n.key))}>Mark all as read</button>} />
+      <Head title="Alerts & Notifications" subtitle="Updates on your application from the admissions office." />
       <ErrorBanner message={r.error} />
-      <Panel title="All notifications" sub={x ? `${x.unread} unread` : ""}>
-        {!x ? <Loading /> : !x.items.length ? <p className="p-6 text-center text-sm text-slate-400">Nothing yet. Updates from the admissions office appear here.</p> : (
-          <ul className="divide-y divide-slate-100">{x.items.map((n) => (
-            <li key={n.key}><button type="button" onClick={() => { void mark(n.unread ? [n.key] : []); router.push(n.href); }} className={`flex w-full items-start gap-3 px-5 py-3 text-left hover:bg-slate-50 ${n.unread ? "bg-[#f7fbfe]" : ""}`}>
-              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-[#dceff9] text-[12px] font-bold text-[#026f9b]">{n.kind}</span>
-              <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-slate-900">{n.title}</span><span className="block text-[12px] text-slate-600">{n.text}</span><span className="block text-[11.5px] text-slate-500">{when(n.at)}</span></span>
-              {n.unread && <span className="mt-2 size-2 shrink-0 rounded-full bg-[#0294CE]" aria-label="Unread" />}
-            </button></li>
-          ))}</ul>
-        )}
-      </Panel>
+      <AlertsAndNotifications loading={!x} busy={false}
+        items={(x?.items ?? []).map((n) => ({ key: n.key, title: n.title, detail: n.text, when: when(n.at), mark: n.kind, severity: "info" as const, unread: n.unread }))}
+        onOpen={(key) => { const n = x?.items.find((i) => i.key === key); if (!n) return; void mark(n.unread ? [n.key] : []); router.push(n.href); }}
+        onReadAll={() => { void mark((x?.items ?? []).filter((n) => n.unread).map((n) => n.key)); }} />
     </div>
   );
 }

@@ -37,8 +37,8 @@ export function Circulars() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Circulars" sub={`${data.items.length} circulars`} right={<ExportPrint name="circulars" head={["No.", "Title", "For", "Issued by", "Date", "My status"]} rows={items.map((c) => [c.code, c.title, c.audience, c.issued_by, c.circ_date, c.acknowledged ? "Acknowledged" : "New"])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search circulars" /></div>
+        <Panel title="Circulars" sub={`${data.items.length} circulars`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search circulars" /><ExportPrint name="circulars" head={["No.", "Title", "For", "Issued by", "Date", "My status"]} rows={items.map((c) => [c.code, c.title, c.audience, c.issued_by, c.circ_date, c.acknowledged ? "Acknowledged" : "New"])} /></div>
           <SimpleTable head={[{ h: "No." }, { h: "Title" }, { h: "For" }, { h: "Issued by" }, { h: "Date" }, { h: "My status" }, { h: "" }]} empty="No circular has been published yet." rows={items.map((c) => [c.code, <b key="t" className="font-semibold text-slate-900">{c.title}</b>, c.audience, c.issued_by, day(c.circ_date), <Chip key="s" tone={c.acknowledged ? "good" : "warn"}>{c.acknowledged ? "Acknowledged" : "New"}</Chip>,
             <span key="a" className="flex gap-1.5">{!c.acknowledged && <button type="button" disabled={act.busy} className={blueBtn} onClick={() => ack(c)}>Acknowledge</button>}<button type="button" className={smallBtn} onClick={() => setView(c)}>View details</button></span>])} />
         </Panel>
@@ -59,8 +59,8 @@ export function Announcements() {
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Announcements" sub={`${data.items.length} announcements`} right={<ExportPrint name="announcements" head={["Title", "Audience", "Channels", "Send on", "Status"]} rows={items.map((a) => [a.title, a.audience, a.channels, a.send_on, a.state])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search announcements" /></div>
+        <Panel title="Announcements" sub={`${data.items.length} announcements`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search announcements" /><ExportPrint name="announcements" head={["Title", "Audience", "Channels", "Send on", "Status"]} rows={items.map((a) => [a.title, a.audience, a.channels, a.send_on, a.state])} /></div>
           <SimpleTable head={[{ h: "Title" }, { h: "Audience" }, { h: "Channels" }, { h: "Send on" }, { h: "Status" }, { h: "" }]} empty="No announcement yet." rows={items.map((a) => [a.title, a.audience, a.channels, day(a.send_on), <Chip key="s" tone={a.state === "Published" ? "good" : "info"}>{a.state}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(a)}>View details</button>])} />
         </Panel>
       )}
@@ -118,8 +118,8 @@ export function MeetingBookings() {
       <Loading on={loading && !data} />
       {data && !s && <Panel title="Bookings"><Empty text="No parent-teacher meeting is coming up." /></Panel>}
       {data && s && (
-        <Panel title={`Bookings · ${day(s.date)}`} sub={`${rows.length} bookings`} right={<ExportPrint name="meeting-bookings" head={["Time", "Parent", "Student", "Wants to discuss", "Status"]} rows={rows.map((x) => [x.time, x.parent, `${x.student} ${x.class_label}`, x.topic, x.status])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search bookings · ${day(s.date).toLowerCase()}`} /></div>
+        <Panel title={`Bookings · ${day(s.date)}`} sub={`${rows.length} bookings`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search bookings · ${day(s.date).toLowerCase()}`} /><ExportPrint name="meeting-bookings" head={["Time", "Parent", "Student", "Wants to discuss", "Status"]} rows={rows.map((x) => [x.time, x.parent, `${x.student} ${x.class_label}`, x.topic, x.status])} /></div>
           <SimpleTable head={[{ h: "Time" }, { h: "Parent" }, { h: "Student" }, { h: "Wants to discuss" }, { h: "Status" }, { h: "" }]} empty="No parent has booked a slot yet." rows={rows.map((x) => [x.time, x.parent, <span key="s"><b className="font-semibold text-slate-900">{x.student}</b> <span className="text-slate-500">· {x.class_label}</span></span>, x.topic || "—", <Chip key="t" tone={x.status === "Met" ? "mute" : "info"}>{x.status === "Met" ? "Met" : "Booked"}</Chip>, x.status === "Booked" ? <button key="a" type="button" disabled={act.busy} className={blueBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/ptm/slots/${x.id}/met`, json("POST", {})))}>Mark met</button> : null])} />
         </Panel>
       )}
@@ -191,8 +191,8 @@ export function SharedFiles() {
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Shared files" sub={`${data.items.length} files`} right={<ExportPrint name="shared-files" head={["File", "Shared by", "In", "Date"]} rows={items.map((f) => [f.file, f.by, f.in, f.at])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search shared files" /></div>
+        <Panel title="Shared files" sub={`${data.items.length} files`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search shared files" /><ExportPrint name="shared-files" head={["File", "Shared by", "In", "Date"]} rows={items.map((f) => [f.file, f.by, f.in, f.at])} /></div>
           <SimpleTable head={[{ h: "File" }, { h: "Shared by" }, { h: "In" }, { h: "Date" }]} empty="No file has been shared yet." rows={items.map((f) => [<b key="f" className="font-semibold text-slate-900">📎 {f.file}</b>, f.by, f.in, clock(f.at)])} />
         </Panel>
       )}

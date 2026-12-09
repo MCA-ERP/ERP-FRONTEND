@@ -56,7 +56,7 @@ export function RoleCatalogue({ tab }: { tab: RoleTab }) {
     e.preventDefault();
     if (edit && (await act.run(() => adminFetch(`/role-config/roles/${edit.id}`, json("PATCH", { display_name: ef.name, description: ef.description || null, data_scope: ef.data_scope }))))) setEdit(null);
   };
-  const searchBox = (label: string) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={search} onChange={(e) => setSearch(e.target.value)} /></div>;
+  const searchBox = (label: string, tools?: React.ReactNode) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={search} onChange={(e) => setSearch(e.target.value)} />{tools}</div>;
   const scopeLabel = (r: Role) => (r.data_scope === "campus" ? "Campus" : "School");
 
   return (
@@ -64,8 +64,8 @@ export function RoleCatalogue({ tab }: { tab: RoleTab }) {
       <ErrorBanner message={error || act.error || schools.error} />
       {tab === "default" ? (
         <>
-          <Panel title="School roles" sub={`${school.length} roles`} right={<ExportPrint name="school-roles" head={["Role", "What they can do", "Users", "Data scope"]} rows={school.map((r) => [r.display_name, r.description, r.user_count, scopeLabel(r)])} />}>
-            {searchBox("Search school roles")}
+          <Panel title="School roles" sub={`${school.length} roles`}>
+            {searchBox("Search school roles", <ExportPrint name="school-roles" head={["Role", "What they can do", "Users", "Data scope"]} rows={school.map((r) => [r.display_name, r.description, r.user_count, scopeLabel(r)])} />)}
             <SimpleTable head={[{ h: "Role" }, { h: "What they can do" }, { h: "Users", right: true }, { h: "Data scope" }, { h: "Type" }, { h: "" }]} empty={loading ? "Loading…" : "No roles."}
               rows={school.map((r) => [<b key="n" className="font-semibold text-slate-900">{r.display_name}</b>, r.description ?? "—", num(r.user_count), <Tag key="d">{scopeLabel(r)}</Tag>, <Chip key="t" tone="info">Default</Chip>,
                 <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy} onClick={() => copyRole(r)}>Copy</button><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
@@ -76,8 +76,8 @@ export function RoleCatalogue({ tab }: { tab: RoleTab }) {
           </Panel>
         </>
       ) : (
-        <Panel title="Custom roles" sub={`${custom.length} roles`} right={<ExportPrint name="custom-roles" head={["Role", "Created for", "Based on", "What they can do", "Users"]} rows={custom.map((r) => [r.display_name, r.school_name ?? "Platform", r.based_on, r.description, r.user_count])} />}>
-          {searchBox("Search custom roles")}
+        <Panel title="Custom roles" sub={`${custom.length} roles`}>
+          {searchBox("Search custom roles", <ExportPrint name="custom-roles" head={["Role", "Created for", "Based on", "What they can do", "Users"]} rows={custom.map((r) => [r.display_name, r.school_name ?? "Platform", r.based_on, r.description, r.user_count])} />)}
           <SimpleTable head={[{ h: "Role" }, { h: "Created for" }, { h: "Based on" }, { h: "What they can do" }, { h: "Users", right: true }, { h: "" }]} empty={loading ? "Loading…" : "No custom roles yet."}
             rows={custom.map((r) => [<b key="n" className="font-semibold text-slate-900">{r.display_name}</b>, r.scope === "platform" ? "Platform" : r.school_name ?? "All schools", r.based_on ? <Tag key="b">{r.based_on}</Tag> : "—", r.description ?? "—", num(r.user_count),
               <span key="a" className="flex gap-1.5"><button type="button" className={small} onClick={() => openEdit(r)}>Edit</button><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />

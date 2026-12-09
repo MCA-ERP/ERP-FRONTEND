@@ -1,5 +1,6 @@
 "use client";
 
+import { AlertsAndNotifications } from "@/components/admin/alerts-view";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
@@ -11,7 +12,6 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnPrimary, useLoad } from "@/components/admin/ui";
 import { useTeacher } from "../context";
 import { Head, redBtn, whiteBtn } from "./head";
-import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
 
 export const day = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
@@ -156,56 +156,27 @@ export function PendingTasks() {
 
 interface Note { key: string; type: string; title: string; detail: string; when: string; read: boolean; go: string | null }
 const NOTE_MARK: Record<string, string> = { "Parent message": "P", Substitution: "S", Attendance: "!", "Lesson plan": "L", Leave: "V", "Help desk": "H" };
-const NOTE_TONE: Record<string, string> = { Attendance: TONE.alert, Substitution: TONE.sub, "Parent message": TONE.msg };
+/** which kinds of notification need action */
+const URGENT: Record<string, "critical" | "warning"> = { Emergency: "critical", Attendance: "warning", Substitution: "warning", "Gate pass": "warning", "Lesson plan": "warning" };
 
 export function Notifications() {
   const router = useRouter();
   const { refreshBadges } = useTeacher();
   const { data, error, loading, reload } = useLoad(() => schoolFetch<{ items: Note[]; total: number; unread: number; today: number }>("/teacher/notifications"), []);
-  const [filter, setFilter] = useState<"all" | "unread" | "read">("all");
-  const [type, setType] = useState("");
   const [subs, setSubs] = useState(false);
   const act = useAction(() => { reload(); refreshBadges(); });
-  const items = data?.items ?? [];
-  const types = [...new Set(items.map((n) => n.type))];
-  const shown = items.filter((n) => (filter === "all" || (filter === "unread" ? !n.read : n.read)) && (!type || n.type === type));
   const openNote = async (n: Note) => {
     if (!n.read) await act.run(() => schoolFetch("/teacher/notifications/read", json("POST", { keys: [n.key] })));
     if (n.go === "dialog:substitutions") setSubs(true); else if (n.go) router.push(n.go);
   };
   return (
-    <div data-report>
-      <Head title="Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." action={<button type="button" disabled={act.busy || !data?.unread} className={whiteBtn} onClick={() => void act.run(() => schoolFetch("/teacher/notifications/read", json("POST", {})))}>Mark all as read</button>} />
+    <div>
+      <Head title="Alerts & Notifications" subtitle="Everything the portal has told you recently. Open one to go straight to it." />
       <ErrorBanner message={error || act.error} />
-      <Loading on={loading && !data} />
-      {data && (
-        <div className="space-y-5">
-          <Tiles items={[{ label: "Notifications", value: data.total, sub: "Last 7 days" }, { label: "Unread", value: data.unread, sub: "Newest first" }, { label: "Today", value: data.today }]} />
-          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-            {([["all", `All (${data.total})`], ["unread", `Unread (${data.unread})`], ["read", `Read (${data.total - data.unread})`]] as const).map(([k, l]) => <button key={k} type="button" onClick={() => setFilter(k)} className={`rounded-full border px-3 py-1 text-[12px] font-semibold ${filter === k ? "border-[#026f9b] bg-[#026f9b] text-white" : "border-slate-200 bg-white text-slate-800 hover:border-slate-400"}`}>{l}</button>)}
-            <label className="flex items-center gap-2 rounded-full border border-slate-200 px-3 py-1 text-[12px] text-slate-500">Type
-              <SearchSelect aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} className="bg-transparent font-semibold text-slate-900 outline-none"><option value="">All types</option>{types.map((t) => <option key={t} value={t}>{t}</option>)}</SearchSelect>
-            </label>
-            <span className="ml-auto text-xs text-slate-500">{shown.length} shown</span>
-          </div>
-          <section className="rounded-2xl border border-slate-200 bg-white">
-            <div className="flex items-baseline gap-2 border-b border-slate-100 px-5 py-3"><h2 className="text-base text-slate-900">Notifications</h2><span className="text-xs text-slate-500">{data.unread} unread</span></div>
-            {!shown.length ? <Empty text="No notifications to show." /> : (
-              <ul className="divide-y divide-slate-100">
-                {shown.map((n) => (
-                  <li key={n.key}>
-                    <button type="button" onClick={() => void openNote(n)} className="flex w-full items-start gap-3 px-5 py-3 text-left hover:bg-slate-50">
-                      <span className={`grid size-8 shrink-0 place-items-center rounded-lg text-[12px] font-bold ${NOTE_TONE[n.type] ?? TONE.hw}`}>{NOTE_MARK[n.type] ?? "•"}</span>
-                      <span className="min-w-0 flex-1"><span className={`block text-[13px] ${n.read ? "text-slate-700" : "font-semibold text-slate-900"}`}>{n.title}</span><span className="block text-[11px] text-slate-500">{n.detail}</span><span className="block text-[11px] text-slate-400">{n.when}</span></span>
-                      {!n.read && <span className="mt-2 size-2 shrink-0 rounded-full bg-[#0294CE]" aria-label="Unread" />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-      )}
+      <AlertsAndNotifications loading={loading && !data} busy={act.busy}
+        items={(data?.items ?? []).map((n) => ({ key: n.key, title: n.title, detail: n.detail, when: n.when, mark: NOTE_MARK[n.type], severity: URGENT[n.type] ?? ("info" as const), unread: !n.read }))}
+        onOpen={(key) => { const n = data?.items.find((x) => x.key === key); if (n) void openNote(n); }}
+        onReadAll={() => { void act.run(() => schoolFetch("/teacher/notifications/read", json("POST", {}))); }} />
       {subs && <Subs onClose={() => setSubs(false)} onChanged={reload} />}
     </div>
   );
@@ -275,8 +246,8 @@ export function CheckIn() {
               {t?.checked_in && !t.out && <button type="button" disabled={act.busy} onClick={() => submit("out")} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Check out</button>}
             </div>
           </section>
-          <Panel title="This week" sub={`${week.length} days`} right={<ExportPrint name="my-check-ins" head={["Day", "In", "Out", "Method", "Status"]} rows={rows.map((r) => [dayShort(r.date), r.in, r.out, r.method, r.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my check-ins" aria-label="Search my check-ins" className="w-full bg-transparent outline-none" /></label></div>
+          <Panel title="This week" sub={`${week.length} days`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my check-ins" aria-label="Search my check-ins" className="w-full bg-transparent outline-none" /></label><ExportPrint name="my-check-ins" head={["Day", "In", "Out", "Method", "Status"]} rows={rows.map((r) => [dayShort(r.date), r.in, r.out, r.method, r.status])} /></div>
             <SimpleTable head={[{ h: "Day" }, { h: "In" }, { h: "Out" }, { h: "Method" }, { h: "Status" }]} empty="No check-ins yet." rows={rows.slice(0, 14).map((r) => [<b key="d" className="font-semibold text-slate-900">{dayShort(r.date)}</b>, r.in ?? "—", r.out ?? "—", r.method, <Chip key="s" tone={r.status === "On time" ? "good" : r.late || r.status === "Half day" ? "warn" : r.status === "Absent" ? "bad" : "info"}>{r.status}</Chip>])} />
           </Panel>
         </div>
@@ -298,8 +269,8 @@ export function EventDuties() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="My event duties" sub={`${data.items.length} ${data.items.length === 1 ? "duty" : "duties"}`} right={<ExportPrint name="my-event-duties" head={["Event", "Date", "Duty", "Time"]} rows={items.map((d) => [d.event, d.date, d.duty, d.time])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my event duties" aria-label="Search my event duties" className="w-full bg-transparent outline-none" /></label></div>
+        <Panel title="My event duties" sub={`${data.items.length} ${data.items.length === 1 ? "duty" : "duties"}`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search my event duties" aria-label="Search my event duties" className="w-full bg-transparent outline-none" /></label><ExportPrint name="my-event-duties" head={["Event", "Date", "Duty", "Time"]} rows={items.map((d) => [d.event, d.date, d.duty, d.time])} /></div>
           <SimpleTable head={[{ h: "Event" }, { h: "Duty" }, { h: "Time" }, { h: "" }]} empty="No event duties yet." rows={items.map((d) => [
             <div key="e"><p className="font-semibold text-slate-900">{d.event}</p><p className="text-[11px] text-slate-500">{day(d.date)}{d.venue ? ` · ${d.venue}` : ""}</p></div>, d.duty, d.time || "—",
             d.response === "Declined" ? <span key="a" className="flex items-center gap-2"><Chip tone="bad">Can&apos;t make it</Chip><button type="button" disabled={act.busy} className="text-xs font-semibold text-[#026f9b] hover:underline" onClick={() => void act.run(() => schoolFetch(`/teacher/event-duties/${d.id}/respond`, json("POST", { response: "Accepted" })))}>Undo</button></span>

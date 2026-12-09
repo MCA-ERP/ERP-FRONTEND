@@ -9,8 +9,9 @@ import { BarRows, Panel, SimpleTable, useAction } from "@/components/admin/dash"
 import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
-import { Field, FormCard, ListPanel, has, hm, mask, pct, todayIso, useRegister, useStaff } from "./fo-pages";
-import type { Items } from "./fo-pages";
+import { usePoll } from "@/lib/use-poll";
+import { Field, FormCard, ListPanel, has, hm, mask, pct, todayIso, useCta, useRegister, useStaff } from "./fo-pages";
+import type { Call, Items, Post } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { printScope } from "./page-bar";
 import { useGoTab } from "./tab-context";
@@ -92,6 +93,7 @@ export function GatePassPages({ tab }: { tab: GateTab }) {
   const [adding, setAdding] = useState(false);
   const blank = { kind: kind ?? "Student", person_name: "", class_dept: "", reason: "", out_time: "", picked_up_by: "", pass_date: todayIso() };
   const [f, setF] = useState(blank);
+  useCta("fo-new-gate-pass", () => { setF(blank); setAdding(true); });
   const base = tab === "approval" ? all.filter((g) => g.status === "Pending approval") : all;
   const rows = base.filter((g) => has(g, search));
   const n = (s: Gate["status"]) => base.filter((g) => g.status === s).length;
@@ -106,7 +108,6 @@ export function GatePassPages({ tab }: { tab: GateTab }) {
       <ErrorBanner message={error || act.error} />
       <Tiles items={tiles} />
       <ListPanel title="Gate passes" noun="passes" search={search} onSearch={setSearch} exportName={tab} head={["Pass no.", "For", "Name", "Class / dept", "Reason", "Out at", "Picked up by", "Date", "Status"]}
-        extra={<button type="button" className={small} onClick={() => { setF(blank); setAdding(true); }}>+ New gate pass</button>}
         exportRows={rows.map((g) => [g.code, g.kind, g.person_name, g.class_dept, g.reason, hm(g.out_time), g.picked_up_by, day(g.pass_date), gStatus(g)])}
         tableHead={["Pass no.", "For", "Name", "Class / dept", "Reason", "Out at", "Picked up by", "Date", "Status", ""]} empty={loading ? "Loading…" : tab === "approval" ? "Nothing is waiting for a decision." : "No gate passes yet."}
         rows={rows.map((g) => [g.code, g.kind, g.person_name, g.class_dept ?? "—", g.reason, hm(g.out_time), g.picked_up_by ?? "—", day(g.pass_date), <Chip key="s" tone={g.status === "Pending approval" ? "warn" : "mute"}>{gStatus(g)}</Chip>,
@@ -134,9 +135,8 @@ export function GatePassPages({ tab }: { tab: GateTab }) {
 }
 
 // ═════════════ Front office reports ═════════════
-export type ReportTab = "enquiry-report" | "visitor-report" | "complaint-report";
+export type ReportTab = "enquiry-report" | "call-report" | "postal-report" | "complaint-report";
 interface RepEnquiry { id: string; code: string; visitor: string; purpose: string; mobile: string | null; assigned_name: string | null; enquiry_date: string; next_followup: string | null; status: string }
-interface RepVisitor { id: string; visit_date: string; visitor: string; purpose: string; details: string | null; meeting: string | null; id_proof: string | null; in_time: string | null; out_time: string | null }
 
 function usePrintEvent(name: string, scope: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
@@ -149,7 +149,7 @@ function usePrintEvent(name: string, scope: React.RefObject<HTMLDivElement | nul
 export function ReportPages({ tab }: { tab: ReportTab }) {
   const ref = useRef<HTMLDivElement>(null);
   usePrintEvent(tab, ref);
-  return <div ref={ref} data-report>{tab === "enquiry-report" ? <EnquiryReport /> : tab === "visitor-report" ? <VisitorReport /> : <ComplaintReport />}</div>;
+  return <div ref={ref} data-report>{tab === "enquiry-report" ? <EnquiryReport /> : tab === "call-report" ? <CallReport /> : tab === "postal-report" ? <PostalReport /> : <ComplaintReport />}</div>;
 }
 
 function Chart({ title, sub, rows }: { title: string; sub: string; rows: [string, number][] }) {
@@ -174,20 +174,38 @@ function EnquiryReport() {
   );
 }
 
-function VisitorReport() {
-  const { rows, loading, error } = useRegister<RepVisitor>("visitors");
+function CallReport() {
+  const { rows, loading, error } = useRegister<Call>("calls");
   const [search, setSearch] = useState("");
-  const out = rows.filter((r) => r.out_time).length;
+  const n = (d: Call["direction"]) => rows.filter((r) => r.direction === d).length;
+  const due = rows.filter((r) => r.follow_up === "Callback due").length;
   const list = rows.filter((r) => has(r, search));
+  const cells = (r: Call) => [r.code, r.direction, r.caller, r.about, r.handled_by ?? "—", r.duration_min, day(r.call_date), r.follow_up];
+  const head = ["Ref.", "Direction", "Caller", "About", "Handled by", "Minutes", "Date", "Follow-up"];
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Tiles items={[{ label: "Visitors", value: rows.length, sub: "All records" }, { label: "Checked out", value: out, sub: pct(out, rows.length) }, { label: "Checked in", value: rows.length - out, sub: pct(rows.length - out, rows.length) }]} />
-      <Chart title="Purpose" sub="Count by purpose" rows={countBy(rows, (r) => r.purpose)} />
-      <ListPanel title="Visitors" noun="visitors" search={search} onSearch={setSearch} exportName="visitor-report" head={["Date", "Visitor", "Purpose", "Details", "Meeting", "ID proof", "In", "Out", "Status"]}
-        exportRows={list.map((r) => [day(r.visit_date), r.visitor, r.purpose, r.details, r.meeting, r.id_proof, hm(r.in_time), hm(r.out_time), r.out_time ? "Checked out" : "Checked in"])}
-        tableHead={["Date", "Visitor", "Purpose", "Details", "Meeting", "ID proof", "In", "Out", "Status"]} empty={loading ? "Loading…" : "No visitors yet."}
-        rows={list.map((r) => [day(r.visit_date), r.visitor, r.purpose, r.details ?? "—", r.meeting ?? "—", r.id_proof ?? "—", hm(r.in_time), hm(r.out_time), r.out_time ? "Checked out" : "Checked in"])} />
+      <Tiles items={[{ label: "Calls", value: rows.length, sub: "All records" }, { label: "Incoming", value: n("Incoming"), sub: pct(n("Incoming"), rows.length) }, { label: "Outgoing", value: n("Outgoing"), sub: pct(n("Outgoing"), rows.length) }, { label: "Callback due", value: due, sub: pct(due, rows.length) }]} />
+      <Chart title="About" sub="Count by subject" rows={countBy(rows, (r) => r.about)} />
+      <ListPanel title="Calls" noun="calls" search={search} onSearch={setSearch} exportName="call-report" head={head} exportRows={list.map(cells)} tableHead={head} empty={loading ? "Loading…" : "No calls yet."} rows={list.map(cells)} />
+    </div>
+  );
+}
+
+function PostalReport() {
+  const { rows, loading, error } = useRegister<Post>("post");
+  const [search, setSearch] = useState("");
+  const n = (d: Post["direction"]) => rows.filter((r) => r.direction === d).length;
+  const pending = rows.filter((r) => r.status !== "Delivered").length;
+  const list = rows.filter((r) => has(r, search));
+  const cells = (r: Post) => [r.code, r.direction, r.party, r.post_type, r.courier ?? "—", r.handled_by ?? "—", day(r.post_date), r.status];
+  const head = ["Ref.", "Direction", "From / to", "Type", "Courier", "Received / sent by", "Date", "Status"];
+  return (
+    <div className="space-y-5">
+      <ErrorBanner message={error} />
+      <Tiles items={[{ label: "Post", value: rows.length, sub: "All records" }, { label: "Incoming", value: n("Incoming"), sub: pct(n("Incoming"), rows.length) }, { label: "Outgoing", value: n("Outgoing"), sub: pct(n("Outgoing"), rows.length) }, { label: "Not delivered", value: pending, sub: pct(pending, rows.length) }]} />
+      <Chart title="Courier" sub="Count by courier" rows={countBy(rows, (r) => r.courier ?? "—")} />
+      <ListPanel title="Post" noun="items" search={search} onSearch={setSearch} exportName="postal-report" head={head} exportRows={list.map(cells)} tableHead={head} empty={loading ? "Loading…" : "No post yet."} rows={list.map(cells)} />
     </div>
   );
 }
@@ -232,6 +250,7 @@ export function HelpDeskPages({ tab }: { tab: HelpDeskTab }) {
 const CHIPS = ["All", "Open", "In progress", "Waiting on you", "Overdue", "Parents", "Staff", "Resolved"] as const;
 function AllTickets() {
   const { rows, loading, error, reload } = useRegister<Ticket>("tickets");
+  usePoll(reload, 20_000); // a ticket raised elsewhere appears without a page refresh
   const cats = useCategories();
   const act = useAction(reload);
   const [chip, setChip] = useState<(typeof CHIPS)[number]>("All");
@@ -241,6 +260,9 @@ function AllTickets() {
   const c = cats.data?.items ?? [];
   const blank = { subject: "", category: c[0]?.name ?? "", raised_by_name: "", raised_by_kind: "Parent", priority: "Normal", assigned_name: "" };
   const [f, setF] = useState(blank);
+  const staff = useStaff();
+  const people = staff.data?.items ?? [];
+  useCta("fo-new-ticket", () => { setF({ ...blank, category: c[0]?.name ?? "" }); setAdding(true); });
   const open = rows.filter((r) => r.status !== "Resolved");
   const overdue = open.filter((r) => (dueIn(r, c) ?? 1) < 0);
   const replied = rows.filter((r) => r.first_reply_at);
@@ -267,15 +289,15 @@ function AllTickets() {
         { label: "Avg first reply", value: avg === null ? "—" : `${avg.toFixed(1)} h`, sub: avg === null ? "No replies yet" : "From raised to first reply" },
         { label: "Resolved this month", value: resolvedMonth.length, sub: sat === null ? "No ratings yet" : `Satisfaction ${sat.toFixed(1)} / 5` },
       ]} />
-      <div className="flex flex-wrap gap-2">{CHIPS.map((x) => <button key={x} type="button" onClick={() => setChip(x)} className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium ${chip === x ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"}`}>{x}</button>)}</div>
       <ListPanel title="All tickets" noun="tickets" search={search} onSearch={setSearch} exportName="help-desk-tickets" head={["Number", "Subject", "Category", "Raised by", "Priority", "With", "Status"]}
-        extra={<button type="button" className={small} onClick={() => { setF({ ...blank, category: c[0]?.name ?? "" }); setAdding(true); }}>+ New ticket</button>}
+        filters={<select className={`${inputCls} max-w-[12rem]`} aria-label="Show" value={chip} onChange={(e) => setChip(e.target.value as (typeof CHIPS)[number])}>{CHIPS.map((x) => <option key={x}>{x}</option>)}</select>}
         exportRows={shown.map((r) => [r.code, r.subject, r.category, `${r.raised_by_name} (${r.raised_by_kind})`, r.priority, r.assigned_name, r.status])}
         tableHead={["Number", "Subject", "Raised by", "Priority", "With", "Status", "Reply time", ""]} empty={loading ? "Loading…" : "No tickets yet."}
         rows={shown.map((r) => [r.code, <div key="s"><p className="font-semibold text-slate-900">{r.subject}</p><p className="text-xs text-slate-400">{r.category}</p></div>, <div key="b"><p className="font-semibold text-slate-900">{r.raised_by_name}</p><p className="text-xs text-slate-400">{r.raised_by_kind}</p></div>,
           r.priority === "High" ? <Chip key="p" tone="warn">High</Chip> : r.priority, r.assigned_name ?? "—", <Chip key="st" tone={r.status === "Open" ? "warn" : r.status === "Resolved" ? "good" : r.status === "Waiting on you" ? "warn" : "info"}>{r.status}</Chip>, replyChip(r), <button key="o" type="button" className={small} onClick={() => setView(r)}>Open</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.subject}` : ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Category" v={view.category} /><Row k="Raised by" v={`${view.raised_by_name} (${view.raised_by_kind})`} /><Row k="Priority" v={view.priority} /><Row k="With" v={view.assigned_name ?? "—"} /><Row k="Raised" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl>
+        {view.status !== "Resolved" && <div className="mt-3"><Field label="Assign to"><SearchSelect className={inputCls} aria-label="Staff to handle the ticket" value={view.assigned_name ?? ""} onChange={(e) => void set(view, { assigned_name: e.target.value || null })}><option value="">Not assigned</option>{view.assigned_name && !people.some((p) => p.name === view.assigned_name) && <option>{view.assigned_name}</option>}{people.map((p) => <option key={p.id} value={p.name}>{p.name}{p.role ? ` · ${p.role}` : ""}</option>)}</SearchSelect></Field></div>}
         <ModalFooter close={() => setView(null)} left={view.status === "Resolved" ? null : <>
           {view.status === "Open" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, { status: "In progress" })}>Start work</button>}
           {view.status === "In progress" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, { status: "Waiting on you" })}>Waiting on them</button>}
@@ -288,7 +310,7 @@ function AllTickets() {
           <Field label="Priority"><select className={inputCls} value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option>High</option><option>Normal</option><option>Low</option></select></Field>
           <Field label="Raised by"><input className={inputCls} required maxLength={150} value={f.raised_by_name} onChange={(e) => setF({ ...f, raised_by_name: e.target.value })} /></Field>
           <Field label="They are a"><select className={inputCls} value={f.raised_by_kind} onChange={(e) => setF({ ...f, raised_by_kind: e.target.value })}><option>Parent</option><option>Teacher</option><option>Staff</option></select></Field>
-          <div className="sm:col-span-2"><Field label="With"><input className={inputCls} maxLength={150} placeholder="Who is handling it" value={f.assigned_name} onChange={(e) => setF({ ...f, assigned_name: e.target.value })} /></Field></div>
+          <div className="sm:col-span-2"><Field label="Assign to"><SearchSelect className={inputCls} aria-label="Staff to handle the ticket" value={f.assigned_name} onChange={(e) => setF({ ...f, assigned_name: e.target.value })}><option value="">Not assigned</option>{people.map((p) => <option key={p.id} value={p.name}>{p.name}{p.role ? ` · ${p.role}` : ""}</option>)}</SearchSelect></Field></div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>

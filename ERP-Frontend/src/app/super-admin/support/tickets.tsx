@@ -5,6 +5,7 @@ import { adminFetch, json, qs, type TicketMessage, type TicketRow } from "@/lib/
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { TicketThread } from "@/components/admin/ticket-thread";
 import { Badge, Card, EmptyRow, ErrorBanner, Modal, Pagination, Th, btnGhost, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
+import { usePoll } from "@/lib/use-poll";
 import { SearchSelect } from "@/components/ui/search-select";
 
 export interface Sla { first_response_due: string; resolution_due: string; response_breached: boolean; resolution_breached: boolean; waiting_on_school: boolean }
@@ -33,6 +34,7 @@ export function Tickets({ category, onChanged }: { category?: string; onChanged?
   const [openId, setOpenId] = useState<string | null>(null);
   const q = useDebounced(search);
   const { data, error, loading, reload } = useLoad(() => adminFetch<Res>(`/support/tickets${qs({ group: group === "all" ? undefined : group, search: q, priority, category, page })}`), [group, q, priority, category, page]);
+  usePoll(reload, 20_000);
   const c = data?.counts;
   const desc = { all: "Every ticket from schools.", open: "New tickets nobody has replied to yet.", pending: "Tickets being worked on or waiting on the school.", resolved: "Tickets that are fixed or closed." }[group];
 
@@ -66,7 +68,7 @@ export function Tickets({ category, onChanged }: { category?: string; onChanged?
         </div>
         {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
       </Card>
-      <Modal open={openId !== null} title="Ticket" onClose={() => { setOpenId(null); reload(); onChanged?.(); }}>{openId && <TicketPanel id={openId} />}</Modal>
+      <Modal stayOpen open={openId !== null} title="Ticket" onClose={() => { setOpenId(null); reload(); onChanged?.(); }}>{openId && <TicketPanel id={openId} />}</Modal>
     </>
   );
 }
@@ -75,6 +77,7 @@ interface Detail { ticket: SupportTicket; messages: TicketMessage[]; escalations
 
 export function TicketPanel({ id }: { id: string }) {
   const detail = useLoad(() => adminFetch<Detail>(`/support/tickets/${id}`), [id]);
+  usePoll(detail.reload, 15_000);
   const agents = useLoad(() => adminFetch<{ agents: { id: string; name: string }[] }>("/support/agents"), []);
   const act = useAction(detail.reload);
 

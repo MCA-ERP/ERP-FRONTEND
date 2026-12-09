@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
-import { Menu, X, Briefcase, Bus, ChevronDown, Clock, GraduationCap, IndianRupee, LayoutDashboard, MapPin, MessageSquare, FileText, Route, UserRound } from "lucide-react";
+import { CircleHelp, Menu, X, Briefcase, Bus, ChevronDown, Clock, GraduationCap, IndianRupee, LayoutDashboard, MapPin, MessageSquare, FileText, Route, UserRound } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -27,7 +28,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { TransportQuickActionsButton } from "./p/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, mywork: Briefcase, vehicles: Bus, crew: UserRound, routes: Route, timings: Clock, allocation: FileText, assignment: GraduationCap, tracking: MapPin, parents: MessageSquare, fees: IndianRupee };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, mywork: Briefcase, vehicles: Bus, crew: UserRound, routes: Route, timings: Clock, allocation: FileText, assignment: GraduationCap, tracking: MapPin, parents: MessageSquare, fees: IndianRupee };
 
 export default function TransportLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function TransportLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // a sidebar item and its links show when the school's plan has what they need
   const modules: [string, (typeof MENU)[string]][] = Object.entries(MENU).map(([k, mod]): [string, (typeof MENU)[string]] => [k, { ...mod, sections: mod.sections.filter((x) => inPlan(`${k}/${x.key}`, ctx.hasModule) && category.show(k, x.key)) }]).filter(([k, mod]) => inPlan(k, ctx.hasModule) && mod.sections.length > 0);
@@ -162,7 +163,8 @@ export default function TransportLayout({ children }: { children: ReactNode }) {
               <TransportBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
             </header>
-            <main key={epoch} className="w-full p-6">{(pathname === "/transport" || pathname === "/transport/dashboard/transport-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+            {(pathname === "/transport" || pathname === "/transport/dashboard/transport-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+            <main key={epoch} className="w-full p-6"><CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="transport" home="/transport" />

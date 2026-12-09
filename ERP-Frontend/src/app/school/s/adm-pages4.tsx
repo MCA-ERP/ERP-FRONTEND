@@ -131,8 +131,32 @@ function SeatTracking() {
 
 // ═════════════ Offers ═════════════
 export type OfferTab = "offer-letters" | "letter-template" | "automatic-messages";
-interface Settings { school: string; template: string; stages: { stage: string; enabled: boolean }[] }
+interface Settings { school: string; letterhead?: { address: string; contact: string; principal: string; logo: string | null }; template: string; stages: { stage: string; enabled: boolean }[] }
 const useSettings = () => useLoad(() => schoolFetch<Settings>("/school/front-office/admission/settings"), []);
+const safe = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** The printed offer: letterhead, reference and date, the details of the seat, the letter, signature and acceptance slip. */
+function letterHtml(s: Settings, body: string, details: [string, string][], ref: string, date: string): string {
+  const head = s.letterhead;
+  const logo = head?.logo && /^(data:image\/|https:\/\/)/.test(head.logo) ? `<img src="${safe(head.logo)}" alt="">` : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Offer letter</title><style>
+    @page{size:A4;margin:16mm} body{font:12.5px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:#111827;margin:0;padding:18px}
+    header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #0294ce;padding-bottom:10px} img{width:62px;height:62px;object-fit:contain}
+    h1{margin:0;font-size:19px;color:#026f9b} header p{margin:0;font-size:11px;color:#4b5563}
+    .ref{display:flex;justify-content:space-between;margin:14px 0;font-weight:600}
+    .title{text-align:center;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 12px}
+    table{width:100%;border-collapse:collapse;margin-bottom:14px} td{border:1px solid #d7dee6;padding:5px 10px} td:first-child{width:34%;background:#f3f9fd;font-weight:600}
+    .body{white-space:pre-wrap} .sign{margin-top:34px;display:flex;justify-content:space-between} .sign div{border-top:1px solid #111827;padding-top:4px;min-width:170px;text-align:center}
+    .slip{margin-top:28px;border-top:1px dashed #6b7280;padding-top:12px;page-break-inside:avoid}
+  </style></head><body>
+  <header>${logo}<div><h1>${safe(s.school)}</h1><p>${safe(head?.address ?? "")}</p><p>${safe(head?.contact ?? "")}</p></div></header>
+  <div class="ref"><span>Ref: ${safe(ref)}</span><span>Date: ${safe(date)}</span></div>
+  <div class="title">Offer of Admission</div>
+  <table>${details.map(([k, v]) => `<tr><td>${safe(k)}</td><td>${safe(v)}</td></tr>`).join("")}</table>
+  <div class="body">${safe(body)}</div>
+  <div class="sign"><div>Admissions Office</div><div>${safe(head?.principal || "Principal")}${head?.principal ? "<br>Principal" : ""}</div></div>
+  <div class="slip"><b>Acceptance slip</b> · Ref ${safe(ref)}<br>I accept the seat offered to my child.<div class="sign"><div>Parent / Guardian signature</div><div>Date</div></div></div>
+  </body></html>`;
+}
 const fill = (t: string, v: Record<string, string>) => Object.entries(v).reduce((s, [k, x]) => s.split(`{${k}}`).join(x), t);
 
 export function OfferPages({ tab }: { tab: OfferTab }) {
@@ -149,7 +173,8 @@ function OfferLetters() {
   const group = (cls: string) => { const i = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, k) => `Class ${k + 1}`)].findIndex((x) => cls === x || cls.startsWith(x + " ")); return i <= 2 ? 0 : i <= 7 ? 1 : i <= 12 ? 2 : 3; };
   const fees = useLoad(() => schoolFetch<{ rows: { admission_fee: number; caution: number }[] }>("/school/front-office/admission/fee-setup"), []);
   const text = o && set.data ? (() => { const f = fees.data?.rows[Math.min(group(o.app?.class_sought ?? ""), (fees.data?.rows.length ?? 1) - 1)]; return fill(set.data.template, { school: set.data.school, child: o.app?.child ?? "", class: o.app?.class_sought ?? "", category: o.category, app: o.app?.code ?? "", date: day(o.offered_on), fee: f ? `₹${(f.admission_fee + f.caution).toLocaleString("en-IN")}` : "the fees", deadline: day(o.accept_by) }); })() : "";
-  const download = () => o && printHtml(`<!doctype html><html><head><meta charset="utf-8"><title>Offer letter</title><style>@page{margin:20mm}body{font:14px/1.7 system-ui,Arial,sans-serif;color:#111827;white-space:pre-wrap}</style></head><body>${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</body></html>`);
+  const html = o && set.data ? letterHtml(set.data, text, [["Student", o.app?.child ?? ""], ["Class", o.app?.class_sought ?? ""], ["Category", o.category], ["Application no.", o.app?.code ?? ""], ["Accept by", day(o.accept_by)]], o.app?.code ?? "", day(o.offered_on)) : "";
+  const download = () => o && printHtml(html);
   void progs;
   return (
     <div className="space-y-5" data-report>
@@ -159,7 +184,7 @@ function OfferLetters() {
           tableHead={["Child", "Class", "Status", ""]} empty={offers.loading ? "Loading…" : "No offers yet."} hideSearch
           rows={all.map((r) => [<b key="c" className="font-semibold text-slate-900">{r.app?.child}</b>, r.app?.class_sought ?? "—", <Chip key="s" tone={offerTone(r.status)}>{r.status}</Chip>, <button key="p" type="button" className={small} onClick={() => setPick(r.id)}>{o?.id === r.id ? "Showing" : "Preview"}</button>])} />
         <Panel title={o ? `Offer letter · ${o.app?.child ?? ""}` : "Offer letter"} right={<button type="button" className={small} disabled={!o} onClick={download}>Download PDF</button>}>
-          <pre className="whitespace-pre-wrap p-5 font-sans text-[13px] leading-relaxed text-slate-800">{text || "Choose an offer to preview its letter."}</pre>
+          {html ? <iframe title="Offer letter preview" srcDoc={html} sandbox="" className="h-[640px] w-full border-0 bg-white" /> : <p className="p-5 text-[13px] text-slate-500">Choose an offer to preview its letter.</p>}
         </Panel>
       </div>
     </div>

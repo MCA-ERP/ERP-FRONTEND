@@ -14,7 +14,7 @@ const L = (p: number) => `₹${(p / 100 / 1e5).toLocaleString("en-IN", { maximum
 const when = (iso: string) => { const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getDate()} ${d.toLocaleString("en-IN", { month: "short" })} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 const day = (iso: string) => fmtDay(iso.slice(0, 10));
 const Close = ({ on }: { on: () => void }) => <div className="flex justify-end pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 const NotRecorded = ({ title, text }: { title: string; text: string }) => <Panel title={title}><p className="px-5 py-8 text-sm text-slate-500">{text}</p></Panel>;
 
 // ═════════════ Financial: Outstanding ═════════════
@@ -57,8 +57,8 @@ function Renewals() {
     <div className="space-y-5">
       <ErrorBanner message={error} />
       <Tiles items={[{ label: "Renewal rate", value: data?.renewal_rate_percent != null ? `${data.renewal_rate_percent}%` : "—", sub: "Last 12 months" }, { label: "Upgraded at renewal", value: data ? String(data.upgraded) : "…", sub: "Plan changes" }]} />
-      <Panel title="Renewals" sub={`${rows.length} renewals`} right={<ExportPrint name="renewals" head={["School", "Date", "Result", "Details"]} rows={rows.map((r) => [r.school, r.at.slice(0, 10), r.result, r.summary])} />}>
-        <Search v={search} set={setSearch} label="Search renewals" />
+      <Panel title="Renewals" sub={`${rows.length} renewals`}>
+        <Search v={search} set={setSearch} label="Search renewals" ><ExportPrint name="renewals" head={["School", "Date", "Result", "Details"]} rows={rows.map((r) => [r.school, r.at.slice(0, 10), r.result, r.summary])} /></Search>
         <SimpleTable head={[{ h: "School" }, { h: "Date" }, { h: "Result" }, { h: "Details" }, { h: "" }]} empty={loading ? "Loading…" : "No renewals recorded yet."}
           rows={rows.map((r) => [<b key="s" className="font-semibold text-slate-900">{r.school}</b>, day(r.at), <Chip key="c" tone={tone(r.result)}>{r.result}</Chip>, r.summary, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       </Panel>
@@ -81,8 +81,8 @@ function Churn() {
         { label: "Revenue churn", value: data ? `${data.revenue_churn_percent}%` : "…", sub: "Annual value lost" },
         { label: "Top reason", value: <span className="text-xl">{data?.top_reason ?? "—"}</span>, sub: data?.top_reason ? `${data.top_count} of ${data.items.length} schools` : undefined },
       ]} />
-      <Panel title="Schools lost" sub={`${rows.length} schools`} right={<ExportPrint name="schools-lost" head={["School", "Plan", "Left", "Reason"]} rows={rows.map((r) => [r.school, r.plan, r.left.slice(0, 10), r.reason])} />}>
-        <Search v={search} set={setSearch} label="Search schools lost" />
+      <Panel title="Schools lost" sub={`${rows.length} schools`}>
+        <Search v={search} set={setSearch} label="Search schools lost" ><ExportPrint name="schools-lost" head={["School", "Plan", "Left", "Reason"]} rows={rows.map((r) => [r.school, r.plan, r.left.slice(0, 10), r.reason])} /></Search>
         <SimpleTable head={[{ h: "School" }, { h: "Plan" }, { h: "Left" }, { h: "Reason" }, { h: "" }]} empty={loading ? "Loading…" : "No school has left."}
           rows={rows.map((r) => [<b key="s" className="font-semibold text-slate-900">{r.school}</b>, <span key="p" className="text-[#026f9b]">{r.plan}</span>, day(r.left), r.reason, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       </Panel>
@@ -107,8 +107,8 @@ export function ModuleReports({ tab }: { tab: ModReportTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title="Adoption" sub={`${rows.length} modules`} right={<ExportPrint name="module-adoption" head={["Module", "Group", "Used by", "Schools"]} rows={rows.map((m) => [m.name, m.category, m.percent + "%", m.schools])} />}>
-        <Search v={search} set={setSearch} label="Search adoption" />
+      <Panel title="Adoption" sub={`${rows.length} modules`}>
+        <Search v={search} set={setSearch} label="Search adoption" ><ExportPrint name="module-adoption" head={["Module", "Group", "Used by", "Schools"]} rows={rows.map((m) => [m.name, m.category, m.percent + "%", m.schools])} /></Search>
         <SimpleTable head={[{ h: "Module" }, { h: "Group" }, { h: "Used by", right: true }, { h: "Median days to first use", right: true }, { h: "Trend" }, { h: "" }]} empty={loading ? "Loading…" : "No modules."}
           rows={rows.map((m) => [<b key="n" className="font-semibold text-slate-900">{m.name}</b>, <Tag key="g">{m.category}</Tag>, `${m.percent}%`, <span key="d" className="text-slate-400">—</span>, <span key="t" className="text-slate-400">—</span>, <button key="v" type="button" className={small} onClick={() => setView(m)}>View details</button>])} />
       </Panel>
@@ -151,8 +151,8 @@ function AccessReport() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title="Denied access" sub={`${rows.length} events`} right={<ExportPrint name="denied-access" head={["User", "Role", "Tried to open", "When"]} rows={rows.map((r) => [r.user, r.role, r.opened, when(r.at)])} />}>
-        <Search v={search} set={setSearch} label="Search denied access" />
+      <Panel title="Denied access" sub={`${rows.length} events`}>
+        <Search v={search} set={setSearch} label="Search denied access" ><ExportPrint name="denied-access" head={["User", "Role", "Tried to open", "When"]} rows={rows.map((r) => [r.user, r.role, r.opened, when(r.at)])} /></Search>
         <SimpleTable head={[{ h: "User" }, { h: "Role" }, { h: "Tried to open" }, { h: "When" }, { h: "" }]} empty={loading ? "Loading…" : "Nobody was turned away in the last 30 days."}
           rows={rows.map((r) => [<b key="u" className="font-semibold text-slate-900">{r.user}</b>, <Tag key="r">{r.role}</Tag>, r.opened, when(r.at), <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       </Panel>

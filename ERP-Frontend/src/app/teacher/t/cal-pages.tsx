@@ -100,8 +100,8 @@ export function ComingUp() {
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Coming up" sub={`${data.items.length} dates`} right={<ExportPrint name="school-calendar" head={["Date", "What", "Type", "For"]} rows={items.map((e) => [span(e), e.title, e.kind, e.audience])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search coming up" aria-label="Search coming up" className="w-full bg-transparent outline-none" /></label></div>
+        <Panel title="Coming up" sub={`${data.items.length} dates`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="size-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search coming up" aria-label="Search coming up" className="w-full bg-transparent outline-none" /></label><ExportPrint name="school-calendar" head={["Date", "What", "Type", "For"]} rows={items.map((e) => [span(e), e.title, e.kind, e.audience])} /></div>
           <SimpleTable head={[{ h: "Date" }, { h: "What" }, { h: "Type" }, { h: "For" }]} empty="Nothing is coming up." rows={items.map((e) => [span(e), <div key="w"><p className="font-semibold text-slate-900">{e.title}</p>{e.note && <p className="text-[11px] text-slate-500">{e.note}</p>}</div>, <span key="t" className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${CHIP[e.kind] ?? CHIP.Staff}`}>{e.kind}</span>, e.audience])} />
         </Panel>
       )}

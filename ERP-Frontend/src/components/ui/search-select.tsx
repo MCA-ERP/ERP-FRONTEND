@@ -107,7 +107,7 @@ function Searchable({ choices, value, onChange, className = "", disabled, requir
 
   return (
     <>
-      <span className={`relative ${/(^|\s)(w-full|flex-1)(\s|$)/.test(className) ? "flex w-full" : "inline-flex"} min-w-0 max-w-full align-middle [&>button]:w-full`}>
+      <span className={`relative ${/(^|\s)(w-full|flex-1)(\s|$)/.test(className) && !/(^|\s)max-w-(?!full)/.test(className) ? "flex w-full" : "inline-flex"} min-w-0 max-w-full align-middle [&>button]:w-full`}>
         {required && <input tabIndex={-1} aria-hidden="true" required value={current?.value ?? ""} onChange={() => undefined} className="pointer-events-none absolute inset-0 opacity-0" />}
         <button ref={button} type="button" id={id} title={title} disabled={disabled} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} onClick={() => (open ? setOpen(false) : show())} onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); show(); } }}
           className={`${className} flex items-center justify-between gap-2 text-left ${disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer"}`}>

@@ -15,6 +15,7 @@ import { HostelStay } from "./hostel-pages";
 import { Counselling, EarlyPickup, HostelApplication, HostelLeave, MedicationConsent, MyOfficeRequests, TransportChange, WalletBalance, WalletTransactions } from "./wallet-requests";
 import { DailyMenu, WeeklyMenu } from "./care-pages";
 import { useParent } from "../context";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string) => void;
 
@@ -34,8 +35,9 @@ const PAGES: Record<string, (go: Go) => ReactNode> = {
   "dashboard/my-dashboard/upcoming-events": () => <UpcomingEvents />,
   "dashboard/my-dashboard/notifications": () => <Notifications />,
   "dashboard/house-points/standings": () => <HousePoints />,
-  "dashboard/help-desk/raise-a-request": () => <ParentRaise />,
-  "dashboard/help-desk/my-requests": (go) => <MyRequests go={go} />,
+  "help/help-centre/help-centre": () => <HelpCentre subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />,
+  "help/help-desk/raise-a-request": () => <ParentRaise />,
+  "help/help-desk/my-requests": (go) => <MyRequests go={go} />,
   "dashboard/school-calendar/month-view": () => <MonthView subtitle={CALENDAR} />,
   "dashboard/school-calendar/coming-up": () => <ComingUp />,
   "profile/parent-information/parent-master": () => <ParentMaster />,

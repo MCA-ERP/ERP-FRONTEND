@@ -10,6 +10,7 @@ import { Feedback, MealCount, MealPlans, WeeklyMenu } from "./mess-pages";
 import { Sell, WalletPurchases } from "./canteen-pages";
 import { Complaints } from "./complaint-pages";
 import { Reports } from "./report-pages";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string, extra?: Record<string, string>) => void;
 
@@ -23,8 +24,9 @@ export function renderPage(module: string, section: string, page: string, go: Go
     case "dashboard/hostel-dashboard/sent-messages": return <SentMessages key={k} />;
     case "dashboard/my-claims/submit-a-claim": return <Claims key={k} view="submit" go={go} />;
     case "dashboard/my-claims/my-claims": return <Claims key={k} view="list" go={go} empty="No claims yet." />;
-    case "dashboard/help-desk/raise-a-request": return <RaiseRequest key={k} example="One line, for example: Water heater not working in Block B" />;
-    case "dashboard/help-desk/my-requests": return <MyRequests key={k} go={go} />;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <RaiseRequest key={k} example="One line, for example: Water heater not working in Block B" />;
+    case "help/help-desk/my-requests": return <MyRequests key={k} go={go} />;
     case "dashboard/school-calendar/month-view": return <MonthView key={k} />;
     case "dashboard/school-calendar/coming-up": return <ComingUp key={k} />;
     case "mywork/my-payslips/payslips": return <Payslips key={k} />;

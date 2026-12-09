@@ -1,12 +1,13 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import { useRouter } from "next/navigation";
+import { AlertsAndNotifications, severityOf } from "@/components/admin/alerts-view";
 import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import Link from "next/link";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
-import { Panel, useAction } from "@/components/admin/dash";
+import { useAction } from "@/components/admin/dash";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Head } from "../../teacher/t/head";
@@ -102,6 +103,7 @@ interface Note { key: string; tone: string; title: string; href: string; read: b
 const CHOICES: [string, string, string][] = [["approvals", "New approvals", "App, as they arrive"], ["summary", "Daily summary", "Attendance, fees and approvals at 9:00 am"], ["concerns", "Escalated parent concerns", "Right away"], ["unmarked", "Classes not marked by 10:30 am", ""], ["fee_weekly", "Fee collection weekly report", "Every Monday"], ["quiet", "Quiet hours", "No notifications from 9 pm to 7 am"]];
 export function NotificationSettings() {
   const { refreshBadges } = usePrincipal();
+  const router = useRouter();
   const list = useLoad(() => schoolFetch<{ items: Note[]; total: number }>("/principal/notifications"), []);
   const mine = useLoad(() => schoolFetch<Mine>("/principal/settings"), []);
   const [edit, setEdit] = useState<Record<string, boolean> | null>(null); const [saved, setSaved] = useFlash(false);
@@ -110,11 +112,12 @@ export function NotificationSettings() {
   const prefs = edit ?? mine.data?.prefs ?? {}; const on = (k: string) => prefs[k] !== false;
   return (
     <div>
-      <Head title="Notifications" subtitle="Everything the portal has told you recently, and which notifications you get." />
+      <Head title="Alerts & Notifications" subtitle="Everything the portal has told you recently, and which notifications you get." />
       <ErrorBanner message={list.error || mine.error || read.error || save.error} />
-      <Panel title="All notifications" sub={`${list.data?.total ?? 0} unread`} right={<button type="button" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50" disabled={read.busy || !list.data?.total} onClick={() => void read.run(() => schoolFetch("/principal/notifications/read", json("POST", {})))}>Mark all as read</button>}>
-        {!list.data ? <Loading /> : !list.data.items.length ? <p className="p-6 text-center text-sm text-slate-400">Nothing new. You are up to date.</p> : <ul>{list.data.items.map((n) => <li key={n.key} className={`border-t border-slate-100 first:border-t-0 ${n.read ? "" : "bg-[#f3f9fd]"}`}><Link href={n.href} onClick={() => void schoolFetch("/principal/notifications/read", json("POST", { keys: [n.key] })).then(refreshBadges, () => undefined)} className="flex items-start gap-3 px-5 py-3 hover:bg-slate-50"><span className="min-w-0 flex-1 text-[13.5px] font-semibold text-slate-900">{n.title}</span>{!n.read && <span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#0294CE]" aria-label="Unread" />}</Link></li>)}</ul>}
-      </Panel>
+      <AlertsAndNotifications loading={!list.data} busy={read.busy}
+        items={(list.data?.items ?? []).map((n) => ({ key: n.key, title: n.title, severity: severityOf(n.tone), unread: !n.read }))}
+        onOpen={(key) => { const n = list.data?.items.find((x) => x.key === key); if (!n) return; void schoolFetch("/principal/notifications/read", json("POST", { keys: [n.key] })).then(refreshBadges, () => undefined); router.push(n.href); }}
+        onReadAll={() => { void read.run(() => schoolFetch("/principal/notifications/read", json("POST", {}))); }} />
       <div className="mt-5 rounded-2xl border border-slate-200 bg-white">
         <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Notifications</h2></div>
         {CHOICES.map(([k, label, hint]) => <div key={k} className="flex items-center justify-between gap-4 border-t border-slate-100 px-5 py-3.5 first:border-t-0"><span><span className="block text-[13.5px] text-slate-900">{label}</span>{hint && <span className="block text-[11.5px] text-slate-500">{hint}</span>}</span><Toggle label={label} checked={on(k)} onChange={(v) => { setEdit({ ...prefs, [k]: v }); setSaved(false); }} /></div>)}

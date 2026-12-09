@@ -74,8 +74,8 @@ export function HomeworkCreate() {
             )}
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Save homework</button></div>
           </form>
-          <Panel title="Recent homework" sub={`${data.items.length} homework`} right={<ExportPrint name="my-homework" head={["Ref.", "Class", "Subject", "Title", "Given on", "Due", "Submitted", "Status"]} rows={items.map((h) => [h.code, h.class_label, h.subject, h.title, h.given_on, h.due_on, `${h.submitted_pct}%`, h.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search recent homework" /></div>
+          <Panel title="Recent homework" sub={`${data.items.length} homework`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search recent homework" /><ExportPrint name="my-homework" head={["Ref.", "Class", "Subject", "Title", "Given on", "Due", "Submitted", "Status"]} rows={items.map((h) => [h.code, h.class_label, h.subject, h.title, h.given_on, h.due_on, `${h.submitted_pct}%`, h.status])} /></div>
             <RecentTable items={items.slice(0, 20)} onView={setView} />
           </Panel>
         </div>
@@ -137,8 +137,8 @@ export function HomeworkPublish({ go }: { go: (tab: string) => void }) {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Homework", value: all.length, sub: "This year" }, { label: "Published", value: c("Published"), sub: share(c("Published"), all.length) }, { label: "Draft", value: c("Draft"), sub: share(c("Draft"), all.length) }]} />
-          <Panel title="Homework" sub={`${all.length} homework`} right={<ExportPrint name="my-homework-status" head={["Ref.", "Class", "Subject", "Title", "Given on", "Due", "Submitted", "Status"]} rows={items.map((h) => [h.code, h.class_label, h.subject, h.title, h.given_on, h.due_on, `${h.submitted_pct}%`, h.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search homework" /></div>
+          <Panel title="Homework" sub={`${all.length} homework`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search homework" /><ExportPrint name="my-homework-status" head={["Ref.", "Class", "Subject", "Title", "Given on", "Due", "Submitted", "Status"]} rows={items.map((h) => [h.code, h.class_label, h.subject, h.title, h.given_on, h.due_on, `${h.submitted_pct}%`, h.status])} /></div>
             <RecentTable items={items} onView={setView} extra={(h) => h.status === "Draft" ? <button type="button" disabled={act.busy} className={blueBtn} onClick={() => set(h, "Published")}>Publish</button> : h.status === "Published" && h.due_on < todayIso() ? <button type="button" disabled={act.busy} className={smallBtn} onClick={() => set(h, "Closed")}>Close</button> : null} />
           </Panel>
         </div>
@@ -190,8 +190,8 @@ function SubTable({ kind }: { kind: "pending" | "submitted" | "late" }) {
       {data && (
         <div className="space-y-5">
           <Tiles items={kind === "submitted" ? [{ label: "Submissions", value: all.length, sub: "This year" }, { label: "Submitted", value: all.length - checked, sub: share(all.length - checked, all.length) }, { label: "Checked", value: checked, sub: share(checked, all.length) }] : [{ label: "Submissions", value: all.length, sub: "This year" }, { label: copy[0], value: all.length, sub: all.length ? "100% of shown" : "" }]} />
-          <Panel title="Submissions" sub={`${all.length} submissions`} right={<ExportPrint name={`homework-${kind}`} head={["Student", "Class", "Homework", "Due", "Submitted on", "Marks", "Status"]} rows={items.map((s) => [s.student, s.class_label, `${s.code} · ${s.title}`, s.due_on, s.submitted_on, s.marks, s.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search submissions" /></div>
+          <Panel title="Submissions" sub={`${all.length} submissions`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search submissions" /><ExportPrint name={`homework-${kind}`} head={["Student", "Class", "Homework", "Due", "Submitted on", "Marks", "Status"]} rows={items.map((s) => [s.student, s.class_label, `${s.code} · ${s.title}`, s.due_on, s.submitted_on, s.marks, s.status])} /></div>
             <SimpleTable head={[{ h: "Student" }, { h: "Class" }, { h: "Homework" }, { h: "Due" }, { h: "Submitted on" }, { h: "Marks" }, { h: "Status" }, { h: "" }]} empty={kind === "pending" ? "Every student has handed in their homework." : "Nothing here yet."} rows={items.slice(0, 500).map((s) => [<b key="n" className="font-semibold text-slate-900">{s.student}</b>, s.class_label, `${s.code} · ${s.title}`, day(s.due_on), s.submitted_on ? day(s.submitted_on) : "—", s.marks === null ? "—" : `${s.marks}/${s.max_marks}`, <Chip key="s" tone={sTone(s.status)}>{s.status}</Chip>,
               <span key="a" className="flex gap-1.5">
                 {kind === "pending" && <button type="button" disabled={act.busy} className={smallBtn} onClick={() => post("remind", s, `Reminder sent to ${s.student}'s parent.`)}>Remind parent</button>}
@@ -274,8 +274,8 @@ export function AssignmentAssign({ go }: { go: (tab: string) => void }) {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Assignments", value: all.length, sub: "This year" }, { label: "Assigned", value: c("Assigned"), sub: share(c("Assigned"), all.length) }, { label: "Draft", value: c("Draft"), sub: share(c("Draft"), all.length) }]} />
-          <Panel title="Assignments" sub={`${all.length} assignments`} right={<ExportPrint name="my-assignments" head={["Ref.", "Title", "Class", "Assigned on", "Due", "Max marks", "Submitted", "Status"]} rows={items.map((a) => [a.code, a.title, a.class_label, a.assigned_on, a.due_on, a.max_marks, a.status === "Draft" ? "" : `${a.submitted} of ${a.total}`, a.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search assignments" /></div>
+          <Panel title="Assignments" sub={`${all.length} assignments`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search assignments" /><ExportPrint name="my-assignments" head={["Ref.", "Title", "Class", "Assigned on", "Due", "Max marks", "Submitted", "Status"]} rows={items.map((a) => [a.code, a.title, a.class_label, a.assigned_on, a.due_on, a.max_marks, a.status === "Draft" ? "" : `${a.submitted} of ${a.total}`, a.status])} /></div>
             <SimpleTable head={[{ h: "Ref." }, { h: "Title" }, { h: "Class" }, { h: "Assigned on" }, { h: "Due" }, { h: "Max marks", right: true }, { h: "Submitted" }, { h: "Status" }, { h: "" }]} empty="You have not created an assignment yet." rows={items.map((a) => [a.code, a.title, a.class_label, a.assigned_on ? day(a.assigned_on) : "—", day(a.due_on), a.max_marks, a.status === "Draft" ? "—" : `${a.submitted} of ${a.total}`, <Chip key="s" tone={aTone(a.status)}>{a.status}</Chip>,
               <span key="a" className="flex gap-1.5">{a.status === "Draft" && <button type="button" disabled={act.busy} className={blueBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/assignments/${a.id}/assign`, json("POST", {})))}>Assign to {a.class_label}</button>}{a.status === "Assigned" && <button type="button" disabled={act.busy} className={smallBtn} onClick={() => void act.run(async () => { const r = await schoolFetch<{ notified: number }>(`/teacher/assignments/${a.id}/notify`, json("POST", {})); setNote(`${r.notified} parent${r.notified === 1 ? "" : "s"} reminded about ${a.code}.`); })}>Notify again</button>}<button type="button" className={smallBtn} onClick={() => setView(a)}>View details</button></span>])} />
           </Panel>
@@ -299,8 +299,8 @@ export function AssignmentDueDates() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Due dates" sub={`${all.length} assignments`} right={<ExportPrint name="assignment-due-dates" head={["Ref.", "Title", "Section", "Due", "Days left", "Submitted"]} rows={items.map((a) => [a.code, a.title, a.class_label, a.due_on, a.days_left, `${a.submitted} of ${a.total}`])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search due dates" /></div>
+        <Panel title="Due dates" sub={`${all.length} assignments`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search due dates" /><ExportPrint name="assignment-due-dates" head={["Ref.", "Title", "Section", "Due", "Days left", "Submitted"]} rows={items.map((a) => [a.code, a.title, a.class_label, a.due_on, a.days_left, `${a.submitted} of ${a.total}`])} /></div>
           <SimpleTable head={[{ h: "Ref." }, { h: "Title" }, { h: "Section" }, { h: "Due" }, { h: "Days left" }, { h: "Submitted" }, { h: "" }]} empty="No assignment is waiting for a due date." rows={items.map((a) => [a.code, <b key="t" className="font-semibold text-slate-900">{a.title}</b>, a.class_label, day(a.due_on), a.days_left < 0 ? <span key="d" className="text-[#ac2c28]">Overdue by {-a.days_left}</span> : a.days_left, `${a.submitted} of ${a.total}`,
             <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy} className={smallBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/assignments/${a.id}/extend`, json("POST", { days: 3 })))}>Extend 3 days</button>{a.days_left < 0 && <Link href={`/teacher/assignments/evaluation?assignment=${a.id}`} className={blueBtn}>Evaluate</Link>}<button type="button" className={smallBtn} onClick={() => setView(a)}>View details</button></span>])} />
         </Panel>
@@ -388,8 +388,8 @@ export function EvaluationFeedback() {
           <PillSelect label="Assignment" value={id} onChange={(v) => { setPick(v); setEdit(null); setDone(""); }} options={open.map((a) => ({ value: a.id, label: `${a.code} · ${a.class_label} · ${a.title}` }))} />
           {done && <Toast>{done}</Toast>}
           {data && (
-            <Panel title={`Feedback · ${data.code}`} sub={`${rows.length} students`} right={<ExportPrint name="assignment-feedback" head={["Roll", "Student", "Marks", "Feedback"]} rows={shown.map((s) => [s.roll_no, s.name, `${s.marks}/${data.max_marks}`, fb(s)])} />}>
-              <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search feedback · ${data.code.toLowerCase()}`} /></div>
+            <Panel title={`Feedback · ${data.code}`} sub={`${rows.length} students`}>
+              <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search feedback · ${data.code.toLowerCase()}`} /><ExportPrint name="assignment-feedback" head={["Roll", "Student", "Marks", "Feedback"]} rows={shown.map((s) => [s.roll_no, s.name, `${s.marks}/${data.max_marks}`, fb(s)])} /></div>
               <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Marks" }, { h: "Feedback" }, { h: "" }]} empty="Enter marks first: feedback goes with the marks." rows={shown.map((s) => [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, `${s.marks}/${data.max_marks}`,
                 <SearchSelect key="f" aria-label={`${s.name} feedback`} value={fb(s)} onChange={(e) => setFb(s.student_id, e.target.value)} className="w-72 max-w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-[12.5px]">{[...new Set([fb(s), ...PRESETS])].filter(Boolean).map((p) => <option key={p}>{p}</option>)}</SearchSelect>,
                 <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy || !fb(s)} className={smallBtn} onClick={() => void send([{ student_id: s.student_id, feedback: fb(s) }])}>{s.feedback_sent ? "Sent" : "Send"}</button><button type="button" className={smallBtn} onClick={() => setView(s)}>View details</button></span>])} />

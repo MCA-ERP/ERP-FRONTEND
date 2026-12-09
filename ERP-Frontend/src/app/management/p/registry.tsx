@@ -15,11 +15,16 @@ import { DemandPage, PlannerPage, ProjectsPage } from "./capacity-pages";
 import { MatrixPage, ProcurementPage, SharedServicesPage, TargetsPage } from "./model-pages";
 import { BranchConfigPage, BranchDetailsPage, ProfilesPage, ScorecardPage, TransfersPage } from "./branch-pages";
 import { AttendanceByBranchPage, HolisticPage, ResultsByBranchPage } from "./academic-pages";
+import { HelpCentre } from "@/components/admin/help-centre";
+import { SupportTickets } from "@/components/admin/support-tickets";
 
 /** The screen for one page (tab) of one submenu. */
 export function renderPage(module: string, section: string, page: string): ReactNode {
   const k = `${module}/${section}/${page}`;
   switch (k) {
+    case "help/help-centre/help-centre": return <HelpCentre key={k} />;
+    case "help/contact/contact": return <SupportTickets key={k} base="/management/support" startNew />;
+    case "help/my-tickets/my-tickets": return <SupportTickets key={k} base="/management/support" />;
     case "dashboard/group-dashboard/overview": return <OverviewPage key={k} />;
     case "dashboard/group-dashboard/branch-comparison": return <ComparisonPage key={k} />;
     case "dashboard/group-dashboard/notifications": return <NotificationsPage key={k} />;

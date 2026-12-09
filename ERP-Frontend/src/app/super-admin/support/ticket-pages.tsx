@@ -7,6 +7,7 @@ import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, Pagination, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
+import { usePoll } from "@/lib/use-poll";
 import { Labelled, small } from "../schools/pages/shared";
 import { TicketPanel, type SupportTicket } from "./tickets";
 import { SearchSelect } from "@/components/ui/search-select";
@@ -29,6 +30,7 @@ export function TicketPages({ tab }: { tab: TicketTab }) {
   const [creating, setCreating] = useState(false);
   const q = useDebounced(search);
   const { data, error, loading, reload } = useLoad(() => adminFetch<Res>(`/support/tickets${qs({ group: tab === "all" ? undefined : tab, search: q, priority, page, pageSize: 50 })}`), [tab, q, priority, page]);
+  usePoll(reload, 20_000);
   const stats = useLoad(() => (tab === "all" ? adminFetch<Stats>("/support/stats") : Promise.resolve(null)), [tab]);
   useEffect(() => {
     const h = (e: Event) => { if ((e as CustomEvent).detail === "support/tickets") setCreating(true); };
@@ -49,18 +51,18 @@ export function TicketPages({ tab }: { tab: TicketTab }) {
           { label: `Resolved in ${s?.month ?? "…"}`, value: s ? String(s.resolved_this_month) : "…", sub: s?.within_sla_percent != null ? `${s.within_sla_percent}% within SLA` : "No resolved tickets yet" },
         ]} />
       )}
-      <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} tickets`} right={<ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "School", "Category", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.institutions?.name, t.category, t.priority, t.status, t.assignee ? `${t.assignee.first_name} ${t.assignee.last_name}` : "Unassigned", raised(t.created_at)])} />}>
+      <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} tickets`}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab === "all" ? "all" : tab} tickets`} aria-label="Search tickets" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => { setPriority(e.target.value); setPage(1); }}><option value="">All priorities</option>{["Urgent", "High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}</SearchSelect>
-        </div>
+        <ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "School", "Category", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.institutions?.name, t.category, t.priority, t.status, t.assignee ? `${t.assignee.first_name} ${t.assignee.last_name}` : "Unassigned", raised(t.created_at)])} /></div>
         <SimpleTable head={[{ h: "Ticket" }, { h: "Subject" }, { h: "Category" }, { h: "Priority" }, { h: "Status" }, { h: "Agent" }, { h: "Raised" }, { h: "" }]} empty={loading ? "Loading…" : "No tickets here."}
           rows={items.map((t) => [t.code, <div key="s"><p className="font-semibold text-slate-900">{t.subject}</p><p className="text-xs text-slate-400">{t.institutions?.name ?? "No school"}</p></div>, <Tag key="c">{t.category}</Tag>,
             <Chip key="p" tone={PRI[t.priority] ?? "mute"}>{t.priority}</Chip>, <Chip key="st" tone={STA[t.status] ?? "mute"}>{t.status}</Chip>, t.assignee ? `${t.assignee.first_name} ${t.assignee.last_name}` : "Unassigned", raised(t.created_at),
             <button key="r" type="button" className={small} onClick={() => setOpenId(t.id)}>Reply</button>])} />
         {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
       </Panel>
-      <Modal open={openId !== null} title="Ticket" onClose={() => { setOpenId(null); reload(); }}>{openId && <TicketPanel id={openId} />}</Modal>
+      <Modal stayOpen open={openId !== null} title="Ticket" onClose={() => { setOpenId(null); reload(); }}>{openId && <TicketPanel id={openId} />}</Modal>
       <NewTicket open={creating} onClose={() => setCreating(false)} onDone={(id) => { setCreating(false); reload(); setOpenId(id); }} />
     </div>
   );

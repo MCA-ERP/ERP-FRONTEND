@@ -24,7 +24,7 @@ const when = (iso: string | null | undefined) => {
 const mask = (to: string, c: string) => { if (c === "email") return to; const d = to.replace(/\D/g, ""); return d.length >= 10 ? `+91 ${d.slice(-10, -5)} •••${d.slice(-2)}` : to; };
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[6rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>;
 const Footer = ({ on }: { on: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 
 export type ChanTab = "templates" | "campaigns" | "logs";
 export function ChannelPages({ channel, tab }: { channel: Chan; tab: ChanTab }) {
@@ -56,8 +56,8 @@ function Templates({ channel }: { channel: Chan }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title={`${NAME[channel]} templates`} sub={`${rows.length} templates`} right={<ExportPrint name={`${channel}-templates`} head={["Template", "Sent when", "Status", "Active"]} rows={rows.map((t) => [t.name, sentWhen(t), status(t)[0], t.is_active ? "Yes" : "No"])} />}>
-        <Search v={search} set={setSearch} label={`Search ${channel} templates`} />
+      <Panel title={`${NAME[channel]} templates`} sub={`${rows.length} templates`}>
+        <Search v={search} set={setSearch} label={`Search ${channel} templates`} ><ExportPrint name={`${channel}-templates`} head={["Template", "Sent when", "Status", "Active"]} rows={rows.map((t) => [t.name, sentWhen(t), status(t)[0], t.is_active ? "Yes" : "No"])} /></Search>
         <SimpleTable head={[{ h: "Template" }, { h: "Sent when" }, { h: "Status" }, { h: "Active" }, { h: "" }]} empty={loading ? "Loading…" : `No ${NAME[channel]} templates.`}
           rows={rows.map((t) => [<b key="n" className="font-semibold text-slate-900">{t.name}</b>, sentWhen(t), <Chip key="s" tone={status(t)[1]}>{status(t)[0]}</Chip>,
             <Toggle key="a" checked={t.is_active} disabled={act.busy} label={`${t.name} active`} onChange={(v) => act.run(() => adminFetch(`/communication/templates/${t.id}/active`, json("PATCH", { is_active: v })))} />,
@@ -96,8 +96,8 @@ function Campaigns({ channel }: { channel: Chan }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || plans.error} />
-      <Panel title={`${NAME[channel]} campaigns`} sub={`${rows.length} campaigns`} right={<ExportPrint name={`${channel}-campaigns`} head={["Campaign", "Audience", "Date", "Sent", "Delivered", third]} rows={rows.map((c) => [c.title, aud(c), c.sent_at.slice(0, 10), c.stats[`${channel}_total`] ?? sent(c), sent(c), thirdVal(c)])} />}>
-        <Search v={search} set={setSearch} label={`Search ${channel} campaigns`} />
+      <Panel title={`${NAME[channel]} campaigns`} sub={`${rows.length} campaigns`}>
+        <Search v={search} set={setSearch} label={`Search ${channel} campaigns`} ><ExportPrint name={`${channel}-campaigns`} head={["Campaign", "Audience", "Date", "Sent", "Delivered", third]} rows={rows.map((c) => [c.title, aud(c), c.sent_at.slice(0, 10), c.stats[`${channel}_total`] ?? sent(c), sent(c), thirdVal(c)])} /></Search>
         <SimpleTable head={[{ h: "Campaign" }, { h: "Audience" }, { h: "Date" }, { h: "Sent", right: true }, { h: "Delivered", right: true }, { h: third, right: true }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing has been sent on this channel yet."}
           rows={rows.map((c) => [<b key="t" className="font-semibold text-slate-900">{c.title}</b>, aud(c), fmtDay(c.sent_at.slice(0, 10)), c.stats[`${channel}_total`] ?? sent(c), sent(c), thirdVal(c), <Chip key="s" tone="info">Sent</Chip>, <button key="v" type="button" className={small} onClick={() => setView(c)}>View details</button>])} />
       </Panel>
@@ -120,8 +120,8 @@ function Logs({ channel }: { channel: Chan }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title={`${NAME[channel]} delivery log`} sub={`${rows.length} messages`} right={<ExportPrint name={`${channel}-delivery-log`} head={["Message", "School", "Recipient", "Result", "Time"]} rows={rows.map((m) => [label(m), m.institutions?.name, mask(m.to_address, channel), res(m)[0], when(m.sent_at ?? m.created_at)])} />}>
-        <Search v={search} set={setSearch} label={`Search ${channel} delivery log`} />
+      <Panel title={`${NAME[channel]} delivery log`} sub={`${rows.length} messages`}>
+        <Search v={search} set={setSearch} label={`Search ${channel} delivery log`} ><ExportPrint name={`${channel}-delivery-log`} head={["Message", "School", "Recipient", "Result", "Time"]} rows={rows.map((m) => [label(m), m.institutions?.name, mask(m.to_address, channel), res(m)[0], when(m.sent_at ?? m.created_at)])} /></Search>
         <SimpleTable head={[{ h: "Message" }, { h: "School" }, { h: "Recipient" }, { h: "Result" }, { h: "Time" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing has been sent on this channel yet."}
           rows={rows.map((m) => [<b key="m" className="font-semibold text-slate-900">{label(m)}</b>, m.institutions?.name ?? "—", mask(m.to_address, channel), <Chip key="r" tone={res(m)[1]}>{res(m)[0]}</Chip>, when(m.sent_at ?? m.created_at),
             <span key="a" className="flex gap-1.5">{m.status === "failed" && <button type="button" className={smallPrimary} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/communication/messages/${m.id}/resend`, json("POST", {})))}>Resend</button>}<button type="button" className={small} onClick={() => setView(m)}>View details</button></span>])} />
@@ -177,8 +177,8 @@ function InApp() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || plans.error || act.error} />
-      <Panel title="In-app alerts" sub={`${rows.length} alerts`} right={<ExportPrint name="in-app-alerts" head={["Alert", "Type", "Shown to", "When", "Status"]} rows={rows.map((a) => [a.title, TYPE[a.kind], aud(a), span(a), live(a) ? "Active" : a.ended_at ? "Ended" : a.status])} />}>
-        <Search v={search} set={setSearch} label="Search in-app alerts" />
+      <Panel title="In-app alerts" sub={`${rows.length} alerts`}>
+        <Search v={search} set={setSearch} label="Search in-app alerts" ><ExportPrint name="in-app-alerts" head={["Alert", "Type", "Shown to", "When", "Status"]} rows={rows.map((a) => [a.title, TYPE[a.kind], aud(a), span(a), live(a) ? "Active" : a.ended_at ? "Ended" : a.status])} /></Search>
         <SimpleTable head={[{ h: "Alert" }, { h: "Type" }, { h: "Shown to" }, { h: "When" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No in-app alerts yet."}
           rows={rows.map((a) => [<b key="t" className="font-semibold text-slate-900">{a.title}</b>, <Tag key="k">{TYPE[a.kind]}</Tag>, aud(a), span(a), <Chip key="s" tone={live(a) ? "good" : "mute"}>{live(a) ? "Active" : a.ended_at ? "Ended" : a.status === "draft" ? "Draft" : "Scheduled"}</Chip>,
             <span key="b" className="flex gap-1.5">{live(a) && <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End this now? Schools will stop seeing it.") && act.run(() => adminFetch(`/communication/announcements/${a.id}/end`, json("POST", {})))}>End now</button>}<button type="button" className={small} onClick={() => setView(a)}>View details</button></span>])} />
@@ -207,8 +207,8 @@ export function HistoryPages({ tab }: { tab: HistTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title={title} sub={`${total} messages`} right={<ExportPrint name={`${tab}-messages`} head={["Channel", "Message", "To", "Status", "Time"]} rows={[...msgs.map((m) => [HCHAN[m.channel], label(m), m.institutions?.name, chip()[0], when(m.sent_at ?? m.created_at)]), ...app.map((a) => ["In-app", a.title, `${a.schools} schools`, chip()[0], when(a.when)])]} />}>
-        <Search v={search} set={setSearch} label={`Search ${tab} messages`} />
+      <Panel title={title} sub={`${total} messages`}>
+        <Search v={search} set={setSearch} label={`Search ${tab} messages`} ><ExportPrint name={`${tab}-messages`} head={["Channel", "Message", "To", "Status", "Time"]} rows={[...msgs.map((m) => [HCHAN[m.channel], label(m), m.institutions?.name, chip()[0], when(m.sent_at ?? m.created_at)]), ...app.map((a) => ["In-app", a.title, `${a.schools} schools`, chip()[0], when(a.when)])]} /></Search>
         <SimpleTable head={[{ h: "Channel" }, { h: "Message" }, { h: "To" }, { h: "Status" }, { h: "Time" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing here."}
           rows={[
             ...msgs.map((m) => [<Tag key="c">{HCHAN[m.channel]}</Tag>, <b key="m" className="font-semibold text-slate-900">{label(m)}</b>, m.institutions?.name ?? "—", <Chip key="s" tone={chip()[1]}>{chip()[0]}</Chip>, when(m.sent_at ?? m.created_at),

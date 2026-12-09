@@ -40,8 +40,8 @@ function SchoolActivity() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title="School activity" sub={`${rows.length} schools`} right={<ExportPrint name="school-activity" head={["School", "Active users (7 days)", "Attendance marked", "Fees collected online", "Health"]} rows={rows.map((s) => [s.name, s.active_users_7d, "", "", s.health])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search school activity" aria-label="Search school activity" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="School activity" sub={`${rows.length} schools`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search school activity" aria-label="Search school activity" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="school-activity" head={["School", "Active users (7 days)", "Attendance marked", "Fees collected online", "Health"]} rows={rows.map((s) => [s.name, s.active_users_7d, "", "", s.health])} /></div>
         <SimpleTable head={[{ h: "School" }, { h: "Active users (7 days)", right: true }, { h: "Attendance marked", right: true }, { h: "Fees collected online", right: true }, { h: "Health" }, { h: "" }]} empty={loading ? "Loading…" : "No schools."}
           rows={rows.map((s) => [<div key="s"><p className="font-semibold text-slate-900">{s.name}</p><p className="text-xs text-slate-400">{s.code}{s.city ? ` · ${s.city}` : ""}</p></div>, num(s.active_users_7d), <span key="a" className="text-slate-400">—</span>, <span key="f" className="text-slate-400">—</span>, <Chip key="h" tone={tone(s.health)}>{s.health}</Chip>, <Link key="v" href={`/super-admin/schools/${s.id}`} className={small}>View details</Link>])} />
       </Panel>

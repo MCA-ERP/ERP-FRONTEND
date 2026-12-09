@@ -8,6 +8,6 @@ import { sectionHref } from "./p/menu-config";
 export function UserMenu(who: { name: string; email: string; role: string }) {
   return <AccountMenu {...who} items={[
     { label: "Change password", icon: KeyRound, href: "/change-password" },
-    { label: "Help desk", icon: CircleHelp, href: sectionHref("dashboard", "help-desk") },
+    { label: "Help & support", icon: CircleHelp, href: sectionHref("help", "help-centre") },
   ]} />;
 }

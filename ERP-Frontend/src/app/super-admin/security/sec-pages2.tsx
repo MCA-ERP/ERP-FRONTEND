@@ -18,7 +18,7 @@ const when = (iso: string | null | undefined) => {
 };
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[7rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="break-words font-medium text-slate-900">{v}</dd></div>;
 const Footer = ({ on }: { on: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 const Note = ({ title, text }: { title: string; text: string }) => <Panel title={title}><p className="px-5 py-8 text-sm text-slate-500">{text}</p></Panel>;
 const danger = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50";
 
@@ -50,8 +50,8 @@ function Sessions() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Sessions" sub={`${rows.length} sessions`} right={<ExportPrint name="sessions" head={["User", "Device", "IP address", "Started", "State"]} rows={rows.map((s) => [name(s), deviceName(s.user_agent), s.ip_address, when(s.created_at), state(s)[0]])} />}>
-        <Search v={search} set={setSearch} label="Search sessions" />
+      <Panel title="Sessions" sub={`${rows.length} sessions`}>
+        <Search v={search} set={setSearch} label="Search sessions" ><ExportPrint name="sessions" head={["User", "Device", "IP address", "Started", "State"]} rows={rows.map((s) => [name(s), deviceName(s.user_agent), s.ip_address, when(s.created_at), state(s)[0]])} /></Search>
         <SimpleTable head={[{ h: "User" }, { h: "Device" }, { h: "Location" }, { h: "IP address" }, { h: "Started" }, { h: "State" }, { h: "" }]} empty={loading ? "Loading…" : "No tracked sessions."}
           rows={rows.map((s) => [<div key="u"><p className="font-semibold text-slate-900">{name(s)}</p><p className="text-xs text-slate-400">{s.user_profiles?.roles?.display_name}{s.user_profiles?.institutions ? ` · ${s.user_profiles.institutions.name}` : ""}</p></div>, deviceName(s.user_agent), "—", s.ip_address ?? "—", when(s.created_at), <Chip key="c" tone={state(s)[1]}>{state(s)[0]}</Chip>,
             <span key="a" className="flex gap-1.5">{!s.is_current && <button type="button" className={danger} disabled={act.busy} onClick={() => window.confirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End</button>}<button type="button" className={small} onClick={() => setView(s)}>View details</button></span>])} />
@@ -72,8 +72,8 @@ function Devices() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Devices" sub={`${rows.length} devices`} right={<ExportPrint name="devices" head={["Person", "Device", "Trust", "Last used"]} rows={rows.map((d) => [name(d), d.label, d.is_new ? "New" : "Trusted", when(d.last_used_at ?? d.created_at)])} />}>
-        <Search v={search} set={setSearch} label="Search devices" />
+      <Panel title="Devices" sub={`${rows.length} devices`}>
+        <Search v={search} set={setSearch} label="Search devices" ><ExportPrint name="devices" head={["Person", "Device", "Trust", "Last used"]} rows={rows.map((d) => [name(d), d.label, d.is_new ? "New" : "Trusted", when(d.last_used_at ?? d.created_at)])} /></Search>
         <SimpleTable head={[{ h: "Person" }, { h: "Device" }, { h: "Location" }, { h: "Trust" }, { h: "Last used" }, { h: "" }]} empty={loading ? "Loading…" : "No remembered devices."}
           rows={rows.map((d) => [<b key="p" className="font-semibold text-slate-900">{name(d)}</b>, d.label ?? "—", "—", <Chip key="t" tone={d.is_new ? "warn" : "good"}>{d.is_new ? "New" : "Trusted"}</Chip>, when(d.last_used_at ?? d.created_at),
             <span key="a" className="flex gap-1.5"><button type="button" className={danger} disabled={act.busy} onClick={() => window.confirm("Remove this device? The person will be asked for a code next time.") && act.run(() => adminFetch(`/security/devices/${d.id}`, { method: "DELETE" }))}>Remove</button><button type="button" className={small} onClick={() => setView(d)}>View details</button></span>])} />

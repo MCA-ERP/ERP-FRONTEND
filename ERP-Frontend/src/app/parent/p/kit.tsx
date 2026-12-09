@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ArrowUpDown, ChevronDown, Search } from "lucide-react";
 import { schoolFetch } from "@/lib/school-api";
 import { Panel } from "@/components/admin/dash";
-import { downloadCsv } from "@/components/admin/csv";
+import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { useParent } from "../context";
 import { SearchSelect } from "@/components/ui/search-select";
@@ -97,9 +97,10 @@ export function DataTable({ title, sub, name, head, rows, empty = "Nothing here 
     return [...list].sort((a, b) => { const x = a.values[sort.col] ?? "", y = b.values[sort.col] ?? ""; const n = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true }); return sort.up ? n : -n; });
   }, [rows, q, sort]);
   const acts = rows.some((r) => r.action);
+  const tools = name ? <ExportPrint name={name} head={head.map((c) => c.h)} rows={shown.map((r) => r.values.slice(0, head.length))} /> : null;
   return (
-    <Panel title={title} sub={sub} right={<span className="flex gap-2">{extra}{name && <button type="button" className={pill} disabled={!shown.length} onClick={() => downloadCsv(name, head.map((c) => c.h), shown.map((r) => r.values.slice(0, head.length)))}>Export</button>}</span>}>
-      {search && <div className="border-b border-slate-100 px-4 py-2.5"><label className="flex w-72 max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[12.5px]"><Search className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title}`} className="w-full bg-transparent outline-none" /></label></div>}
+    <Panel title={title} sub={sub} right={<span className="flex gap-2">{extra}{!search && tools}</span>}>
+      {search && <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2.5"><label className="flex w-72 max-w-full items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-[12.5px]"><Search className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title}`} className="w-full bg-transparent outline-none" /></label>{tools}</div>}
       <div className="overflow-x-auto">
         <table className="w-full text-[12.5px]">
           <thead className="bg-[#f3f9fd]">

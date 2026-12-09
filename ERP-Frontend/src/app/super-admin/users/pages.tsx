@@ -73,11 +73,11 @@ export function StudentLogins() {
         { label: "With app login", value: st ? `${pct(st.with_login, st.students)}%` : "…", sub: "Of students" },
         { label: "Never signed in", value: st ? st.never_signed_in.toLocaleString("en-IN") : "…", sub: "Send login details again" },
       ]} />
-      <Panel title="Student accounts" sub={`${data?.total ?? 0} accounts`} right={<ExportPrint name="student-accounts" head={["Student", "School", "Admission no.", "Login ID", "Status", "Last sign-in"]} rows={items.map((s) => [`${s.first_name} ${s.last_name}`, s.institutions?.name, s.registration_no, s.user_profiles?.email.split("@")[0] ?? "", status(s)[0], when(s.user_profiles?.last_login_at, "Never")])} />}>
+      <Panel title="Student accounts" sub={`${data?.total ?? 0} accounts`}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search student accounts" aria-label="Search student accounts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <select className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={state} onChange={(e) => setState(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="nologin">No login</option></select>
-        </div>
+        <ExportPrint name="student-accounts" head={["Student", "School", "Admission no.", "Login ID", "Status", "Last sign-in"]} rows={items.map((s) => [`${s.first_name} ${s.last_name}`, s.institutions?.name, s.registration_no, s.user_profiles?.email.split("@")[0] ?? "", status(s)[0], when(s.user_profiles?.last_login_at, "Never")])} /></div>
         <SimpleTable head={[{ h: "Student" }, { h: "School" }, { h: "Admission no." }, { h: "Login ID" }, { h: "Status" }, { h: "Last sign-in" }, { h: "" }]} empty={loading ? "Loading…" : "No students found."}
           rows={items.map((s) => [
             <div key="n"><p className="font-semibold text-slate-900">{s.first_name} {s.last_name}</p><p className="text-xs text-slate-400">{className(s) || "—"}</p></div>,
@@ -117,8 +117,8 @@ export function ParentLogins() {
         { label: "With login", value: st ? `${pct(st.with_login, st.parents)}%` : "…", sub: "Of parents" },
         { label: "Without login", value: st ? (st.parents - st.with_login).toLocaleString("en-IN") : "…", sub: "Create their account" },
       ]} />
-      <Panel title="Parent accounts" sub={`${data?.total ?? 0} accounts`} right={<ExportPrint name="parent-accounts" head={["Parent", "School", "Mobile", "Status", "Last sign-in"]} rows={items.map((p) => [p.full_name, p.institutions?.name, masked(p.phone), p.user_profile_id ? (p.user_profiles?.status === "active" ? "Active" : "Inactive") : "No login", when(p.user_profiles?.last_login_at, "—")])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search parent accounts" aria-label="Search parent accounts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
+      <Panel title="Parent accounts" sub={`${data?.total ?? 0} accounts`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search parent accounts" aria-label="Search parent accounts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /><ExportPrint name="parent-accounts" head={["Parent", "School", "Mobile", "Status", "Last sign-in"]} rows={items.map((p) => [p.full_name, p.institutions?.name, masked(p.phone), p.user_profile_id ? (p.user_profiles?.status === "active" ? "Active" : "Inactive") : "No login", when(p.user_profiles?.last_login_at, "—")])} /></div>
         <SimpleTable head={[{ h: "Parent" }, { h: "School" }, { h: "Mobile" }, { h: "Status" }, { h: "Last sign-in" }, { h: "" }]} empty={loading ? "Loading…" : "No guardians found. Guardians are added when students are enrolled."}
           rows={items.map((p) => [
             <div key="n"><p className="font-semibold text-slate-900">{p.full_name}</p><p className="text-xs text-slate-400">{p.student_guardians.map((s) => s.students && `${s.students.first_name} ${s.students.last_name}`).filter(Boolean).join(", ") || "—"}</p></div>,
@@ -276,8 +276,8 @@ function DisableAccounts() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Active accounts" sub={`${data?.total ?? 0} accounts`} right={<ExportPrint name="active-accounts" head={["Name", "Type", "School", "Last sign-in"]} rows={items.map((u) => [`${u.first_name} ${u.last_name}`, typeOfUser(u), u.institutions?.name ?? "Platform team", when(u.last_login_at)])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search active accounts" aria-label="Search active accounts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
+      <Panel title="Active accounts" sub={`${data?.total ?? 0} accounts`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search active accounts" aria-label="Search active accounts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /><ExportPrint name="active-accounts" head={["Name", "Type", "School", "Last sign-in"]} rows={items.map((u) => [`${u.first_name} ${u.last_name}`, typeOfUser(u), u.institutions?.name ?? "Platform team", when(u.last_login_at)])} /></div>
         <SimpleTable head={[{ h: "Name" }, { h: "Type" }, { h: "School" }, { h: "Last sign-in" }, { h: "" }]} empty={loading ? "Loading…" : "No active accounts."}
           rows={items.map((u) => [
             <div key="n"><p className="font-semibold text-slate-900">{u.first_name} {u.last_name}</p><p className="text-xs text-slate-400">{u.email}</p></div>,
@@ -328,9 +328,8 @@ function EventsPage({ failed }: { failed: boolean }) {
           { label: "Lockout rule", value: `${maxF} tries`, sub: `${lockM}-minute lock` },
         ]} />
       )}
-      <Panel title={failed ? "Failed attempts" : "Sign-ins"} sub={`${data?.total ?? 0} ${failed ? "attempts" : "sign-ins"}`}
-        right={<ExportPrint name={failed ? "failed-attempts" : "sign-ins"} head={failed ? ["Login", "Type", "IP address", "Device", "Time", "Reason", "Result"] : ["User", "School", "IP address", "Device", "Result", "Time"]} rows={items.map((e) => failed ? [e.email, role(e), e.ip_address, deviceName(e.user_agent), when(e.created_at), reasonLabel[e.reason] ?? e.reason, e.reason === "locked" ? "Blocked" : "Failed"] : [who(e), e.institutions?.name ?? "", e.ip_address, deviceName(e.user_agent), reasonLabel[e.reason] ?? e.reason, when(e.created_at)])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={failed ? "Search failed attempts" : "Search sign-ins"} aria-label="Search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></div>
+      <Panel title={failed ? "Failed attempts" : "Sign-ins"} sub={`${data?.total ?? 0} ${failed ? "attempts" : "sign-ins"}`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={failed ? "Search failed attempts" : "Search sign-ins"} aria-label="Search" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /><ExportPrint name={failed ? "failed-attempts" : "sign-ins"} head={failed ? ["Login", "Type", "IP address", "Device", "Time", "Reason", "Result"] : ["User", "School", "IP address", "Device", "Result", "Time"]} rows={items.map((e) => failed ? [e.email, role(e), e.ip_address, deviceName(e.user_agent), when(e.created_at), reasonLabel[e.reason] ?? e.reason, e.reason === "locked" ? "Blocked" : "Failed"] : [who(e), e.institutions?.name ?? "", e.ip_address, deviceName(e.user_agent), reasonLabel[e.reason] ?? e.reason, when(e.created_at)])} /></div>
         <SimpleTable
           head={failed ? [{ h: "Login" }, { h: "Type" }, { h: "IP address" }, { h: "Location" }, { h: "Device" }, { h: "Time" }, { h: "Reason" }, { h: "Result" }, { h: "" }] : [{ h: "User" }, { h: "School" }, { h: "IP address" }, { h: "Device" }, { h: "Result" }, { h: "Time" }, { h: "" }]}
           empty={loading ? "Loading…" : failed ? "No failed attempts." : "No sign-ins recorded yet."}
@@ -356,8 +355,8 @@ function SessionsPage() {
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
       <Panel title="Open sessions" sub={`${data?.total ?? 0} sessions`}
-        right={<span className="flex gap-2"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End every open session except yours? Everyone else will be signed out.") && act.run(() => adminFetch("/login-activity/sessions/end-others", json("POST", {})))}>End all other sessions</button><ExportPrint name="open-sessions" head={["User", "Device", "IP address", "Started", "State"]} rows={items.map((s) => [`${s.user_profiles?.first_name} ${s.user_profiles?.last_name}`, deviceName(s.user_agent), s.ip_address, when(s.created_at), s.is_current ? "This device" : "Active"])} /></span>}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search open sessions" aria-label="Search open sessions" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        right={<span className="flex gap-2"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End every open session except yours? Everyone else will be signed out.") && act.run(() => adminFetch("/login-activity/sessions/end-others", json("POST", {})))}>End all other sessions</button></span>}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search open sessions" aria-label="Search open sessions" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="open-sessions" head={["User", "Device", "IP address", "Started", "State"]} rows={items.map((s) => [`${s.user_profiles?.first_name} ${s.user_profiles?.last_name}`, deviceName(s.user_agent), s.ip_address, when(s.created_at), s.is_current ? "This device" : "Active"])} /></div>
         <SimpleTable head={[{ h: "User" }, { h: "Device" }, { h: "Location" }, { h: "IP address" }, { h: "Started" }, { h: "State" }, { h: "" }]} empty={loading ? "Loading…" : "No tracked sessions. People appear here when they sign in through the portal."}
           rows={items.map((s) => [
             <div key="u"><p className="font-semibold text-slate-900">{s.user_profiles?.first_name} {s.user_profiles?.last_name}</p><p className="text-xs text-slate-400">{s.user_profiles?.roles?.display_name}{s.user_profiles?.institutions ? ` · ${s.user_profiles.institutions.name}` : ""}</p></div>,

@@ -190,7 +190,7 @@ interface Activity {
   sessions: { session_id: string; ip_address: string | null; user_agent: string | null; created_at: string; last_seen_at: string }[];
   current_session_id: string | null;
 }
-const reasons: Record<string, string> = { ok: "Signed in", bad_password: "Wrong password", locked: "Account locked", suspended: "Account turned off", school_inactive: "School not active", unknown_email: "No such account", sign_out: "Signed out", code_sent: "Code sent", code_failed: "Wrong code" };
+const reasons: Record<string, string> = { ok: "Signed in", bad_password: "Wrong password", locked: "Account locked", suspended: "Account turned off", school_inactive: "School not active", unknown_email: "No such account", sign_out: "Signed out", code_sent: "Code sent", code_failed: "Wrong code", wrong_portal: "Wrong sign-in address" };
 
 function Activity() {
   const { data, error, loading, reload } = useLoad(() => authFetch<Activity>("/my-activity"), []);

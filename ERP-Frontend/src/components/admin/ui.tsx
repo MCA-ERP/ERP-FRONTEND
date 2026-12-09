@@ -1,7 +1,8 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { onSavesDone } from "@/lib/save-signal";
 import type { ReactNode } from "react";
 import { formatDateTime } from "@/lib/locale-format";
 
@@ -96,6 +97,7 @@ export function Modal({
   onClose,
   children,
   wide = false,
+  stayOpen = false,
 }: {
   open: boolean;
   title: string;
@@ -103,7 +105,23 @@ export function Modal({
   children: ReactNode;
   /** A form with two columns, or a long table. */
   wide?: boolean;
+  /** For a dialog that keeps working after a save, like a conversation. */
+  stayOpen?: boolean;
 }) {
+  // what was pressed to save: a form, or a Save / Approve button
+  const sent = useRef<{ from: Element; at: number } | null>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    if (!open || stayOpen) return;
+    sent.current = null;
+    return onSavesDone(() => {
+      const was = sent.current;
+      sent.current = null;
+      // stays open when the form gave way to a result (a new password, a code) that still has to be read
+      if (was && was.from.isConnected && Date.now() - was.at < 90_000) close.current();
+    });
+  }, [open, stayOpen]);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -114,7 +132,12 @@ export function Modal({
   if (!open) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/50 p-4 sm:items-center sm:p-8" onMouseDown={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full ${wide ? "max-w-5xl" : "max-w-lg"} overflow-hidden rounded-2xl bg-white shadow-xl`} onMouseDown={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={title} className={`w-full ${wide ? "max-w-5xl" : "max-w-lg"} overflow-hidden rounded-2xl bg-white shadow-xl`} onMouseDown={(e) => e.stopPropagation()}
+        onSubmitCapture={(e) => { sent.current = { from: e.target as Element, at: Date.now() }; }}
+        onClickCapture={(e) => {
+          const b = (e.target as Element).closest("button");
+          if (b && b.type !== "submit" && /^(save|submit|create|update|confirm|approve|reject|resolve)\b/i.test(b.textContent?.trim() ?? "")) sent.current = { from: b, at: Date.now() };
+        }}>
         <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
           <h2 className="min-w-0 truncate text-base font-semibold text-slate-900">{title}</h2>
           <button type="button" onClick={onClose} className="flex-none rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400">Close</button>

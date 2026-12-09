@@ -81,8 +81,8 @@ export function UpcomingClasses({ go }: { go: (tab: string) => void }) {
       <Loading on={loading && !data} />
       {note && <Toast>{note}</Toast>}
       {data && (
-        <Panel title="Upcoming online classes" sub={`${data.upcoming.length} classes`} right={<ExportPrint name="upcoming-online-classes" head={["Section", "Topic", "When", "Duration", "Platform", "Status"]} rows={items.map((c) => [c.class_label, c.topic, `${c.date} ${c.time}`, `${c.duration} min`, c.platform, c.state ?? ""])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search upcoming online classes" /></div>
+        <Panel title="Upcoming online classes" sub={`${data.upcoming.length} classes`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search upcoming online classes" /><ExportPrint name="upcoming-online-classes" head={["Section", "Topic", "When", "Duration", "Platform", "Status"]} rows={items.map((c) => [c.class_label, c.topic, `${c.date} ${c.time}`, `${c.duration} min`, c.platform, c.state ?? ""])} /></div>
           <SimpleTable head={[{ h: "Section" }, { h: "Topic" }, { h: "When" }, { h: "Duration" }, { h: "Platform" }, { h: "Status" }, { h: "" }]} empty="No online class is scheduled." rows={items.map((c) => [<b key="s" className="font-semibold text-slate-900">{c.class_label}</b>, c.topic, when(c.date, c.time), `${c.duration} min`, c.platform, <Chip key="st" tone={c.live ? "bad" : "info"}>{c.state}</Chip>,
             <span key="a" className="flex gap-1.5">{c.live ? <button type="button" className={blueBtn} onClick={() => window.open(c.link, "_blank", "noopener,noreferrer")}>Start class</button> : <><button type="button" className={smallBtn} onClick={() => void copy(c)}>Copy link</button><button type="button" disabled={act.busy} className={smallBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/online/classes/${c.id}/cancel`, json("POST", {})))}>Cancel</button></>}</span>])} />
         </Panel>
@@ -105,8 +105,8 @@ export function Recordings() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="Recordings" sub={`${data.recordings.length} classes`} right={<ExportPrint name="class-recordings" head={["Section", "Topic", "Held on", "Recording", "Views"]} rows={items.map((c) => [c.class_label, c.topic, c.date, c.recording, c.views])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search recordings" /></div>
+        <Panel title="Recordings" sub={`${data.recordings.length} classes`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search recordings" /><ExportPrint name="class-recordings" head={["Section", "Topic", "Held on", "Recording", "Views"]} rows={items.map((c) => [c.class_label, c.topic, c.date, c.recording, c.views])} /></div>
           <SimpleTable head={[{ h: "Section" }, { h: "Topic" }, { h: "Held on" }, { h: "Recording" }, { h: "Views" }, { h: "" }]} empty="No class has finished yet." rows={items.map((c) => [<b key="s" className="font-semibold text-slate-900">{c.class_label}</b>, c.topic, day(c.date), c.recording || <span key="r" className="text-slate-500">Not uploaded</span>, c.recording ? c.views : "—", c.recording ? <button key="p" type="button" className={smallBtn} onClick={() => setPlay(c)}>Play</button> : <button key="u" type="button" className={blueBtn} onClick={() => { setFile(null); setUp(c); }}>Upload recording</button>])} />
         </Panel>
       )}
@@ -193,8 +193,8 @@ export function TestsResults({ go }: { go: (tab: string) => void }) {
       <ErrorBanner message={error || err || act.error} />
       <Loading on={loading && !data} />
       {data && (
-        <Panel title="My online tests" sub={`${data.items.length} tests`} right={<ExportPrint name="my-online-tests" head={["Test", "Code", "Section", "Date", "Questions", "Duration", "Submitted", "Average", "Status"]} rows={items.map((t) => [t.name, t.code, t.class_label, t.date, t.questions, `${t.minutes} min`, `${t.submitted}/${t.total}`, t.average, t.state])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my online tests" /></div>
+        <Panel title="My online tests" sub={`${data.items.length} tests`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my online tests" /><ExportPrint name="my-online-tests" head={["Test", "Code", "Section", "Date", "Questions", "Duration", "Submitted", "Average", "Status"]} rows={items.map((t) => [t.name, t.code, t.class_label, t.date, t.questions, `${t.minutes} min`, `${t.submitted}/${t.total}`, t.average, t.state])} /></div>
           <SimpleTable head={[{ h: "Test" }, { h: "Section" }, { h: "Date" }, { h: "Questions" }, { h: "Duration" }, { h: "Submitted" }, { h: "Average" }, { h: "Status" }, { h: "" }]} empty="You have not set an online test yet." rows={items.map((t) => [<div key="n"><p className="font-semibold text-slate-900">{t.name}</p><p className="text-[11px] text-slate-500">{t.code}</p></div>, t.class_label, t.date ? day(t.date) : "—", t.questions, `${t.minutes} min`, t.state === "Scheduled" ? "—" : `${t.submitted}/${t.total}`, t.average === null ? "—" : `${t.average}%`, <Chip key="s" tone={tTone(t.state)}>{t.state}</Chip>,
             t.state === "Scheduled" ? <button key="a" type="button" className={smallBtn} onClick={() => setEdit({ t, name: t.name, opens_on: t.date ?? todayIso(), minutes: String(t.minutes) })}>Edit</button> : <button key="a" type="button" className={blueBtn} onClick={() => void open(t)}>Results</button>])} />
         </Panel>

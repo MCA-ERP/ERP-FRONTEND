@@ -82,8 +82,8 @@ function Dependencies() {
     <div className="space-y-5">
       <ErrorBanner message={deps.error || mods.error || act.error} />
       <p role="note" className="rounded-xl border border-[#c0e4f3] bg-[#f3f9fd] px-3.5 py-2.5 text-[12.5px] text-slate-800">Turning on a module also turns on what it depends on. A module can&apos;t be turned off while another enabled module needs it.</p>
-      <Panel title="Dependencies" sub={`${rows.length} modules`} right={<ExportPrint name="module-dependencies" head={["Module", "Needs", "Needed by", "Included from"]} rows={rows.map((m) => [m.name, m.requires.map((c) => name.get(c)).join(", "), neededBy(m.code).join(", "), from(m.code)])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search dependencies" aria-label="Search dependencies" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Dependencies" sub={`${rows.length} modules`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search dependencies" aria-label="Search dependencies" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="module-dependencies" head={["Module", "Needs", "Needed by", "Included from"]} rows={rows.map((m) => [m.name, m.requires.map((c) => name.get(c)).join(", "), neededBy(m.code).join(", "), from(m.code)])} /></div>
         <SimpleTable head={[{ h: "Module" }, { h: "Needs" }, { h: "Needed by" }, { h: "Included from" }, { h: "" }]} empty={deps.loading ? "Loading…" : "No dependencies."}
           rows={rows.map((m) => [<b key="n" className="font-semibold text-slate-900">{m.name}</b>, chips(m.requires.map((c) => name.get(c) ?? c)), chips(neededBy(m.code)), <span key="f" className="font-semibold text-[#026f9b]">{from(m.code)}</span>,
             <span key="v" className="flex gap-1.5"><button type="button" className={small} onClick={() => { setPicked(m.requires); setOpen(m); }}>Edit</button><Link href={`/super-admin/modules/catalogue?tab=details&module=${m.code}`} className={small}>View details</Link></span>])} />
@@ -129,8 +129,8 @@ function Flags() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Feature flags" sub={`${list.length} flags`} right={<ExportPrint name="feature-flags" head={["Flag", "Module", "What it does", "Rollout", "Status"]} rows={list.map((x) => [x.key, x.modules?.name, x.description, x.rollout_percent + "%", state(x)[0]])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search feature flags" aria-label="Search feature flags" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Feature flags" sub={`${list.length} flags`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search feature flags" aria-label="Search feature flags" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="feature-flags" head={["Flag", "Module", "What it does", "Rollout", "Status"]} rows={list.map((x) => [x.key, x.modules?.name, x.description, x.rollout_percent + "%", state(x)[0]])} /></div>
         <SimpleTable head={[{ h: "Flag" }, { h: "Module" }, { h: "What it does" }, { h: "Rollout" }, { h: "Status" }, { h: "On" }, { h: "" }]} empty={loading ? "Loading…" : "No flags yet."}
           rows={list.map((x) => [
             <b key="k" className="font-semibold text-slate-900">{x.key}</b>, x.modules?.name ? <Tag key="m">{x.modules.name}</Tag> : "—", x.description ?? "—",

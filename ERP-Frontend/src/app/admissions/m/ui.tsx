@@ -30,11 +30,11 @@ export function BarRows({ rows }: { rows: { label: string; value: number; max: n
 /** A table panel: heading, count, Export, a search box (and an optional filter beside it), the table. */
 export function DataTable({ title, noun, search, onSearch, filter, exportName, exportHead, exportRows, head, rows, empty }: { title: string; noun: string; search: string; onSearch: (s: string) => void; filter?: ReactNode; exportName: string; exportHead: string[]; exportRows: (string | number | null | undefined)[][]; head: string[]; rows: ReactNode[][]; empty: string }) {
   return (
-    <Panel title={title} sub={`${rows.length} ${noun}`} right={<ExportPrint name={exportName} head={exportHead} rows={exportRows} />}>
+    <Panel title={title} sub={`${rows.length} ${noun}`}>
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 p-4">
         <input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} value={search} onChange={(e) => onSearch(e.target.value)} />
         {filter}
-      </div>
+      <ExportPrint name={exportName} head={exportHead} rows={exportRows} /></div>
       <SimpleTable head={head.map((h) => ({ h }))} rows={rows} empty={empty} />
     </Panel>
   );

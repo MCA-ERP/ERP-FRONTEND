@@ -6,6 +6,7 @@ import type { FormEvent, ReactNode } from "react";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { useSchool } from "../context";
+import { mayDecideStaffLeave } from "./leave-rule";
 import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Chip, ColumnChart, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
@@ -269,13 +270,13 @@ export function RfidPages({ tab }: { tab: RfidTab }) {
 }
 
 // ═════════════ leave ═════════════
-interface Leave { id: string; ref: string; who: "Student" | "Staff"; name: string; detail: string; leave_type: string; from_date: string; to_date: string; days: number; applied_on: string; waiting_hours: number; status: string }
+interface Leave { approver?: string; decided_by_name?: string; id: string; ref: string; who: "Student" | "Staff"; name: string; detail: string; leave_type: string; from_date: string; to_date: string; days: number; applied_on: string; waiting_hours: number; status: string }
 interface LeaveData { students: Leave[]; staff: Leave[]; students_list: { id: string; name: string; class_label: string }[] }
 export type LeaveTab = "student-leave" | "staff-leave" | "leave-approval";
 
 export function LeavePages({ tab }: { tab: LeaveTab }) {
   const { data, error, loading, reload } = useLoad(() => schoolFetch<LeaveData>(`${S}/leaves`), []);
-  const isHr = useSchool().user.role === "HR"; // staff leave is decided up the approval chain, not by HR
+  const role = useSchool().user.role;
   const act = useAction(reload);
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Leave | null>(null);
@@ -289,8 +290,8 @@ export function LeavePages({ tab }: { tab: LeaveTab }) {
   const n = (l: Leave[], s: string) => l.filter((x) => x.status === s).length;
   const span = (l: Leave) => (l.to_date !== l.from_date ? `${day(l.from_date)} – ${day(l.to_date)}` : day(l.from_date));
   const detail = <Modal open={!!view} title={view ? `${view.ref} · ${view.name}` : ""} onClose={() => setView(null)}>{view && <>
-    <dl><Row k="For" v={view.who} /><Row k={view.who === "Student" ? "Class" : "Role"} v={view.detail} /><Row k="Leave type" v={view.leave_type} /><Row k="Dates" v={`${span(view)} · ${view.days} day${view.days === 1 ? "" : "s"}`} /><Row k="Applied" v={day(view.applied_on)} /><Row k="Status" v={view.status} /></dl>
-    <Foot close={() => setView(null)} left={view.status === "Pending" && !(isHr && view.who === "Staff") ? <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(view, "Rejected")}>{view.who === "Staff" ? "Send back" : "Reject"}</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>;
+    <dl><Row k="For" v={view.who} /><Row k={view.who === "Student" ? "Class" : "Role"} v={view.detail} /><Row k="Leave type" v={view.leave_type} /><Row k="Dates" v={`${span(view)} · ${view.days} day${view.days === 1 ? "" : "s"}`} /><Row k="Applied" v={day(view.applied_on)} /><Row k="Status" v={view.status} />{view.who === "Staff" && <Row k={view.status === "Pending" ? "Approver" : "Decided by"} v={(view.status === "Pending" ? view.approver : view.decided_by_name) || "—"} />}</dl>
+    <Foot close={() => setView(null)} left={view.status === "Pending" && (view.who !== "Staff" || mayDecideStaffLeave(role, view.approver)) ? <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(view, "Rejected")}>{view.who === "Staff" ? "Send back" : "Reject"}</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>;
   if (tab === "student-leave") {
     const rows = stu.filter((l) => has(l, search));
     return (
@@ -313,10 +314,10 @@ export function LeavePages({ tab }: { tab: LeaveTab }) {
     return (
       <div className="space-y-5" data-report>{err}
         <Tiles items={[{ label: "Waiting for approval", value: waiting.length, sub: "With the principal" }, { label: "Approved", value: n(staff, "Approved"), sub: "This record" }, { label: "Rejected", value: n(staff, "Rejected"), sub: "Sent back" }]} />
-        <ListPanel title="Leave waiting for approval" noun="requests" search={search} onSearch={setSearch} exportName="staff-leave" head={["Request", "Staff", "Role", "Leave", "Dates", "Days", "Waiting (h)"]} exportRows={rows.map((l) => [l.ref, l.name, l.detail, l.leave_type, span(l), l.days, l.waiting_hours])}
-          tableHead={["Request", "Staff", "Leave", "Waiting", "Status", ""]} empty={loading ? "Loading…" : "No staff leave is waiting."}
-          rows={rows.map((l) => [l.ref, <div key="e"><p className="font-semibold text-slate-900">{l.name}</p><p className="text-xs text-slate-400">{l.detail}</p></div>, <div key="l"><p className="text-slate-900">{l.leave_type}</p><p className="text-xs text-slate-400">{span(l)} · {l.days} day{l.days === 1 ? "" : "s"}</p></div>, `${l.waiting_hours} h`, <Chip key="s" tone="info">With Principal</Chip>,
-            isHr ? "" : <span key="a" className="flex gap-1.5"><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(l, "Approved")}>Approve</button><button type="button" className={small} disabled={act.busy} onClick={() => void decide(l, "Rejected")}>Send back</button></span>])} />
+        <ListPanel title="Leave waiting for approval" noun="requests" search={search} onSearch={setSearch} exportName="staff-leave" head={["Request", "Staff", "Role", "Leave", "Dates", "Days", "Waiting (h)", "Approver"]} exportRows={rows.map((l) => [l.ref, l.name, l.detail, l.leave_type, span(l), l.days, l.waiting_hours, l.approver])}
+          tableHead={["Request", "Staff", "Leave", "Waiting", "Approver", "Status", ""]} empty={loading ? "Loading…" : "No staff leave is waiting."}
+          rows={rows.map((l) => [l.ref, <div key="e"><p className="font-semibold text-slate-900">{l.name}</p><p className="text-xs text-slate-400">{l.detail}</p></div>, <div key="l"><p className="text-slate-900">{l.leave_type}</p><p className="text-xs text-slate-400">{span(l)} · {l.days} day{l.days === 1 ? "" : "s"}</p></div>, `${l.waiting_hours} h`, l.approver ?? "Principal", <Chip key="s" tone="info">With {l.approver ?? "Principal"}</Chip>,
+            !mayDecideStaffLeave(role, l.approver) ? <button key="a" type="button" className={small} onClick={() => setView(l)}>View details</button> : <span key="a" className="flex gap-1.5"><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(l, "Approved")}>Approve</button><button type="button" className={small} disabled={act.busy} onClick={() => void decide(l, "Rejected")}>Send back</button></span>])} />
         {detail}
       </div>
     );
@@ -329,7 +330,7 @@ export function LeavePages({ tab }: { tab: LeaveTab }) {
       <ListPanel title="Leave applications" noun="applications" search={search} onSearch={setSearch} exportName="leave-approval" head={["Ref.", "For", "Name", "Class / dept", "Leave type", "From", "Days", "Applied", "Status"]} exportRows={rows.map((l) => [l.ref, l.who, l.name, l.detail, l.leave_type, day(l.from_date), l.days, day(l.applied_on), l.status])}
         tableHead={["Ref.", "For", "Name", "Class / dept", "Leave type", "From", "Days", "Applied", "Status", ""]} empty={loading ? "Loading…" : "Nothing is waiting for a decision."}
         rows={rows.map((l) => [l.ref, l.who, <span key="n" className="font-semibold text-[#026f9b]">{l.name}</span>, l.detail, l.leave_type, day(l.from_date), <span key="d" className="block text-right">{l.days}</span>, day(l.applied_on), <Chip key="s" tone="warn">Pending</Chip>,
-          <span key="a" className="flex gap-1.5"><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(l, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(l, "Approved")}>Approve</button><button type="button" className={small} onClick={() => setView(l)}>View details</button></span>])} />
+          <span key="a" className="flex gap-1.5">{(l.who !== "Staff" || mayDecideStaffLeave(role, l.approver)) && <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(l, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(l, "Approved")}>Approve</button></>}<button type="button" className={small} onClick={() => setView(l)}>View details</button></span>])} />
       {detail}
     </div>
   );

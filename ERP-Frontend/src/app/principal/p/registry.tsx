@@ -9,6 +9,7 @@ import { NotificationSettings, PasswordSettings, ProfileSettings } from "./setti
 import { ComplaintsPage, HelpDeskPage, SchoolReportPage, SchoolStorePage } from "./more-pages";
 import { DecidedLeavePage, ApplicationsReview, ClassPerformancePage, ClassWisePage, ClassesPage, DailyAttendancePage, DefaultersPage, DisciplinePage, LessonPlansPage, MonthlyAttendancePage, SectionWisePage, StaffDailyPage, StaffExceptionsPage, StaffMonthlyPage, SubjectPerformancePage, SubjectsByClassPage, SubjectsPage, SyllabusPage, WorkloadPage } from "./review-pages";
 import type { MenuPage } from "./menu-config";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string) => void;
 
@@ -21,8 +22,9 @@ export function renderPage(module: string, section: string, page: MenuPage, go: 
     case "dashboard/overview/attendance": return <AttendanceTab key={k} />;
     case "dashboard/overview/fees": return <FeesTab key={k} />;
     case "dashboard/overview/admissions": return <AdmissionsTab key={k} />;
-    case "dashboard/help-desk/raise-a-request": return <WithBar key={k} name="raise-a-request"><RaiseRequest /></WithBar>;
-    case "dashboard/help-desk/my-requests": return <WithBar key={k} name="my-requests"><MyRequests go={go} /></WithBar>;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <WithBar key={k} name="raise-a-request"><RaiseRequest /></WithBar>;
+    case "help/help-desk/my-requests": return <WithBar key={k} name="my-requests"><MyRequests go={go} /></WithBar>;
     case "dashboard/school-calendar/month-view": return <WithBar key={k} name="month-view"><MonthView /></WithBar>;
     case "dashboard/school-calendar/coming-up": return <WithBar key={k} name="coming-up"><ComingUp /></WithBar>;
     case "academics/academic-overview/classes": return <ClassesPage key={k} />;

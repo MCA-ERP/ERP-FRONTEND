@@ -15,7 +15,7 @@ export function SectionView({ module, section }: { module: string; section: stri
   const sec = mod?.sections.find((s) => s.key === section);
   const { me } = useManagement();
   if (!mod || !sec) notFound();
-  if (!me.pages.includes(`${module}/${section}`)) return <p className="rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800">{sec.label} is not part of your role. The Chairman sets what each role can see under Education Group › Policies and Access.</p>;
+  if (module !== "help" && !me.pages.includes(`${module}/${section}`)) return <p className="rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800">{sec.label} is not part of your role. The Chairman sets what each role can see under Education Group › Policies and Access.</p>;
   return <Suspense fallback={null}><Body key={`${module}/${section}`} module={module} moduleLabel={mod.label} sectionKey={sec.key} sectionLabel={sec.label} pages={sec.pages} /></Suspense>;
 }
 

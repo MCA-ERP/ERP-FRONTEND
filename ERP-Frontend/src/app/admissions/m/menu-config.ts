@@ -20,9 +20,8 @@ const mywork = SCHOOL_MENU.mywork.sections.find((s) => s.key === "my-leave")!;
 
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
-    { key: "admissions-dashboard", label: "Admissions Dashboard", pages: [{ key: "overview", title: "Overview" }, { key: "pipeline", title: "Pipeline" }, { key: "notifications", title: "Notifications" }] },
+    { key: "admissions-dashboard", label: "Admissions Dashboard", pages: [{ key: "overview", title: "Overview" }, { key: "pipeline", title: "Pipeline" }, { key: "notifications", title: "Alerts & Notifications" }] },
     { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   mywork: { label: "My Work", group: "Overview", sections: [
@@ -92,6 +91,10 @@ export const MENU: Record<string, MenuModule> = {
   ] },
   reports: { label: "Reports", group: "Insights", sections: [
     { key: "admission-reports", label: "Admission Reports", pages: [{ key: "funnel", title: "Funnel" }, { key: "application-fees", title: "Application Fees" }, { key: "source-wise", title: "Source-wise" }, { key: "counsellors", title: "Counsellors" }] },
+  ] },
+  help: { label: "Help & Support", group: "Insights", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
   ] },
 };
 

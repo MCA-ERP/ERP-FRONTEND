@@ -23,8 +23,8 @@ export function Table({ title, noun, exportName, head, rows, empty, search = tru
   const [q, setQ] = useState("");
   const shown = rows.filter((r) => !q.trim() || r.find.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <Panel title={title} sub={`${shown.length} ${noun}`} right={<ExportPrint name={exportName} head={head.map((h) => h.h).filter(Boolean)} rows={shown.map((r) => r.out)} />}>
-      {search && <div className="border-b border-slate-100 px-4 py-3"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} className="w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] outline-none focus:border-[#41afda]" /></div>}
+    <Panel title={title} sub={`${shown.length} ${noun}`} right={search ? undefined : <ExportPrint name={exportName} head={head.map((h) => h.h).filter(Boolean)} rows={shown.map((r) => r.out)} />}>
+      {search && <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} className="w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px] outline-none focus:border-[#41afda]" /><ExportPrint name={exportName} head={head.map((h) => h.h).filter(Boolean)} rows={shown.map((r) => r.out)} /></div>}
       <SimpleTable head={head} empty={empty} rows={shown.map((r) => r.cells)} />
     </Panel>
   );

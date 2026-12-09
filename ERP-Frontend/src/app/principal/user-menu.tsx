@@ -10,6 +10,6 @@ export function UserMenu({ pages, ...who }: { name: string; email: string; role:
   return <AccountMenu {...who} items={[
     ...pages.map((p) => ({ label: p.key === "personal-details" ? "My profile" : p.label, icon: p.key === "personal-details" ? UserRound : MENU_ICONS[p.label] ?? UserRound, href: sectionHref("profile", p.key) })),
     { label: "Change password", icon: KeyRound, href: "/change-password" },
-    { label: "Help desk", icon: CircleHelp, href: sectionHref("dashboard", "help-desk") },
+    { label: "Help & support", icon: CircleHelp, href: sectionHref("help", "help-centre") },
   ]} />;
 }

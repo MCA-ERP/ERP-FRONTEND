@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
-import { Menu, X, BarChart3, Briefcase, CalendarClock, Calculator, ChevronDown, CreditCard, FileText, GraduationCap, IndianRupee, LayoutDashboard, ListChecks, Percent, Receipt, TriangleAlert, Wallet, ChartColumn } from "lucide-react";
+import { CircleHelp, Menu, X, BarChart3, Briefcase, CalendarClock, Calculator, ChevronDown, CreditCard, FileText, GraduationCap, IndianRupee, LayoutDashboard, ListChecks, Percent, Receipt, TriangleAlert, Wallet, ChartColumn } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -27,7 +28,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { AccountsQuickActionsButton } from "./a/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, mywork: Briefcase, "fee-categories": ListChecks, "fee-structures": GraduationCap, "fee-assignment": FileText, concessions: Percent, invoices: FileText, "installment-dues": CalendarClock, "parent-payment": CreditCard, "fee-collection": IndianRupee, fines: TriangleAlert, "receipts-ledger": Receipt, expenses: Wallet, accounting: Calculator, budgets: BarChart3, reports: ChartColumn };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, mywork: Briefcase, "fee-categories": ListChecks, "fee-structures": GraduationCap, "fee-assignment": FileText, concessions: Percent, invoices: FileText, "installment-dues": CalendarClock, "parent-payment": CreditCard, "fee-collection": IndianRupee, fines: TriangleAlert, "receipts-ledger": Receipt, expenses: Wallet, accounting: Calculator, budgets: BarChart3, reports: ChartColumn };
 
 export default function AccountsLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -95,7 +96,7 @@ export default function AccountsLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // the portal is the Fee & Finance module: without it in the school's plan there is nothing to open
   if (!ctx.hasModule("fees")) return <div className="flex min-h-screen items-center justify-center p-6"><p className="max-w-sm text-center text-sm text-slate-700">Fee &amp; Finance is not part of your school&apos;s plan. Ask your administrator to add the module.</p></div>;
@@ -162,7 +163,8 @@ export default function AccountsLayout({ children }: { children: ReactNode }) {
               <AccountsBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
             </header>
-            <main className="w-full p-6">{(pathname === "/accounts" || pathname === "/accounts/dashboard/finance-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+            {(pathname === "/accounts" || pathname === "/accounts/dashboard/finance-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+            <main className="w-full p-6"><CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="accounts" home="/accounts" />

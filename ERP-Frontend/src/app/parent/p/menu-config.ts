@@ -10,10 +10,9 @@ export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
     { key: "my-dashboard", label: "My Dashboard", pages: [
       { key: "student-overview", title: "Student Overview" }, { key: "attendance-summary", title: "Attendance Summary", needs: ["attendance"] }, { key: "academic-performance", title: "Academic Performance", needs: ["exams"] },
-      { key: "fee-status", title: "Fee Status", needs: ["fees"] }, { key: "school-announcements", title: "School Announcements" }, { key: "upcoming-events", title: "Upcoming Events" }, { key: "notifications", title: "Notifications" },
+      { key: "fee-status", title: "Fee Status", needs: ["fees"] }, { key: "school-announcements", title: "School Announcements" }, { key: "upcoming-events", title: "Upcoming Events" }, { key: "notifications", title: "Alerts & Notifications" },
     ] },
     { key: "house-points", label: "House Points", needs: ["house_points", "activities_events"], pages: [{ key: "standings", title: "Standings" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   profile: { label: "Parent Profile", group: "Overview", sections: [
@@ -73,6 +72,10 @@ export const MENU: Record<string, MenuModule> = {
   ] },
   mess: { label: "Mess", group: "Care & services", sections: [
     { key: "mess", label: "Mess Menu", needs: ["cafeteria", "hostel"], pages: [{ key: "plan", title: "Daily Menu" }, { key: "menu", title: "Weekly Menu" }] },
+  ] },
+  help: { label: "Help & Support", group: "Care & services", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
   ] },
 };
 

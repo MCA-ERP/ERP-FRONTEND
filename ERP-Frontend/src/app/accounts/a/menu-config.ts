@@ -19,10 +19,13 @@ const fees = (section: string, label?: string, only?: string[]): MenuSection => 
 /** One section whose tabs are chosen one by one from School Admin pages: [key, tab title, source page, optional title and subtitle]. */
 const pick = (key: string, label: string, tabs: [string, string, [string, string, string], [string, string]?][]): MenuSection => ({ key, label, pages: tabs.map(([k, title, src, text]) => ({ key: k, title, src, text })) });
 
+/** The accounts office also collects the admission fee of approved applicants. */
+const withAdmission = (s: MenuSection): MenuSection => ({ ...s, pages: [...s.pages, { key: "admission-fees", title: "Admission Fees" }] });
+
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
     { key: "finance-dashboard", label: "Finance Dashboard", pages: [
-      { key: "overview", title: "Overview" }, { key: "leadership-live", title: "Leadership Live" }, { key: "notifications", title: "Notifications" }, { key: "sent-messages", title: "Sent Messages" },
+      { key: "overview", title: "Overview" }, { key: "leadership-live", title: "Leadership Live" }, { key: "notifications", title: "Alerts & Notifications" }, { key: "sent-messages", title: "Sent Messages" },
       { key: "reconciliation", title: "Reconciliation", src: ["fees", "reconciliation", "live-status"], text: ["Reconciliation", "Reconciliation as it happens. New payments appear here within seconds, with their receipt."] },
       { key: "staff-exit-clearance", title: "Staff Exit Clearance" },
     ] },
@@ -30,7 +33,6 @@ export const MENU: Record<string, MenuModule> = {
     { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
     { key: "hiring-budget", label: "Hiring Budget", pages: [{ key: "post-approvals", title: "Post Approvals" }, { key: "salary-budget", title: "Salary Budget" }, { key: "final-settlements", title: "Final Settlements" }] },
     { key: "payroll-approval", label: "Payroll Approval", pages: [{ key: "finance-approval", title: "Finance Approval", src: ["payroll", "payroll-approval", "finance-approval"] }, { key: "approval-history", title: "Approval History", src: ["payroll", "payroll-approval", "approval-history"] }, { key: "payment-register", title: "Payment Register", src: ["payroll", "salary-payments", "payment-register"] }, { key: "payment-status", title: "Payment Status", src: ["payroll", "salary-payments", "payment-status"] }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   mywork: { label: "My Work", group: "Overview", sections: [
@@ -58,7 +60,7 @@ export const MENU: Record<string, MenuModule> = {
     { key: "parent-payment", label: "Parent Payment", pages: [{ key: "outstanding-pay", title: "Outstanding & Pay" }] },
   ] },
   "fee-collection": { label: "Fee Collection", group: "Billing & Collection", flow: 99, sections: [
-    pick("fee-collection", "Fee Collection", [["counter-collection", "Counter Collection", ["fees", "fee-collection", "collect-fee"], ["Counter Collection", "Take a payment at the fee counter: cash, cheque, card or UPI on the school's machine."]], ["online-payments", "Online Payments", ["fees", "fee-collection", "online-collection"], ["Online Payments", "Payments from the gateway. Successful ones post automatically; pending ones are matched with the bank settlement."]]]),
+    withAdmission(pick("fee-collection", "Fee Collection", [["counter-collection", "Counter Collection", ["fees", "fee-collection", "collect-fee"], ["Counter Collection", "Take a payment at the fee counter: cash, cheque, card or UPI on the school's machine."]], ["online-payments", "Online Payments", ["fees", "fee-collection", "online-collection"], ["Online Payments", "Payments from the gateway. Successful ones post automatically; pending ones are matched with the bank settlement."]]])),
   ] },
   fines: { label: "Fines", group: "Billing & Collection", sections: [
     pick("fines", "Fines", [["fines-register", "Fines Register", ["fees", "fine-management", "fine-collection"], ["Fines Register", "Every fine: late fees on instalments, cheque bounces, ID cards, damage and library fines. Collect or waive with a reason."]], ["add-fine", "Add Fine", ["fees", "fine-management", "fine-collection"], ["Add Fine", "Add a fine to a student's account. It shows in the Parent portal and can be paid with fees."]], ["fine-rules", "Fine Rules", ["fees", "fine-management", "fine-rules"], ["Fine Rules", "Fine types and amounts. The late fee rule is applied to instalments automatically."]]]),
@@ -83,6 +85,10 @@ export const MENU: Record<string, MenuModule> = {
     { key: "forecasts", label: "Forecasts", pages: [{ key: "cash-flow", title: "Cash Flow", src: ["fees", "budgets-and-forecasts", "cash-flow"] }, { key: "fee-income", title: "Fee Income", src: ["fees", "budgets-and-forecasts", "fee-income"] }] },
   ] },
   reports: { label: "Reports", group: "Insights", sections: [{ key: "finance-reports", label: "Finance Reports", pages: [{ key: "class-wise", title: "Class-wise" }, { key: "category-wise", title: "Category-wise" }] }] },
+  help: { label: "Help & Support", group: "Insights", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+  ] },
 };
 
 /** What a page needs in the school's plan (any one). The whole portal needs Fee & Finance; these pages need more. Keys: module/section or module/section/page. */

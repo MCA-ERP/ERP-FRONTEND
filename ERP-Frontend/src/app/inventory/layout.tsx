@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -9,7 +10,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
-import { Menu, X, BarChart3, Briefcase, ChevronDown, LayoutDashboard, Monitor, Package, ShoppingBag, ShoppingCart, SquareCheck, Store, UserRoundPlus, Wrench } from "lucide-react";
+import { CircleHelp, Menu, X, BarChart3, Briefcase, ChevronDown, LayoutDashboard, Monitor, Package, ShoppingBag, ShoppingCart, SquareCheck, Store, UserRoundPlus, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -26,7 +27,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { StoreQuickActionsButton } from "./p/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, mywork: Briefcase, stock: Package, "school-store": ShoppingBag, suppliers: Store, purchases: ShoppingCart, "goods-receipt": SquareCheck, assets: Monitor, allocation: UserRoundPlus, maintenance: Wrench, reports: BarChart3 };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, mywork: Briefcase, stock: Package, "school-store": ShoppingBag, suppliers: Store, purchases: ShoppingCart, "goods-receipt": SquareCheck, assets: Monitor, allocation: UserRoundPlus, maintenance: Wrench, reports: BarChart3 };
 
 export default function InventoryLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -95,7 +96,7 @@ export default function InventoryLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // a sidebar item and its links show when the school's plan has what they need
   const modules: [string, (typeof MENU)[string]][] = Object.entries(MENU).map(([k, mod]): [string, (typeof MENU)[string]] => [k, { ...mod, sections: mod.sections.filter((x) => inPlan(`${k}/${x.key}`, ctx.hasModule)) }]).filter(([k, mod]) => inPlan(k, ctx.hasModule) && mod.sections.length > 0);
@@ -160,7 +161,8 @@ export default function InventoryLayout({ children }: { children: ReactNode }) {
               <StoreBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
             </header>
-            <main key={epoch} className="w-full p-6">{(pathname === "/inventory" || pathname === "/inventory/dashboard/store-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}{children}</main>
+            {(pathname === "/inventory" || pathname === "/inventory/dashboard/store-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+            <main key={epoch} className="w-full p-6">{children}</main>
           </div>
         </div>
         <RecordPage portal="inventory" home="/inventory" />

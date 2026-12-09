@@ -36,11 +36,11 @@ export function Filtered({ title, noun, exportName, head, rows, empty, filter, i
   const [q, setQ] = useState(initial);
   const shown = rows.filter((r) => !q.trim() || r.find.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <Panel title={title} sub={`${shown.length} ${noun}`} right={<ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} />}>
+    <Panel title={title} sub={`${shown.length} ${noun}`} right={search ? undefined : <ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} />}>
       {search && <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
         <label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="h-4 w-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} className="w-full bg-transparent outline-none" /></label>
         {filter}
-      </div>}
+      <ExportPrint name={exportName} head={head.filter(Boolean)} rows={shown.map((r) => r.out)} /></div>}
       <SimpleTable head={head.map((h) => ({ h }))} rows={shown.map((r) => r.cells)} empty={empty} />
     </Panel>
   );

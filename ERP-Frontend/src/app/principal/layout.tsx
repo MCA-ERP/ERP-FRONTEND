@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
-import { Menu, X, Award, Briefcase, ChartColumn, CalendarCheck, ChevronDown, ClipboardCheck, FileText, GraduationCap, IndianRupee, LayoutDashboard, MessageSquare, Settings2, SquareCheckBig, UserRound, Users } from "lucide-react";
+import { CircleHelp, Menu, X, Award, Briefcase, ChartColumn, CalendarCheck, ChevronDown, ClipboardCheck, FileText, GraduationCap, IndianRupee, LayoutDashboard, MessageSquare, Settings2, SquareCheckBig, UserRound, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Assist } from "@/components/admin/assist";
 import { ReportHost } from "@/components/admin/report-host";
@@ -27,7 +28,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { PrincipalQuickActionsButton } from "./p/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: UserRound, mywork: Briefcase, academics: GraduationCap, students: Users, attendance: CalendarCheck, examinations: ClipboardCheck, admission: FileText, hr: Users, fees: IndianRupee, communication: MessageSquare, activities: Award, reports: ChartColumn, approvals: SquareCheckBig, settings: Settings2 };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, profile: UserRound, mywork: Briefcase, academics: GraduationCap, students: Users, attendance: CalendarCheck, examinations: ClipboardCheck, admission: FileText, hr: Users, fees: IndianRupee, communication: MessageSquare, activities: Award, reports: ChartColumn, approvals: SquareCheckBig, settings: Settings2 };
 
 export default function PrincipalLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // a sidebar item shows when the school's plan has what it needs
   const modules = Object.entries(MENU).filter(([k]) => !NEEDS[k] || NEEDS[k].some((m) => ctx.hasModule(m)))
@@ -164,7 +165,8 @@ export default function PrincipalLayout({ children }: { children: ReactNode }) {
               <PrincipalBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} pages={modules.find(([k]) => k === "profile")?.[1].sections ?? []} />
             </header>
-            <main key={epoch} className="w-full p-6">{(pathname === "/principal" || pathname === "/principal/dashboard/overview") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+            {(pathname === "/principal" || pathname === "/principal/dashboard/overview") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+            <main key={epoch} className="w-full p-6"><CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="principal" home="/principal" />

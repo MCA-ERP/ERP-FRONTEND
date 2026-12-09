@@ -39,12 +39,12 @@ export function StudentDirectoryPages({ tab }: { tab: DirTab }) {
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error} />
-      <Panel title={TITLE[tab]} sub={`${rows.length} students`} right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv(`students-${tab}`, ["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"], rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, status(r)]))}>Export</button></span>}>
+      <Panel title={TITLE[tab]} sub={`${rows.length} students`}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${TITLE[tab].toLowerCase()}`} aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
           <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
           <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
-        </div>
+        <button type="button" className={small} onClick={() => downloadCsv(`students-${tab}`, ["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"], rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, status(r)]))}>Export</button></div>
         <SimpleTable head={["Student", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""].map((h) => ({ h }))} empty={loading ? "Loading…" : "No students."}
           rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="block group"><p className="font-semibold text-[#026f9b] group-hover:underline">{r.name}</p><p className="text-xs text-slate-400 group-hover:text-[#026f9b]">{r.registration_no}</p></Link>, r.class_section, r.gender, r.father, mask(r.mobile), "—", "—", <Chip key="s" tone={r.raw_status === "Active" ? "good" : "mute"}>{status(r)}</Chip>,
             <span key="a" className="flex gap-1.5"><Link href={`/school/students/student-profile?studentId=${r.id}`} className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
@@ -73,7 +73,7 @@ function AddStudent() {
   const go = useGoTab();
   const setup = useSetup();
   const act = useAction(() => undefined);
-  const blank = { first_name: "", last_name: "", date_of_birth: "", gender: "Female", grade_id: "", section: "", guardian_name: "", guardian_phone: "", address: "" };
+  const blank = { first_name: "", last_name: "", date_of_birth: "", gender: "Female", grade_id: "", section: "", guardian_name: "", guardian_phone: "", previous_school: "", address: "" };
   const [f, setF] = useState(blank);
   const G = setup.data?.grades ?? [];
   const gradeId = f.grade_id || G[0]?.id || "";
@@ -96,6 +96,7 @@ function AddStudent() {
       <Field label="Section"><SearchSelect className={inputCls} value={f.section || secs[0]?.name || ""} onChange={(e) => setF({ ...f, section: e.target.value })}>{!secs.length && <option value="">No section</option>}{secs.map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
       <Field label="Father's name"><input className={inputCls} maxLength={200} value={f.guardian_name} onChange={(e) => setF({ ...f, guardian_name: e.target.value })} /></Field>
       <Field label="Parent mobile"><input className={inputCls} maxLength={30} inputMode="tel" placeholder="+91" value={f.guardian_phone} onChange={(e) => setF({ ...f, guardian_phone: e.target.value })} /></Field>
+      <Field label="Previous school"><input className={inputCls} maxLength={150} placeholder="Empty if this is the first school" value={f.previous_school} onChange={(e) => setF({ ...f, previous_school: e.target.value })} /></Field>
       <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field></div>
     </FormCard>
   );

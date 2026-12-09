@@ -22,7 +22,7 @@ const Actions = ({ onCancel, busy, label }: { onCancel: () => void; busy: boolea
 // ═════════════ fee assignment ═════════════
 export function AssignFees() {
   const a = useAdmissions();
-  const r = useLoad(() => schoolFetch<{ items: { application_id: string; code: string; child: string; class_sought: string; admission_fee: number; caution: number; total: number }[] }>("/admissions/fee-assignment"), []);
+  const r = useLoad(() => schoolFetch<{ desk_collects?: boolean; items: { application_id: string; code: string; child: string; class_sought: string; admission_fee: number; caution: number; total: number }[] }>("/admissions/fee-assignment"), []);
   const [search, setSearch] = useState(""); const [pay, setPay] = useState<{ application_id: string; child: string; total: number } | null>(null);
   const rows = (r.data?.items ?? []).filter((x) => has(x, search));
   return (
@@ -30,6 +30,7 @@ export function AssignFees() {
       <Head title="Assign Fees" subtitle="The admission fee and the refundable caution deposit for each approved child, from the school's Admission Fee Setup. Once the family pays, they move to registration." />
       <PipelineStrip active={7} />
       <ErrorBanner message={r.error} />
+      {r.data?.desk_collects === false && <p className="mb-5 rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800">The accounts office collects the admission fee at this school. Register the child and allocate a class, then send the family to the accounts office.</p>}
       <DataTable title="Fee assignment" noun="applicants" search={search} onSearch={setSearch} exportName="fee-assignment" exportHead={["Child", "Class", "Application no.", "Admission fee", "Caution deposit", "Amount due"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.admission_fee, x.caution, x.total])}
         head={["Child", "Admission fee", "Caution deposit", "Amount due", "Status", ""]} empty={r.loading ? "Loading…" : "No approved applications are waiting for the fee."}

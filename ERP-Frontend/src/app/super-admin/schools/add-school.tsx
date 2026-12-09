@@ -1,5 +1,6 @@
 "use client";
 
+import { BulkSchools } from "./bulk-schools";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -184,7 +185,10 @@ export function AddSchool() {
 
   return (
     <div className="space-y-5">
-      <p className="text-xs text-slate-500">Add school → Enter school details → Upload documents → Create campus → Assign plan → Create school admin → Configure modules → Activate school</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-slate-500">Add school → Enter school details → Upload documents → Create campus → Assign plan → Create school admin → Configure modules → Activate school</p>
+        <BulkSchools />
+      </div>
       <ol className="flex gap-1.5 overflow-x-auto pb-1">
         {STEPS.map((w, i) => (
           <li key={w} className="flex-1">

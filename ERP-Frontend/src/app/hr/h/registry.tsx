@@ -19,6 +19,7 @@ import { ExitInterviews, ExitLetters } from "./exit-pages";
 import { ProbationReview } from "./probation-pages";
 import { AttendanceReport, DeductionReport, LeaveReport, RecruitmentReport } from "./report-pages";
 import { Head } from "../../teacher/t/head";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string) => void;
 
@@ -36,8 +37,9 @@ export function renderPage(module: string, section: string, page: string, go: Go
     case "dashboard/hr-dashboard/compliance-calendar": return dash(k, <AnalyticsHead tab="compliance-calendar" />);
     case "dashboard/hr-dashboard/scheduled-reports": return dash(k, <AnalyticsHead tab="scheduled-reports" />);
     case "dashboard/hr-dashboard/hiring-pipeline": return dash(k, <HiringPipeline />);
-    case "dashboard/help-desk/raise-a-request": return <RaiseRequest key={k} />;
-    case "dashboard/help-desk/my-requests": return <MyRequests key={k} go={go} />;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <RaiseRequest key={k} />;
+    case "help/help-desk/my-requests": return <MyRequests key={k} go={go} />;
     case "dashboard/school-calendar/month-view": return <MonthView key={k} />;
     case "dashboard/school-calendar/coming-up": return <ComingUp key={k} />;
     case "profile/personal-details/contact": return <MyContact key={k} />;

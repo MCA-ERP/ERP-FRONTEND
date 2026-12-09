@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { adminFetch, type DashboardSummary, type SchoolRow, type SchoolStatus } from "@/lib/admin-api";
 import { Card, ErrorBanner, PageHeader, useLoad } from "./ui";
 import { formatDayOnly } from "@/lib/locale-format";
@@ -73,7 +74,7 @@ export function StatGrid({ items }: { items: { label: string; value: ReactNode; 
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((s, i) => (
         <div key={s.label} className={`rounded-2xl p-5 ${tileBg[i % tileBg.length]}`}>
-          <p className="text-xs font-semibold text-slate-600">{s.label}</p>
+          <p className="text-sm font-bold text-slate-800">{s.label}</p>
           <p className="mt-1 text-3xl font-extrabold tabular-nums text-slate-900">{s.value}</p>
           {s.sub && <p className="mt-1 text-xs text-slate-600">{s.sub}</p>}
         </div>
@@ -131,14 +132,25 @@ export function TabBar<T extends string>({
 }
 
 export function Panel({ title, sub, right, children }: { title: string; sub?: string; right?: ReactNode; children: ReactNode }) {
+  // a panel with a search box keeps everything on that one line, one after the other: search, filters, then the buttons
+  const body = useRef<HTMLDivElement>(null);
+  const [line, setLine] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    let row: HTMLElement | null = body.current?.querySelector<HTMLElement>('input[placeholder^="Search"]') ?? null;
+    while (row && row.parentElement !== body.current) row = row.parentElement;
+    if (row && (row.tagName !== "DIV" || row.querySelector("table"))) row = null;
+    row?.classList.add("mca-line", "flex", "flex-wrap", "items-center", "gap-2");
+    if (row !== line) setLine(row);
+  });
   return (
     <Card className="min-w-0">
       <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-3.5">
         <h2 className="text-base text-slate-900">{title}</h2>
         {sub && <span className="text-xs text-slate-500">{sub}</span>}
-        {right && <div className="ml-auto">{right}</div>}
+        {right && !line && <div className="ml-auto">{right}</div>}
       </div>
-      {children}
+      <div ref={body} className="contents">{children}</div>
+      {right && line && createPortal(<div className="flex flex-wrap items-center gap-2">{right}</div>, line)}
     </Card>
   );
 }

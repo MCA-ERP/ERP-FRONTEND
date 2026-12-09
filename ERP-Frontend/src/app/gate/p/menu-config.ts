@@ -21,9 +21,8 @@ const mine = (key: string, label: string, tabs: [string, string][]): MenuSection
 
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
-    mine("gate-dashboard", "Gate Dashboard", [["overview", "Overview"], ["notifications", "Notifications"], ["settings", "Settings"], ["sent-messages", "Sent Messages"]]),
+    mine("gate-dashboard", "Gate Dashboard", [["overview", "Overview"], ["notifications", "Alerts & Notifications"], ["settings", "Settings"], ["sent-messages", "Sent Messages"]]),
     { key: "my-claims", label: "My Claims", pages: [{ key: "submit-a-claim", title: "Submit a Claim" }, { key: "my-claims", title: "My Claims" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   mywork: { label: "My Work", group: "Overview", sections: [from("mywork", "my-leave", "My Leave"), { key: "my-payslips", label: "My Payslips", pages: [{ key: "payslips", title: "Payslips" }] }] },
@@ -32,6 +31,10 @@ export const MENU: Record<string, MenuModule> = {
   movement: { label: "Movement", group: "Front Gate", sections: [mine("movement", "Movement", [["on-campus", "On Campus Now"], ["staff-in-out", "Staff In & Out"], ["late-arrivals", "Late Arrivals"], ["gate-log", "Gate Log"]])] },
   emergency: { label: "Emergency", group: "Safety", sections: [mine("emergency", "Emergency", [["contacts", "Contacts"], ["student-contacts", "Student Contacts"], ["alerts", "Alerts"]])] },
   reports: { label: "Reports", group: "Insights", sections: [mine("gate-reports", "Gate Reports", [["visitors", "Visitors"], ["downloads", "Downloads"]])] },
+  help: { label: "Help & Support", group: "Insights", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+  ] },
 };
 
 /** What a sidebar item, section or page needs in the school's plan (any one). Keys: module, module/section or module/section/page. */

@@ -10,6 +10,7 @@ import { Confirmation, FeePlans, PortalAccounts } from "./onboard-pages";
 import { AdmissionReports, AssignFees, Admitted, Allocate, FeeStructure, Register, SectionStrength, type ReportTab } from "./onb2-pages";
 import { ApplicationsTab, BoardTransfers, EligibilityRules, ResultsEntry, Schedule, VerificationPending, VerificationReturned, WaitlistedRejected } from "./sel-pages";
 import type { MenuPage } from "./menu-config";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string) => void;
 /** The Quick actions card and Recent pages sit above every tab of the Admissions Dashboard. */
@@ -24,8 +25,9 @@ export function renderPage(module: string, section: string, page: MenuPage, go: 
     case "dashboard/admissions-dashboard/notifications": return <Dash key={k}><Notifications /></Dash>;
     case "dashboard/my-claims/submit-a-claim": return <Claims key={k} view="submit" go={go} />;
     case "dashboard/my-claims/my-claims": return <Claims key={k} view="list" go={go} />;
-    case "dashboard/help-desk/raise-a-request": return <RaiseRequest key={k} />;
-    case "dashboard/help-desk/my-requests": return <MyRequests key={k} go={go} />;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <RaiseRequest key={k} />;
+    case "help/help-desk/my-requests": return <MyRequests key={k} go={go} />;
     case "dashboard/school-calendar/month-view": return <MonthView key={k} />;
     case "dashboard/school-calendar/coming-up": return <ComingUp key={k} />;
     case "mywork/my-payslips/payslips": return <Payslips key={k} />;

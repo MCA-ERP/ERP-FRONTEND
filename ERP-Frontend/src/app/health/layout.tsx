@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollActive } from "@/components/admin/use-scroll-active";
 import { useDragWidth } from "@/components/admin/use-drag-width";
 import { CategoryPage, useRoleCategory } from "@/components/admin/role-category";
-import { Menu, X, BarChart3, BedDouble, Briefcase, CalendarPlus, ChevronDown, FilePlus2, LayoutDashboard, MessageSquare, TriangleAlert } from "lucide-react";
+import { CircleHelp, Menu, X, BarChart3, BedDouble, Briefcase, CalendarPlus, ChevronDown, FilePlus2, LayoutDashboard, MessageSquare, TriangleAlert } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ReportHost } from "@/components/admin/report-host";
 import { RecordPage } from "@/components/admin/quick-actions";
@@ -26,7 +27,7 @@ import { SidebarBrand } from "@/components/admin/sidebar-brand";
 import { WelcomeBoard } from "@/components/admin/welcome-board";
 import { HealthQuickActionsButton } from "./p/quick";
 
-const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, mywork: Briefcase, records: FilePlus2, infirmary: BedDouble, visits: CalendarPlus, incidents: TriangleAlert, counselling: MessageSquare, reports: BarChart3 };
+const ICONS: Record<string, LucideIcon> = { help: CircleHelp, dashboard: LayoutDashboard, mywork: Briefcase, records: FilePlus2, infirmary: BedDouble, visits: CalendarPlus, incidents: TriangleAlert, counselling: MessageSquare, reports: BarChart3 };
 
 export default function HealthLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -94,7 +95,7 @@ export default function HealthLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your portal…</div>;
+  if (!ctx) return <PortalLoader />;
 
   // a sidebar item and its links show when the school's plan has what they need
   const modules: [string, (typeof MENU)[string]][] = Object.entries(MENU).map(([k, mod]): [string, (typeof MENU)[string]] => [k, { ...mod, sections: mod.sections.filter((x) => inPlan(`${k}/${x.key}`, ctx.hasModule) && category.show(k, x.key)) }]).filter(([k, mod]) => inPlan(k, ctx.hasModule) && mod.sections.length > 0);
@@ -158,7 +159,8 @@ export default function HealthLayout({ children }: { children: ReactNode }) {
               <HealthBell />
               <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.line} />
             </header>
-            <main className="w-full p-6">{(pathname === "/health" || pathname === "/health/dashboard/health-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}<CategoryPage category={category}>{children}</CategoryPage></main>
+            {(pathname === "/health" || pathname === "/health/dashboard/health-dashboard") && <WelcomeBoard name={ctx.user.fullName ?? ctx.user.email} school={ctx.school.name} />}
+            <main className="w-full p-6"><CategoryPage category={category}>{children}</CategoryPage></main>
           </div>
         </div>
         <RecordPage portal="health" home="/health" />

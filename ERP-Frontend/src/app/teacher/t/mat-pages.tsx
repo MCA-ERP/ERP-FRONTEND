@@ -78,8 +78,8 @@ export function UploadMaterial({ kind }: { kind: Kind }) {
             )}
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF(blank); setFile(null); setFileKey((k) => k + 1); setFileErr(""); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>{act.busy ? "Uploading…" : "Upload"}</button></div>
           </form>
-          <Panel title={meta.list} sub={`${mine.length} materials`} right={<ExportPrint name={`my-${meta.plural}`} head={["Title", "Type", "Class", "Chapter", "Uploaded", "Size", "Views", "Sharing"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.chapter, m.uploaded_on, m.size, m.views, m.shared ? "Shared" : "Private"])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search my ${meta.plural}`} /></div>
+          <Panel title={meta.list} sub={`${mine.length} materials`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search my ${meta.plural}`} /><ExportPrint name={`my-${meta.plural}`} head={["Title", "Type", "Class", "Chapter", "Uploaded", "Size", "Views", "Sharing"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.chapter, m.uploaded_on, m.size, m.views, m.shared ? "Shared" : "Private"])} /></div>
             <SimpleTable head={[{ h: "Title" }, { h: "Type" }, { h: "Class" }, { h: "Chapter" }, { h: "Uploaded" }, { h: "Size" }, { h: "Views", right: true }, { h: "Sharing" }, { h: "" }]} empty={`You have not uploaded a ${meta.noun} yet.`} rows={items.map((m) => [m.title, m.type, m.class_label.replace(/^Class /, "Class "), m.chapter || "—", day(m.uploaded_on), m.size || "—", m.views, <Chip key="s" tone={m.shared ? "info" : "mute"}>{m.shared ? "Shared" : "Private"}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(m)}>View details</button>])} />
           </Panel>
         </div>
@@ -106,8 +106,8 @@ export function MyMaterials() {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Study materials", value: all.length, sub: "This year" }, { label: "Shared", value: nShared, sub: share(nShared, all.length) }, { label: "Private", value: all.length - nShared, sub: share(all.length - nShared, all.length) }]} />
-          <Panel title="Study materials" sub={`${all.length} materials`} right={<ExportPrint name="my-materials" head={["Title", "Type", "Class", "Chapter", "Uploaded", "Size", "Views", "Sharing"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.chapter, m.uploaded_on, m.size, m.views, m.shared ? "Shared" : "Private"])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search study materials" /></div>
+          <Panel title="Study materials" sub={`${all.length} materials`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search study materials" /><ExportPrint name="my-materials" head={["Title", "Type", "Class", "Chapter", "Uploaded", "Size", "Views", "Sharing"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.chapter, m.uploaded_on, m.size, m.views, m.shared ? "Shared" : "Private"])} /></div>
             <SimpleTable head={[{ h: "Title" }, { h: "Type" }, { h: "Class" }, { h: "Chapter" }, { h: "Uploaded" }, { h: "Size" }, { h: "Views", right: true }, { h: "Sharing" }, { h: "" }]} empty="You have not uploaded any study material yet." rows={items.map((m) => [m.title, m.type, m.class_label, m.chapter || "—", day(m.uploaded_on), m.size || "—", m.views, <Chip key="s" tone={m.shared ? "info" : "mute"}>{m.shared ? "Shared" : "Private"}</Chip>,
               <span key="a" className="flex gap-1.5">{m.shared ? <button type="button" disabled={act.busy} className={smallBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/materials/${m.id}/sharing`, json("POST", { shared: false })))}>Make private</button> : <button type="button" disabled={act.busy} className={blueBtn} onClick={() => void act.run(() => schoolFetch(`/teacher/materials/${m.id}/sharing`, json("POST", { shared: true })))}>Share</button>}<button type="button" className={smallBtn} onClick={() => setView(m)}>View details</button></span>])} />
           </Panel>
@@ -135,8 +135,8 @@ export function SharedMaterials() {
       <Loading on={loading && !data} />
       {note && <Toast>{note}</Toast>}
       {data && (
-        <Panel title="Shared materials" sub={`${data.items.length} materials`} right={<ExportPrint name="shared-materials" head={["Title", "Type", "Class", "Shared by", "Shared on"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.shared_by, m.shared_on])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search shared materials" /></div>
+        <Panel title="Shared materials" sub={`${data.items.length} materials`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search shared materials" /><ExportPrint name="shared-materials" head={["Title", "Type", "Class", "Shared by", "Shared on"]} rows={items.map((m) => [m.title, m.type, m.class_label, m.shared_by, m.shared_on])} /></div>
           <SimpleTable head={[{ h: "Title" }, { h: "Type" }, { h: "Class" }, { h: "Shared by" }, { h: "Shared on" }, { h: "" }]} empty="No other teacher has shared a material yet." rows={items.map((m) => [m.title, m.type, m.class_label, m.shared_by, day(m.shared_on),
             <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy} className={smallBtn} onClick={() => void act.run(async () => { const r = await schoolFetch<{ class_label: string }>(`/teacher/materials/shared/${m.id}/save`, json("POST", {})); setNote(`Saved to your materials for ${r.class_label}.`); })}>Save to my materials</button><button type="button" className={smallBtn} onClick={() => setView(m)}>View details</button></span>])} />
         </Panel>

@@ -1,7 +1,7 @@
 "use client";
 import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { json, qs } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
@@ -50,8 +50,8 @@ export function FormCard({ title, onSubmit, onDiscard, busy, error, children, co
 /** A table panel: heading, count, Export / Print, search box, the table. */
 export function ListPanel({ title, noun, search, onSearch, exportName, head, exportRows, tableHead, rows, empty, extra, hideSearch, filters }: { filters?: ReactNode; title: string; noun: string; search: string; onSearch: (s: string) => void; exportName: string; head: string[]; exportRows: (string | number | null | undefined)[][]; tableHead: string[]; rows: ReactNode[][]; empty: string; extra?: ReactNode; hideSearch?: boolean }) {
   return (
-    <Panel title={title} sub={`${rows.length} ${noun}`} right={<span className="flex items-center gap-2">{extra}<ExportPrint name={exportName} head={head} rows={exportRows} /></span>}>
-      {!hideSearch && <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} value={search} onChange={(e) => onSearch(e.target.value)} />{filters}</div>}
+    <Panel title={title} sub={`${rows.length} ${noun}`} right={<span className="flex items-center gap-2">{extra}{hideSearch && <ExportPrint name={exportName} head={head} rows={exportRows} />}</span>}>
+      {!hideSearch && <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} value={search} onChange={(e) => onSearch(e.target.value)} />{filters}<ExportPrint name={exportName} head={head} rows={exportRows} /></div>}
       <SimpleTable head={tableHead.map((h) => ({ h }))} rows={rows} empty={empty} />
     </Panel>
   );
@@ -331,7 +331,7 @@ function AppointmentCalendar() {
 }
 
 // ═════════════ Telephone ═════════════
-interface Call { id: string; code: string; direction: "Incoming" | "Outgoing"; caller: string; number: string | null; about: string; handled_by: string | null; duration_min: number; call_date: string; follow_up: "Not needed" | "Callback due" | "Done" }
+export interface Call { id: string; code: string; direction: "Incoming" | "Outgoing"; caller: string; number: string | null; about: string; handled_by: string | null; duration_min: number; call_date: string; follow_up: "Not needed" | "Callback due" | "Done" }
 const CALL_ABOUT = ["Admission", "Fee due", "Bus delay", "Event enquiry", "Leave", "Vendor follow-up", "Other"];
 const fuTone = (s: Call["follow_up"]): "good" | "mute" => (s === "Done" ? "good" : "mute");
 
@@ -382,8 +382,19 @@ export function CallPages({ tab }: { tab: CallTab }) {
   );
 }
 
+/** Runs fn when the red button at the top of the page is pressed. */
+export function useCta(event: string, fn: () => void) {
+  const latest = useRef(fn);
+  useEffect(() => { latest.current = fn; });
+  useEffect(() => {
+    const run = () => latest.current();
+    window.addEventListener(event, run);
+    return () => window.removeEventListener(event, run);
+  }, [event]);
+}
+
 // ═════════════ Postal ═════════════
-interface Post { id: string; code: string; direction: "Incoming" | "Outgoing"; party: string; post_type: string; courier: string | null; handled_by: string | null; post_date: string; status: "Delivered" | "In transit" | "Pending dispatch" }
+export interface Post { id: string; code: string; direction: "Incoming" | "Outgoing"; party: string; post_type: string; courier: string | null; handled_by: string | null; post_date: string; status: "Delivered" | "In transit" | "Pending dispatch" }
 const POST_TYPES = ["Letter", "Parcel", "Registered post", "Courier", "Other"];
 const COURIERS = ["India Post", "DTDC", "Blue Dart", "Hand delivered", "Other"];
 
@@ -398,30 +409,38 @@ export function PostPages({ tab }: { tab: PostTab }) {
   const staff = useStaff();
   const blank = { direction: dir ?? "Incoming", party: "", post_type: POST_TYPES[0], courier: COURIERS[0], handled_by: "", post_date: todayIso(), status: dir === "Outgoing" ? "Pending dispatch" : "Delivered" };
   const [f, setF] = useState(blank);
+  const [courierName, setCourierName] = useState("");
+  useCta("fo-log-post", () => { setF(blank); setCourierName(""); setAdding(true); });
   const rows = all.filter((r) => has(r, search));
   const n = (s: Post["status"]) => all.filter((r) => r.status === s).length;
+  // incoming post has a sender and a receiver here; outgoing post has an addressee and the person who sent it
+  const cols = tab === "incoming-post" ? ["From", "Received by"] : tab === "outgoing-post" ? ["To", "Sent by"] : ["From", "To", "Received by", "Sent by"];
+  const parties = (r: Post): string[] => tab === "post-register"
+    ? (r.direction === "Incoming" ? [r.party, "—", r.handled_by ?? "—", "—"] : ["—", r.party, "—", r.handled_by ?? "—"])
+    : [r.party, r.handled_by ?? "—"];
+  const incoming = f.direction === "Incoming";
   const order: Post["status"][] = tab === "outgoing-post" ? ["In transit", "Delivered", "Pending dispatch"] : tab === "post-register" ? ["Delivered", "In transit", "Pending dispatch"] : ["Delivered", "Pending dispatch", "In transit"];
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/post", json("POST", f)))) setAdding(false); };
+  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/post", json("POST", { ...f, courier: f.courier === "Other" ? courierName.trim() : f.courier })))) setAdding(false); };
   const setStatus = async (p: Post, status: Post["status"]) => { if (await act.run(() => schoolFetch(`/school/front-office/post/${p.id}`, json("PATCH", { status })))) setView(null); };
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <Tiles items={[{ label: "Post", value: all.length, sub: "All records" }, ...order.map((s) => ({ label: s, value: n(s), sub: pct(n(s), all.length) }))]} />
-      <ListPanel title="Post" noun="items" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Direction", "From / to", "Type", "Courier", "Received / sent by", "Date", "Status"]}
-        extra={<button type="button" className={small} onClick={() => { setF(blank); setAdding(true); }}>+ Log post</button>}
-        exportRows={rows.map((r) => [r.code, r.direction, r.party, r.post_type, r.courier, r.handled_by, day(r.post_date), r.status])}
-        tableHead={["Ref.", "Direction", "From / to", "Type", "Courier", "Received / sent by", "Date", "Status", ""]} empty={loading ? "Loading…" : "No post yet."}
-        rows={rows.map((r) => [r.code, r.direction, r.party, r.post_type, r.courier ?? "—", r.handled_by ?? "—", day(r.post_date), <Chip key="s" tone={r.status === "Delivered" ? "good" : "mute"}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
+      <ListPanel title="Post" noun="items" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Direction", ...cols, "Type", "Courier", "Date", "Status"]}
+        exportRows={rows.map((r) => [r.code, r.direction, ...parties(r), r.post_type, r.courier, day(r.post_date), r.status])}
+        tableHead={["Ref.", "Direction", ...cols, "Type", "Courier", "Date", "Status", ""]} empty={loading ? "Loading…" : "No post yet."}
+        rows={rows.map((r) => [r.code, r.direction, ...parties(r), r.post_type, r.courier ?? "—", day(r.post_date), <Chip key="s" tone={r.status === "Delivered" ? "good" : "mute"}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.party}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Direction" v={view.direction} /><Row k="From / to" v={view.party} /><Row k="Type" v={view.post_type} /><Row k="Courier" v={view.courier ?? "—"} /><Row k="Handled by" v={view.handled_by ?? "—"} /><Row k="Date" v={day(view.post_date)} /><Row k="Status" v={view.status} /></dl>
+        <dl><Row k="Direction" v={view.direction} /><Row k={view.direction === "Incoming" ? "From" : "To"} v={view.party} /><Row k="Type" v={view.post_type} /><Row k="Courier" v={view.courier ?? "—"} /><Row k={view.direction === "Incoming" ? "Received by" : "Sent by"} v={view.handled_by ?? "—"} /><Row k="Date" v={day(view.post_date)} /><Row k="Status" v={view.status} /></dl>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex gap-1.5">{view.status === "Pending dispatch" && <button type="button" className={small} disabled={act.busy} onClick={() => void setStatus(view, "In transit")}>Mark dispatched</button>}{view.status !== "Delivered" && <button type="button" className={small} disabled={act.busy} onClick={() => void setStatus(view, "Delivered")}>Mark delivered</button>}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
       <Modal open={adding} title="Log post" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
           <Field label="Direction"><select className={inputCls} value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value as "Incoming" | "Outgoing" })}><option>Incoming</option><option>Outgoing</option></select></Field>
-          <Field label="From / to"><input className={inputCls} required maxLength={150} value={f.party} onChange={(e) => setF({ ...f, party: e.target.value })} /></Field>
+          <Field label={incoming ? "From" : "To"}><input className={inputCls} required maxLength={150} value={f.party} onChange={(e) => setF({ ...f, party: e.target.value })} /></Field>
           <Field label="Type"><SearchSelect className={inputCls} value={f.post_type} onChange={(e) => setF({ ...f, post_type: e.target.value })}>{POST_TYPES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
           <Field label="Courier"><SearchSelect className={inputCls} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })}>{COURIERS.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-          <Field label="Received / sent by"><SearchSelect className={inputCls} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })}><option value="">—</option>{(staff.data?.items ?? []).map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
+          {f.courier === "Other" && <Field label="Courier name *"><input className={inputCls} required minLength={2} maxLength={60} value={courierName} onChange={(e) => setCourierName(e.target.value)} /></Field>}
+          <Field label={incoming ? "Received by" : "Sent by"}><SearchSelect className={inputCls} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })}><option value="">—</option>{(staff.data?.items ?? []).map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
           <Field label="Date"><WheelDatePicker className={inputCls} value={f.post_date} onChange={(e) => setF({ ...f, post_date: e.target.value })} /></Field>
           <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Delivered</option><option>In transit</option><option>Pending dispatch</option></select></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>

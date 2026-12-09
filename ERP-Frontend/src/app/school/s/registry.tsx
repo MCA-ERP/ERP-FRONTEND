@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { HealthSetupPages } from "./health-setup";
-import { AcademicOverview, Alerts, ExamOverview, FeeOverview, RecentActivity } from "./dash-pages2";
+import { AcademicOverview, ExamOverview, FeeOverview, RecentActivity } from "./dash-pages2";
+import { Alerts } from "./alert-pages";
 import { PersonalDetails } from "./profile-pages";
 import { Payslips } from "../../teacher/t/profile-pages";
 import { AppointmentPages, CallPages, EnquiryPages, PostPages, VisitorPages } from "./fo-pages";
@@ -85,7 +86,7 @@ const table: Record<string, Render> = {
   "dashboard/fee-overview": (p) => <FeeOverview tab={p === "pending" ? "pending" : p === "overdue" ? "overdue" : "collected"} key={p} />,
   "dashboard/academic-overview": (p) => <AcademicOverview tab={p === "subjects" ? "subjects" : p === "timetable" ? "timetable" : "classes"} key={p} />,
   "dashboard/exam-overview": (p) => <ExamOverview tab={p === "results-pending" ? "results-pending" : "upcoming-exams"} key={p} />,
-  "dashboard/alerts": (p) => <Alerts tab={p === "reminders" ? "reminders" : "pending-approvals"} key={p} />,
+  "dashboard/alerts": (p) => <Alerts tab={p === "reminders" ? "reminders" : p === "pending-approvals" ? "pending-approvals" : "notifications"} key={p} />,
   "dashboard/recent-activity": (p) => <RecentActivity tab={p === "recent-changes" ? "recent-changes" : "user-activity"} key={p} />,
   "profile/personal-details": (p) => <PersonalDetails tab={p === "employment" ? "employment" : p === "qualification" ? "qualification" : p === "documents" ? "documents" : "contact"} key={p} />,
   "mywork/my-payslips": () => <Payslips key="p" />,
@@ -96,13 +97,14 @@ const table: Record<string, Render> = {
   "front-office/telephone-management": (p) => <CallPages tab={p === "outgoing-calls" ? "outgoing-calls" : p === "call-register" ? "call-register" : "incoming-calls"} key={p} />,
   "front-office/complaint-register": (p) => <ComplaintPages tab={p === "complaint-list" ? "complaint-list" : p === "resolution" ? "resolution" : "new-complaint"} key={p} />,
   "front-office/gate-pass": (p) => <GatePassPages tab={p === "staff-gate-pass" ? "staff-gate-pass" : p === "approval" ? "approval" : "student-gate-pass"} key={p} />,
-  "front-office/front-office-reports": (p) => <ReportPages tab={p === "visitor-report" ? "visitor-report" : p === "complaint-report" ? "complaint-report" : "enquiry-report"} key={p} />,
+  "front-office/front-office-reports": (p) => <ReportPages tab={p === "call-report" ? "call-report" : p === "postal-report" ? "postal-report" : p === "complaint-report" ? "complaint-report" : "enquiry-report"} key={p} />,
   "front-office/help-desk": (p) => <HelpDeskPages tab={p === "categories-and-reply-times" ? "categories-and-reply-times" : p === "help-desk-reports" ? "help-desk-reports" : "all-tickets"} key={p} />,
   "admission/admission-enquiry": (p) => <AdmissionEnquiryPages tab={p === "enquiry-list" ? "enquiry-list" : p === "enquiry-follow-up" ? "enquiry-follow-up" : "new-enquiry"} key={p} />,
   "admission/admission-application": (p) => <ApplicationPages tab={p === "online-applications" ? "online-applications" : p === "application-list" ? "application-list" : "new-application"} key={p} />,
-  "admission/application-processing": (p) => <ProcessingPages tab={p === "eligibility-check" ? "eligibility-check" : p === "application-status" ? "application-status" : "document-verification"} key={p} />,
-  "admission/entrance-examination": (p) => <EntrancePages tab={p === "exam-schedule" ? "exam-schedule" : p === "marks-entry" ? "marks-entry" : p === "results" ? "results" : "exam-setup"} key={p} />,
-  "admission/interview-management": (p) => <InterviewPages tab={p === "interview-panel" ? "interview-panel" : p === "interview-results" ? "interview-results" : "interview-schedule"} key={p} />,
+  "admission/application-processing": (p) => <ProcessingPages tab={p === "eligibility-check" ? "eligibility-check" : p === "application-status" ? "application-status" : p === "eligibility-check" ? "eligibility-check" : "document-verification"} key={p} />,
+  "admission/entrance-examination": (p) => p.startsWith("interview-")
+    ? <InterviewPages tab={p === "interview-panel" ? "interview-panel" : p === "interview-results" ? "interview-results" : "interview-schedule"} key={p} />
+    : <EntrancePages tab={p === "marks-entry" ? "marks-entry" : p === "results" ? "results" : "exam-setup"} key={p} />,
   "admission/admission-approval": (p) => <ApprovalPages tab={p === "approved" ? "approved" : p === "rejected" ? "rejected" : p === "waitlisted" ? "waitlisted" : p === "approval-levels" ? "approval-levels" : "approval-chain"} key={p} />,
   "admission/admission-fee": (p) => <AdmissionFeePages tab={p === "fee-collection" ? "fee-collection" : p === "payment-status" ? "payment-status" : "admission-fee-setup"} key={p} />,
   "admission/class-allocation": (p) => <ClassAllocationPages tab={p === "class" ? "class" : p === "section" ? "section" : p === "roll-number" ? "roll-number" : "academic-year"} key={p} />,

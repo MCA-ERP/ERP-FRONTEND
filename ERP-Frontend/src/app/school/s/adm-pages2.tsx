@@ -9,7 +9,9 @@ import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
-import { Field, ListPanel, has, hm, mask, pct, todayIso, useRegister } from "./fo-pages";
+import { Field, ListPanel, has, hm, mask, pct, todayIso, useCta, useRegister } from "./fo-pages";
+import { API_BASE, getAuthHeaders } from "@/lib/api";
+import { apiJson } from "@/lib/http";
 import type { Items } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
@@ -45,27 +47,35 @@ export function Documents({ type }: { type?: string } = {}) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Doc | null>(null);
   const [adding, setAdding] = useState(false);
-  const [f, setF] = useState({ application_id: "", doc_type: DOC_TYPES[0], file_name: "" });
+  const [f, setF] = useState({ application_id: "", doc_type: type ?? DOC_TYPES[0] });
+  const [file, setFile] = useState<File | null>(null);
+  useCta("adm-add-document", () => { setF({ application_id: apps.rows[0]?.id ?? "", doc_type: type ?? DOC_TYPES[0] }); setFile(null); setAdding(true); });
+  const openFile = (d: Doc) => void act.run(async () => { const r = await schoolFetch<{ url: string }>(`/school/front-office/adm-documents/${d.id}/link`); window.open(r.url, "_blank", "noopener"); });
   const rows = all.filter((r) => has(r, search));
   const pending = all.filter((r) => r.status === "Pending review").length;
   const set = async (d: Doc, status: Doc["status"]) => { if (await act.run(() => schoolFetch(`/school/front-office/adm-documents/${d.id}`, json("PATCH", { status })))) setView(null); };
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/adm-documents", json("POST", f)))) setAdding(false); };
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!file) return;
+    const ok = await act.run(async () => apiJson(`${API_BASE}/school/front-office/adm-documents/upload`, { method: "POST", body: file, headers: { ...(await getAuthHeaders()), "Content-Type": file.type, "X-Application-Id": f.application_id, "X-Doc-Type": encodeURIComponent(f.doc_type), "X-File-Name": encodeURIComponent(file.name) } }));
+    if (ok) setAdding(false);
+  };
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || apps.error || act.error} />
       <Tiles items={[{ label: "Admission documents", value: all.length, sub: "All records" }, { label: "Pending review", value: pending, sub: pct(pending, all.length) }]} />
       <ListPanel title="Admission documents" noun="documents" search={search} onSearch={setSearch} exportName="admission-documents" head={["Application", "Child", "Document", "File", "Uploaded", "Status"]}
-        extra={<button type="button" className={small} onClick={() => { setF({ application_id: apps.rows[0]?.id ?? "", doc_type: DOC_TYPES[0], file_name: "" }); setAdding(true); }}>+ Add document</button>}
         exportRows={rows.map((r) => [r.app?.code, r.app?.child, r.doc_type, r.file_name, day(r.created_at), r.status])}
         tableHead={["Application no.", "Child", "Document", "File", "Uploaded", "Status", ""]} empty={loading ? "Loading…" : "No documents yet."}
         rows={rows.map((r) => [r.app?.code ?? "—", <b key="c" className="font-semibold text-slate-900">{r.app?.child}</b>, r.doc_type, r.file_name ?? "—", day(r.created_at), <Chip key="s" tone={r.status === "Verified" ? "good" : r.status === "Returned" ? "mute" : "warn"}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{r.status === "Pending review" && <><button type="button" className={rejectCls} disabled={act.busy} onClick={() => void set(r, "Returned")}>Return</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Verified")}>Verify</button></>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
-      <Modal open={!!view} title={view ? `${view.doc_type} · ${view.app?.child ?? ""}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Application" v={view.app?.code ?? "—"} /><Row k="Document" v={view.doc_type} /><Row k="File" v={view.file_name ?? "—"} /><Row k="Uploaded" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
+      <Modal open={!!view} title={view ? `${view.doc_type} · ${view.app?.child ?? ""}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Application" v={view.app?.code ?? "—"} /><Row k="Document" v={view.doc_type} /><Row k="File" v={view.file_name ?? "—"} /><Row k="Uploaded" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={view.file_name && <button type="button" className={small} disabled={act.busy} onClick={() => openFile(view)}>Open file</button>} /></>}</Modal>
       <Modal open={adding} title="Add a document" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
           <Field label="Application"><SearchSelect className={inputCls} required value={f.application_id} onChange={(e) => setF({ ...f, application_id: e.target.value })}>{apps.rows.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.child}</option>)}</SearchSelect></Field>
           <Field label="Document"><SearchSelect className={inputCls} value={f.doc_type} onChange={(e) => setF({ ...f, doc_type: e.target.value })}>{DOC_TYPES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-          <Field label="File name (note only, uploading is not available yet)"><input className={inputCls} maxLength={150} value={f.file_name} onChange={(e) => setF({ ...f, file_name: e.target.value })} /></Field>
+          <Field label="File (PDF, JPG or PNG, up to 5 MB)"><input type="file" required accept="application/pdf,image/png,image/jpeg" className={inputCls} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Field>
+          {act.error && <ErrorBanner message={act.error} />}
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>
@@ -102,11 +112,11 @@ function Eligibility() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error} />
       <Note>Rule: a child must be at least 6 on {when} for Class 1, and one year older for each class after that. Nursery from 3, LKG from 4, UKG from 5.</Note>
-      <ListPanel title="Eligibility" noun="applications" search={search} onSearch={setSearch} exportName="eligibility" head={["Application", "Child", "Class sought", `Age on ${ref.getDate()} Mar`, "Result"]}
+      <ListPanel title="Eligibility" noun="applications" search={search} onSearch={setSearch} exportName="eligibility" head={["Application", "Child", "Class", `Age on ${ref.getDate()} Mar`, "Result"]}
         exportRows={list.map((r) => { const e = eligible(r); return [r.code, r.child, r.class_sought, e.age ? `${e.age.years} yrs ${e.age.months} m` : "—", e.result]; })}
-        tableHead={["Application", "Child", "Class sought", `Age on ${ref.getDate()} Mar`, "Result", ""]} empty={loading ? "Loading…" : "No applications yet."}
+        tableHead={["Application", "Child", "Class", `Age on ${ref.getDate()} Mar`, "Result", ""]} empty={loading ? "Loading…" : "No applications yet."}
         rows={list.map((r) => { const e = eligible(r); return [r.code, <b key="c" className="font-semibold text-slate-900">{r.child}</b>, r.class_sought, e.age ? `${e.age.years} yrs ${e.age.months} m` : "—", <Chip key="s" tone={e.result === "Eligible" ? "good" : e.result === "Not eligible" ? "bad" : "mute"}>{e.result}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>]; })} />
-      <Modal open={!!view} title={view?.child ?? ""} onClose={() => setView(null)}>{view && (() => { const e = eligible(view); return <><dl><Row k="Class sought" v={view.class_sought} /><Row k="Date of birth" v={view.details?.dob ? day(view.details.dob) : "—"} /><Row k={`Age on ${when}`} v={e.age ? `${e.age.years} yrs ${e.age.months} m` : "—"} /><Row k="Minimum age" v={e.min === null ? "—" : `${e.min} years`} /><Row k="Result" v={e.result} /></dl><Foot close={() => setView(null)} /></>; })()}</Modal>
+      <Modal open={!!view} title={view?.child ?? ""} onClose={() => setView(null)}>{view && (() => { const e = eligible(view); return <><dl><Row k="Class" v={view.class_sought} /><Row k="Date of birth" v={view.details?.dob ? day(view.details.dob) : "—"} /><Row k={`Age on ${when}`} v={e.age ? `${e.age.years} yrs ${e.age.months} m` : "—"} /><Row k="Minimum age" v={e.min === null ? "—" : `${e.min} years`} /><Row k="Result" v={e.result} /></dl><Foot close={() => setView(null)} /></>; })()}</Modal>
     </div>
   );
 }
@@ -139,7 +149,7 @@ export function StatusBoard() {
         tableHead={["Application", "Child", "Stage", "Progress", ""]} empty={loading ? "Loading…" : "No applications yet."}
         rows={list.map((r) => [r.code, <div key="c"><p className="font-semibold text-slate-900">{r.child}</p><p className="text-xs text-slate-400">{r.class_sought} · {r.parent_name}</p></div>, <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, dots(r),
           <span key="a" className="flex items-center gap-1.5">{r.status === "Returned" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void correct(r)}>Mark corrected</button>}{r.status === "Allocated" && <span className="text-xs text-slate-500">Admitted</span>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
-      <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Status" v={view.status} /><Row k="Step" v={`${stageOf(view)} · ${STAGES[stageOf(view) - 1]}`} /><Row k="Admission no." v={view.admission_no ?? "—"} /></dl><Foot close={() => setView(null)} /></>}</Modal>
+      <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Status" v={view.status} /><Row k="Step" v={`${stageOf(view)} · ${STAGES[stageOf(view) - 1]}`} /><Row k="Admission no." v={view.admission_no ?? "—"} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
   );
 }
@@ -161,6 +171,7 @@ function TestList({ tab }: { tab: ExamTab }) {
   const [adding, setAdding] = useState(false);
   const blank = { name: "", subjects: "English, Maths", max_marks: "50", test_date: todayIso(), test_time: "10:00", venue: "", status: "Scheduled" };
   const [f, setF] = useState(blank);
+  useCta("adm-new-test", () => { setF(blank); setAdding(true); });
   const rows = all.filter((r) => has(r, search));
   const n = (s: Test["status"]) => all.filter((r) => r.status === s).length;
   const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/adm-tests", json("POST", { ...f, max_marks: Number(f.max_marks) })))) setAdding(false); };
@@ -170,7 +181,6 @@ function TestList({ tab }: { tab: ExamTab }) {
       <ErrorBanner message={error || act.error} />
       <Tiles items={[{ label: "Entrance tests", value: all.length, sub: "All records" }, { label: "Scheduled", value: n("Scheduled"), sub: pct(n("Scheduled"), all.length) }, { label: "Completed", value: n("Completed"), sub: pct(n("Completed"), all.length) }, { label: "Draft", value: n("Draft"), sub: pct(n("Draft"), all.length) }]} />
       <ListPanel title="Entrance tests" noun="tests" search={search} onSearch={setSearch} exportName={tab} head={["Test", "Subjects", "Max marks", "Date", "Time", "Venue", "Status"]}
-        extra={tab === "exam-setup" ? <button type="button" className={small} onClick={() => { setF(blank); setAdding(true); }}>+ New test</button> : null}
         exportRows={rows.map((r) => [r.name, r.subjects, r.max_marks, day(r.test_date), hm(r.test_time), r.venue, r.status])}
         tableHead={["Test", "Subjects", "Max marks", "Date", "Time", "Venue", "Status", ""]} empty={loading ? "Loading…" : "No entrance tests yet."}
         rows={rows.map((r) => [r.name, r.subjects, r.max_marks, day(r.test_date), hm(r.test_time), r.venue ?? "—", <Chip key="s" tone={tTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
@@ -213,9 +223,52 @@ function Marks({ readOnly }: { readOnly: boolean }) {
     const rows = Object.entries(draft).map(([application_id, m]) => ({ application_id, marks: Object.fromEntries(Object.entries(m).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)])) }));
     if (await act.run(() => schoolFetch(`/school/front-office/adm-tests/${s.test.id}/marks`, json("PUT", { rows })))) { setDraft({}); setSaved(true); }
   };
+  const [uploading, setUploading] = useState(false);
+  const [problem, setProblem] = useState("");
+  useCta("adm-upload-marks", () => { setProblem(""); setUploading(true); });
+  /** The file has the columns of the template: application number, child, then one column for each subject. */
+  const upload = async (file: File) => {
+    if (!s) return;
+    setProblem("");
+    const lines = (await file.text()).replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+    const cells = (l: string) => l.split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
+    const head = cells(lines[0] ?? "").map((h) => h.toLowerCase());
+    const cols = s.test.subject_list.map((sub) => ({ sub, at: head.findIndex((h) => h === sub.toLowerCase()) }));
+    if (cols.some((c) => c.at < 0)) { setProblem(`The file needs these columns: Application, Child, ${s.test.subject_list.join(", ")}.`); return; }
+    const rows: { application_id: string; marks: Record<string, number> }[] = [];
+    const unknown: string[] = [];
+    for (const line of lines.slice(1)) {
+      const c = cells(line);
+      const who = s.rows.find((r) => r.code === c[0]);
+      if (!who) { unknown.push(c[0]); continue; }
+      const marks = Object.fromEntries(cols.filter((x) => c[x.at] !== undefined && c[x.at] !== "" && !Number.isNaN(Number(c[x.at]))).map((x) => [x.sub, Number(c[x.at])]));
+      if (Object.keys(marks).length) rows.push({ application_id: who.id, marks });
+    }
+    if (unknown.length) { setProblem(`These application numbers are not in this test: ${unknown.slice(0, 5).join(", ")}`); return; }
+    if (!rows.length) { setProblem("The file has no marks."); return; }
+    if (await act.run(() => schoolFetch(`/school/front-office/adm-tests/${s.test.id}/marks`, json("PUT", { rows })))) { setDraft({}); setSaved(true); setUploading(false); }
+  };
+  const template = () => {
+    if (!s) return;
+    const text = [["Application", "Child", ...s.test.subject_list].join(","), ...s.rows.map((r) => [r.code, r.child.replace(/,/g, " "), ...s.test.subject_list.map((x) => r.marks[x] ?? "")].join(","))].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
+    a.download = "marks-sheet.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={tests.error || sheet.error || act.error} />
+      <Modal stayOpen open={uploading} title="Upload marks" onClose={() => setUploading(false)}>
+        <div className="space-y-3">
+          {!s && <Note>Add an entrance test first.</Note>}
+          <p className="text-[13px] text-slate-700">Download the marks sheet, fill it in and upload it. It is for <b>{s?.test.name ?? "the chosen test"}</b>.</p>
+          <button type="button" className={small} disabled={!s} onClick={template}>Download marks sheet</button>
+          <Field label="Filled sheet (CSV)"><input type="file" accept=".csv,text/csv" className={inputCls} disabled={!s || act.busy} onChange={(e) => { const chosen = e.target.files?.[0]; if (chosen) void upload(chosen); e.target.value = ""; }} /></Field>
+          <ErrorBanner message={problem || act.error} />
+        </div>
+      </Modal>
       <div className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
         <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Test
           <SearchSelect aria-label="Test" value={testId} onChange={(e) => setPick(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{!tests.rows.length && <option value="">No tests yet</option>}{tests.rows.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</SearchSelect>
@@ -262,6 +315,7 @@ function Interviews({ resultsOnly }: { resultsOnly: boolean }) {
   const [view, setView] = useState<Interview | null>(null);
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ application_id: "", panel_name: "", interview_date: todayIso(), interview_time: "10:00" });
+  useCta("adm-schedule-interview", () => { setF({ application_id: apps.rows[0]?.id ?? "", panel_name: panels.rows[0]?.name ?? "", interview_date: todayIso(), interview_time: "10:00" }); setAdding(true); });
   const base = resultsOnly ? all.filter((r) => r.status === "Completed") : all;
   const rows = base.filter((r) => has(r, search));
   const n = (s: Interview["status"]) => base.filter((r) => r.status === s).length;
@@ -272,7 +326,6 @@ function Interviews({ resultsOnly }: { resultsOnly: boolean }) {
       <ErrorBanner message={error || act.error} />
       <Tiles items={resultsOnly ? [{ label: "Interviews", value: base.length, sub: "All records" }, { label: "Completed", value: n("Completed"), sub: pct(n("Completed"), base.length) }] : [{ label: "Interviews", value: base.length, sub: "All records" }, { label: "Scheduled", value: n("Scheduled"), sub: pct(n("Scheduled"), base.length) }, { label: "Completed", value: n("Completed"), sub: pct(n("Completed"), base.length) }, { label: "Rescheduled", value: n("Rescheduled"), sub: pct(n("Rescheduled"), base.length) }]} />
       <ListPanel title="Interviews" noun="interviews" search={search} onSearch={setSearch} exportName={resultsOnly ? "interview-results" : "interviews"} head={["Application", "Child", "Class", "Parent", "Panel", "Date", "Time", "Status"]}
-        extra={resultsOnly ? null : <button type="button" className={small} onClick={() => { setF({ application_id: apps.rows[0]?.id ?? "", panel_name: panels.rows[0]?.name ?? "", interview_date: todayIso(), interview_time: "10:00" }); setAdding(true); }}>+ Schedule interview</button>}
         exportRows={rows.map((r) => [r.app?.code, r.app?.child, r.app?.class_sought, r.app?.parent_name, r.panel_name, day(r.interview_date), hm(r.interview_time), r.status])}
         tableHead={["Application no.", "Child", "Class", "Parent", "Panel", "Date", "Time", "Status", ""]} empty={loading ? "Loading…" : "No interviews yet."}
         rows={rows.map((r) => [r.app?.code ?? "—", <b key="c" className="font-semibold text-[#026f9b]">{r.app?.child}</b>, r.app?.class_sought ?? "—", r.app?.parent_name ?? "—", r.panel_name, day(r.interview_date), hm(r.interview_time), <Chip key="s" tone={ivTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
@@ -291,6 +344,24 @@ function Interviews({ resultsOnly }: { resultsOnly: boolean }) {
   );
 }
 
+/** A drop-down where several choices can be ticked. */
+function MultiPick({ label, options, chosen, onFlip, empty }: { label: string; options: string[]; chosen: string[]; onFlip: (v: string) => void; empty: string }) {
+  const [open, setOpen] = useState(false);
+  const picked = chosen.filter((c) => options.includes(c));
+  return (
+    <div>
+      <span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>
+      <button type="button" aria-expanded={open} aria-label={label} onClick={() => setOpen((o) => !o)} className={`${inputCls} flex items-center justify-between gap-2 text-left`}><span className="truncate">{picked.length ? picked.join(", ") : "Select…"}</span><span aria-hidden="true" className="text-slate-400">▾</span></button>
+      {open && (
+        <div className="mt-1 max-h-44 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1">
+          {!options.length && <p className="px-3 py-2 text-[13px] text-slate-500">{empty}</p>}
+          {options.map((o) => <label key={o} className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] text-slate-900 hover:bg-slate-50"><input type="checkbox" className="size-4 accent-[#0294ce]" checked={chosen.includes(o)} onChange={() => onFlip(o)} />{o}</label>)}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Panels() {
   const { rows: all, loading, error, reload } = useRegister<Panel>("adm-panels");
   const ivs = useRegister<Interview>("adm-interviews");
@@ -298,12 +369,22 @@ function Panels() {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Panel | null>(null);
   const [adding, setAdding] = useState(false);
-  const [f, setF] = useState({ name: "", for_classes: "", members: "" });
+  const [f, setF] = useState({ name: "", for_classes: [] as string[], members: [] as string[] });
+  const school = useLoad(() => schoolFetch<{ classes: { name: string; teachers: { id: string; name: string }[] }[]; teachers: { id: string; name: string }[] }>("/school/front-office/admission/class-teachers"), []);
+  const classNames = (school.data?.classes ?? []).map((c) => c.name).sort((a, b) => classIndex(a) - classIndex(b) || a.localeCompare(b, undefined, { numeric: true }));
+  // the teachers of the chosen classes; every teacher when none is linked to them yet
+  const linked = [...new Map((school.data?.classes ?? []).filter((c) => f.for_classes.includes(c.name)).flatMap((c) => c.teachers).map((t) => [t.id, t])).values()];
+  const candidates = !f.for_classes.length ? [] : linked.length ? linked : school.data?.teachers ?? [];
+  const flip = (list: string[], value: string) => (list.includes(value) ? list.filter((x) => x !== value) : [...list, value]);
   const rows = all.filter((r) => has(r, search));
   const month = new Date().toISOString().slice(0, 7);
   const count = (p: Panel) => ivs.rows.filter((i) => i.panel_name === p.name && i.interview_date.startsWith(month)).length;
   const active = all.filter((p) => p.status === "Active").length;
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/adm-panels", json("POST", f)))) { setAdding(false); setF({ name: "", for_classes: "", members: "" }); } };
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    const body = { name: f.name, for_classes: f.for_classes.join(", "), members: f.members.filter((m) => candidates.some((c) => c.name === m)).join(", ") };
+    if (await act.run(() => schoolFetch("/school/front-office/adm-panels", json("POST", body)))) { setAdding(false); setF({ name: "", for_classes: [], members: [] }); }
+  };
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
@@ -316,10 +397,12 @@ function Panels() {
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="For classes" v={view.for_classes} /><Row k="Members" v={view.members} /><Row k="This month" v={count(view)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={async () => { if (await act.run(() => schoolFetch(`/school/front-office/adm-panels/${view.id}`, json("PATCH", { status: view.status === "Active" ? "Inactive" : "Active" })))) setView(null); }}>{view.status === "Active" ? "Make inactive" : "Make active"}</button>} /></>}</Modal>
       <Modal open={adding} title="New interview panel" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Panel"><input className={inputCls} required maxLength={60} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
-          <Field label="For classes"><input className={inputCls} required maxLength={80} placeholder="Nursery – UKG" value={f.for_classes} onChange={(e) => setF({ ...f, for_classes: e.target.value })} /></Field>
-          <Field label="Members"><input className={inputCls} required maxLength={200} placeholder="Names, separated by commas" value={f.members} onChange={(e) => setF({ ...f, members: e.target.value })} /></Field>
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
+          <Field label="Panel"><select className={inputCls} required value={f.name} onChange={(e) => { const cls = e.target.value.replace(/ panel$/, ""); setF({ name: e.target.value, for_classes: cls ? [cls] : [], members: [] }); }}><option value="">Choose a class</option>{classNames.map((c) => <option key={c} value={`${c} panel`}>{c}</option>)}</select></Field>
+          <MultiPick label="For classes" empty="No classes are set up yet." options={classNames} chosen={f.for_classes} onFlip={(v) => setF({ ...f, for_classes: flip(f.for_classes, v) })} />
+          <MultiPick label="Members" empty="Choose the classes first." options={candidates.map((c) => c.name)} chosen={f.members} onFlip={(v) => setF({ ...f, members: flip(f.members, v) })} />
+          {f.for_classes.length > 0 && !linked.length && <p className="text-xs text-slate-500">No teacher is linked to these classes yet, so all teachers are listed.</p>}
+          <ErrorBanner message={school.error || act.error} />
+          <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy || !f.for_classes.length || !f.members.length}>Save</button></div>
         </form>
       </Modal>
     </div>
@@ -372,11 +455,11 @@ function ByStatus({ status }: { status: "Approved" | "Rejected" | "Waitlisted" }
     <div className="space-y-5" data-report>
       <ErrorBanner message={error} />
       <Tiles items={[{ label: "Applications", value: base.length, sub: "All records" }, { label: status, value: base.length, sub: pct(base.length, base.length) }]} />
-      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={status.toLowerCase()} head={["Application", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={status.toLowerCase()} head={["Application", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.applied_on), r.status])}
-        tableHead={["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : `No ${status.toLowerCase()} applications.`}
+        tableHead={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : `No ${status.toLowerCase()} applications.`}
         rows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.applied_on), <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
-      <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
+      <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
   );
 }
@@ -396,7 +479,7 @@ function Levels() {
 }
 
 // ═════════════ Admission fee ═════════════
-interface FeeSetup { rows: { class_group: string; admission_fee: number; caution: number; form_fee: number }[]; pay_within_days: number; online_payment: boolean }
+interface FeeSetup { rows: { class_group: string; admission_fee: number; caution: number; form_fee: number }[]; pay_within_days: number; online_payment: boolean; desk_collects?: boolean }
 interface Payment { id: string; code: string; admission_fee: number; caution: number; mode: string; paid_on: string; status: string; app: { code: string; child: string; class_sought: string } | null }
 
 export type FeeTab = "admission-fee-setup" | "fee-collection" | "payment-status";
@@ -410,11 +493,12 @@ function FeeSetupPage() {
   const [rows, setRows] = useState<{ class_group: string; admission_fee: string; caution: string; form_fee: string }[]>([]);
   const [days, setDays] = useState(7);
   const [online, setOnline] = useState(true);
+  const [deskCollects, setDeskCollects] = useState(true);
   const [saved, setSaved] = useFlash(false);
-  const fresh = (d: FeeSetup) => { setRows(d.rows.map((r) => ({ ...r, admission_fee: String(r.admission_fee), caution: String(r.caution), form_fee: String(r.form_fee) }))); setDays(d.pay_within_days); setOnline(d.online_payment); };
+  const fresh = (d: FeeSetup) => { setRows(d.rows.map((r) => ({ ...r, admission_fee: String(r.admission_fee), caution: String(r.caution), form_fee: String(r.form_fee) }))); setDays(d.pay_within_days); setOnline(d.online_payment); setDeskCollects(d.desk_collects !== false); };
   useEffect(() => { if (data) fresh(data); }, [data]);
   const edit = (i: number, k: "admission_fee" | "caution" | "form_fee", v: string) => { setSaved(false); setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r))); };
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/admission/fee-setup", json("PUT", { rows: rows.map((r) => ({ class_group: r.class_group, admission_fee: Number(r.admission_fee) || 0, caution: Number(r.caution) || 0, form_fee: Number(r.form_fee) || 0 })), pay_within_days: days, online_payment: online })))) setSaved(true); };
+  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/admission/fee-setup", json("PUT", { rows: rows.map((r) => ({ class_group: r.class_group, admission_fee: Number(r.admission_fee) || 0, caution: Number(r.caution) || 0, form_fee: Number(r.form_fee) || 0 })), pay_within_days: days, online_payment: online, desk_collects: deskCollects })))) setSaved(true); };
   const money = (i: number, k: "admission_fee" | "caution" | "form_fee") => <input type="number" min={0} aria-label={`${rows[i].class_group} ${k}`} className="w-28 rounded border border-slate-300 bg-slate-50 px-2 py-1" value={rows[i][k]} onChange={(e) => edit(i, k, e.target.value)} />;
   return (
     <form onSubmit={save} className="rounded-2xl border border-slate-200 bg-white">
@@ -424,6 +508,7 @@ function FeeSetupPage() {
       <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Pay within</p><p className="text-xs text-slate-500">After approval</p></div>
         <SearchSelect aria-label="Pay within" className={`${inputCls} !w-auto`} value={days} onChange={(e) => { setDays(Number(e.target.value)); setSaved(false); }}>{[3, 7, 10, 15, 30].map((d) => <option key={d} value={d}>{d} days</option>)}</SearchSelect></div>
       <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Offer online payment</p><p className="text-xs text-slate-500">Razorpay link sent with the approval</p></div><Toggle checked={online} onChange={(v) => { setOnline(v); setSaved(false); }} label="Offer online payment" /></div>
+      <div className="flex items-center gap-4 border-t border-slate-100 px-5 py-3.5"><div className="min-w-0 flex-1"><p className="text-[13.5px] font-medium text-slate-900">Admission desk can collect the fee</p><p className="text-xs text-slate-500">The accounts office can always collect it. When this is off, the desk registers the child and the family pays at the accounts office.</p></div><Toggle checked={deskCollects} onChange={(v) => { setDeskCollects(v); setSaved(false); }} label="Admission desk can collect the fee" /></div>
       <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{saved && <Toast>Saved</Toast>}<button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} onClick={() => { if (data) fresh(data); setSaved(false); }}>Discard</button><button type="submit" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !data}>{act.busy ? "Saving…" : "Save"}</button></div>
     </form>
   );
@@ -437,15 +522,18 @@ function Payments({ tab }: { tab: FeeTab }) {
   const [view, setView] = useState<Payment | null>(null);
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ application_id: "", mode: "UPI" });
-  const due = apps.rows.filter((a) => a.status === "Approved");
+  const desk = useLoad(() => schoolFetch<{ desk_collects: boolean; due: { id: string; code: string; child: string; class_sought: string }[] }>("/school/front-office/admission/fee-desk"), [all.length]);
+  const due = desk.data?.due ?? [];
+  const mayCollect = desk.data?.desk_collects !== false;
   const rows = all.filter((r) => has(r, search));
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/admission/fee-collect", json("POST", f)))) { setAdding(false); apps.reload(); } };
+  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/admission/fee-collect", json("POST", f)))) { setAdding(false); desk.reload(); } };
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || apps.error || act.error} />
+      {!mayCollect && <Note>The accounts office collects the admission fee at this school. Change this in Admission Fee Setup.</Note>}
       <Tiles items={[{ label: "Admission fees", value: all.length, sub: "All records" }, { label: "Paid", value: all.length, sub: pct(all.length, all.length) }]} />
       <ListPanel title="Admission fees" noun="payments" search={search} onSearch={setSearch} exportName={tab} head={["Receipt", "Child", "Class", "Admission fee", "Caution deposit", "Paid by", "Date", "Status"]}
-        extra={tab === "fee-collection" ? <button type="button" className={small} onClick={() => { setF({ application_id: due[0]?.id ?? "", mode: "UPI" }); setAdding(true); }}>+ Collect fee</button> : null}
+        extra={tab === "fee-collection" && mayCollect ? <button type="button" className={small} onClick={() => { setF({ application_id: due[0]?.id ?? "", mode: "UPI" }); setAdding(true); }}>+ Collect fee</button> : null}
         exportRows={rows.map((r) => [r.code, r.app?.child, r.app?.class_sought, r.admission_fee, r.caution, r.mode, day(r.paid_on), r.status])}
         tableHead={["Receipt", "Child", "Class", "Admission fee", "Caution deposit", "Paid by", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission fees collected yet."}
         rows={rows.map((r) => [r.code, r.app?.child ?? "—", r.app?.class_sought ?? "—", inr(r.admission_fee), inr(r.caution), r.mode, day(r.paid_on), <Chip key="s" tone="good">{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
@@ -485,7 +573,7 @@ export function RegistrationPages({ tab }: { tab: RegistrationTab }) {
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.status, r.admission_no])}
         tableHead={["Application", "Child", "Class", "Stage", "Admission no.", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
         rows={rows.map((r) => [r.code, <b key="c" className="font-semibold text-slate-900">{r.child}</b>, r.class_sought, <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, r.admission_no ?? "Not yet",
-          <span key="a" className="flex gap-1.5">{tab === "generate-admission-number" && r.status === "Fee paid" && !r.admission_no && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void gen(r)}>Generate number</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
+          <span key="a" className="flex gap-1.5">{tab === "generate-admission-number" && (r.status === "Approved" || r.status === "Fee paid") && !r.admission_no && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void gen(r)}>Generate number</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Stage" v={view.status} /><Row k="Admission no." v={view.admission_no ?? "Not yet"} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
   );

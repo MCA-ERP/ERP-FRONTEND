@@ -43,7 +43,7 @@ export function SchoolDirectory({ tab }: { tab: DirectoryTab }) {
           { label: "Campuses", value: counts?.campuses !== undefined ? num(counts.campuses) : "…", sub: "Across all schools" },
         ]} />
       )}
-      <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} school${data?.total === 1 ? "" : "s"}`} right={<span className="flex gap-2"><button type="button" className={small} onClick={exportCsv}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (exportCsv)(); }}>Print</button></span>}>
+      <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} school${data?.total === 1 ? "" : "s"}`}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab === "all" ? "all" : tab} schools`} aria-label="Search schools" value={search} onChange={(e) => setSearch(e.target.value)} />
           <SearchSelect className={`${inputCls} max-w-[9rem]`} aria-label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
@@ -54,7 +54,7 @@ export function SchoolDirectory({ tab }: { tab: DirectoryTab }) {
             <option value="">All boards</option>
             {BOARDS.map((b) => <option key={b}>{b}</option>)}
           </SearchSelect>
-        </div>
+        <button type="button" className={small} onClick={exportCsv}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (exportCsv)(); }}>Print</button></div>
         <SimpleTable
           head={[{ h: "School" }, { h: "Branch" }, { h: "Board" }, { h: "State" }, { h: "Plan" }, { h: "Students", right: true }, { h: "Campuses", right: true }, { h: "Status" }, { h: "Renews" }, { h: "" }]}
           empty={loading ? "Loading…" : "No schools match."}

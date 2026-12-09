@@ -40,6 +40,20 @@ export function onSaved(fn: Listener): () => void {
   };
 }
 
+// dialogs listen here: told once every save in progress has finished and all of them worked
+const doneListeners = new Set<() => void>();
+let pending = 0;
+let failed = false;
+let doneTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Call fn after the saves now running have all succeeded. Returns a function that stops listening. */
+export function onSavesDone(fn: () => void): () => void {
+  doneListeners.add(fn);
+  return () => {
+    doneListeners.delete(fn);
+  };
+}
+
 /** A page is showing its own message. */
 export function pageToastShown(): void {
   pageToastAt = Date.now();
@@ -53,7 +67,13 @@ export function saving(method: string, url: string): (worked: boolean) => void {
   if (!text) return () => undefined;
   const started = Date.now();
   clearTimeout(timer); // several requests for one save give one toast, after the last
+  clearTimeout(doneTimer);
+  if (!pending) failed = false;
+  pending++;
   return (worked) => {
+    pending--;
+    if (!worked) failed = true;
+    if (!pending && !failed) doneTimer = setTimeout(() => doneListeners.forEach((fn) => fn()), 250);
     clearTimeout(timer);
     if (!worked) return; // the page shows the error
     timer = setTimeout(() => {

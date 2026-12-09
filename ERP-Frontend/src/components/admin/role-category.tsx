@@ -11,7 +11,7 @@ import { schoolFetch } from "@/lib/school-api";
  */
 type Menu = Record<string, { sections: { key: string; label?: string }[] }>;
 /** Everyone's own pages, open whatever the category says. */
-export const OWN = new Set(["my-claims", "help-desk", "school-calendar", "my-leave", "my-payslips", "personal-details", "my-360-feedback", "my-appraisal", "leave-application", "my-feedback", "personal-settings"]);
+export const OWN = new Set(["my-claims", "help-desk", "help-centre", "school-calendar", "my-leave", "my-payslips", "personal-details", "my-360-feedback", "my-appraisal", "leave-application", "my-feedback", "personal-settings"]);
 
 /** Whether a page shows: `list` is the person's pages across all portals, null when no category applies to them. */
 export function categoryShows(list: string[] | null, portal: string, menu: Menu, module: string, section: string) {

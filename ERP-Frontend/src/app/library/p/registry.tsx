@@ -8,6 +8,7 @@ import { AccessionRegister, AddBook, AddCategory, BarcodeLabels, Catalogue, Cate
 import { IssueDesk, LibraryCards, MembersPage, OnLoan, Overdue, ReturnDesk, ReturnHistory } from "./circulation-pages";
 import { FineRules, FinesDue, FinesSettled } from "./fine-pages";
 import { Circulation, StockReport } from "./report-pages";
+import { HelpCentre } from "@/components/admin/help-centre";
 
 type Go = (tab: string, extra?: Record<string, string>) => void;
 
@@ -21,8 +22,9 @@ export function renderPage(module: string, section: string, page: string, go: Go
     case "dashboard/library-dashboard/staff-exit-clearance": return <ExitClearance key={k} />;
     case "dashboard/my-claims/submit-a-claim": return <Claims key={k} view="submit" go={go} />;
     case "dashboard/my-claims/my-claims": return <Claims key={k} view="list" go={go} empty="No claims yet." />;
-    case "dashboard/help-desk/raise-a-request": return <RaiseRequest key={k} example="One line, for example: Barcode scanner not reading new books" />;
-    case "dashboard/help-desk/my-requests": return <MyRequests key={k} go={go} />;
+    case "help/help-centre/help-centre": return <HelpCentre key={k} subtitle="Guides, answers and videos. Still stuck? Raise a request under Help Desk." />;
+    case "help/help-desk/raise-a-request": return <RaiseRequest key={k} example="One line, for example: Barcode scanner not reading new books" />;
+    case "help/help-desk/my-requests": return <MyRequests key={k} go={go} />;
     case "dashboard/school-calendar/month-view": return <MonthView key={k} />;
     case "dashboard/school-calendar/coming-up": return <ComingUp key={k} />;
     case "mywork/my-payslips/payslips": return <Payslips key={k} />;

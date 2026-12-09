@@ -17,6 +17,24 @@
         ]
       },
       {
+        "key": "alerts",
+        "label": "Alerts & Notifications",
+        "pages": [
+          {
+            "key": "notifications",
+            "title": "Notifications"
+          },
+          {
+            "key": "pending-approvals",
+            "title": "Pending Approvals"
+          },
+          {
+            "key": "reminders",
+            "title": "Reminders"
+          }
+        ]
+      },
+      {
         "key": "student-statistics",
         "label": "Student Statistics",
         "pages": [
@@ -147,20 +165,6 @@
         ]
       },
       {
-        "key": "alerts",
-        "label": "Alerts",
-        "pages": [
-          {
-            "key": "pending-approvals",
-            "title": "Pending Approvals"
-          },
-          {
-            "key": "reminders",
-            "title": "Reminders"
-          }
-        ]
-      },
-      {
         "key": "recent-activity",
         "label": "Recent Activity",
         "pages": [
@@ -263,24 +267,6 @@
         ]
       },
       {
-        "key": "visitor-management",
-        "label": "Visitor Management",
-        "pages": [
-          {
-            "key": "visitor-entry",
-            "title": "Visitor Entry"
-          },
-          {
-            "key": "visitor-list",
-            "title": "Visitor List"
-          },
-          {
-            "key": "visitor-pass",
-            "title": "Visitor Pass"
-          }
-        ]
-      },
-      {
         "key": "appointment-management",
         "label": "Appointment Management",
         "pages": [
@@ -353,6 +339,24 @@
         ]
       },
       {
+        "key": "help-desk",
+        "label": "Help Desk",
+        "pages": [
+          {
+            "key": "all-tickets",
+            "title": "All Tickets"
+          },
+          {
+            "key": "categories-and-reply-times",
+            "title": "Categories and Reply Times"
+          },
+          {
+            "key": "help-desk-reports",
+            "title": "Help Desk Reports"
+          }
+        ]
+      },
+      {
         "key": "gate-pass",
         "label": "Gate Pass",
         "pages": [
@@ -371,6 +375,24 @@
         ]
       },
       {
+        "key": "visitor-management",
+        "label": "Visitor Management",
+        "pages": [
+          {
+            "key": "visitor-entry",
+            "title": "Visitor Entry"
+          },
+          {
+            "key": "visitor-list",
+            "title": "Visitor List"
+          },
+          {
+            "key": "visitor-pass",
+            "title": "Visitor Pass"
+          }
+        ]
+      },
+      {
         "key": "front-office-reports",
         "label": "Front Office Reports",
         "pages": [
@@ -379,30 +401,145 @@
             "title": "Enquiry Report"
           },
           {
-            "key": "visitor-report",
-            "title": "Visitor Report"
+            "key": "call-report",
+            "title": "Call Report"
+          },
+          {
+            "key": "postal-report",
+            "title": "Postal Report"
           },
           {
             "key": "complaint-report",
             "title": "Complaint Report"
           }
         ]
-      },
+      }
+    ]
+  },
+  "visitors": {
+    "label": "Security & Gate",
+    "sections": [
       {
-        "key": "help-desk",
-        "label": "Help Desk",
+        "key": "visitor-registration",
+        "label": "Visitor Registration",
         "pages": [
           {
-            "key": "all-tickets",
-            "title": "All Tickets"
+            "key": "new-visitor",
+            "title": "New Visitor"
           },
           {
-            "key": "categories-and-reply-times",
-            "title": "Categories and Reply Times"
+            "key": "visitor-list",
+            "title": "Visitor List"
+          }
+        ]
+      },
+      {
+        "key": "visitor-verification",
+        "label": "Visitor Verification",
+        "pages": [
+          {
+            "key": "identity-verification",
+            "title": "Identity Verification"
           },
           {
-            "key": "help-desk-reports",
-            "title": "Help Desk Reports"
+            "key": "approval",
+            "title": "Approval"
+          }
+        ]
+      },
+      {
+        "key": "visitor-pass",
+        "label": "Visitor Pass",
+        "pages": [
+          {
+            "key": "generate",
+            "title": "Generate"
+          },
+          {
+            "key": "print",
+            "title": "Print"
+          },
+          {
+            "key": "cancel",
+            "title": "Cancel"
+          }
+        ]
+      },
+      {
+        "key": "entry-exit",
+        "label": "Entry / Exit",
+        "pages": [
+          {
+            "key": "entry-register",
+            "title": "Entry Register"
+          },
+          {
+            "key": "exit-register",
+            "title": "Exit Register"
+          }
+        ]
+      },
+      {
+        "key": "student-gate-pass",
+        "label": "Student Gate Pass",
+        "pages": [
+          {
+            "key": "request",
+            "title": "Request"
+          },
+          {
+            "key": "approval",
+            "title": "Approval"
+          },
+          {
+            "key": "issue",
+            "title": "Issue"
+          }
+        ]
+      },
+      {
+        "key": "staff-gate-pass",
+        "label": "Staff Gate Pass",
+        "pages": [
+          {
+            "key": "request",
+            "title": "Request"
+          },
+          {
+            "key": "approval",
+            "title": "Approval"
+          }
+        ]
+      },
+      {
+        "key": "emergency-register",
+        "label": "Emergency Register",
+        "pages": [
+          {
+            "key": "emergency-contacts",
+            "title": "Emergency Contacts"
+          },
+          {
+            "key": "incident-register",
+            "title": "Incident Register"
+          }
+        ]
+      },
+      {
+        "key": "security-reports",
+        "label": "Security Reports",
+        "pages": [
+          {
+            "key": "visitor",
+            "title": "Visitor"
+          },
+          {
+            "key": "gate-pass",
+            "title": "Gate Pass"
+          },
+          {
+            "key": "incident-reports",
+            "title": "Incident Reports"
           }
         ]
       }
@@ -410,7 +547,7 @@
   },
   "admission": {
     "label": "Admission Management",
-    "flow": "Admission flow: 1 Enquiry → 2 Follow-up / convert → 3 Application form → 4 Documents → 5 Review → 6 Test / interview → 7 Approval → 8 Admission fee → 9 Registration → 10 Class allocation + logins",
+    "flow": "Admission flow: 1 Enquiry → 2 Application → 3 Eligibility and documents → 4 Test / interview → 5 Principal approval → 6 Registration → 7 Admission fee → 8 Class allocation + logins",
     "sections": [
       {
         "key": "admission-enquiry",
@@ -449,16 +586,46 @@
         ]
       },
       {
+        "key": "online-application",
+        "label": "Online Application",
+        "pages": [
+          {
+            "key": "eligibility-check",
+            "title": "Eligibility Check"
+          },
+          {
+            "key": "new-application",
+            "title": "New Application"
+          },
+          {
+            "key": "tracker",
+            "title": "Tracker"
+          },
+          {
+            "key": "online-applications",
+            "title": "Online Applications"
+          },
+          {
+            "key": "programme-rules",
+            "title": "Programme Rules"
+          },
+          {
+            "key": "by-programme",
+            "title": "By Programme"
+          }
+        ]
+      },
+      {
         "key": "application-processing",
         "label": "Application Processing",
         "pages": [
           {
-            "key": "document-verification",
-            "title": "Document Verification"
-          },
-          {
             "key": "eligibility-check",
             "title": "Eligibility Check"
+          },
+          {
+            "key": "document-verification",
+            "title": "Document Verification"
           },
           {
             "key": "application-status",
@@ -468,15 +635,11 @@
       },
       {
         "key": "entrance-examination",
-        "label": "Entrance Examination",
+        "label": "Entrance Exam & Interview",
         "pages": [
           {
             "key": "exam-setup",
             "title": "Exam Setup"
-          },
-          {
-            "key": "exam-schedule",
-            "title": "Exam Schedule"
           },
           {
             "key": "marks-entry",
@@ -485,13 +648,7 @@
           {
             "key": "results",
             "title": "Results"
-          }
-        ]
-      },
-      {
-        "key": "interview-management",
-        "label": "Interview Management",
-        "pages": [
+          },
           {
             "key": "interview-schedule",
             "title": "Interview Schedule"
@@ -507,46 +664,42 @@
         ]
       },
       {
-        "key": "admission-approval",
-        "label": "Admission Approval",
+        "key": "merit-and-seats",
+        "label": "Merit and Seats",
         "pages": [
           {
-            "key": "approval-chain",
-            "title": "Approval Chain"
+            "key": "merit-list",
+            "title": "Merit List"
           },
           {
-            "key": "approved",
-            "title": "Approved"
+            "key": "ranking-rules",
+            "title": "Ranking Rules"
           },
           {
-            "key": "rejected",
-            "title": "Rejected"
+            "key": "seat-matrix",
+            "title": "Seat Matrix"
           },
           {
-            "key": "waitlisted",
-            "title": "Waitlisted"
-          },
-          {
-            "key": "approval-levels",
-            "title": "Approval Levels"
+            "key": "seat-tracking",
+            "title": "Seat Tracking"
           }
         ]
       },
       {
-        "key": "admission-fee",
-        "label": "Admission Fee",
+        "key": "offers",
+        "label": "Offers",
         "pages": [
           {
-            "key": "admission-fee-setup",
-            "title": "Admission Fee Setup"
+            "key": "offer-letters",
+            "title": "Offer Letters"
           },
           {
-            "key": "fee-collection",
-            "title": "Fee Collection"
+            "key": "letter-template",
+            "title": "Letter Template"
           },
           {
-            "key": "payment-status",
-            "title": "Payment Status"
+            "key": "automatic-messages",
+            "title": "Automatic Messages"
           }
         ]
       },
@@ -569,6 +722,24 @@
           {
             "key": "auto-registration",
             "title": "Auto Registration"
+          }
+        ]
+      },
+      {
+        "key": "admission-fee",
+        "label": "Admission Fee",
+        "pages": [
+          {
+            "key": "admission-fee-setup",
+            "title": "Admission Fee Setup"
+          },
+          {
+            "key": "fee-collection",
+            "title": "Fee Collection"
+          },
+          {
+            "key": "payment-status",
+            "title": "Payment Status"
           }
         ]
       },
@@ -657,76 +828,6 @@
           {
             "key": "rejection-report",
             "title": "Rejection Report"
-          }
-        ]
-      },
-      {
-        "key": "online-application",
-        "label": "Online Application",
-        "pages": [
-          {
-            "key": "eligibility-check",
-            "title": "Eligibility Check"
-          },
-          {
-            "key": "new-application",
-            "title": "New Application"
-          },
-          {
-            "key": "tracker",
-            "title": "Tracker"
-          },
-          {
-            "key": "online-applications",
-            "title": "Online Applications"
-          },
-          {
-            "key": "programme-rules",
-            "title": "Programme Rules"
-          },
-          {
-            "key": "by-programme",
-            "title": "By Programme"
-          }
-        ]
-      },
-      {
-        "key": "merit-and-seats",
-        "label": "Merit and Seats",
-        "pages": [
-          {
-            "key": "merit-list",
-            "title": "Merit List"
-          },
-          {
-            "key": "ranking-rules",
-            "title": "Ranking Rules"
-          },
-          {
-            "key": "seat-matrix",
-            "title": "Seat Matrix"
-          },
-          {
-            "key": "seat-tracking",
-            "title": "Seat Tracking"
-          }
-        ]
-      },
-      {
-        "key": "offers",
-        "label": "Offers",
-        "pages": [
-          {
-            "key": "offer-letters",
-            "title": "Offer Letters"
-          },
-          {
-            "key": "letter-template",
-            "title": "Letter Template"
-          },
-          {
-            "key": "automatic-messages",
-            "title": "Automatic Messages"
           }
         ]
       }
@@ -992,6 +1093,20 @@
         ]
       },
       {
+        "key": "alumni",
+        "label": "Alumni",
+        "pages": [
+          {
+            "key": "alumni-directory",
+            "title": "Alumni Directory"
+          },
+          {
+            "key": "add-and-events",
+            "title": "Add and Events"
+          }
+        ]
+      },
+      {
         "key": "student-reports",
         "label": "Student Reports",
         "pages": [
@@ -1010,20 +1125,6 @@
           {
             "key": "status-reports",
             "title": "Status Reports"
-          }
-        ]
-      },
-      {
-        "key": "alumni",
-        "label": "Alumni",
-        "pages": [
-          {
-            "key": "alumni-directory",
-            "title": "Alumni Directory"
-          },
-          {
-            "key": "add-and-events",
-            "title": "Add and Events"
           }
         ]
       }
@@ -1971,24 +2072,6 @@
         ]
       },
       {
-        "key": "examination-reports",
-        "label": "Examination Reports",
-        "pages": [
-          {
-            "key": "student-results",
-            "title": "Student Results"
-          },
-          {
-            "key": "class-results",
-            "title": "Class Results"
-          },
-          {
-            "key": "subject-analysis",
-            "title": "Subject Analysis"
-          }
-        ]
-      },
-      {
         "key": "competitive-exams",
         "label": "Competitive Exams",
         "pages": [
@@ -2011,6 +2094,24 @@
           {
             "key": "exam-registrations",
             "title": "Exam Registrations"
+          }
+        ]
+      },
+      {
+        "key": "examination-reports",
+        "label": "Examination Reports",
+        "pages": [
+          {
+            "key": "student-results",
+            "title": "Student Results"
+          },
+          {
+            "key": "class-results",
+            "title": "Class Results"
+          },
+          {
+            "key": "subject-analysis",
+            "title": "Subject Analysis"
           }
         ]
       }
@@ -2419,28 +2520,6 @@
         ]
       },
       {
-        "key": "financial-reports",
-        "label": "Financial Reports",
-        "pages": [
-          {
-            "key": "collection",
-            "title": "Collection"
-          },
-          {
-            "key": "outstanding",
-            "title": "Outstanding"
-          },
-          {
-            "key": "daily-cash",
-            "title": "Daily Cash"
-          },
-          {
-            "key": "monthly-summary",
-            "title": "Monthly Summary"
-          }
-        ]
-      },
-      {
         "key": "tally-export",
         "label": "Tally Export",
         "pages": [
@@ -2575,6 +2654,28 @@
           {
             "key": "claim-rules",
             "title": "Claim Rules"
+          }
+        ]
+      },
+      {
+        "key": "financial-reports",
+        "label": "Financial Reports",
+        "pages": [
+          {
+            "key": "collection",
+            "title": "Collection"
+          },
+          {
+            "key": "outstanding",
+            "title": "Outstanding"
+          },
+          {
+            "key": "daily-cash",
+            "title": "Daily Cash"
+          },
+          {
+            "key": "monthly-summary",
+            "title": "Monthly Summary"
           }
         ]
       }
@@ -2856,28 +2957,6 @@
         ]
       },
       {
-        "key": "hr-reports",
-        "label": "HR Reports",
-        "pages": [
-          {
-            "key": "employee-list",
-            "title": "Staff List"
-          },
-          {
-            "key": "attendance",
-            "title": "Attendance"
-          },
-          {
-            "key": "leave",
-            "title": "Leave"
-          },
-          {
-            "key": "recruitment",
-            "title": "Recruitment"
-          }
-        ]
-      },
-      {
         "key": "employee-360",
         "label": "Staff 360",
         "pages": [
@@ -2948,6 +3027,28 @@
           {
             "key": "probation-review",
             "title": "Probation Review"
+          }
+        ]
+      },
+      {
+        "key": "hr-reports",
+        "label": "HR Reports",
+        "pages": [
+          {
+            "key": "employee-list",
+            "title": "Staff List"
+          },
+          {
+            "key": "attendance",
+            "title": "Attendance"
+          },
+          {
+            "key": "leave",
+            "title": "Leave"
+          },
+          {
+            "key": "recruitment",
+            "title": "Recruitment"
           }
         ]
       }
@@ -3101,6 +3202,28 @@
         ]
       },
       {
+        "key": "bank-and-statutory-files",
+        "label": "Bank and Statutory Files",
+        "pages": [
+          {
+            "key": "bank-transfer-file",
+            "title": "Bank Transfer File"
+          },
+          {
+            "key": "pf-ecr",
+            "title": "PF ECR"
+          },
+          {
+            "key": "esi",
+            "title": "ESI"
+          },
+          {
+            "key": "pt-and-tds",
+            "title": "PT and TDS"
+          }
+        ]
+      },
+      {
         "key": "payroll-reports",
         "label": "Payroll Reports",
         "pages": [
@@ -3133,28 +3256,6 @@
           {
             "key": "payroll-policies",
             "title": "Payroll Policies"
-          }
-        ]
-      },
-      {
-        "key": "bank-and-statutory-files",
-        "label": "Bank and Statutory Files",
-        "pages": [
-          {
-            "key": "bank-transfer-file",
-            "title": "Bank Transfer File"
-          },
-          {
-            "key": "pf-ecr",
-            "title": "PF ECR"
-          },
-          {
-            "key": "esi",
-            "title": "ESI"
-          },
-          {
-            "key": "pt-and-tds",
-            "title": "PT and TDS"
           }
         ]
       }
@@ -3336,6 +3437,40 @@
         ]
       },
       {
+        "key": "driver-app",
+        "label": "Driver App",
+        "pages": [
+          {
+            "key": "todays-trip",
+            "title": "Today’s Trip"
+          }
+        ]
+      },
+      {
+        "key": "route-planner",
+        "label": "Route Planner",
+        "pages": [
+          {
+            "key": "plan-routes",
+            "title": "Plan Routes"
+          }
+        ]
+      },
+      {
+        "key": "bus-attendance",
+        "label": "Bus Attendance",
+        "pages": [
+          {
+            "key": "trip-roster",
+            "title": "Trip Roster"
+          },
+          {
+            "key": "missed-boardings",
+            "title": "Missed Boardings"
+          }
+        ]
+      },
+      {
         "key": "transport-reports",
         "label": "Transport Reports",
         "pages": [
@@ -3368,40 +3503,6 @@
           {
             "key": "route-rules",
             "title": "Route Rules"
-          }
-        ]
-      },
-      {
-        "key": "driver-app",
-        "label": "Driver App",
-        "pages": [
-          {
-            "key": "todays-trip",
-            "title": "Today’s Trip"
-          }
-        ]
-      },
-      {
-        "key": "route-planner",
-        "label": "Route Planner",
-        "pages": [
-          {
-            "key": "plan-routes",
-            "title": "Plan Routes"
-          }
-        ]
-      },
-      {
-        "key": "bus-attendance",
-        "label": "Bus Attendance",
-        "pages": [
-          {
-            "key": "trip-roster",
-            "title": "Trip Roster"
-          },
-          {
-            "key": "missed-boardings",
-            "title": "Missed Boardings"
           }
         ]
       }
@@ -3965,24 +4066,6 @@
         ]
       },
       {
-        "key": "communication-reports",
-        "label": "Communication Reports",
-        "pages": [
-          {
-            "key": "sent",
-            "title": "Sent"
-          },
-          {
-            "key": "delivered",
-            "title": "Delivered"
-          },
-          {
-            "key": "failed",
-            "title": "Failed"
-          }
-        ]
-      },
-      {
         "key": "chatbot",
         "label": "Chatbot",
         "pages": [
@@ -4063,6 +4146,24 @@
           {
             "key": "teacher-feedback",
             "title": "Teacher Feedback"
+          }
+        ]
+      },
+      {
+        "key": "communication-reports",
+        "label": "Communication Reports",
+        "pages": [
+          {
+            "key": "sent",
+            "title": "Sent"
+          },
+          {
+            "key": "delivered",
+            "title": "Delivered"
+          },
+          {
+            "key": "failed",
+            "title": "Failed"
           }
         ]
       }
@@ -4218,6 +4319,16 @@
         ]
       },
       {
+        "key": "canteen-counter",
+        "label": "Canteen Counter",
+        "pages": [
+          {
+            "key": "sell",
+            "title": "Sell"
+          }
+        ]
+      },
+      {
         "key": "hostel-reports",
         "label": "Hostel Reports",
         "pages": [
@@ -4232,145 +4343,6 @@
           {
             "key": "fee-reports",
             "title": "Fee Reports"
-          }
-        ]
-      },
-      {
-        "key": "canteen-counter",
-        "label": "Canteen Counter",
-        "pages": [
-          {
-            "key": "sell",
-            "title": "Sell"
-          }
-        ]
-      }
-    ]
-  },
-  "visitors": {
-    "label": "Visitor Management",
-    "sections": [
-      {
-        "key": "visitor-registration",
-        "label": "Visitor Registration",
-        "pages": [
-          {
-            "key": "new-visitor",
-            "title": "New Visitor"
-          },
-          {
-            "key": "visitor-list",
-            "title": "Visitor List"
-          }
-        ]
-      },
-      {
-        "key": "visitor-verification",
-        "label": "Visitor Verification",
-        "pages": [
-          {
-            "key": "identity-verification",
-            "title": "Identity Verification"
-          },
-          {
-            "key": "approval",
-            "title": "Approval"
-          }
-        ]
-      },
-      {
-        "key": "visitor-pass",
-        "label": "Visitor Pass",
-        "pages": [
-          {
-            "key": "generate",
-            "title": "Generate"
-          },
-          {
-            "key": "print",
-            "title": "Print"
-          },
-          {
-            "key": "cancel",
-            "title": "Cancel"
-          }
-        ]
-      },
-      {
-        "key": "entry-exit",
-        "label": "Entry / Exit",
-        "pages": [
-          {
-            "key": "entry-register",
-            "title": "Entry Register"
-          },
-          {
-            "key": "exit-register",
-            "title": "Exit Register"
-          }
-        ]
-      },
-      {
-        "key": "student-gate-pass",
-        "label": "Student Gate Pass",
-        "pages": [
-          {
-            "key": "request",
-            "title": "Request"
-          },
-          {
-            "key": "approval",
-            "title": "Approval"
-          },
-          {
-            "key": "issue",
-            "title": "Issue"
-          }
-        ]
-      },
-      {
-        "key": "staff-gate-pass",
-        "label": "Staff Gate Pass",
-        "pages": [
-          {
-            "key": "request",
-            "title": "Request"
-          },
-          {
-            "key": "approval",
-            "title": "Approval"
-          }
-        ]
-      },
-      {
-        "key": "emergency-register",
-        "label": "Emergency Register",
-        "pages": [
-          {
-            "key": "emergency-contacts",
-            "title": "Emergency Contacts"
-          },
-          {
-            "key": "incident-register",
-            "title": "Incident Register"
-          }
-        ]
-      },
-      {
-        "key": "security-reports",
-        "label": "Security Reports",
-        "pages": [
-          {
-            "key": "visitor",
-            "title": "Visitor"
-          },
-          {
-            "key": "gate-pass",
-            "title": "Gate Pass"
-          },
-          {
-            "key": "incident-reports",
-            "title": "Incident Reports"
           }
         ]
       }
@@ -4790,20 +4762,6 @@
         ]
       },
       {
-        "key": "reports",
-        "label": "Reports",
-        "pages": [
-          {
-            "key": "participation",
-            "title": "Participation"
-          },
-          {
-            "key": "achievements",
-            "title": "Achievements"
-          }
-        ]
-      },
-      {
         "key": "houses",
         "label": "Houses",
         "pages": [
@@ -4836,6 +4794,20 @@
           {
             "key": "event-attendance",
             "title": "Event Attendance"
+          }
+        ]
+      },
+      {
+        "key": "reports",
+        "label": "Reports",
+        "pages": [
+          {
+            "key": "participation",
+            "title": "Participation"
+          },
+          {
+            "key": "achievements",
+            "title": "Achievements"
           }
         ]
       }
@@ -5084,14 +5056,14 @@
         ]
       },
       {
-       "key": "school-website",
-       "label": "School Website",
-       "pages": [
-        {
-         "key": "design",
-         "title": "School Website"
-        }
-       ]
+        "key": "school-website",
+        "label": "School Website",
+        "pages": [
+          {
+            "key": "design",
+            "title": "School Website"
+          }
+        ]
       },
       {
         "key": "campuses",

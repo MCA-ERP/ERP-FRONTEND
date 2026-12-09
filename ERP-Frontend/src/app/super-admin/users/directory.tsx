@@ -150,12 +150,12 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
         return (
           <div className="space-y-5">
             {tiles && <Tiles items={tiles} />}
-            <Panel title={L.t[0]} sub={`${data?.total ?? 0} account${data?.total === 1 ? "" : "s"}`} right={<ExportPrint name={L.t[1]} head={L.head} rows={items.map((u) => [`${u.first_name} ${u.last_name}`, ...L.csv(u), lastIn(u.last_login_at, true, "")])} />}>
+            <Panel title={L.t[0]} sub={`${data?.total ?? 0} account${data?.total === 1 ? "" : "s"}`}>
               <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
                 <input className={`${inputCls} max-w-xs`} placeholder={L.t[2]} aria-label={L.t[2]} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
                 {ft && <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Type" value={group} onChange={(e) => { setGroup(e.target.value); setPage(1); }}><option value="">All types</option>{ft.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect>}
                 {["teachers", "accountants", "otherstaff", "directory"].includes(layout) && fixedState === undefined && <select className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={state} onChange={(e) => { setState(e.target.value); setPage(1); }}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="locked">Locked</option></select>}
-              </div>
+              <ExportPrint name={L.t[1]} head={L.head} rows={items.map((u) => [`${u.first_name} ${u.last_name}`, ...L.csv(u), lastIn(u.last_login_at, true, "")])} /></div>
               <SimpleTable head={head} rows={items.map((u) => L.row(u))} empty={loading ? "Loading…" : "No users found."} />
               {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
             </Panel>

@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Image from "next/image";
@@ -140,12 +141,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   // counts shown next to Schools (waiting for approval) and Support (open tickets); refreshed every minute
   const loadBadges = async () => {
       if (!user) return;
-      const [s, t, al] = await Promise.all([
-        can("schools") ? adminFetch<{ counts: { pending: number } }>("/schools?pageSize=1").catch(() => null) : null,
-        can("support") ? adminFetch<{ counts: { open: number } }>("/support/tickets?pageSize=1").catch(() => null) : null,
-        can("dashboard") ? adminFetch<{ counts: { open: number } }>("/dashboard/alerts").catch(() => null) : null,
-      ]);
-      setBadges({ schools: s?.counts.pending ?? 0, support: t?.counts.open ?? 0, alerts: al?.counts.open ?? 0 });
+      const c = await adminFetch<{ schools_pending: number; support_open: number; alerts_open: number }>("/sidebar-counts").catch(() => null);
+      setBadges({ schools: c?.schools_pending ?? 0, support: c?.support_open ?? 0, alerts: c?.alerts_open ?? 0 });
   };
   useEffect(() => {
     void loadBadges();
@@ -183,7 +180,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Checking access…</div>;
+  if (!user) return <PortalLoader />;
 
   const allHrefs = items.flatMap((i) => [i.href, ...(i.children?.map((c) => c.href) ?? [])]);
   const current = bestOf(shownAs(pathname, allHrefs), allHrefs);
@@ -293,7 +290,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             { label: "Help & support", icon: HelpCircle, href: "/super-admin/support/tickets" },
           ]} />
         </header>
-        <main className="w-full p-4 sm:p-6">{(pathname === "/super-admin" || pathname === "/super-admin/dashboard/overview") && <WelcomeBoard name={user.fullName?.trim() || user.email.split("@")[0]} school="My Class Assist" />}{children}</main>
+        {(pathname === "/super-admin" || pathname === "/super-admin/dashboard/overview") && <WelcomeBoard name={user.fullName?.trim() || user.email.split("@")[0]} school="My Class Assist" />}
+        <main className="w-full p-4 sm:p-6">{children}</main>
       </div>
       <RecordPage portal="super-admin" home="/super-admin" />
       <ReportHost />

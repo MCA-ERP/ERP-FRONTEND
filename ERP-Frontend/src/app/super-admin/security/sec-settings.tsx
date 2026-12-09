@@ -21,7 +21,7 @@ const when = (iso: string | null | undefined) => {
 };
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[7rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="break-words font-medium text-slate-900">{v}</dd></div>;
 const Footer = ({ on }: { on: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 
 // ═════════════ Security settings ═════════════
 export type SettingsTab = "password" | "mfa" | "timeout";
@@ -138,8 +138,8 @@ function Alerts() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Security alerts" sub={n(rows.length, "alert")} right={<ExportPrint name="security-alerts" head={["Alert", "Severity", "Details", "When", "Status"]} rows={rows.map((a) => [a.title, alertSev[a.severity][0], a.detail, when(a.when), a.status])} />}>
-        <Search v={search} set={setSearch} label="Search security alerts" />
+      <Panel title="Security alerts" sub={n(rows.length, "alert")}>
+        <Search v={search} set={setSearch} label="Search security alerts" ><ExportPrint name="security-alerts" head={["Alert", "Severity", "Details", "When", "Status"]} rows={rows.map((a) => [a.title, alertSev[a.severity][0], a.detail, when(a.when), a.status])} /></Search>
         <SimpleTable head={[{ h: "Alert" }, { h: "Severity" }, { h: "Details" }, { h: "When" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing needs attention."}
           rows={rows.map((a) => [<b key="t" className="font-semibold text-slate-900">{a.title}</b>, <Chip key="s" tone={alertSev[a.severity][1]}>{alertSev[a.severity][0]}</Chip>, <span key="d" className="text-[13px]">{a.detail}</span>, when(a.when), <Chip key="st" tone={alertState[a.status]}>{a.status}</Chip>,
             <span key="a" className="flex gap-1.5">
@@ -188,8 +188,8 @@ function History() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Incidents" sub={n(rows.length, "incident")} right={<ExportPrint name="incidents" head={["Incident", "What happened", "Severity", "Status", "Started", "Notes"]} rows={rows.map((i) => [i.code, i.title, i.severity, i.status, when(i.started_at), i.notes])} />}>
-        <Search v={search} set={setSearch} label="Search incidents" />
+      <Panel title="Incidents" sub={n(rows.length, "incident")}>
+        <Search v={search} set={setSearch} label="Search incidents" ><ExportPrint name="incidents" head={["Incident", "What happened", "Severity", "Status", "Started", "Notes"]} rows={rows.map((i) => [i.code, i.title, i.severity, i.status, when(i.started_at), i.notes])} /></Search>
         <SimpleTable head={[{ h: "Incident" }, { h: "What happened" }, { h: "Severity" }, { h: "Status" }, { h: "Started" }, { h: "Notes" }, { h: "" }]} empty={loading ? "Loading…" : "No incidents reported."}
           rows={rows.map((i) => [i.code, <b key="t" className="font-semibold text-slate-900">{i.title}</b>, <Chip key="s" tone={incSev[i.severity]}>{i.severity}</Chip>, <Chip key="st" tone={incState[i.status]}>{i.status}</Chip>, when(i.started_at), <span key="n" className="text-[13px]">{i.notes || "—"}</span>, <button key="v" type="button" className={small} onClick={() => open(i)}>View details</button>])} />
       </Panel>

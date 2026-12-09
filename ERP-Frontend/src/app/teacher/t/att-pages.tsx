@@ -113,8 +113,8 @@ export function EditRequest() {
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, reason: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !stu} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send request</button></div>
           </form>
-          <Panel title="My edit requests" sub={`${reqs.data?.items.length ?? 0} requests`} right={<ExportPrint name="my-edit-requests" head={["Request no.", "Date", "Class", "Student", "Marked", "Should be", "Reason", "Status"]} rows={items.map((r) => [r.code, r.date, r.class_label, r.student, r.marked, r.should_be, r.reason, r.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my edit requests" /></div>
+          <Panel title="My edit requests" sub={`${reqs.data?.items.length ?? 0} requests`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my edit requests" /><ExportPrint name="my-edit-requests" head={["Request no.", "Date", "Class", "Student", "Marked", "Should be", "Reason", "Status"]} rows={items.map((r) => [r.code, r.date, r.class_label, r.student, r.marked, r.should_be, r.reason, r.status])} /></div>
             <SimpleTable head={[{ h: "Request no." }, { h: "Date" }, { h: "Class" }, { h: "Student" }, { h: "Marked" }, { h: "Should be" }, { h: "Reason" }, { h: "Status" }, { h: "" }]} empty="You have not sent an edit request yet." rows={items.map((r) => [r.code, day(r.date), r.class_label, r.student, r.marked, r.should_be, <span key="r" className="whitespace-normal">{r.reason}</span>, <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(r)}>View details</button>])} />
           </Panel>
         </div>
@@ -143,8 +143,8 @@ export function HistoryDaily() {
         <div className="space-y-5">
           <PillSelect label="Section" value={sec} onChange={setSec} options={[{ value: "", label: "All sections" }, ...secs.map((s) => ({ value: s.id, label: s.label }))]} right={`${shown.length} sections · ${students} students`} />
           <Tiles items={shown.map((s) => ({ label: s.label, value: pctText(s.percent), sub: `Last ${data.days.length} school days` }))} />
-          <Panel title={`Last ${data.days.length} school days · ${sec ? shown[0]?.label.toLowerCase() : "all sections"}`} sub={`${data.days.length} days`} right={<ExportPrint name="attendance-daily" head={["Date", "Present", "Absent", "Late", "Overall", ...shown.map((s) => s.label)]} rows={rows.map((d) => [d.date, `${d.present}/${d.total}`, d.absent, d.late, d.overall, ...shown.map((s) => d.by_section[s.id])])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search last ${data.days.length} school days`} /></div>
+          <Panel title={`Last ${data.days.length} school days · ${sec ? shown[0]?.label.toLowerCase() : "all sections"}`} sub={`${data.days.length} days`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search last ${data.days.length} school days`} /><ExportPrint name="attendance-daily" head={["Date", "Present", "Absent", "Late", "Overall", ...shown.map((s) => s.label)]} rows={rows.map((d) => [d.date, `${d.present}/${d.total}`, d.absent, d.late, d.overall, ...shown.map((s) => d.by_section[s.id])])} /></div>
             <SimpleTable head={[{ h: "Date" }, { h: "Present" }, { h: "Absent" }, { h: "Late" }, { h: "Overall" }, ...shown.map((s) => ({ h: s.label.replace(/^Class /, "") }))]} empty="Attendance has not been marked in your sections yet." rows={rows.map((d) => [<b key="d" className="font-semibold text-slate-900">{day(d.date)}</b>, `${d.present} / ${d.total}`, <span key="a" className={d.absent ? "text-[#ac2c28]" : ""}>{d.absent}</span>, d.late, <b key="o" className={`font-semibold ${good(d.overall)}`}>{pctText(d.overall)}</b>, ...shown.map((s) => <span key={s.id} className={good(d.by_section[s.id])}>{pctText(d.by_section[s.id])}</span>)])} />
           </Panel>
         </div>
@@ -181,8 +181,8 @@ export function HistoryMonthly() {
               </div>
             )}
           </Panel>
-          <Panel title="Section-wise, by month" sub={`${secs.length} sections`} right={<ExportPrint name="attendance-monthly" head={["Section", "Students", ...months.map(mon), "Year"]} rows={rows.map((s) => [s.label, s.students, ...months.map((m) => s.by_month[m]), s.year])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search section-wise, by month" /></div>
+          <Panel title="Section-wise, by month" sub={`${secs.length} sections`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search section-wise, by month" /><ExportPrint name="attendance-monthly" head={["Section", "Students", ...months.map(mon), "Year"]} rows={rows.map((s) => [s.label, s.students, ...months.map((m) => s.by_month[m]), s.year])} /></div>
             <SimpleTable head={[{ h: "Section" }, { h: "Students" }, ...months.map((m) => ({ h: mon(m) })), { h: "Year" }, { h: "" }]} empty="Nothing to show yet." rows={rows.map((s) => [<b key="s" className="font-semibold text-slate-900">{s.label}</b>, s.students, ...months.map((m) => <span key={m} className={good(s.by_month[m])}>{pctText(s.by_month[m])}</span>), <b key="y" className={`font-semibold ${good(s.year)}`}>{pctText(s.year)}</b>, <button key="o" type="button" className={smallBtn} onClick={() => setSec(s.id)}>Open</button>])} />
           </Panel>
         </div>
@@ -213,8 +213,8 @@ export function HistoryYearly() {
             <Panel title="Attendance by year" sub="All sections"><Bars rows={yrs.map((y) => ({ label: y.current ? `${y.name} so far` : y.name, value: y.percent }))} /></Panel>
             <Panel title="Students by attendance band" sub="This year"><Bars max={Math.max(1, data.students)} rows={data.bands.map((b) => ({ label: b.label, value: b.n, note: `${b.n} students` }))} /></Panel>
           </div>
-          <Panel title="Section-wise, by year" sub={`${secs.length} sections`} right={<ExportPrint name="attendance-yearly" head={["Section", "Students", ...yrs.map((y) => y.name), "Change", "97% and above", "Below 85%"]} rows={rows.map((s) => [s.label, s.students, ...s.by_year.map((y) => y.percent), s.change, s.top, s.low])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search section-wise, by year" /></div>
+          <Panel title="Section-wise, by year" sub={`${secs.length} sections`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search section-wise, by year" /><ExportPrint name="attendance-yearly" head={["Section", "Students", ...yrs.map((y) => y.name), "Change", "97% and above", "Below 85%"]} rows={rows.map((s) => [s.label, s.students, ...s.by_year.map((y) => y.percent), s.change, s.top, s.low])} /></div>
             <SimpleTable head={[{ h: "Section" }, { h: "Students" }, ...yrs.map((y) => ({ h: y.name })), { h: "Change" }, { h: "97% and above" }, { h: "Below 85%" }, { h: "" }]} empty="Nothing to show yet." rows={rows.map((s) => [<b key="s" className="font-semibold text-slate-900">{s.label}</b>, s.students, ...s.by_year.map((y, i) => <span key={y.name} className={i === 0 ? `font-semibold ${good(y.percent)}` : "text-slate-600"}>{pctText(y.percent)}</span>), s.change === null ? "—" : <span key="c" className={s.change < 0 ? "text-[#ac2c28]" : "text-[#065740]"}>{s.change > 0 ? "+" : ""}{s.change}</span>, s.top, s.low, <button key="o" type="button" className={smallBtn} onClick={() => setSec(s.id)}>Open</button>])} />
           </Panel>
         </div>
@@ -243,8 +243,8 @@ export function LeaveRequests() {
       {data && data.is_class_teacher && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Waiting", value: data.waiting, sub: "Need your decision" }, { label: "This month", value: data.this_month, sub: "Requests from parents" }]} />
-          <Panel title={`Leave requests · ${data.class_label}`} sub={`${waiting.length} requests`} right={<ExportPrint name="student-leave-requests" head={["Ref.", "Student", "Parent", "Dates", "Days", "Reason", "Applied"]} rows={waiting.map((l) => [l.ref, l.student, l.parent, span(l), l.days, l.reason, l.applied_on])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search leave requests · ${data.class_label.toLowerCase()}`} /></div>
+          <Panel title={`Leave requests · ${data.class_label}`} sub={`${waiting.length} requests`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search leave requests · ${data.class_label.toLowerCase()}`} /><ExportPrint name="student-leave-requests" head={["Ref.", "Student", "Parent", "Dates", "Days", "Reason", "Applied"]} rows={waiting.map((l) => [l.ref, l.student, l.parent, span(l), l.days, l.reason, l.applied_on])} /></div>
             <SimpleTable head={[{ h: "Ref." }, { h: "Student" }, { h: "Parent" }, { h: "Dates" }, { h: "Days" }, { h: "Reason" }, { h: "Applied" }, { h: "" }]} empty="No leave requests are waiting for you." rows={waiting.map((l) => [l.ref, <span key="s"><b className="font-semibold text-slate-900">{l.student}</b> <span className="text-slate-500">· roll {l.roll_no}</span></span>, l.parent || "—", span(l), l.days, l.reason, day(l.applied_on), <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy} className={blueBtn} onClick={() => decide(l.id, "Approved")}>Approve</button><button type="button" disabled={act.busy} className={smallBtn} onClick={() => decide(l.id, "Rejected")}>Decline</button></span>])} />
           </Panel>
         </div>
@@ -264,8 +264,8 @@ export function LeaveHistory() {
       <Loading on={loading && !data} />
       {data && !data.is_class_teacher && <Panel title="Student leave"><Empty text="Parents' leave requests go to the class teacher. You are not a class teacher this year." /></Panel>}
       {data && data.is_class_teacher && (
-        <Panel title={`Student leave · ${data.class_label}`} sub={`${data.items.length} requests`} right={<ExportPrint name="student-leave-history" head={["Ref.", "Student", "Dates", "Days", "Reason", "Status"]} rows={items.map((l) => [l.ref, l.student, span(l), l.days, l.reason, l.status])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search student leave · ${data.class_label.toLowerCase()}`} /></div>
+        <Panel title={`Student leave · ${data.class_label}`} sub={`${data.items.length} requests`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search student leave · ${data.class_label.toLowerCase()}`} /><ExportPrint name="student-leave-history" head={["Ref.", "Student", "Dates", "Days", "Reason", "Status"]} rows={items.map((l) => [l.ref, l.student, span(l), l.days, l.reason, l.status])} /></div>
           <SimpleTable head={[{ h: "Ref." }, { h: "Student" }, { h: "Dates" }, { h: "Days" }, { h: "Reason" }, { h: "Status" }]} empty="No leave requests yet." rows={items.map((l) => [l.ref, <b key="s" className="font-semibold text-slate-900">{l.student}</b>, span(l), l.days, l.reason, <Chip key="st" tone={tone(l.status)}>{l.status}</Chip>])} />
         </Panel>
       )}

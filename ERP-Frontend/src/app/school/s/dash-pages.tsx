@@ -153,12 +153,12 @@ export function StudentStatistics({ tab }: { tab: StudentTab }) {
         <Panel title="By gender and category"><BarRows rows={(data?.by_gender ?? []).map((c): [string, number] => [c.label, c.value])} /></Panel>
       </div>
       <div className="mt-5">
-        <Panel title="Students" sub={`${num(rows.length)} students`} right={<ExportPrint name={`students-${tab}`} head={["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]} rows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, r.status])} />}>
+        <Panel title="Students" sub={`${num(rows.length)} students`}>
           <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
             <input className={`${inputCls} max-w-xs`} placeholder="Search students" aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
             <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
             <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
-          </div>
+          <ExportPrint name={`students-${tab}`} head={["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]} rows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, r.status])} /></div>
           <SimpleTable head={[{ h: "Student" }, { h: "Class" }, { h: "Gender" }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "Fee due" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No students."}
             rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="block group"><p className="font-semibold text-[#026f9b] group-hover:underline">{r.name}</p><p className="text-xs text-slate-400 group-hover:text-[#026f9b]">{r.registration_no}</p></Link>, r.class_section, r.gender, r.father, r.mobile, "—", "—", <Chip key="s" tone={status(r)}>{r.status}</Chip>,
               <span key="a" className="flex gap-1.5"><Link href={`/school/students/student-profile?studentId=${r.id}`} className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
@@ -199,7 +199,7 @@ export function StaffStatistics({ tab }: { tab: StaffTab }) {
         <Panel title="By qualification"><Empty text="Qualifications are not recorded yet." /></Panel>
       </div>
       <div className="mt-5">
-        <Panel title="Staff" sub={`${num(rows.length)} staff`} right={<ExportPrint name={`staff-${tab}`} head={["Name", "Designation", "Type", "Mobile", "Joined", "Status"]} rows={rows.map((r) => [r.name, r.designation, r.type, r.mobile, day(r.joined), r.status])} />}>
+        <Panel title="Staff" sub={`${num(rows.length)} staff`}>
           <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
             <input className={`${inputCls} max-w-xs`} placeholder="Search staff" aria-label="Search staff" value={search} onChange={(e) => setSearch(e.target.value)} />
             {/* Show type filter only on the Total tab; Teaching/Non-teaching tabs are already filtered by the active tab */}
@@ -212,7 +212,7 @@ export function StaffStatistics({ tab }: { tab: StaffTab }) {
                 </optgroup>
               </select>
             )}
-          </div>
+          <ExportPrint name={`staff-${tab}`} head={["Name", "Designation", "Type", "Mobile", "Joined", "Status"]} rows={rows.map((r) => [r.name, r.designation, r.type, r.mobile, day(r.joined), r.status])} /></div>
           <SimpleTable head={[{ h: "Name" }, { h: "Department" }, { h: "Designation" }, { h: "Type" }, { h: "Mobile" }, { h: "Joined" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No staff."}
             rows={rows.map((r) => [<div key="n"><p className="font-semibold text-slate-900">{r.name}</p><p className="text-xs text-slate-400">{r.email}</p></div>, "—", <Tag key="d">{r.designation}</Tag>, r.type, r.mobile, day(r.joined), <Chip key="s" tone={r.status === "Active" ? "good" : "mute"}>{r.status}</Chip>,
               <span key="a" className="flex gap-1.5"><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
@@ -269,7 +269,7 @@ export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
         </>
       )}
       {tab === "class-wise" && (
-        <Panel title="Class-wise" sub={`${num(sections.length)} sections`} right={<ExportPrint name="class-wise-attendance" head={["Section", "Students", "Present", "%", "Marked by", "Status"]} rows={sections.map((x) => [x.section, x.students, x.marked ? x.present : "—", percent(x.pct), x.marked_by || "—", x.marked ? "Marked" : "Not marked"])} />}>
+        <Panel title="Class-wise" sub={`${num(sections.length)} sections`}>
           <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 p-4">
             <input className={`${inputCls} max-w-xs`} placeholder="Search sections" aria-label="Search sections" value={search} onChange={(e) => setSearch(e.target.value)} />
             <SearchSelect className={`${inputCls} max-w-[12rem]`} aria-label="Filter by section" value={sectionFilter} onChange={(e) => setSectionFilter(e.target.value)}>
@@ -277,7 +277,7 @@ export function AttendanceOverview({ tab }: { tab: AttendanceTab }) {
               {(data?.sections ?? []).map((x) => <option key={x.section} value={x.section}>{x.section}</option>)}
             </SearchSelect>
             {picker}
-          </div>
+          <ExportPrint name="class-wise-attendance" head={["Section", "Students", "Present", "%", "Marked by", "Status"]} rows={sections.map((x) => [x.section, x.students, x.marked ? x.present : "—", percent(x.pct), x.marked_by || "—", x.marked ? "Marked" : "Not marked"])} /></div>
           <SimpleTable head={[{ h: "Section" }, { h: "Students" }, { h: "Present" }, { h: "%" }, { h: "Marked by" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No sections yet."}
             rows={sections.map((x) => [<b key="s" className="font-semibold text-slate-900">{x.section}</b>, x.students, x.marked ? x.present : "—", percent(x.pct), x.marked_by || "—", <Chip key="c" tone={x.marked ? "good" : "mute"}>{x.marked ? "Marked" : "Not marked"}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(x)}>View details</button>])} />
         </Panel>
@@ -341,8 +341,8 @@ export function AdmissionOverview({ tab }: { tab: AdmissionTab }) {
         <BarRows rows={[["Enquiries", f?.enquiries ?? 0], ["Applications", f?.applications ?? 0], ["Tested / interviewed", f?.tested ?? 0], ["Approved", f?.approved ?? 0], ["Admitted", f?.admitted ?? 0]]} />
       </Panel></div>
       <div className="mt-5">
-        <Panel title={title} sub={`${num(rows.length)} records`} right={<ExportPrint name={`admission-${tab}`} head={head} rows={values} />}>
-          <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <Panel title={title} sub={`${num(rows.length)} records`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name={`admission-${tab}`} head={head} rows={values} /></div>
           <SimpleTable head={head.map((h) => ({ h }))} empty={loading ? "Loading…" : data && !data.available ? "Admissions are not part of your school's plan." : data && !data.names ? "The list is shown to the admissions team." : "Nothing in this list yet."} rows={values} />
         </Panel>
       </div>

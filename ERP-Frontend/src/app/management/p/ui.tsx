@@ -104,8 +104,8 @@ export function Table({ title, noun, sub, head, rows, actions, empty = "Nothing 
   // with row buttons the text wraps, so the buttons stay on screen instead of scrolling out of sight
   const buttons = !!actions?.some(Boolean);
   return (
-    <Panel title={title} sub={sub ?? (noun ? `${rows.length} ${rows.length === 1 ? singular(noun) : noun}` : undefined)} right={tools === "none" ? undefined : <ExportPrint print={tools === "both"} name={name ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-")} head={head} rows={list.map((r) => r.cells.map((c) => c.v))} />}>
-      {search && <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} /></div>}
+    <Panel title={title} sub={sub ?? (noun ? `${rows.length} ${rows.length === 1 ? singular(noun) : noun}` : undefined)} right={search || tools === "none" ? undefined : <ExportPrint print={tools === "both"} name={name ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-")} head={head} rows={list.map((r) => r.cells.map((c) => c.v))} />}>
+      {search && <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label={`Search ${title.toLowerCase()}`} value={q} onChange={(e) => setQ(e.target.value)} />{tools !== "none" && <ExportPrint print={tools === "both"} name={name ?? title.toLowerCase().replace(/[^a-z0-9]+/g, "-")} head={head} rows={list.map((r) => r.cells.map((c) => c.v))} />}</div>}
       <div className="overflow-x-auto">
         <table className="w-full text-[13px]">
           <thead className="bg-[#f3f9fd]">

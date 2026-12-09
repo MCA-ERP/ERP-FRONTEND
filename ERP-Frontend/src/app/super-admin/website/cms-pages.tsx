@@ -18,7 +18,7 @@ const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.tr
 const day = (iso: string | null | undefined) => (iso ? fmtDay(iso.slice(0, 10)) : "—");
 const pathOf = (i: CmsItem) => dataText(i, "path") || (i.slug === "home" ? "/" : "/" + i.slug);
 const status = (s: CmsItem["status"]): [string, "good" | "mute" | "warn"] => (s === "published" ? ["Published", "good"] : s === "archived" ? ["Archived", "warn"] : ["Draft", "mute"]);
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[6.5rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>;
 const Footer = ({ on }: { on: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
 function useCta(key: string, fn: () => void) {
@@ -79,8 +79,8 @@ export function ContentPages({ tab }: { tab: ContentTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title={tab === "edit" ? "Pages" : "Drafts"} sub={`${list.length} ${tab === "edit" ? "pages" : "drafts"}`} right={<ExportPrint name={`pages-${tab}`} head={["Page", "URL", "Status", "Updated"]} rows={list.map((p) => [p.title, pathOf(p), status(p.status)[0], p.updated_at.slice(0, 10)])} />}>
-        <Search v={search} set={setSearch} label={tab === "edit" ? "Search pages" : "Search drafts"} />
+      <Panel title={tab === "edit" ? "Pages" : "Drafts"} sub={`${list.length} ${tab === "edit" ? "pages" : "drafts"}`}>
+        <Search v={search} set={setSearch} label={tab === "edit" ? "Search pages" : "Search drafts"} ><ExportPrint name={`pages-${tab}`} head={["Page", "URL", "Status", "Updated"]} rows={list.map((p) => [p.title, pathOf(p), status(p.status)[0], p.updated_at.slice(0, 10)])} /></Search>
         <SimpleTable head={[{ h: "Page" }, { h: "URL" }, ...(tab === "edit" ? [{ h: "Status" }] : []), { h: tab === "edit" ? "Updated" : "Saved" }, { h: "" }]} empty={loading ? "Loading…" : "No pages here."}
           rows={list.map((p) => [<b key="t" className="font-semibold text-slate-900">{p.title}</b>, pathOf(p), ...(tab === "edit" ? [<Chip key="s" tone={status(p.status)[1]}>{status(p.status)[0]}</Chip>] : []), day(p.updated_at),
             <span key="a" className="flex gap-1.5">{tab === "edit" ? <button type="button" className={small} onClick={() => open(p)}>Edit</button> : <button type="button" className={smallPrimary} disabled={busy} onClick={() => run(() => updateItem(p.id, { status: "published" }))}>Publish</button>}<button type="button" className={small} onClick={() => setView(p)}>View details</button></span>])} />
@@ -139,8 +139,8 @@ export function BannerPages({ tab }: { tab: BannerTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title={archive ? "Archived" : "Live and scheduled"} sub={`${list.length} banners`} right={<ExportPrint name={`banners-${tab}`} head={["Banner", "Where", "Starts", "Ends"]} rows={list.map((b) => [b.title, dataText(b, "where"), b.starts_at?.slice(0, 10), b.ends_at?.slice(0, 10)])} />}>
-        <Search v={search} set={setSearch} label={archive ? "Search archived" : "Search live and scheduled"} />
+      <Panel title={archive ? "Archived" : "Live and scheduled"} sub={`${list.length} banners`}>
+        <Search v={search} set={setSearch} label={archive ? "Search archived" : "Search live and scheduled"} ><ExportPrint name={`banners-${tab}`} head={["Banner", "Where", "Starts", "Ends"]} rows={list.map((b) => [b.title, dataText(b, "where"), b.starts_at?.slice(0, 10), b.ends_at?.slice(0, 10)])} /></Search>
         <SimpleTable head={archive ? [{ h: "Banner" }, { h: "Where" }, { h: "Ran" }, { h: "" }] : [{ h: "Banner" }, { h: "Where" }, { h: "Starts" }, { h: "Ends" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No banners here."}
           rows={list.map((b) => archive
             ? [<b key="t" className="font-semibold text-slate-900">{b.title}</b>, dataText(b, "where") || "—", `${day(b.starts_at)} – ${day(b.ends_at)}`, <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={busy} onClick={() => reuse(b)}>Reuse</button><button type="button" className={small} onClick={() => setView(b)}>View details</button></span>]
@@ -173,8 +173,8 @@ export function BlogPages({ tab }: { tab: BlogTab }) {
     return (
       <div className="space-y-5">
         <ErrorBanner message={err} />
-        <Panel title="Categories" sub={`${rows.length} categories`} right={<ExportPrint name="blog-categories" head={["Category", "Posts"]} rows={rows.map((c) => [c.title, count("category", c.title)])} />}>
-          <Search v={search} set={setSearch} label="Search categories" />
+        <Panel title="Categories" sub={`${rows.length} categories`}>
+          <Search v={search} set={setSearch} label="Search categories" ><ExportPrint name="blog-categories" head={["Category", "Posts"]} rows={rows.map((c) => [c.title, count("category", c.title)])} /></Search>
           <SimpleTable head={[{ h: "Category" }, { h: "Posts", right: true }, { h: "" }]} empty={cats.loading ? "Loading…" : "No categories yet."} rows={rows.map((c) => [<b key="t" className="font-semibold text-slate-900">{c.title}</b>, count("category", c.title), <button key="v" type="button" className={small} onClick={() => setView(c)}>View details</button>])} />
         </Panel>
         <Modal open={open === "new"} title="New category" onClose={() => setOpen(null)}>
@@ -192,8 +192,8 @@ export function BlogPages({ tab }: { tab: BlogTab }) {
     return (
       <div className="space-y-5">
         <ErrorBanner message={err} />
-        <Panel title="Authors" sub={`${rows.length} authors`} right={<ExportPrint name="blog-authors" head={["Author", "Role", "Posts", "Status"]} rows={rows.map((a) => [a.title, dataText(a, "role"), count("author", a.title), a.status === "published" ? "Active" : "Inactive"])} />}>
-          <Search v={search} set={setSearch} label="Search authors" />
+        <Panel title="Authors" sub={`${rows.length} authors`}>
+          <Search v={search} set={setSearch} label="Search authors" ><ExportPrint name="blog-authors" head={["Author", "Role", "Posts", "Status"]} rows={rows.map((a) => [a.title, dataText(a, "role"), count("author", a.title), a.status === "published" ? "Active" : "Inactive"])} /></Search>
           <SimpleTable head={[{ h: "Author" }, { h: "Role" }, { h: "Posts", right: true }, { h: "Status" }, { h: "" }]} empty={authors.loading ? "Loading…" : "No authors yet."}
             rows={rows.map((a) => [<b key="t" className="font-semibold text-slate-900">{a.title}</b>, dataText(a, "role") || "—", count("author", a.title), <Chip key="s" tone={a.status === "published" ? "good" : "mute"}>{a.status === "published" ? "Active" : "Inactive"}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(a)}>View details</button>])} />
         </Panel>
@@ -211,8 +211,8 @@ export function BlogPages({ tab }: { tab: BlogTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={err} />
-      <Panel title="Posts" sub={`${rows.length} posts`} right={<ExportPrint name="blog-posts" head={["Post", "Category", "Author", "Status", "Date"]} rows={rows.map((p) => [p.title, dataText(p, "category"), dataText(p, "author"), status(p.status)[0], (p.published_at ?? p.updated_at).slice(0, 10)])} />}>
-        <Search v={search} set={setSearch} label="Search posts" />
+      <Panel title="Posts" sub={`${rows.length} posts`}>
+        <Search v={search} set={setSearch} label="Search posts" ><ExportPrint name="blog-posts" head={["Post", "Category", "Author", "Status", "Date"]} rows={rows.map((p) => [p.title, dataText(p, "category"), dataText(p, "author"), status(p.status)[0], (p.published_at ?? p.updated_at).slice(0, 10)])} /></Search>
         <SimpleTable head={[{ h: "Post" }, { h: "Category" }, { h: "Author" }, { h: "Status" }, { h: "Date" }, { h: "" }]} empty={posts.loading ? "Loading…" : "No posts yet."}
           rows={rows.map((p) => [<b key="t" className="font-semibold text-slate-900">{p.title}</b>, dataText(p, "category") ? <Tag key="c">{dataText(p, "category")}</Tag> : "—", dataText(p, "author") || "—", <Chip key="s" tone={status(p.status)[1]}>{status(p.status)[0]}</Chip>, day(p.published_at ?? p.updated_at),
             <span key="a" className="flex gap-1.5"><button type="button" className={small} onClick={() => edit(p)}>Edit</button><button type="button" className={small} onClick={() => setView(p)}>View details</button></span>])} />
@@ -275,8 +275,8 @@ export function TestimonialPages({ tab }: { tab: TestiTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title={tab === "approve" ? "Waiting for approval" : "Testimonials"} sub={`${list.length} testimonials`} right={<ExportPrint name={`testimonials-${tab}`} head={["Person", "School", "Quote", "Status"]} rows={list.map((t) => [name(t), dataText(t, "school"), t.body, tone(t)[0]])} />}>
-        <Search v={search} set={setSearch} label={tab === "approve" ? "Search waiting for approval" : "Search testimonials"} />
+      <Panel title={tab === "approve" ? "Waiting for approval" : "Testimonials"} sub={`${list.length} testimonials`}>
+        <Search v={search} set={setSearch} label={tab === "approve" ? "Search waiting for approval" : "Search testimonials"} ><ExportPrint name={`testimonials-${tab}`} head={["Person", "School", "Quote", "Status"]} rows={list.map((t) => [name(t), dataText(t, "school"), t.body, tone(t)[0]])} /></Search>
         <SimpleTable head={[{ h: "Person" }, { h: "Quote" }, ...(tab === "edit" ? [{ h: "Status" }] : []), { h: "" }]} empty={loading ? "Loading…" : "Nothing here."}
           rows={list.map((t) => [<div key="p"><p className="font-semibold text-slate-900">{name(t)}</p><p className="text-xs text-slate-400">{dataText(t, "school")}</p></div>, t.body, ...(tab === "edit" ? [<Chip key="s" tone={tone(t)[1]}>{tone(t)[0]}</Chip>] : []),
             <span key="a" className="flex gap-1.5">{tab === "approve" ? <><button type="button" className={small} disabled={busy} onClick={() => approve(t, false)}>Reject</button><button type="button" className={smallPrimary} disabled={busy} onClick={() => approve(t, true)}>Approve</button></> : <button type="button" className={small} onClick={() => open(t)}>Edit</button>}<button type="button" className={small} onClick={() => setView(t)}>View details</button></span>])} />
@@ -337,8 +337,8 @@ export function FaqPages({ tab }: { tab: FaqTab }) {
     return (
       <div className="space-y-5">
         <ErrorBanner message={error} />
-        <Panel title="Categories" sub={`${crow.length} categories`} right={<ExportPrint name="faq-categories" head={["Category", "Questions"]} rows={crow.map((c) => [c, items.filter((q) => cat(q) === c).length])} />}>
-          <Search v={search} set={setSearch} label="Search categories" />
+        <Panel title="Categories" sub={`${crow.length} categories`}>
+          <Search v={search} set={setSearch} label="Search categories" ><ExportPrint name="faq-categories" head={["Category", "Questions"]} rows={crow.map((c) => [c, items.filter((q) => cat(q) === c).length])} /></Search>
           <SimpleTable head={[{ h: "Category" }, { h: "Questions", right: true }, { h: "" }]} empty={loading ? "Loading…" : "No categories yet."} rows={crow.map((c) => [<b key="t" className="font-semibold text-slate-900">{c}</b>, items.filter((q) => cat(q) === c).length, <button key="v" type="button" className={small} onClick={() => setCatView(c)}>View details</button>])} />
         </Panel>
         <Modal open={!!catView} title={catView ?? ""} onClose={() => setCatView(null)}><dl><Row k="Questions" v={String(items.filter((q) => cat(q) === catView).length)} /></dl><Footer on={() => setCatView(null)} /></Modal>
@@ -348,8 +348,8 @@ export function FaqPages({ tab }: { tab: FaqTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title="Questions" sub={`${rows.length} questions`} right={<ExportPrint name="faq-questions" head={["Question", "Category", "Answer"]} rows={rows.map((q) => [q.title, cat(q), q.body])} />}>
-        <Search v={search} set={setSearch} label="Search questions" />
+      <Panel title="Questions" sub={`${rows.length} questions`}>
+        <Search v={search} set={setSearch} label="Search questions" ><ExportPrint name="faq-questions" head={["Question", "Category", "Answer"]} rows={rows.map((q) => [q.title, cat(q), q.body])} /></Search>
         <SimpleTable head={[{ h: "Question" }, { h: "Category" }, { h: "" }]} empty={loading ? "Loading…" : "No questions yet."} rows={rows.map((q) => [<b key="t" className="font-semibold text-slate-900">{q.title}</b>, <Tag key="c">{cat(q)}</Tag>, <button key="v" type="button" className={small} onClick={() => setView(q)}>View details</button>])} />
       </Panel>
       <Modal open={open} title="New question" onClose={() => setOpen(false)}>
@@ -384,8 +384,8 @@ function MetaTable({ tab }: { tab: "title" | "description" }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title={rule.head} sub={`${rows.length} pages`} right={<ExportPrint name={`meta-${tab}`} head={["Page", "URL", tab === "title" ? "Title" : "Description", "Length"]} rows={rows.map((i) => [i.title, pathOf(i), val(i), len(i)])} />}>
-        <Search v={search} set={setSearch} label={`Search ${rule.head.toLowerCase()}`} />
+      <Panel title={rule.head} sub={`${rows.length} pages`}>
+        <Search v={search} set={setSearch} label={`Search ${rule.head.toLowerCase()}`} ><ExportPrint name={`meta-${tab}`} head={["Page", "URL", tab === "title" ? "Title" : "Description", "Length"]} rows={rows.map((i) => [i.title, pathOf(i), val(i), len(i)])} /></Search>
         <SimpleTable head={[{ h: "Page" }, ...(tab === "title" ? [{ h: "URL" }] : []), { h: tab === "title" ? "Title" : "Description" }, { h: "Length", right: true }, { h: "" }]} empty={loading ? "Loading…" : "No pages."}
           rows={rows.map((i) => [<b key="p" className="font-semibold text-slate-900">{i.title}</b>, ...(tab === "title" ? [pathOf(i)] : []),
             tab === "title" ? <input key="v" aria-label={`${i.title} meta title`} className={`${inputCls} max-w-md`} value={val(i)} onChange={(e) => setDraft({ ...draft, [i.id]: e.target.value })} /> : <textarea key="v" aria-label={`${i.title} meta description`} className={`${inputCls} min-h-[3.5rem] max-w-md`} value={val(i)} onChange={(e) => setDraft({ ...draft, [i.id]: e.target.value })} />,

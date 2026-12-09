@@ -9,8 +9,7 @@ export interface MenuModule { label: string; group: string; sections: MenuSectio
 
 export const MENU: Record<string, MenuModule> = {
   dashboard: { label: "Dashboard", group: "Overview", sections: [
-    { key: "my-dashboard", label: "My Dashboard", pages: [{ key: "todays-classes", title: "Today's Classes" }, { key: "pending-tasks", title: "Pending Tasks" }, { key: "notifications", title: "Notifications" }, { key: "check-in", title: "Check In" }, { key: "event-duties", title: "Event Duties" }] },
-    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
+    { key: "my-dashboard", label: "My Dashboard", pages: [{ key: "todays-classes", title: "Today's Classes" }, { key: "pending-tasks", title: "Pending Tasks" }, { key: "notifications", title: "Alerts & Notifications" }, { key: "check-in", title: "Check In" }, { key: "event-duties", title: "Event Duties" }] },
     { key: "school-calendar", label: "School Calendar", pages: [{ key: "month-view", title: "Month View" }, { key: "coming-up", title: "Coming Up" }] },
   ] },
   profile: { label: "My Profile", group: "Overview", sections: [
@@ -77,6 +76,10 @@ export const MENU: Record<string, MenuModule> = {
     { key: "class-reports", label: "Class Reports", pages: [{ key: "attendance", title: "Attendance" }, { key: "academic-performance", title: "Academic Performance" }] },
     { key: "student-reports", label: "Student Reports", pages: [{ key: "individual-performance", title: "Individual Performance" }] },
     { key: "my-feedback", label: "My Feedback", pages: [{ key: "student-feedback", title: "Student Feedback" }, { key: "staff-survey", title: "Staff Survey" }] },
+  ] },
+  help: { label: "Help & Support", group: "Leave & Reports", sections: [
+    { key: "help-centre", label: "Help Centre", pages: [{ key: "help-centre", title: "Help Centre" }] },
+    { key: "help-desk", label: "Help Desk", pages: [{ key: "raise-a-request", title: "Raise a Request" }, { key: "my-requests", title: "My Requests" }] },
   ] },
 };
 

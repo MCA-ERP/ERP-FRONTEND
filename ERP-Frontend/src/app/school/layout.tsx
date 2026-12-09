@@ -1,5 +1,6 @@
 "use client";
 
+import { PortalLoader } from "@/components/admin/portal-loader";
 import { SideLink } from "@/components/admin/side-link";
 import { MenuIcon } from "@/components/admin/menu-icon";
 import Link from "next/link";
@@ -22,10 +23,11 @@ import { SchoolContext } from "./context";
 import { SchoolSearch, SchoolBell } from "./topbar";
 import { SchoolQuickActionsButton } from "./s/quick";
 import { SidebarBrand } from "@/components/admin/sidebar-brand";
+import { HelpMenu } from "./help-menu";
 
 const ICONS: Record<string, LucideIcon> = { dashboard: LayoutDashboard, profile: UserRound, mywork: Briefcase, "front-office": Landmark, admission: FileText, students: Users, parents: UsersRound, academics: GraduationCap, attendance: CalendarCheck, timetable: Clock, examinations: ClipboardCheck, lms: Monitor, fees: IndianRupee, hr: Briefcase, payroll: Wallet, transport: Bus, library: Library, inventory: Package, communication: MessageSquare, hostel: BedDouble, visitors: ShieldCheck, health: HeartPulse, certificates: Award, activities: Trophy, reports: BarChart3, settings: Settings };
 
-const OTHER_PAGES: Record<string, string> = { "/school/billing": "Plan & Billing", "/school/help": "Help & Support", "/school/support": "Support Requests", "/school/setup": "School Setup" };
+const OTHER_PAGES: Record<string, string> = { "/school/billing": "Plan & Billing", "/school/setup": "School Setup" };
 
 export default function SchoolLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -105,7 +107,7 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (!ctx) return <div className="flex min-h-screen items-center justify-center text-sm text-slate-400">Loading your school…</div>;
+  if (!ctx) return <PortalLoader />;
 
   return (
     <SchoolContext.Provider value={ctx}>
@@ -146,6 +148,9 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
                 </div>
               );
             })}
+            <HelpMenu pathname={pathname} slim={slim} tickets={ctx.can("academics.setup.manage")}
+              open={pick && pick.at === moduleNow ? pick.key === "help" : pathname.startsWith("/school/help") || pathname.startsWith("/school/support")}
+              onToggle={() => setPick({ at: moduleNow, key: (pick && pick.at === moduleNow ? pick.key === "help" : pathname.startsWith("/school/help") || pathname.startsWith("/school/support")) ? null : "help" })} />
             {/* pages reached from an alert or the account menu: listed while you are on them, so the sidebar shows where you are */}
             {OTHER_PAGES[pathname] && <SideLink href={pathname} aria-current="page" className={`mt-2 rounded-full bg-white px-3 py-2 text-[13.5px] font-bold text-slate-900 shadow-sm ${slim ? "lg:hidden" : ""}`}>{OTHER_PAGES[pathname]}</SideLink>}
           </nav>
@@ -160,13 +165,13 @@ export default function SchoolLayout({ children }: { children: ReactNode }) {
         <div className={`min-w-0 flex-1 ${assistOpen ? "lg:pr-[var(--assist-w,460px)]" : ""}`}>
           <header className="sticky top-0 z-30 flex flex-wrap items-center justify-end gap-3 xl:flex-nowrap border-b border-slate-200 bg-[#f3f5f7]/90 px-4 py-3 backdrop-blur sm:px-6">
             <button type="button" aria-label="Open menu" aria-controls="portal-sidebar" aria-expanded={navOpen} className="mr-auto rounded-lg border border-slate-200 bg-white p-2 text-slate-700 sm:mr-0 lg:hidden" onClick={() => setNavOpen(true)}><Menu className="size-4" aria-hidden="true" /></button>
-            <div id="header-title" className="order-last w-full min-w-0 empty:hidden xl:order-none xl:mr-auto xl:w-auto" />
             <SchoolQuickActionsButton />
             <SchoolSearch hasModule={ctx.hasModule} own={own} />
             {ctx.hasModule("school_assistant") && <Assist scope="school" push inline onOpenChange={setAssistOpen} />}
             <SchoolBell />
             <UserMenu name={ctx.user.fullName ?? ctx.user.email} email={ctx.user.email} role={ctx.user.roleDisplayName ?? ctx.user.role} />
           </header>
+          <div id="welcome-slot" />
           <main className="w-full p-6">{children}</main>
         </div>
       </div>

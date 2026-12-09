@@ -20,14 +20,15 @@ const agentName = (t: SupportTicket) => (t.assignee ? `${t.assignee.first_name} 
 interface Agent { id: string; name: string }
 const useAgents = () => useLoad(() => adminFetch<{ agents: Agent[] }>("/support/agents"), []);
 
-function TicketTable({ items, loading, extra, search, setSearch, priority, setPriority, placeholder, onReply }: {
-  items: SupportTicket[]; loading: boolean; extra?: (t: SupportTicket) => React.ReactNode; search: string; setSearch: (v: string) => void; priority: string; setPriority: (v: string) => void; placeholder: string; onReply?: (id: string) => void;
+function TicketTable({ items, loading, extra, search, setSearch, priority, setPriority, placeholder, onReply, tools }: {
+  tools?: React.ReactNode; items: SupportTicket[]; loading: boolean; extra?: (t: SupportTicket) => React.ReactNode; search: string; setSearch: (v: string) => void; priority: string; setPriority: (v: string) => void; placeholder: string; onReply?: (id: string) => void;
 }) {
   return (
     <>
       <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
         <input className={`${inputCls} max-w-xs`} placeholder={placeholder} aria-label={placeholder} value={search} onChange={(e) => setSearch(e.target.value)} />
         <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)}><option value="">All priorities</option>{["Urgent", "High", "Medium", "Low"].map((p) => <option key={p}>{p}</option>)}</SearchSelect>
+        {tools}
       </div>
       <SimpleTable head={[{ h: "Ticket" }, { h: "Subject" }, { h: "Category" }, { h: "Priority" }, { h: "Status" }, { h: "Agent" }, { h: "Raised" }, { h: "" }]} empty={loading ? "Loading…" : "No tickets here."}
         rows={items.map((t) => [t.code, <div key="s"><p className="font-semibold text-slate-900">{t.subject}</p><p className="text-xs text-slate-400">{t.institutions?.name ?? "No school"}</p></div>, <Tag key="c">{t.category}</Tag>, <Chip key="p" tone={PRI[t.priority] ?? "mute"}>{t.priority}</Chip>,
@@ -61,8 +62,8 @@ export function CategoryPages({ tab }: { tab: CatTab }) {
     <div className="space-y-5">
       <ErrorBanner message={cats.error || tickets.error || agents.error} />
       <Tiles items={[{ label: "Open", value: tickets.data ? n((t) => t.status === "Open") : "…" }, { label: "In progress", value: tickets.data ? n((t) => t.status === "In progress" || t.status === "Waiting on school") : "…" }, { label: "Resolved", value: tickets.data ? n((t) => t.status === "Resolved" || t.status === "Closed") : "…" }]} />
-      <Panel title={`${name} tickets`} sub={`${items.length} tickets`} right={<ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "School", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.institutions?.name, t.priority, t.status, agentName(t), raised(t.created_at)])} />}>
-        <TicketTable items={items} loading={tickets.loading} search={search} setSearch={setSearch} priority={priority} setPriority={setPriority} placeholder={`Search ${tab} tickets`} onReply={setOpenId} />
+      <Panel title={`${name} tickets`} sub={`${items.length} tickets`}>
+        <TicketTable tools={<ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "School", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.institutions?.name, t.priority, t.status, agentName(t), raised(t.created_at)])} />} items={items} loading={tickets.loading} search={search} setSearch={setSearch} priority={priority} setPriority={setPriority} placeholder={`Search ${tab} tickets`} onReply={setOpenId} />
       </Panel>
       {cat ? (
         <FormCard title={`${name} category`} saveLabel="Save category" busy={act.busy} saved={saved} error={act.error} onDiscard={reset}
@@ -76,7 +77,7 @@ export function CategoryPages({ tab }: { tab: CatTab }) {
           </div>
         </FormCard>
       ) : <p className="text-sm text-slate-500">{cats.loading ? "Loading…" : `There is no “${name}” category yet.`}</p>}
-      <Modal open={openId !== null} title="Ticket" onClose={() => { setOpenId(null); tickets.reload(); }}>{openId && <TicketPanel id={openId} />}</Modal>
+      <Modal stayOpen open={openId !== null} title="Ticket" onClose={() => { setOpenId(null); tickets.reload(); }}>{openId && <TicketPanel id={openId} />}</Modal>
     </div>
   );
 }
@@ -107,8 +108,8 @@ export function AssignmentPages({ tab }: { tab: AssignTab }) {
       {tab === "assign" && (
         <Tiles items={(agents.data?.agents ?? []).slice(0, 4).map((a) => ({ label: a.name, value: live.filter((t) => t.assigned_to === a.id).length, sub: "Open tickets" }))} />
       )}
-      <Panel title={tab === "assign" ? "Unassigned tickets" : "Assigned tickets"} sub={`${items.length} tickets`} right={<ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "Category", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.category, t.priority, t.status, agentName(t), raised(t.created_at)])} />}>
-        <TicketTable items={items} loading={tickets.loading} extra={sel} search={search} setSearch={setSearch} priority={priority} setPriority={setPriority} placeholder={tab === "assign" ? "Search unassigned tickets" : "Search assigned tickets"} />
+      <Panel title={tab === "assign" ? "Unassigned tickets" : "Assigned tickets"} sub={`${items.length} tickets`}>
+        <TicketTable tools={<ExportPrint name={`${tab}-tickets`} head={["Ticket", "Subject", "Category", "Priority", "Status", "Agent", "Raised"]} rows={items.map((t) => [t.code, t.subject, t.category, t.priority, t.status, agentName(t), raised(t.created_at)])} />} items={items} loading={tickets.loading} extra={sel} search={search} setSearch={setSearch} priority={priority} setPriority={setPriority} placeholder={tab === "assign" ? "Search unassigned tickets" : "Search assigned tickets"} />
       </Panel>
     </div>
   );
@@ -116,7 +117,9 @@ export function AssignmentPages({ tab }: { tab: AssignTab }) {
 
 // ═════════════ Knowledge base ═════════════
 export type KbTab = "articles" | "faqs" | "tutorials";
-interface Kb { id: string; type: "article" | "faq" | "tutorial"; title: string; category: string | null; body: string; video_url: string | null; status: "draft" | "published"; views: number; updated_at?: string; created_at?: string; published_at?: string | null }
+interface Kb { id: string; type: "article" | "faq" | "tutorial"; title: string; category: string | null; body: string; video_url: string | null; status: "draft" | "published"; views: number; updated_at?: string; created_at?: string; published_at?: string | null; audience?: string[] }
+/** Who can read an article in their portal's Help Centre. */
+const READERS: [string, string][] = [["school_admin", "School admins"], ["staff", "School staff"], ["parent", "Parents"], ["applicant", "Applicants"], ["management", "Management"]];
 const KT = { articles: { type: "article", title: "Articles", one: "article" }, faqs: { type: "faq", title: "FAQs", one: "FAQ" }, tutorials: { type: "tutorial", title: "Tutorials", one: "tutorial" } } as const;
 
 export function KnowledgePages({ tab }: { tab: KbTab }) {
@@ -127,7 +130,7 @@ export function KnowledgePages({ tab }: { tab: KbTab }) {
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<Kb | "new" | null>(null);
   const [view, setView] = useState<Kb | null>(null);
-  const blank = { title: "", category: "", body: "", video_url: "", status: "draft" as "draft" | "published" };
+  const blank = { title: "", category: "", body: "", video_url: "", status: "draft" as "draft" | "published", audience: ["school_admin"] };
   const [f, setF] = useState(blank);
   useEffect(() => {
     const h = (e: Event) => { if ((e as CustomEvent).detail === "support/kb") { setF(blank); setOpen("new"); } };
@@ -135,10 +138,10 @@ export function KnowledgePages({ tab }: { tab: KbTab }) {
     return () => window.removeEventListener("mca-cta", h);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const items = (data?.items ?? []).filter((k) => has(`${k.title} ${k.category ?? ""} ${k.body}`, search));
-  const edit = (k: Kb) => { setF({ title: k.title, category: k.category ?? "", body: k.body, video_url: k.video_url ?? "", status: k.status }); setOpen(k); };
+  const edit = (k: Kb) => { setF({ title: k.title, category: k.category ?? "", body: k.body, video_url: k.video_url ?? "", status: k.status, audience: k.audience ?? ["school_admin"] }); setOpen(k); };
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const body = { type: t.type, title: f.title, category: f.category || null, body: f.body, video_url: t.type === "tutorial" ? f.video_url || null : null, status: f.status };
+    const body = { type: t.type, title: f.title, category: f.category || null, body: f.body, video_url: t.type === "tutorial" ? f.video_url || null : null, status: f.status, audience: f.audience };
     if (await act.run(() => (open === "new" ? adminFetch("/support/kb", json("POST", body)) : adminFetch(`/support/kb/${(open as Kb).id}`, json("PATCH", body))))) setOpen(null);
   };
   const upd = (k: Kb) => fmtDay((k.published_at ?? k.updated_at ?? k.created_at ?? "").slice(0, 10));
@@ -154,8 +157,8 @@ export function KnowledgePages({ tab }: { tab: KbTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title={t.title} sub={`${items.length} ${tab === "faqs" ? "questions" : tab}`} right={<ExportPrint name={`kb-${tab}`} head={["Title", "Category", "Status", "Views"]} rows={items.map((k) => [k.title, k.category, k.status, k.views])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab}`} aria-label={`Search ${tab}`} value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title={t.title} sub={`${items.length} ${tab === "faqs" ? "questions" : tab}`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${tab}`} aria-label={`Search ${tab}`} value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name={`kb-${tab}`} head={["Title", "Category", "Status", "Views"]} rows={items.map((k) => [k.title, k.category, k.status, k.views])} /></div>
         <SimpleTable head={head} rows={rows} empty={loading ? "Loading…" : `No ${tab} yet.`} />
       </Panel>
       <Modal open={open !== null} title={open === "new" ? `New ${t.one}` : `Edit ${t.one}`} onClose={() => setOpen(null)}>
@@ -166,6 +169,17 @@ export function KnowledgePages({ tab }: { tab: KbTab }) {
             <Labelled label="Category"><input className={inputCls} list="kb-cats" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} /><datalist id="kb-cats">{cats.data?.categories.map((c) => <option key={c.name} value={c.name} />)}</datalist></Labelled>
             <Labelled label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value as "draft" | "published" })}><option value="draft">Draft</option><option value="published">Published</option></select></Labelled>
           </div>
+          <fieldset>
+            <legend className="mb-1 text-xs font-semibold text-slate-700">Who can read it</legend>
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+              {READERS.map(([key, label]) => (
+                <label key={key} className="inline-flex items-center gap-1.5 text-[13px] text-slate-800">
+                  <input type="checkbox" className="size-4 accent-[#0294CE]" checked={f.audience.includes(key)} onChange={(e) => setF({ ...f, audience: e.target.checked ? [...f.audience, key] : f.audience.filter((x) => x !== key) })} />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {tab === "tutorials" && <Labelled label="Video link"><input className={inputCls} placeholder="https://" value={f.video_url} onChange={(e) => setF({ ...f, video_url: e.target.value })} /></Labelled>}
           <Labelled label={tab === "faqs" ? "Answer" : "Content"}><textarea className={`${inputCls} min-h-[8rem]`} required value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Labelled>
           <div className="flex justify-end gap-2 pt-1"><button type="button" className={btnGhost} onClick={() => setOpen(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
@@ -198,8 +212,8 @@ function SchoolFeedback() {
     <div className="space-y-5">
       <ErrorBanner message={error} />
       <Tiles items={[{ label: "Average rating", value: data?.summary.average != null ? `${data.summary.average} / 5` : "—", sub: "All responses" }, { label: "Responses", value: data ? String(data.summary.count) : "…", sub: "From school admins" }, { label: "Unhappy (1–2 stars)", value: data ? String(unhappy) : "…", sub: "Call back within a day" }]} />
-      <Panel title="Feedback" sub={`${items.length} responses`} right={<ExportPrint name="school-feedback" head={["School", "From", "Rating", "Comment", "Date"]} rows={items.map((f) => [f.institutions?.name, f.submitter_name, f.rating, f.comment, f.created_at.slice(0, 10)])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search feedback" aria-label="Search feedback" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Feedback" sub={`${items.length} responses`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search feedback" aria-label="Search feedback" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="school-feedback" head={["School", "From", "Rating", "Comment", "Date"]} rows={items.map((f) => [f.institutions?.name, f.submitter_name, f.rating, f.comment, f.created_at.slice(0, 10)])} /></div>
         <SimpleTable head={[{ h: "School" }, { h: "From" }, { h: "Rating" }, { h: "Comment" }, { h: "Date" }, { h: "" }]} empty={loading ? "Loading…" : "No feedback yet."}
           rows={items.map((f) => [<b key="s" className="font-semibold text-slate-900">{f.institutions?.name}</b>, f.submitter_name ?? "—", stars(f.rating), f.comment ?? "—", fmtDay(f.created_at.slice(0, 10)), <button key="v" type="button" className={small} onClick={() => setView(f)}>View details</button>])} />
       </Panel>
@@ -218,8 +232,8 @@ function FeatureRequests() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Feature requests" sub={`${items.length} requests`} right={<ExportPrint name="feature-requests" head={["Request", "School", "Votes", "Status"]} rows={items.map((f) => [f.title, f.institutions?.name, f.votes, FS[f.status][0]])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search feature requests" aria-label="Search feature requests" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Feature requests" sub={`${items.length} requests`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search feature requests" aria-label="Search feature requests" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="feature-requests" head={["Request", "School", "Votes", "Status"]} rows={items.map((f) => [f.title, f.institutions?.name, f.votes, FS[f.status][0]])} /></div>
         <SimpleTable head={[{ h: "Request" }, { h: "School" }, { h: "Votes", right: true }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No feature requests yet."}
           rows={items.map((f) => [<b key="t" className="font-semibold text-slate-900">{f.title}</b>, f.institutions?.name ?? "—", num(f.votes), <Chip key="s" tone={FS[f.status][1]}>{FS[f.status][0]}</Chip>, <button key="v" type="button" className={small} onClick={() => { setStatus(f.status); setView(f); }}>View details</button>])} />
       </Panel>
@@ -291,8 +305,8 @@ function EscalationHistory() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error} />
-      <Panel title="Escalations" sub={`${items.length} escalations`} right={<ExportPrint name="escalations" head={["Ticket", "School", "Priority", "By", "Reason", "When"]} rows={items.map((e) => [e.support_tickets?.code, e.support_tickets?.institutions?.name, e.to_priority, e.escalator_name ?? "System", e.note ?? WHY[e.reason as keyof typeof WHY] ?? e.reason, e.created_at])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search escalations" aria-label="Search escalations" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Escalations" sub={`${items.length} escalations`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search escalations" aria-label="Search escalations" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="escalations" head={["Ticket", "School", "Priority", "By", "Reason", "When"]} rows={items.map((e) => [e.support_tickets?.code, e.support_tickets?.institutions?.name, e.to_priority, e.escalator_name ?? "System", e.note ?? WHY[e.reason as keyof typeof WHY] ?? e.reason, e.created_at])} /></div>
         <SimpleTable head={[{ h: "Ticket" }, { h: "School" }, { h: "Priority" }, { h: "By" }, { h: "Reason" }, { h: "When" }, { h: "" }]} empty={loading ? "Loading…" : "Nothing has been escalated."}
           rows={items.map((e) => [e.support_tickets?.code ?? "—", e.support_tickets?.institutions?.name ?? "—", <Chip key="p" tone={PRI[e.to_priority] ?? "mute"}>{e.to_priority}</Chip>, e.escalator_name ?? "System", e.note || WHY[e.reason as keyof typeof WHY] || e.reason, when(e.created_at), <button key="v" type="button" className={small} onClick={() => setView(e)}>View details</button>])} />
       </Panel>

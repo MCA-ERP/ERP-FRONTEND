@@ -54,8 +54,8 @@ export function ClassDiary() {
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, entry: "", file: "" }); setFileKey((k) => k + 1); }}>Discard</button><button type="submit" disabled={act.busy || !sec} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parents</button></div>
           </form>
-          <Panel title="Class diary" sub={`${data.items.length} entries`} right={<ExportPrint name="class-diary" head={["Date", "Section", "Entry", "Parents seen", "Status"]} rows={items.map((d) => [d.date, d.class_label, d.entry, `${d.seen} of ${d.total}`, d.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class diary" /></div>
+          <Panel title="Class diary" sub={`${data.items.length} entries`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search class diary" /><ExportPrint name="class-diary" head={["Date", "Section", "Entry", "Parents seen", "Status"]} rows={items.map((d) => [d.date, d.class_label, d.entry, `${d.seen} of ${d.total}`, d.status])} /></div>
             <SimpleTable head={[{ h: "Date" }, { h: "Section" }, { h: "Entry" }, { h: "Parents seen" }, { h: "Status" }, { h: "" }]} empty="You have not sent a diary entry yet." rows={items.map((d) => [day(d.date), <b key="s" className="font-semibold text-slate-900">{d.class_label}</b>, <span key="e" className="whitespace-normal">{d.entry}</span>, `${d.seen} of ${d.total}`, <Chip key="st" tone={d.status === "Acknowledged" ? "good" : "info"}>{d.status}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(d)}>View details</button>])} />
           </Panel>
         </div>
@@ -87,8 +87,8 @@ export function DiaryRemarks() {
             <div className="space-y-4 p-5"><L label="Student"><SearchSelect className={inputCls} value={id} onChange={(e) => setStu(e.target.value)}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L><L label="Remark"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></L></div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="submit" disabled={act.busy || !id} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parent</button></div>
           </form>
-          <Panel title="Remarks" sub={`${data.items.length} remarks`} right={<ExportPrint name="remarks" head={["Date", "Student", "Class", "Remark"]} rows={items.map((r) => [r.date, r.student, r.class_label, r.entry])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search remarks" /></div>
+          <Panel title="Remarks" sub={`${data.items.length} remarks`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search remarks" /><ExportPrint name="remarks" head={["Date", "Student", "Class", "Remark"]} rows={items.map((r) => [r.date, r.student, r.class_label, r.entry])} /></div>
             <SimpleTable head={[{ h: "Date" }, { h: "Student" }, { h: "Class" }, { h: "Remark" }]} empty="You have not written a remark yet." rows={items.map((r) => [day(r.date), <b key="s" className="font-semibold text-slate-900">{r.student}</b>, r.class_label, <span key="e" className="whitespace-normal">{r.entry}</span>])} />
           </Panel>
         </div>
@@ -158,8 +158,8 @@ export function MyLeaveHistory() {
       {data && (
         <div className="space-y-5">
           <Tiles items={[{ label: "Leave applications", value: all.length, sub: "This year" }, { label: "Approved", value: c("Approved"), sub: share(c("Approved"), all.length) }, { label: "Pending", value: c("Pending"), sub: share(c("Pending"), all.length) }, { label: "Rejected", value: c("Rejected"), sub: share(c("Rejected"), all.length) }]} />
-          <Panel title="Leave applications" sub={`${all.length} applications`} right={<ExportPrint name="my-leave" head={["Ref.", "Leave type", "From", "To", "Days", "Reason", "Applied", "Status"]} rows={items.map((r) => [r.code, r.type_label, r.from_date, r.to_date, r.days, r.reason, r.created_at.slice(0, 10), r.status])} />}>
-            <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search leave applications" /></div>
+          <Panel title="Leave applications" sub={`${all.length} applications`}>
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search leave applications" /><ExportPrint name="my-leave" head={["Ref.", "Leave type", "From", "To", "Days", "Reason", "Applied", "Status"]} rows={items.map((r) => [r.code, r.type_label, r.from_date, r.to_date, r.days, r.reason, r.created_at.slice(0, 10), r.status])} /></div>
             <SimpleTable head={[{ h: "Ref." }, { h: "Leave type" }, { h: "From" }, { h: "To" }, { h: "Days", right: true }, { h: "Reason" }, { h: "Applied" }, { h: "Status" }, { h: "" }]} empty="You have not applied for leave this year." rows={items.map((r) => [r.code, r.type_label, day(r.from_date), day(r.to_date), num(Number(r.days)), r.reason || "—", day(r.created_at), <Chip key="s" tone={lTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(r)}>View details</button>])} />
           </Panel>
         </div>
@@ -242,8 +242,8 @@ export function TeamLeave() {
       <Loading on={loading && !data} />
       {data && !data.department && <Panel title="Waiting for you"><Empty text="You are not the head of a department, so there is no team leave to approve." /></Panel>}
       {data && data.department && (
-        <Panel title="Waiting for you · HOD" sub={`${data.items.length} requests`} right={<ExportPrint name="team-leave" head={["Request", "Teacher", "Leave", "Dates", "Then goes to"]} rows={items.map((r) => [r.code, r.teacher, r.leave, `${r.from} - ${r.to}`, r.then])} />}>
-          <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search waiting for you · hod" /></div>
+        <Panel title="Waiting for you · HOD" sub={`${data.items.length} requests`}>
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search waiting for you · hod" /><ExportPrint name="team-leave" head={["Request", "Teacher", "Leave", "Dates", "Then goes to"]} rows={items.map((r) => [r.code, r.teacher, r.leave, `${r.from} - ${r.to}`, r.then])} /></div>
           <SimpleTable head={[{ h: "Request" }, { h: "Teacher" }, { h: "Leave" }, { h: "Dates" }, { h: "Then goes to" }, { h: "" }]} empty="Nothing is waiting for you." rows={items.map((r) => [r.code, <b key="t" className="font-semibold text-slate-900">{r.teacher}</b>, r.leave, r.from === r.to ? day(r.from) : `${day(r.from)} – ${day(r.to)}`, r.then, <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy} className={blueBtn} onClick={() => decide(r.id, "approve")}>Approve</button><button type="button" disabled={act.busy} className={smallBtn} onClick={() => decide(r.id, "send_back")}>Send back</button></span>])} />
         </Panel>
       )}

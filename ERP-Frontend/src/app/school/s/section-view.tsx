@@ -11,6 +11,7 @@ import { BUILT, MENU, PAGE_CTA, PAGE_TEXT, sectionsFor } from "./menu-config";
 import { useSchool } from "../context";
 import { renderPage } from "./registry";
 import { TabContext } from "./tab-context";
+import { AdmissionSteps } from "./adm-steps";
 
 const today = () => new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
@@ -42,25 +43,17 @@ function Body({ module, moduleLabel, flow, sectionKey, sectionLabel, pages }: { 
   const cta = PAGE_CTA[`${module}/${sectionKey}/${page.key}`];
   const school = useSchool();
   const home = module === "dashboard" && sectionKey === "main-dashboard";
-  // the top bar is already on screen when a page draws; on the server there is none
-  const slot = useSyncExternalStore(() => () => undefined, () => document.getElementById("header-title"), () => null);
+  const top = useSyncExternalStore(() => () => undefined, () => document.getElementById("welcome-slot"), () => null);
   const title = text?.[0] ?? page.title;
   const subtitle = (text?.[1] ?? "").replace("{today}", today());
   const action = cta ? <button type="button" onClick={() => (cta.href ? router.push(cta.href) : cta.event ? window.dispatchEvent(new CustomEvent(cta.event)) : cta.print ? window.dispatchEvent(new CustomEvent("school-print")) : setTab(cta.tab))} className="rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white shadow-sm hover:bg-[#ac2c28]">{cta.label}</button> : undefined;
   return (
     <>
-      {home && slot && createPortal(
-        <div className="min-w-0">
-          <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#026f9b]">{moduleLabel} · {sectionLabel}</p>
-          <h1 className="truncate text-lg leading-tight text-slate-900">{title}</h1>
-          {subtitle && <p className="hidden truncate text-xs text-slate-500 lg:block">{subtitle}</p>}
-        </div>, slot)}
-      {home && <WelcomeBoard name={school.user.fullName || school.user.email.split("@")[0]} school={school.school.name} />}
-      {home && action && <div className="mb-4 flex justify-end">{action}</div>}
-      {!home && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#026f9b]">{moduleLabel} · {sectionLabel}</p>}
-      {!home && <PageHeader title={title} subtitle={subtitle} action={action} />}
+      {home && page.key === pages[0].key && top && createPortal(<WelcomeBoard name={school.user.fullName || school.user.email.split("@")[0]} school={school.school.name} />, top)}
+      <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#026f9b]">{moduleLabel} · {sectionLabel}</p>
+      <PageHeader title={title} subtitle={subtitle} action={action} />
       {pages.length > 1 && <TabBar value={tab} onChange={setTab} tabs={pages.map((p) => [p.key, p.title] as [string, string])} />}
-      {flow && <p className="mb-5 text-xs text-slate-500">{flow}</p>}
+      {module === "admission" ? <AdmissionSteps section={sectionKey} tab={tab} /> : flow && <p className="mb-5 text-xs text-slate-500">{flow}</p>}
       <TabContext.Provider value={setTab}>{body ?? <p className="py-10 text-center text-sm text-slate-400">This page is not available yet.</p>}</TabContext.Provider>
     </>
   );

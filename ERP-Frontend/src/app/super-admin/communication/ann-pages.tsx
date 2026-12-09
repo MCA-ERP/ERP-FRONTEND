@@ -53,8 +53,8 @@ export function AnnouncementPages({ tab }: { tab: AnnTab }) {
   return (
     <div className="space-y-5">
       <ErrorBanner message={err} />
-      <Panel title={title} sub={`${rows.length} ${tab === "publish" ? "drafts" : "announcements"}`} right={<ExportPrint name={`announcements-${tab}`} head={["Title", "Audience", "Channels", "Status", "Date"]} rows={rows.map((a) => [a.title, audLabel(a.audience, p), chanLabel(a.channels), a.status, (a.sent_at ?? a.scheduled_for ?? a.created_at).slice(0, 10)])} />}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title={title} sub={`${rows.length} ${tab === "publish" ? "drafts" : "announcements"}`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={`Search ${title.toLowerCase()}`} aria-label="Search" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name={`announcements-${tab}`} head={["Title", "Audience", "Channels", "Status", "Date"]} rows={rows.map((a) => [a.title, audLabel(a.audience, p), chanLabel(a.channels), a.status, (a.sent_at ?? a.scheduled_for ?? a.created_at).slice(0, 10)])} /></div>
         <SimpleTable head={head} rows={body} empty={list.loading ? "Loading…" : "Nothing here."} />
       </Panel>
       <Modal open={!!view} title={view?.title ?? ""} onClose={() => setView(null)}>{view && <div className="space-y-2 text-sm"><p className="whitespace-pre-wrap text-slate-800">{view.body}</p><p className="text-xs text-slate-500">{audLabel(view.audience, p)} · {chanLabel(view.channels)}{view.status === "sent" ? ` · delivered to ${view.delivered}` : ""}</p><div className="flex justify-end pt-2"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></div>}</Modal>
@@ -107,8 +107,8 @@ export function EmailTemplates() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
-      <Panel title="Email templates" sub={`${rows.length} templates`} right={<span className="flex gap-2"><ExportPrint name="email-templates" head={["Template", "Sent when", "Active"]} rows={rows.map((t) => [t.name, (t.key && WHEN[t.key]) || "Sent by hand", t.is_active ? "Yes" : "No"])} /></span>}>
-        <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search email templates" aria-label="Search email templates" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+      <Panel title="Email templates" sub={`${rows.length} templates`}>
+        <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search email templates" aria-label="Search email templates" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="email-templates" head={["Template", "Sent when", "Active"]} rows={rows.map((t) => [t.name, (t.key && WHEN[t.key]) || "Sent by hand", t.is_active ? "Yes" : "No"])} /></div>
         <SimpleTable head={[{ h: "Template" }, { h: "Sent when" }, { h: "Status" }, { h: "Active" }, { h: "" }]} empty={loading ? "Loading…" : "No email templates."}
           rows={rows.map((t) => [<b key="n" className="font-semibold text-slate-900">{t.name}</b>, (t.key && WHEN[t.key]) || "Sent by hand", <Chip key="s" tone={t.is_active ? "good" : "mute"}>{t.is_active ? "Live" : "Off"}</Chip>,
             <Toggle key="a" checked={t.is_active} disabled={act.busy} label={`${t.name} active`} onChange={(v) => act.run(() => adminFetch(`/communication/templates/${t.id}/active`, json("PATCH", { is_active: v })))} />,

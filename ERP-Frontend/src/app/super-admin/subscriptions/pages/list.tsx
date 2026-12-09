@@ -43,15 +43,14 @@ export function SubscriptionList({ tab }: { tab: ListTab }) {
           { label: "Top reason", value: <span className="text-lg">{sm?.top_reason ?? "—"}</span>, sub: "Most often given" },
         ]} />
       )}
-      <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} school${data?.total === 1 ? "" : "s"}`}
-        right={<span className="flex gap-2"><button type="button" className={small} onClick={() => downloadCsv(`subscriptions-${tab}`, ["School", "Plan", "Students", "Annual value", dateHead], items.map((r) => [r.name, r.plan_name ?? "", r.students, r.arr_paise / 100, dateOf(r) ?? ""]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv(`subscriptions-${tab}`, ["School", "Plan", "Students", "Annual value", dateHead], items.map((r) => [r.name, r.plan_name ?? "", r.students, r.arr_paise / 100, dateOf(r) ?? ""])))(); }}>Print</button></span>}>
+      <Panel title={TITLE[tab]} sub={`${data?.total ?? 0} school${data?.total === 1 ? "" : "s"}`}>
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search schools" aria-label="Search subscriptions" value={search} onChange={(e) => setSearch(e.target.value)} />
           <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Plan" value={plan} onChange={(e) => setPlan(e.target.value)}>
             <option value="">All plans</option>
             {plans.data?.plans.map((p) => <option key={p.id} value={p.code}>{p.name}</option>)}
           </SearchSelect>
-        </div>
+        <button type="button" className={small} onClick={() => downloadCsv(`subscriptions-${tab}`, ["School", "Plan", "Students", "Annual value", dateHead], items.map((r) => [r.name, r.plan_name ?? "", r.students, r.arr_paise / 100, dateOf(r) ?? ""]))}>Export</button><button type="button" className={small} onClick={() => { armPrint(); (() => downloadCsv(`subscriptions-${tab}`, ["School", "Plan", "Students", "Annual value", dateHead], items.map((r) => [r.name, r.plan_name ?? "", r.students, r.arr_paise / 100, dateOf(r) ?? ""])))(); }}>Print</button></div>
         <SimpleTable head={head} empty={loading ? "Loading…" : "No subscriptions here."}
           rows={items.map((r) => {
             const d = daysTo(r.trial_ends_on);

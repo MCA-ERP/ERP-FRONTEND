@@ -190,11 +190,11 @@ function DocumentsPage() {
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
       {x && (
-        <Panel title="Vehicle documents" sub={`${rows.length} document${rows.length === 1 ? "" : "s"}`} right={<ExportPrint name="vehicle-documents" head={["Vehicle", "Registration", "Document", "Valid till", "Status"]} rows={rows.map((d) => [d.vehicle, d.reg_no, d.doc_type, d.valid_until ? day(d.valid_until) : "", d.state])} />}>
+        <Panel title="Vehicle documents" sub={`${rows.length} document${rows.length === 1 ? "" : "s"}`}>
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3">
             <label className="flex w-72 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[13px]"><Search className="h-4 w-4 text-slate-400" aria-hidden="true" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search vehicle documents" aria-label="Search vehicle documents" className="w-full bg-transparent outline-none" /></label>
             <SearchSelect aria-label="Status" className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[13px]" value={filter} onChange={(e) => setFilter(e.target.value)}>{["All", "Expired", "Expiring", "Valid", "No date"].map((s) => <option key={s}>{s}</option>)}</SearchSelect>
-          </div>
+          <ExportPrint name="vehicle-documents" head={["Vehicle", "Registration", "Document", "Valid till", "Status"]} rows={rows.map((d) => [d.vehicle, d.reg_no, d.doc_type, d.valid_until ? day(d.valid_until) : "", d.state])} /></div>
           <SimpleTable head={[{ h: "Vehicle" }, { h: "Document" }, { h: "Valid till" }, { h: "Status" }, { h: "" }]} empty="No documents yet." rows={rows.map((d) => {
             const due = d.state === "Expired" || d.state === "Expiring";
             return [<span key="v"><b className="font-semibold text-slate-900">{d.vehicle}</b>{d.reg_no !== d.vehicle && <span className="text-slate-500"> {d.reg_no}</span>}</span>, d.doc_type, d.valid_until ? day(d.valid_until) : "—", <Chip key="s" tone={docTone(d.state)}>{d.state}</Chip>,

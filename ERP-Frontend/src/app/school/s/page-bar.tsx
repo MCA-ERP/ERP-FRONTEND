@@ -23,6 +23,10 @@ export function PageBar({ years, year, onYear, name, label = "Print" }: { years:
 
   return (
     <div ref={ref} className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 print:hidden">
+      <label className="flex w-80 max-w-full items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
+        <Search className="size-4 text-slate-400" aria-hidden="true" />
+        <input value={q} onChange={(e) => search(e.target.value)} placeholder="Search this page" aria-label="Search this page" className="w-full bg-transparent text-[13px] outline-none" />
+      </label>
       <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">
         Academic year
         <SearchSelect aria-label="Academic year" value={year} onChange={(e) => onYear(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
@@ -30,13 +34,7 @@ export function PageBar({ years, year, onYear, name, label = "Print" }: { years:
           {years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}
         </SearchSelect>
       </label>
-      <div className="ml-auto flex flex-wrap items-center justify-end gap-2.5">
-        <label className="flex min-w-[200px] max-w-[280px] flex-1 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5">
-          <Search className="size-4 text-slate-400" aria-hidden="true" />
-          <input value={q} onChange={(e) => search(e.target.value)} placeholder="Search this page" aria-label="Search this page" className="w-full bg-transparent text-[13px] outline-none" />
-        </label>
-        <button type="button" onClick={print} className="rounded-full bg-[#026f9b] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#014a67]">{label}</button>
-      </div>
+      <button type="button" onClick={print} className="rounded-full bg-[#026f9b] px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-[#014a67]">{label}</button>
     </div>
   );
 }

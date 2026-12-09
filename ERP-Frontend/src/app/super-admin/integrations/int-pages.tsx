@@ -16,7 +16,7 @@ const when = (iso: string | null | undefined) => {
   const d = new Date(iso); const p = (n: number) => String(n).padStart(2, "0");
   return d.toDateString() === new Date().toDateString() ? `Today ${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getDate()} ${d.toLocaleString("en-IN", { month: "short" })}`;
 };
-const Search = ({ v, set, label }: { v: string; set: (s: string) => void; label: string }) => <div className="border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} /></div>;
+const Search = ({ v, set, label, children }: { children?: React.ReactNode; v: string; set: (s: string) => void; label: string }) => <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder={label} aria-label={label} value={v} onChange={(e) => set(e.target.value)} />{children}</div>;
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => <div className="grid grid-cols-[7rem_1fr] gap-3 py-1.5 text-sm"><dt className="text-slate-500">{k}</dt><dd className="break-words font-medium text-slate-900">{v}</dd></div>;
 const Footer = ({ on }: { on: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={on}>Close</button></div>;
 const Note = ({ title, text }: { title: string; text: string }) => <Panel title={title}><p className="px-5 py-8 text-sm text-slate-500">{text}</p></Panel>;
@@ -137,8 +137,8 @@ function Keys() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={keys.error || meta.error || act.error} />
-      <Panel title="API keys" sub={`${rows.length} keys`} right={<ExportPrint name="api-keys" head={["Name", "Key", "Scope", "Last used", "Status"]} rows={rows.map((k) => [k.name, masked(k), k.scopes.join(", "), k.last_used_at?.slice(0, 10), k.status])} />}>
-        <Search v={search} set={setSearch} label="Search api keys" />
+      <Panel title="API keys" sub={`${rows.length} keys`}>
+        <Search v={search} set={setSearch} label="Search api keys" ><ExportPrint name="api-keys" head={["Name", "Key", "Scope", "Last used", "Status"]} rows={rows.map((k) => [k.name, masked(k), k.scopes.join(", "), k.last_used_at?.slice(0, 10), k.status])} /></Search>
         <SimpleTable head={[{ h: "Name" }, { h: "Key" }, { h: "Scope" }, { h: "Last used" }, { h: "Status" }, { h: "" }]} empty={keys.loading ? "Loading…" : "No API keys yet."}
           rows={rows.map((k) => [<b key="n" className="font-semibold text-slate-900">{k.name}</b>, <span key="k" className="font-mono text-xs">{masked(k)}</span>, k.scopes.join(", "), when(k.last_used_at), <Chip key="s" tone={k.status === "active" ? "good" : "mute"}>{k.status === "active" ? "Active" : "Revoked"}</Chip>,
             <span key="a" className="flex gap-1.5">{k.status === "active" && <button type="button" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400" disabled={act.busy} onClick={() => window.confirm(`Revoke "${k.name}"? Apps using it stop working.`) && act.run(() => adminFetch(`/integrations/api-keys/${k.id}/revoke`, json("POST", {})))}>Revoke</button>}<button type="button" className={small} onClick={() => setView(k)}>View details</button></span>])} />
@@ -176,8 +176,8 @@ function Hooks() {
     <div className="space-y-5">
       <ErrorBanner message={hooks.error || meta.error || act.error} />
       {note && <Toast>{note}</Toast>}
-      <Panel title="Webhooks" sub={`${rows.length} endpoints`} right={<ExportPrint name="webhooks" head={["Endpoint", "Events", "Last delivery"]} rows={rows.map((h) => [h.url, h.events.join(", "), h.last_delivery ? (h.last_delivery.success ? "Success" : "Failed") : ""])} />}>
-        <Search v={search} set={setSearch} label="Search webhooks" />
+      <Panel title="Webhooks" sub={`${rows.length} endpoints`}>
+        <Search v={search} set={setSearch} label="Search webhooks" ><ExportPrint name="webhooks" head={["Endpoint", "Events", "Last delivery"]} rows={rows.map((h) => [h.url, h.events.join(", "), h.last_delivery ? (h.last_delivery.success ? "Success" : "Failed") : ""])} /></Search>
         <SimpleTable head={[{ h: "Endpoint" }, { h: "Events" }, { h: "Last delivery" }, { h: "" }]} empty={hooks.loading ? "Loading…" : "No webhooks yet."}
           rows={rows.map((h) => [h.url, h.events.join(", "), h.last_delivery ? <Chip key="l" tone={h.last_delivery.success ? "good" : "bad"}>{h.last_delivery.success ? "Success" : "Failed"}</Chip> : "—", <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy} onClick={() => test(h)}>Send test</button><button type="button" className={small} onClick={() => setView(h)}>View details</button></span>])} />
       </Panel>
@@ -205,8 +205,8 @@ function Logs() {
   return (
     <div className="space-y-5">
       <ErrorBanner message={all.error} />
-      <Panel title="API log" sub={`${rows.length} calls`} right={<ExportPrint name="webhook-log" head={["Time", "Event", "Endpoint", "Status", "Time taken"]} rows={rows.map((d) => [d.attempted_at, d.event, url(d), d.status_code, d.duration_ms])} />}>
-        <Search v={search} set={setSearch} label="Search webhook log" />
+      <Panel title="API log" sub={`${rows.length} calls`}>
+        <Search v={search} set={setSearch} label="Search webhook log" ><ExportPrint name="webhook-log" head={["Time", "Event", "Endpoint", "Status", "Time taken"]} rows={rows.map((d) => [d.attempted_at, d.event, url(d), d.status_code, d.duration_ms])} /></Search>
         <SimpleTable head={[{ h: "Time" }, { h: "Event" }, { h: "Endpoint" }, { h: "Status" }, { h: "Time taken" }, { h: "" }]} empty={all.loading ? "Loading…" : "No deliveries yet."}
           rows={rows.map((d) => [when(d.attempted_at), <Tag key="e">{d.event}</Tag>, url(d), <Chip key="s" tone={d.success ? "good" : "warn"}>{d.status_code ?? "—"}</Chip>, d.duration_ms != null ? `${d.duration_ms} ms` : "—", <button key="v" type="button" className={small} onClick={() => setView(d)}>View details</button>])} />
       </Panel>

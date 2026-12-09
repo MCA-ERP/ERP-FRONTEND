@@ -90,10 +90,14 @@ export function useLoginLogic() {
     };
 
     verifyActiveSession();
-    // arriving after signing out
-    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("signedout") === "1") {
+    // arriving after signing out, or after being signed out for sitting idle
+    const gone = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("signedout") : null;
+    if (gone === "1") {
       setFeedback("You've signed out.");
       setFeedbackType("success");
+    } else if (gone === "idle") {
+      setFeedback("Your session has expired, please login again");
+      setFeedbackType("error");
     }
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {

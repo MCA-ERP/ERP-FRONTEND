@@ -5,10 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUp, Download, ExternalLink, Loader2, MessageSquare, Mic, Sparkles, X } from "lucide-react";
+import { ArrowUp, Check, Copy, Download, ExternalLink, Loader2, MessageSquare, Mic, Sparkles, X } from "lucide-react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
 import { downloadCsv } from "./csv";
+import { Answer } from "./assist-answer";
 import { useDictation } from "./voice";
 import { useDragWidth } from "./use-drag-width";
 import { findNavigation, type NavConfig } from "@/app/super-admin/s/navigate";
@@ -16,13 +17,10 @@ import { MENU as SCHOOL_MENU, BUILT as SCHOOL_BUILT, sectionHref as schoolHref }
 import { SearchSelect } from "@/components/ui/search-select";
 
 type Cell = string | number | null;
-type Action = { kind: "export"; label: string; name: string; head: string[]; rows: Cell[][]; auto?: boolean } | { kind: "link"; label: string; href: string; go?: boolean };
+type Action = { kind: "export"; label: string; name: string; head: string[]; rows: Cell[][]; auto?: boolean } | { kind: "link"; label: string; href: string; go?: boolean } | { kind: "ask"; label: string };
 interface Msg { role: "user" | "assistant"; content: string; actions?: Action[] }
 
-/** The assistant's text with **bold** shown as bold. Nothing else is interpreted, so no markup can slip in. */
-function Rich({ text }: { text: string }) {
-  return <>{text.split("**").map((part, i) => (i % 2 ? <strong key={i} className="font-bold text-slate-900">{part}</strong> : part))}</>;
-}
+type LinkAction = Extract<Action, { kind: "link" }>;
 
 const KINDS = ["Maintenance notice", "Release notes", "Policy update"];
 const SCHOOL_NAV: NavConfig = { menu: SCHOOL_MENU, href: schoolHref, only: SCHOOL_BUILT };
@@ -101,7 +99,15 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
   const [points, setPoints] = useState("");
   const [draft, setDraft] = useState("");
   const [copied, setCopied] = useState(false);
+  const [copiedAt, setCopiedAt] = useState<number | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  // the box is one line high and grows with what is typed, up to four lines or so
+  useEffect(() => {
+    const box = input.current;
+    if (!box) return;
+    box.style.height = "auto";
+    if (text) box.style.height = `${Math.min(box.scrollHeight, 112)}px`;
+  }, [text, open]);
   const end = useRef<HTMLDivElement>(null);
   const send = async (raw: string) => {
     const content = raw.trim();
@@ -148,6 +154,11 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
     }
   };
 
+  const copyAnswer = async (i: number, answer: string) => {
+    try { await navigator.clipboard.writeText(answer.replaceAll("**", "")); setCopiedAt(i); } catch { setError("Could not copy. Select the text and copy it yourself."); }
+  };
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy]);
+
   const submit = (e: FormEvent) => { e.preventDefault(); void send(text); };
 
 
@@ -188,9 +199,9 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
       {open && typeof document !== "undefined" && createPortal(
         <>
           <div className={`fixed inset-0 z-50 bg-slate-900/30 ${push ? "lg:hidden" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
-          <aside role="dialog" aria-label="MCA Assist" style={{ width: `min(${panelW}px,100vw)` }} className={`fixed inset-y-0 right-0 z-50 flex flex-col border-l border-slate-200 bg-white shadow-2xl ${push ? "lg:shadow-none" : ""}`}>
+          <aside role="dialog" aria-label="MCA Assist" style={{ width: `min(${panelW}px,100vw)` }} className={`fixed right-0 top-0 z-50 flex h-[100dvh] flex-col border-l border-slate-200 bg-white shadow-2xl ${push ? "lg:shadow-none" : ""}`}>
             <div role="separator" aria-orientation="vertical" aria-label="Resize assistant" title="Drag to resize" onPointerDown={beginDrag} onDoubleClick={resetW} className="absolute inset-y-0 -left-1 z-10 hidden w-2 cursor-col-resize hover:bg-[#0294CE]/30 lg:block" />
-            <header className="flex h-[67px] shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-[#f3f5f7] px-4">
+            <header className="flex h-14 shrink-0 sm:h-[67px] items-center justify-between gap-3 border-b border-slate-200 bg-[#f3f5f7] px-4">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#dceff9] text-[#026f9b]"><Sparkles className="size-4" aria-hidden="true" /></span>
                 <p className="truncate text-[15px] font-bold text-slate-900">MCA Assist</p>
@@ -233,7 +244,7 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
                 )}
               </div>
             ) : (
-            <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 sm:px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {!msgs.length && (
                 <div>
                   <div className="px-2 pb-5 pt-4 text-center">
@@ -252,12 +263,25 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
               )}
               {msgs.map((m, i) => (
                 <div key={i} className={`flex flex-col gap-2 ${m.role === "user" ? "items-end" : "items-start"}`}>
-                  <div className={`max-w-[92%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "rounded-br-md bg-[#026f9b] text-white" : "rounded-bl-md bg-slate-100 text-slate-800"}`}>{m.role === "user" ? m.content : <Rich text={m.content} />}</div>
-                  {!!m.actions?.length && (
+                  <div className={`break-words rounded-2xl text-[13.5px] leading-relaxed ${m.role === "user" ? "max-w-[85%] whitespace-pre-wrap rounded-br-md bg-[#026f9b] px-3.5 py-2 text-white" : "w-full rounded-bl-md border border-slate-200 bg-white px-3.5 py-3 text-slate-700 shadow-sm"}`}>{m.role === "user" ? m.content : <Answer text={m.content} links={(m.actions ?? []).filter((a): a is Extract<Action, { kind: "link" }> => a.kind === "link")} onOpen={() => setOpen(false)} />}</div>
+                  {m.role === "assistant" && (
+                    <button type="button" onClick={() => void copyAnswer(i, m.content)} className="-mt-1 inline-flex items-center gap-1 px-1 text-[11px] font-semibold text-slate-400 hover:text-[#026f9b]">
+                      {copiedAt === i ? <Check className="size-3" aria-hidden="true" /> : <Copy className="size-3" aria-hidden="true" />}{copiedAt === i ? "Copied" : "Copy"}
+                    </button>
+                  )}
+                  {m.actions?.some((a) => a.kind !== "ask") && (
                     <div className="flex max-w-[92%] flex-wrap gap-2">
-                      {m.actions.map((a, j) => a.kind === "export"
+                      {m.actions.filter((a): a is Exclude<Action, { kind: "ask" }> => a.kind !== "ask").map((a, j) => a.kind === "export"
                         ? <button key={j} type="button" onClick={() => downloadCsv(a.name, a.head, a.rows)} className="inline-flex items-center gap-1.5 rounded-full bg-[#026f9b] px-3.5 py-1.5 text-xs font-semibold text-white hover:brightness-110"><Download className="size-3.5" aria-hidden="true" />{a.label} ({a.rows.length})</button>
                         : <Link key={j} href={a.href} onClick={() => setOpen(false)} className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#026f9b] hover:border-[#026f9b]"><ExternalLink className="size-3.5" aria-hidden="true" />{a.label}</Link>)}
+                    </div>
+                  )}
+                  {/* what to ask next, under the latest answer only */}
+                  {i === msgs.length - 1 && !busy && m.actions?.some((a) => a.kind === "ask") && (
+                    <div className="flex max-w-[92%] flex-col items-start gap-1.5">
+                      {m.actions.filter((a) => a.kind === "ask").map((a) => (
+                        <button key={a.label} type="button" onClick={() => void send(a.label)} className="rounded-2xl border border-[#c0e4f3] bg-[#f3f9fd] px-3.5 py-1.5 text-left text-xs font-medium text-[#026f9b] hover:border-[#026f9b]">{a.label}</button>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -268,32 +292,32 @@ export function Assist({ scope = "admin", push = false, inline = false, onOpenCh
             </div>
             )}
 
-            {mode === "ask" && <form onSubmit={submit} className="shrink-0 px-4 pb-3 pt-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition focus-within:border-[#0294ce] focus-within:ring-2 focus-within:ring-[#0294ce]/20">
+            {mode === "ask" && <form onSubmit={submit} className="shrink-0 px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 sm:px-4">
+              <div className="flex items-end gap-1.5 rounded-3xl border border-slate-200 bg-white py-1 pl-2 pr-1 shadow-sm transition focus-within:border-[#0294ce] focus-within:ring-2 focus-within:ring-[#0294ce]/20">
               <textarea
                 ref={input}
-                rows={2}
+                rows={1}
                 maxLength={4000}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(text); } }}
-                placeholder={voice.listening ? "Listening… speak now" : voice.transcribing ? "Understanding what you said…" : "Ask anything about the platform…"}
+                placeholder={voice.listening ? "Listening… speak now" : voice.transcribing ? "Understanding what you said…" : "Ask a question…"}
                 aria-label="Your question"
-                className="block w-full resize-none border-0 bg-transparent px-2 py-1 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:!shadow-none"
+                className="block min-w-0 flex-1 resize-none self-center border-0 bg-transparent px-2 py-1 text-sm [scrollbar-width:none] text-slate-900 outline-none placeholder:text-slate-400 focus:!shadow-none"
               />
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex shrink-0 items-center gap-1">
               {voice.supported && (
                 <button type="button" aria-pressed={voice.listening} aria-label={voice.listening ? "Stop and send" : "Speak your question"} title={voice.listening ? "Stop and send" : "Speak your question (English, Hindi or Telugu)"} disabled={busy || voice.transcribing}
                   onClick={() => (voice.listening ? voice.stop() : void voice.start())}
-                  className={`relative grid size-9 shrink-0 place-items-center rounded-full border transition disabled:opacity-60 ${voice.listening ? "border-[#e53a35] bg-[#fce0df] text-[#ac2c28]" : "border-slate-200 bg-white text-[#026f9b] hover:border-[#026f9b]"}`}>
+                  className={`relative grid size-8 shrink-0 place-items-center rounded-full border transition disabled:opacity-60 ${voice.listening ? "border-[#e53a35] bg-[#fce0df] text-[#ac2c28]" : "border-slate-200 bg-white text-[#026f9b] hover:border-[#026f9b]"}`}>
                   {voice.listening && <span className="absolute inset-0 animate-ping rounded-full bg-[#e53a35]/25" aria-hidden="true" />}
-                  {voice.transcribing ? <Loader2 className="relative size-5 animate-spin" aria-hidden="true" /> : <Mic className="relative size-5" aria-hidden="true" />}
+                  {voice.transcribing ? <Loader2 className="relative size-4 animate-spin" aria-hidden="true" /> : <Mic className="relative size-4" aria-hidden="true" />}
                 </button>
               )}
-              <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white shadow-sm shadow-sky-900/20 transition hover:bg-[#014a67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0294ce] disabled:bg-[#c0e4f3] disabled:shadow-none"><ArrowUp className="size-5" strokeWidth={2.5} aria-hidden="true" /></button>
+              <button type="submit" disabled={busy || !text.trim()} aria-label="Send" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#026f9b] text-white shadow-sm shadow-sky-900/20 transition hover:bg-[#014a67] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0294ce] disabled:bg-[#c0e4f3] disabled:shadow-none"><ArrowUp className="size-4" strokeWidth={2.5} aria-hidden="true" /></button>
               </div>
               </div>
-              <p className="mt-1.5 text-center text-[11px] text-slate-400">Uses AI. Check important answers.</p>
+              <p className="mt-1 text-center text-[10.5px] text-slate-400">Uses AI. Check important answers.</p>
             </form>}
           </aside>
         </>,

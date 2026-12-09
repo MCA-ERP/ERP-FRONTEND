@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SaveToaster } from "@/components/admin/toast";
+import { IdleSignOut } from "@/components/idle-sign-out";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -28,6 +29,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-white text-slate-900 antialiased">
         {children}
         <SaveToaster />
+        <IdleSignOut />
       </body>
     </html>
   );

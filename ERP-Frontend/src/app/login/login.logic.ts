@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { supabase } from "@/lib/supabase/client";
 import { API_BASE, fetchServerUser, handOverServerUser, homePathFor } from "@/lib/api";
 import { hostKindOf, portalFor, siblingHost } from "@/lib/hosts";
+import { loadSchoolBrand } from "@/components/brand-theme";
 
 const DEVICE_KEY = "mca_trusted_device";
 const readDeviceToken = (): string | undefined => {
@@ -135,6 +136,9 @@ export function useLoginLogic() {
     accessToken: string
   ): Promise<VerifiedUserProfile | null> => {
     let serverUser;
+    // asked alongside, so the school's own loading screen is there from the start
+    // the colours and logo are decoration: whatever goes wrong with them, signing in carries on
+    const brand = Promise.resolve().then(() => loadSchoolBrand(accessToken)).catch(() => undefined);
     try {
       serverUser = await fetchServerUser(accessToken);
       handOverServerUser(accessToken, serverUser);
@@ -144,6 +148,7 @@ export function useLoginLogic() {
       return null;
     }
 
+    await brand;
     const userEmail = (user.email || "").toLowerCase().trim();
     const metadata = { ...user.app_metadata, ...user.user_metadata };
 

@@ -142,6 +142,7 @@ function OfficeForm({ kind, title, to, subtitle, fields, children }: { kind: str
               f.type === "select" ? <SearchSelect className={field} value={String(v[f.k] ?? "")} onChange={(e) => set(f.k, e.target.value)}>{f.options?.map((o) => <option key={o}>{o}</option>)}</SearchSelect>
               : f.type === "date" ? <WheelDatePicker required={!f.optional} min={todayIso()} className={field} value={String(v[f.k] ?? "")} onChange={(e) => set(f.k, e.target.value)} />
               : <input type={f.type} required={!f.optional} maxLength={80} placeholder={f.placeholder} className={field} value={String(v[f.k] ?? "")} onChange={(e) => set(f.k, e.target.value)} />}</Lbl>)}
+            {fields.some((x) => x.type === "select" && v[x.k] === "Other") && !fields.some((x) => x.k === "note") && <Lbl label="Please say what it is *" className="sm:col-span-3 lg:col-span-5"><input required minLength={2} maxLength={80} className={field} value={String(v.note ?? "")} onChange={(e) => set("note", e.target.value)} /></Lbl>}
             {kind === "medication" && <>
               <Lbl label="Doctor's prescription" className="sm:col-span-3 lg:col-span-5"><input key={round} type="file" accept="application/pdf,image/png,image/jpeg" className={field} onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Lbl>
               <label className="flex items-center gap-2.5 text-[13px] text-slate-900 sm:col-span-3 lg:col-span-5"><input type="checkbox" required className="size-4 accent-[#0294CE]" checked={v.consent === true} onChange={(e) => set("consent", e.target.checked || undefined)} />I give consent for the school nurse to give this medicine as prescribed.</label>
@@ -202,6 +203,31 @@ export function MyOfficeRequests() {
       <Loaded r={r}>{(d) => (!d.items.length ? <Note>Nothing sent yet.</Note> : (
         <DataTable title="My requests" sub={`${d.items.length} requests`} name="my-requests" search head={[{ h: "Number" }, { h: "Request" }, { h: "Child" }, { h: "Details" }, { h: "Sent" }, { h: "Status" }]}
           rows={d.items.map((x) => row([x.code, x.type, x.child, x.details, x.date, x.status], [bold(x.code), x.type, x.child || "—", x.details, dmy(x.date), <Status key="s" value={x.status} />]))} />
+      ))}</Loaded>
+    </>
+  );
+}
+
+/** Gate passes the front office raises for the child: the parent approves or rejects each one. */
+export function GatePasses() {
+  const r = useGet<{ items: { id: string; code: string; child: string; kind: string; date: string; out_time: string; in_time: string; reason: string; status: string }[] }>("/parent/gate-passes");
+  const act = useAction(() => r.reload());
+  const [done, setDone] = useFlash("");
+  const decide = (id: string, decision: "approve" | "reject") => act.run(async () => {
+    await schoolFetch(`/parent/gate-passes/${id}/decision`, json("POST", { decision }));
+    setDone(decision === "approve" ? "Approved. The security desk has been told." : "Rejected. The school has been told.");
+    r.reload();
+  });
+  return (
+    <>
+      <Head title="Gate Pass" subtitle="When the school asks to let your child leave during the day, approve or reject it here." />
+      <ErrorBanner message={act.error} />
+      {done && <Toast>{done}</Toast>}
+      <Loaded r={r}>{(d) => (!d.items.length ? <Note>No gate passes yet.</Note> : (
+        <DataTable title="Gate passes" sub={`${d.items.length} passes`} name="gate-passes" head={[{ h: "Number" }, { h: "Child" }, { h: "Type" }, { h: "Date" }, { h: "Out" }, { h: "Back by" }, { h: "Reason" }, { h: "Status" }]}
+          rows={d.items.map((x) => row([x.code, x.child, x.kind, x.date, x.out_time, x.in_time || "—", x.reason, x.status], [bold(x.code), x.child, x.kind, dmy(x.date), x.out_time || "—", x.in_time || "—", x.reason, x.status === "Waiting for you" ? (
+            <span key="a" className="flex items-center gap-1.5"><button type="button" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50" disabled={act.busy} onClick={() => void decide(x.id, "reject")}>Reject</button><button type="button" className={bluePill} disabled={act.busy} onClick={() => void decide(x.id, "approve")}>Approve</button></span>
+          ) : <Status key="s" value={x.status} />]))} />
       ))}</Loaded>
     </>
   );

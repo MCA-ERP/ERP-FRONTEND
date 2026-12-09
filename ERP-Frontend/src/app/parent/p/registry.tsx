@@ -12,7 +12,7 @@ import { BloodGroup, BookDueDates, BusAlerts, BusRoute, DriverInfo, DriverUpdate
 import { BookSlot, Chats, Circulars, ClassDiary, FromSchool, MyBookings, Notifications as SmsNotifications, SharedFiles, Surveys, TeacherRemarks, TeacherThread } from "./comm-pages";
 import { MyRegistrations, UpcomingEvents as ComingEvents } from "./event-pages";
 import { HostelStay } from "./hostel-pages";
-import { Counselling, EarlyPickup, HostelApplication, HostelLeave, MedicationConsent, MyOfficeRequests, TransportChange, WalletBalance, WalletTransactions } from "./wallet-requests";
+import { Counselling, EarlyPickup, GatePasses, HostelApplication, HostelLeave, MedicationConsent, MyOfficeRequests, TransportChange, WalletBalance, WalletTransactions } from "./wallet-requests";
 import { DailyMenu, WeeklyMenu } from "./care-pages";
 import { useParent } from "../context";
 import { HelpCentre } from "@/components/admin/help-centre";
@@ -77,6 +77,7 @@ const PAGES: Record<string, (go: Go) => ReactNode> = {
   "requests/my-requests/counselling": () => <Counselling />,
   "requests/my-requests/medication": () => <MedicationConsent />,
   "requests/my-requests/pickup": () => <EarlyPickup />,
+  "requests/my-requests/gate-pass": () => <GatePasses />,
   "requests/my-requests/list": () => <MyOfficeRequests />,
   "communication/messages/inbox": () => <FromSchool />,
   "communication/messages/write": () => <TeacherThread />,

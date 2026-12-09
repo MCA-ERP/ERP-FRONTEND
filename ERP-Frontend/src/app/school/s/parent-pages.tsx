@@ -125,7 +125,7 @@ function BulkParents() {
   const doImport = async () => {
     const ok = await act.run(async () => {
       const r = await schoolFetch<{ added: number; problems: { row: number; message: string }[] }>(`${PM}/bulk`, json("POST", { rows: valid.map((l) => ({ full_name: l.name, relation: l.relation, phone: l.mobile, email: l.email, student_admission_no: l.adm })) }));
-      setResult(`${r.added} parents imported.${r.problems.length ? ` ${r.problems.length} failed: ${r.problems.slice(0, 3).map((p) => `row ${p.row} ${p.message}`).join(" · ")}` : ""}`);
+      setResult(`${r.added} parents uploaded.${r.problems.length ? ` ${r.problems.length} failed: ${r.problems.slice(0, 3).map((p) => `row ${p.row} ${p.message}`).join(" · ")}` : ""}`);
     });
     if (ok) setLines(lines.filter((l) => l.problem));
   };
@@ -136,10 +136,10 @@ function BulkParents() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className={box}><b className="text-[14px] text-slate-900">1. Download the template</b><p className="text-xs text-slate-500">A CSV with the right columns and an example row</p><button type="button" className={`${small} mt-auto w-fit`} onClick={() => downloadCsv("parent-import-template", COLS, [["Mr. Kiran Shah", "Father", "+91 98480 12311", "kiran@example.com", roster.data?.items[0]?.registration_no ?? ""]])}>Download template</button></div>
         <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per parent. Relation is Father, Mother or Guardian.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
-        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before importing</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
+        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before uploading</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
       </div>
       {result && <Toast>{result}</Toast>}
-      <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Importing…" : "Import valid rows"}</button>}>
+      <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Uploading…" : "Upload valid rows"}</button>}>
         <SimpleTable head={["Row", "Parent", "Relation", "Mobile", "Email", "Student", "Class", "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.name, l.relation, l.mobile, l.email, l.student, l.cls, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
       </Panel>
     </div>

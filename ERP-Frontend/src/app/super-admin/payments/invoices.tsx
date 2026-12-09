@@ -226,7 +226,7 @@ export function InvoicePanel({ id, onChange, onRecorded }: { id: string; onChang
           <div className="grid grid-cols-2 gap-2">
             <input type="number" step="0.01" min={0.01} max={invoice.balance_paise / 100} required placeholder={`Amount (max ${inr2(invoice.balance_paise)})`} className={inputCls} aria-label="Amount in rupees" value={pay.amount} onChange={(e) => setPay({ ...pay, amount: e.target.value })} />
             <SearchSelect className={inputCls} aria-label="Method" value={pay.method} onChange={(e) => setPay({ ...pay, method: e.target.value })}>{METHODS.map((m) => <option key={m}>{m}</option>)}</SearchSelect>
-            <input className={inputCls} placeholder="Reference (UTR, cheque no.)" aria-label="Reference" value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} />
+            <input className={inputCls} required={pay.method === "Other"} placeholder={pay.method === "Other" ? "Say how it was paid *" : "Reference (UTR, cheque no.)"} aria-label="Reference" value={pay.reference} onChange={(e) => setPay({ ...pay, reference: e.target.value })} />
             <WheelDatePicker className={inputCls} aria-label="Paid on" value={pay.paid_on} onChange={(e) => setPay({ ...pay, paid_on: e.target.value })} />
           </div>
           <div className="flex justify-end"><button type="submit" className={btnPrimary} disabled={busy}>Record payment</button></div>

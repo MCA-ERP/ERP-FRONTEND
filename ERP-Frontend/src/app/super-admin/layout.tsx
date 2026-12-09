@@ -197,7 +197,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <div className="flex flex-col items-center gap-2.5">
           <div className="flex justify-center">
             <SideLink href="/super-admin" aria-label="My Class Assist, Super Admin home" className="inline-block w-auto! leading-[0]">
-              <Image src="/mca-logo.svg" alt="My Class Assist" width={112} height={63} priority style={{ width: "112px", height: "auto" }} className={slim ? "lg:hidden" : ""} />
+              <Image src="/mca-logo.svg" alt="My Class Assist" width={112} height={52} priority style={{ width: "112px", height: "auto" }} className={slim ? "lg:hidden" : ""} />
               <Image src="/mca-mark.svg" alt="" width={32} height={32} priority className={`hidden size-8 ${slim ? "lg:block" : ""}`} />
             </SideLink>
             <button type="button" onClick={toggleSlim} aria-label={slim ? "Open sidebar" : "Close sidebar"} title={slim ? "Open sidebar" : "Close sidebar"} className="absolute -right-3.5 top-7 z-30 hidden size-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-sm hover:text-[#0294CE] lg:flex">{slim ? <PanelLeftOpen className="size-4" aria-hidden="true" /> : <PanelLeftClose className="size-4" aria-hidden="true" />}</button>

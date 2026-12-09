@@ -88,14 +88,14 @@ function AddStudent() {
   };
   return (
     <FormCard title="New student" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error || setup.error}>
-      <Field label="First name"><input className={inputCls} required maxLength={100} value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} /></Field>
-      <Field label="Last name"><input className={inputCls} required maxLength={100} value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></Field>
-      <Field label="Date of birth"><WheelDatePicker className={inputCls} value={f.date_of_birth} onChange={(e) => setF({ ...f, date_of_birth: e.target.value })} /></Field>
+      <Field label="First name *"><input className={inputCls} required maxLength={100} value={f.first_name} onChange={(e) => setF({ ...f, first_name: e.target.value })} /></Field>
+      <Field label="Last name *"><input className={inputCls} required maxLength={100} value={f.last_name} onChange={(e) => setF({ ...f, last_name: e.target.value })} /></Field>
+      <Field label="Date of birth *"><WheelDatePicker required className={inputCls} value={f.date_of_birth} onChange={(e) => setF({ ...f, date_of_birth: e.target.value })} /></Field>
       <Field label="Gender"><select className={inputCls} value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}><option>Female</option><option>Male</option><option>Other</option></select></Field>
-      <Field label="Class"><SearchSelect className={inputCls} value={gradeId} onChange={(e) => setF({ ...f, grade_id: e.target.value, section: "" })}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field>
-      <Field label="Section"><SearchSelect className={inputCls} value={f.section || secs[0]?.name || ""} onChange={(e) => setF({ ...f, section: e.target.value })}>{!secs.length && <option value="">No section</option>}{secs.map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
-      <Field label="Father's name"><input className={inputCls} maxLength={200} value={f.guardian_name} onChange={(e) => setF({ ...f, guardian_name: e.target.value })} /></Field>
-      <Field label="Parent mobile"><input className={inputCls} maxLength={30} inputMode="tel" placeholder="+91" value={f.guardian_phone} onChange={(e) => setF({ ...f, guardian_phone: e.target.value })} /></Field>
+      <Field label="Class *"><SearchSelect className={inputCls} value={gradeId} onChange={(e) => setF({ ...f, grade_id: e.target.value, section: "" })}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect></Field>
+      <Field label={secs.length ? "Section *" : "Section"}><SearchSelect className={inputCls} value={f.section || secs[0]?.name || ""} onChange={(e) => setF({ ...f, section: e.target.value })}>{!secs.length && <option value="">No section</option>}{secs.map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
+      <Field label="Father's name *"><input className={inputCls} required maxLength={200} value={f.guardian_name} onChange={(e) => setF({ ...f, guardian_name: e.target.value })} /></Field>
+      <Field label="Parent mobile *"><input className={inputCls} required minLength={10} maxLength={30} inputMode="tel" placeholder="+91" value={f.guardian_phone} onChange={(e) => setF({ ...f, guardian_phone: e.target.value })} /></Field>
       <Field label="Previous school"><input className={inputCls} maxLength={150} placeholder="Empty if this is the first school" value={f.previous_school} onChange={(e) => setF({ ...f, previous_school: e.target.value })} /></Field>
       <div className="sm:col-span-2 lg:col-span-5"><Field label="Address"><textarea className={`${inputCls} min-h-[5rem]`} maxLength={500} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field></div>
     </FormCard>
@@ -129,7 +129,11 @@ function BulkImport() {
     if (!name.includes(" ")) problems.push("name (first and last)");
     if (!G.some((g) => g.name.toLowerCase() === cls.toLowerCase())) problems.push("class");
     if (!bits.length) problems.push("date of birth");
-    if (!mobile) problems.push("mobile");
+    const classId = G.find((g) => g.name.toLowerCase() === cls.toLowerCase())?.id;
+    const own = (setup.data?.sections ?? []).filter((x) => x.grade_id === classId);
+    if (own.length && !own.some((x) => x.name.toLowerCase() === section.toLowerCase())) problems.push("section");
+    if (!father) problems.push("father's name");
+    if (mobile.replace(/\D/g, "").length < 10) problems.push("mobile");
     return { row, name, cls, section, dob, father, mobile, problem: problems.join(", ") };
   };
   const onFile = async (file: File | undefined) => {
@@ -151,7 +155,7 @@ function BulkImport() {
         catch (e) { fails.push(`Row ${l.row}: ${e instanceof Error ? e.message : "failed"}`); }
       }
     });
-    setResult(`${ok} students imported.${fails.length ? ` ${fails.length} failed: ${fails.slice(0, 3).join(" · ")}` : ""}`);
+    setResult(`${ok} students uploaded.${fails.length ? ` ${fails.length} failed: ${fails.slice(0, 3).join(" · ")}` : ""}`);
     setLines(lines.filter((l) => l.problem));
   };
   const template = () => downloadCsv("student-import-template", COLS, [["Riya Shah", G[0]?.name ?? "Class 1", "A", "12/04/2019", "Kiran Shah", "9848012311"]]);
@@ -161,11 +165,11 @@ function BulkImport() {
       <ErrorBanner message={fileError || setup.error || act.error} />
       <div className="grid gap-4 md:grid-cols-3">
         <div className={box}><b className="text-[14px] text-slate-900">1. Download the template</b><p className="text-xs text-slate-500">A CSV with the right columns and an example row</p><button type="button" className={`${small} mt-auto w-fit`} onClick={template}>Download template</button></div>
-        <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per student. Dates as DD/MM/YYYY. The class must match a class name exactly.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
-        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before importing</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
+        <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per student; every column is required. Dates as DD/MM/YYYY. The class must match a class name exactly.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
+        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before uploading</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
       </div>
       {result && <Toast>{result}</Toast>}
-      <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Importing…" : "Import valid rows"}</button>}>
+      <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Uploading…" : "Upload valid rows"}</button>}>
         <SimpleTable head={["Row", ...COLS, "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.name, l.cls, l.section, l.dob, l.father, l.mobile, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
       </Panel>
     </div>

@@ -13,6 +13,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
+import { AadhaarInput } from "@/components/admin/aadhaar-input";
 import { SearchSelect } from "@/components/ui/search-select";
 import { IdCard, PhotoEditor, printIdCards } from "@/components/admin/id-card";
 import type { IdSettings, IdStudent } from "@/components/admin/id-card";
@@ -68,13 +69,43 @@ export function Picker({ roster, value, onChange, choose = false }: { roster: Ro
   );
 }
 
+/** The student being looked at, remembered while the browser tab is open. */
+const PICKED = "mca.student";
+/** Every page about one student, in order: step through them without choosing again. */
+const CHAIN: [string, string][] = [["Personal", "student-profile?tab=personal-details"], ["Academic", "student-profile?tab=academic-details"], ["Contact", "student-profile?tab=contact-details"], ["Parents", "parent-guardian?tab=father-details"], ["Documents", "student-documents?tab=birth-certificate"], ["Student ID", "student-id?tab=generate-id"], ["Behaviour", "student-behaviour?tab=behaviour-records"], ["Health", "student-health?tab=medical-information"], ["Achievements", "student-achievements?tab=academic"], ["Certificates", "student-certificates?tab=bonafide"]];
+function StudentChain({ id }: { id: string }) {
+  return (
+    <nav aria-label="All details of this student" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
+      {CHAIN.map(([label, to], i) => <span key={to} className="flex items-center gap-1.5">{i > 0 && <span className="text-slate-300">→</span>}<Link href={`/school/students/${to}&studentId=${id}`} className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-[#0294ce] hover:text-[#026f9b]">{label}</Link></span>)}
+    </nav>
+  );
+}
+/** The school admin can move a student between statuses, whatever the status is now. */
+function StudentStatus({ s, reload }: { s: Student; reload: () => void }) {
+  const [next, setNext] = useState(s.status);
+  const [saved, setSaved] = useFlash(false);
+  const act = useAction(reload);
+  const save = async () => { if (await act.run(() => schoolFetch(`${SM}/${s.id}/status`, json("PUT", { status: next })))) setSaved(true); };
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-[13px]">
+      <span className="font-medium text-slate-900">Student status</span>
+      <select aria-label="Student status" className={`${inputCls} !w-44`} value={next} onChange={(e) => setNext(e.target.value)}>{["Enrolled", "Suspended", "Transferred", "Left", "Graduated"].map((x) => <option key={x} value={x}>{x === "Enrolled" ? "Active" : x}</option>)}</select>
+      <button type="button" className={small} disabled={act.busy || next === s.status} onClick={() => void save()}>Change status</button>
+      {act.error && <span className="text-[#ac2c28]">{act.error}</span>}
+      {saved && <Toast>Status changed</Toast>}
+    </div>
+  );
+}
+
 export function usePick(choose = false) {
   const params = useSearchParams();
   const initialId = params.get("studentId") ?? "";
   const roster = useRoster();
-  const [pick, setPick] = useState<string | null>(null);
+  const [pick, setChosen] = useState<string | null>(() => (typeof window === "undefined" || initialId ? null : sessionStorage.getItem(PICKED)));
   const items = roster.data?.items ?? [];
   const requested = initialId && items.some((r) => r.id === initialId) ? initialId : "";
+  const setPick = (v: string) => { setChosen(v); if (v) sessionStorage.setItem(PICKED, v); else sessionStorage.removeItem(PICKED); };
+  useEffect(() => { if (requested) sessionStorage.setItem(PICKED, requested); }, [requested]);
   // a student named in the address (a link from the directory) counts as chosen
   const id = pick ?? (requested || (choose ? "" : items[0]?.id || ""));
   return { roster, items, id, setPick, name: items.find((r) => r.id === id)?.name.split(" ")[0] ?? "" };
@@ -101,12 +132,14 @@ export function StudentProfilePages({ tab }: { tab: ProfileTab }) {
     <div data-report>
       <ErrorBanner message={p.roster.error || st.error} />
       <Picker choose roster={p.items} value={p.id} onChange={p.setPick} />
+      {s && <><StudentChain id={s.id} /><StudentStatus key={`${s.id}-${s.status}`} s={s} reload={() => { st.reload(); p.roster.reload(); }} /></>}
       {s ? <ProfileForm key={`${s.id}-${tab}`} s={s} tab={tab} reload={st.reload} /> : <p className="py-8 text-center text-sm text-slate-400">{p.roster.loading || (p.id && st.loading) ? "Loading…" : p.items.length ? "Select a student to see their profile." : "No students yet."}</p>}
     </div>
   );
 }
 
 function ProfileForm({ s, tab, reload }: { s: Student; tab: ProfileTab; reload: () => void }) {
+  const houses = useLoad(() => schoolFetch<{ standings: { id: string; name: string }[] }>("/school/act/houses"), []);
   const [f, setF] = useState<Record<string, string>>({});
   const [saved, setSaved] = useFlash(false);
   const act = useAction(reload);
@@ -126,8 +159,8 @@ function ProfileForm({ s, tab, reload }: { s: Student; tab: ProfileTab; reload: 
         <Field label="Blood group">{sel(v("blood_group"), (x) => set("blood_group", x), ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"], "Blood group")}</Field>
         {inp("religion", "Religion", { max: 50 })}
         <Field label="Category">{sel(v("category"), (x) => set("category", x), ["General", "OBC", "SC", "ST", "EWS"], "Category")}</Field>
-        <Field label="Aadhaar (last 4 digits)"><input className={inputCls} inputMode="numeric" maxLength={4} placeholder="XXXX XXXX 0000" value={v("aadhaar_last4")} onChange={(e) => set("aadhaar_last4", e.target.value.replace(/\D/g, ""))} /></Field>
-        <Field label="House">{sel(v("house"), (x) => set("house", x), ["Red", "Blue", "Green", "Yellow"], "House")}</Field>
+        <Field label="Aadhaar number"><AadhaarInput last4={v("aadhaar_last4")} onLast4={(x) => set("aadhaar_last4", x)} /></Field>
+        <Field label="House">{sel(v("house"), (x) => set("house", x), (houses.data?.standings ?? []).map((h) => h.name), "House")}</Field>
       </>}
       {tab === "academic-details" && <>
         {ro("Admission no.", s.registration_no)}{ro("Class", s.academic.class_label || "—")}{ro("Roll no.", s.academic.roll_no || "—")}{ro("Campus", s.campus || "—")}

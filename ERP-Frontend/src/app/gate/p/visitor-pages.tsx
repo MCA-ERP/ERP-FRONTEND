@@ -7,6 +7,7 @@ import { schoolFetch } from "@/lib/school-api";
 import { API_BASE, getAuthHeaders } from "@/lib/api";
 import { Panel, useAction } from "@/components/admin/dash";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
+import { AadhaarInput } from "@/components/admin/aadhaar-input";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Head } from "../../teacher/t/head";
 import { Loading, day } from "../../teacher/t/dash-pages";
@@ -101,10 +102,10 @@ function CheckIn() {
                 <Field label="Full name"><input className={input} required minLength={2} maxLength={80} value={f.name} onChange={set("name")} /></Field>
                 <Field label="Mobile"><input className={input} required type="tel" placeholder="+91" maxLength={20} value={f.mobile} onChange={set("mobile")} /></Field>
                 <Field label="Purpose"><select className={input} value={purpose} onChange={set("purpose")}>{x.purposes.map((p) => <option key={p}>{p}</option>)}</select></Field>
-                <Field label="Remarks on purpose"><input className={input} maxLength={200} placeholder="For example, collecting TC, delivery" value={f.details} onChange={set("details")} /></Field>
+                <Field label={purpose === "Other" ? "Reason for the visit *" : "Remarks on purpose"}><input className={input} required={purpose === "Other"} minLength={purpose === "Other" ? 2 : undefined} maxLength={200} placeholder="For example, collecting TC, delivery" value={f.details} onChange={set("details")} /></Field>
                 <Field label="To meet"><SearchSelect className={input} aria-label="To meet" value={host} onChange={set("host_id")}>{x.staff.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.department}</option>)}</SearchSelect></Field>
                 <Field label="ID shown"><select className={input} value={f.id_type} onChange={set("id_type")}>{x.id_types.map((p) => <option key={p}>{p}</option>)}</select></Field>
-                <Field label="Last 4 digits of ID"><input className={input} required maxLength={4} pattern="\d{4}|[A-Za-z0-9]{3}" title="Only the last 4 digits" placeholder="Only the last 4" autoComplete="off" value={f.id_last4} onChange={set("id_last4")} /></Field>
+                <Field label={f.id_type === "Aadhaar" ? "Aadhaar number" : "Last 4 digits of ID"}>{f.id_type === "Aadhaar" ? <AadhaarInput required last4={f.id_last4} onLast4={(x) => setF((was) => ({ ...was, id_last4: x }))} /> : <input className={input} required maxLength={4} pattern="\d{4}|[A-Za-z0-9]{3}" title="Only the last 4 digits" placeholder="Only the last 4" autoComplete="off" value={f.id_last4} onChange={set("id_last4")} />}</Field>
                 <Field label="Company / organisation"><input className={input} maxLength={80} placeholder="Optional" value={f.company} onChange={set("company")} /></Field>
                 <Field label="Vehicle number"><input className={input} maxLength={20} placeholder="Optional" value={f.vehicle_no} onChange={set("vehicle_no")} /></Field>
                 <Field label="People with them"><input className={input} required type="number" min={1} max={50} value={f.party} onChange={set("party")} /></Field>

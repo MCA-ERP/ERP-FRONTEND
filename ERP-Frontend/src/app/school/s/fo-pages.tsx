@@ -12,6 +12,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { Row, day, small } from "./dash-pages";
 import { useSchool } from "../context";
 import { useGoTab } from "./tab-context";
+import { OtherReason, isOther, withReason } from "@/components/admin/other-reason";
 import { SearchSelect } from "@/components/ui/search-select";
 
 // ═════════════ shared bits ═════════════
@@ -27,7 +28,7 @@ export function useRegister<T>(name: string, query: Record<string, string | unde
   const r = useLoad(() => schoolFetch<Items<T>>(`/school/front-office/${name}${qs(query)}`), [name, JSON.stringify(query)]);
   return { rows: r.data?.items ?? [], loading: r.loading, error: r.error, reload: r.reload };
 }
-export interface StaffChoice { id: string; name: string; role: string }
+export interface StaffChoice { id: string; name: string; role: string; department: string; mobile: string }
 export const useStaff = () => useLoad(() => schoolFetch<Items<StaffChoice>>("/school/front-office/staff"), []);
 
 export const Field = ({ label, children }: { label: string; children: ReactNode }) => <label className="block min-w-0"><span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>{children}</label>;
@@ -147,6 +148,8 @@ function EnquiryList({ followOnly }: { followOnly: boolean }) {
 // ═════════════ Visitors ═════════════
 interface Visitor { id: string; visit_date: string; visitor: string; purpose: string; details: string | null; meeting: string | null; id_proof: string | null; in_time: string | null; out_time: string | null }
 const VISIT_PURPOSES = ["Maintenance / service", "Parent meeting", "Official visit", "Interview", "Delivery", "Other"];
+/** Who a visitor meets for each purpose; for "Other" the front desk picks the person. */
+const VISIT_MEETS: Record<string, string> = { "Maintenance / service": "Administrator", "Parent meeting": "Class teacher", "Official visit": "Principal / School Admin", Interview: "Principal", Delivery: "Front office" };
 const vStatus = (v: Visitor) => (v.out_time ? "Checked out" : "Checked in");
 
 export type VisitorTab = "visitor-entry" | "visitor-list" | "visitor-pass";
@@ -156,18 +159,27 @@ export function VisitorPages({ tab }: { tab: VisitorTab }) {
 
 function VisitorEntry() {
   const go = useGoTab();
-  const blank = { visit_date: todayIso(), visitor: "", purpose: VISIT_PURPOSES[0], details: "", meeting: "", id_proof: "", in_time: "", out_time: "" };
+  const blank = { visitor: "", purpose: VISIT_PURPOSES[0], reason: "", meeting: WITH[0], visit_date: todayIso(), details: "", id_proof: "", in_time: "", out_time: "" };
   const [f, setF] = useState(blank);
   const act = useAction(() => undefined);
-  const submit = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/visitors", json("POST", f)))) { setF(blank); go("visitor-list"); } };
+  const other = isOther(f.purpose);
+  const meets = other ? f.meeting : VISIT_MEETS[f.purpose];
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const { reason, ...rest } = f;
+    if (await act.run(() => schoolFetch("/school/front-office/visitors", json("POST", { ...rest, purpose: withReason(f.purpose, reason), meeting: meets })))) { setF(blank); go("visitor-list"); }
+  };
   return (
     <FormCard title="Visitor Entry" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error}>
-      <Field label="Date"><WheelDatePicker className={inputCls} value={f.visit_date} onChange={(e) => setF({ ...f, visit_date: e.target.value })} /></Field>
-      <Field label="Visitor"><input className={inputCls} required maxLength={150} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} /></Field>
+      <Field label="Visitor name"><input className={inputCls} required maxLength={150} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} /></Field>
       <Field label="Purpose"><SearchSelect className={inputCls} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>{VISIT_PURPOSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
+      <OtherReason show={other} value={f.reason} onChange={(v) => setF({ ...f, reason: v })} max={50} />
+      <Field label="Whom to meet">{other
+        ? <SearchSelect className={inputCls} value={f.meeting} onChange={(e) => setF({ ...f, meeting: e.target.value })}>{WITH.map((x) => <option key={x}>{x}</option>)}</SearchSelect>
+        : <input className={`${inputCls} bg-slate-50`} readOnly value={meets} aria-label="Whom to meet (set by the purpose)" />}</Field>
+      <Field label="Date"><WheelDatePicker className={inputCls} value={f.visit_date} onChange={(e) => setF({ ...f, visit_date: e.target.value })} /></Field>
       <Field label="Details"><input className={inputCls} maxLength={300} value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field>
-      <Field label="Meeting"><input className={inputCls} maxLength={150} value={f.meeting} onChange={(e) => setF({ ...f, meeting: e.target.value })} /></Field>
-      <Field label="ID proof"><input className={inputCls} maxLength={80} placeholder="Aadhaar ••1234" value={f.id_proof} onChange={(e) => setF({ ...f, id_proof: e.target.value })} /></Field>
+      <Field label="ID proof (full number)"><input className={inputCls} maxLength={80} placeholder="Aadhaar, licence or voter ID number" value={f.id_proof} onChange={(e) => setF({ ...f, id_proof: e.target.value })} /></Field>
       <Field label="In"><input type="time" className={inputCls} value={f.in_time} onChange={(e) => setF({ ...f, in_time: e.target.value })} /></Field>
       <Field label="Out"><input type="time" className={inputCls} value={f.out_time} onChange={(e) => setF({ ...f, out_time: e.target.value })} /></Field>
     </FormCard>
@@ -186,12 +198,12 @@ function VisitorList() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <Tiles items={[{ label: "Visitors", value: all.length, sub: "All records" }, { label: "Checked out", value: out, sub: pct(out, all.length) }, { label: "Checked in", value: all.length - out, sub: pct(all.length - out, all.length) }]} />
-      <ListPanel title="Visitors" noun="visitors" search={search} onSearch={setSearch} exportName="visitors" head={["Date", "Visitor", "Purpose", "Details", "Meeting", "ID proof", "In", "Out", "Status"]}
+      <ListPanel title="Visitors" noun="visitors" search={search} onSearch={setSearch} exportName="visitors" head={["Date", "Visitor name", "Purpose", "Details", "Whom to meet", "ID proof", "In", "Out", "Status"]}
         exportRows={rows.map((r) => [day(r.visit_date), r.visitor, r.purpose, r.details, r.meeting, r.id_proof, hm(r.in_time), hm(r.out_time), vStatus(r)])}
-        tableHead={["Date", "Visitor", "Purpose", "Details", "Meeting", "ID proof", "In", "Out", "Status", ""]} empty={loading ? "Loading…" : "No visitors yet."}
+        tableHead={["Date", "Visitor name", "Purpose", "Details", "Whom to meet", "ID proof", "In", "Out", "Status", ""]} empty={loading ? "Loading…" : "No visitors yet."}
         rows={rows.map((r) => [day(r.visit_date), r.visitor, r.purpose, r.details ?? "—", r.meeting ?? "—", r.id_proof ?? "—", hm(r.in_time), hm(r.out_time), <Chip key="s" tone="mute">{vStatus(r)}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view?.visitor ?? ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Date" v={day(view.visit_date)} /><Row k="Purpose" v={view.purpose} /><Row k="Details" v={view.details ?? "—"} /><Row k="Meeting" v={view.meeting ?? "—"} /><Row k="ID proof" v={view.id_proof ?? "—"} /><Row k="In" v={hm(view.in_time)} /><Row k="Out" v={hm(view.out_time)} /><Row k="Status" v={vStatus(view)} /></dl>
+        <dl><Row k="Date" v={day(view.visit_date)} /><Row k="Purpose" v={view.purpose} /><Row k="Details" v={view.details ?? "—"} /><Row k="Whom to meet" v={view.meeting ?? "—"} /><Row k="ID proof" v={view.id_proof ?? "—"} /><Row k="In" v={hm(view.in_time)} /><Row k="Out" v={hm(view.out_time)} /><Row k="Status" v={vStatus(view)} /></dl>
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3"><span>{!view.out_time && <button type="button" className={small} disabled={act.busy} onClick={() => void checkOut(view)}>Check out now</button>}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
     </div>
   );
@@ -235,9 +247,12 @@ function VisitorPass() {
 }
 
 // ═════════════ Appointments ═════════════
-interface Appointment { id: string; code: string; with_whom: string; visitor: string; purpose: string; appt_date: string; appt_time: string | null; status: "Pending" | "Confirmed" | "Completed" | "Cancelled" }
+interface Appointment { id: string; code: string; with_whom: string; visitor: string; purpose: string; appt_date: string; appt_time: string | null; status: "Pending" | "Confirmed" | "Completed" | "Cancelled"; created_at: string }
 const WITH = ["Principal", "Vice principal", "Accountant", "Admissions head", "Class teacher", "Counsellor"];
-const APPT_PURPOSES = ["Admission discussion", "Academic progress", "Fee discussion", "Other"];
+const APPT_PURPOSES = ["Admission discussion", "Academic progress", "Fee discussion", "Interview", "Other"];
+/** Who a visitor meets for each purpose; for "Other" the person is picked from the list. */
+const MEETS: Record<string, string> = { "Admission discussion": "Admissions head", "Academic progress": "Class teacher", "Fee discussion": "Accountant", Interview: "Principal" };
+const REASON_MAX = 70;
 const apTone = (s: Appointment["status"]): "good" | "warn" | "mute" => (s === "Pending" ? "warn" : s === "Cancelled" ? "mute" : "good");
 
 export type AppointmentTab = "new-appointment" | "appointment-list" | "calendar";
@@ -247,16 +262,26 @@ export function AppointmentPages({ tab }: { tab: AppointmentTab }) {
 
 function NewAppointment() {
   const go = useGoTab();
-  const blank = { with_whom: WITH[0], visitor: "", purpose: APPT_PURPOSES[0], appt_date: todayIso(), appt_time: "" };
+  const blank = { visitor: "", purpose: APPT_PURPOSES[0], reason: "", with_whom: WITH[0], appt_date: todayIso(), appt_time: "" };
   const [f, setF] = useState(blank);
   const act = useAction(() => undefined);
-  const submit = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/appointments", json("POST", f)))) { setF(blank); go("appointment-list"); } };
+  const other = f.purpose === "Other";
+  // the person follows the purpose; only "Other" lets the front desk choose
+  const meets = other ? f.with_whom : MEETS[f.purpose];
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    const body = { visitor: f.visitor, purpose: withReason(f.purpose, f.reason), with_whom: meets, appt_date: f.appt_date, appt_time: f.appt_time };
+    if (await act.run(() => schoolFetch("/school/front-office/appointments", json("POST", body)))) { setF(blank); go("appointment-list"); }
+  };
   return (
     <FormCard title="New Appointment" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error}>
-      <Field label="With"><SearchSelect className={inputCls} value={f.with_whom} onChange={(e) => setF({ ...f, with_whom: e.target.value })}>{WITH.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-      <Field label="Visitor"><input className={inputCls} required maxLength={150} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} /></Field>
+      <Field label="Visitor name"><input className={inputCls} required maxLength={150} value={f.visitor} onChange={(e) => setF({ ...f, visitor: e.target.value })} /></Field>
       <Field label="Purpose"><SearchSelect className={inputCls} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>{APPT_PURPOSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-      <Field label="Date"><WheelDatePicker className={inputCls} required value={f.appt_date} onChange={(e) => setF({ ...f, appt_date: e.target.value })} /></Field>
+      <OtherReason show={other} value={f.reason} onChange={(v) => setF({ ...f, reason: v })} max={REASON_MAX} />
+      <Field label="Whom to meet">{other
+        ? <SearchSelect className={inputCls} value={f.with_whom} onChange={(e) => setF({ ...f, with_whom: e.target.value })}>{WITH.map((x) => <option key={x}>{x}</option>)}</SearchSelect>
+        : <input className={`${inputCls} bg-slate-50`} readOnly value={meets} aria-label="Whom to meet (set by the purpose)" />}</Field>
+      <Field label="Scheduled date"><WheelDatePicker className={inputCls} required value={f.appt_date} onChange={(e) => setF({ ...f, appt_date: e.target.value })} /></Field>
       <Field label="Time"><input type="time" className={inputCls} value={f.appt_time} onChange={(e) => setF({ ...f, appt_time: e.target.value })} /></Field>
     </FormCard>
   );
@@ -274,12 +299,12 @@ function AppointmentList() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <Tiles items={[{ label: "Appointments", value: all.length, sub: "All records" }, { label: "Confirmed", value: n("Confirmed"), sub: pct(n("Confirmed"), all.length) }, { label: "Pending", value: n("Pending"), sub: pct(n("Pending"), all.length) }, { label: "Completed", value: n("Completed"), sub: pct(n("Completed"), all.length) }]} />
-      <ListPanel title="Appointments" noun="appointments" search={search} onSearch={setSearch} exportName="appointments" head={["Ref.", "With", "Visitor", "Purpose", "Date", "Time", "Status"]}
-        exportRows={rows.map((r) => [r.code, r.with_whom, r.visitor, r.purpose, day(r.appt_date), hm(r.appt_time), r.status])}
-        tableHead={["Ref.", "With", "Visitor", "Purpose", "Date", "Time", "Status", ""]} empty={loading ? "Loading…" : "No appointments yet."}
-        rows={rows.map((r) => [r.code, r.with_whom, r.visitor, r.purpose, day(r.appt_date), hm(r.appt_time), <Chip key="s" tone={apTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
+      <ListPanel title="Appointments" noun="appointments" search={search} onSearch={setSearch} exportName="appointments" head={["Ref.", "Visitor", "Purpose", "Whom to meet", "Scheduled date", "Time", "Booked on", "Status"]}
+        exportRows={rows.map((r) => [r.code, r.visitor, r.purpose, r.with_whom, day(r.appt_date), hm(r.appt_time), day(r.created_at), r.status])}
+        tableHead={["Ref.", "Visitor", "Purpose", "Whom to meet", "Scheduled date", "Time", "Booked on", "Status", ""]} empty={loading ? "Loading…" : "No appointments yet."}
+        rows={rows.map((r) => [r.code, r.visitor, r.purpose, r.with_whom, day(r.appt_date), hm(r.appt_time), day(r.created_at), <Chip key="s" tone={apTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.visitor}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="With" v={view.with_whom} /><Row k="Purpose" v={view.purpose} /><Row k="Date" v={day(view.appt_date)} /><Row k="Time" v={hm(view.appt_time)} /><Row k="Status" v={view.status} /></dl>
+        <dl><Row k="Purpose" v={view.purpose} /><Row k="Whom to meet" v={view.with_whom} /><Row k="Scheduled date" v={day(view.appt_date)} /><Row k="Time" v={hm(view.appt_time)} /><Row k="Booked on" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
           <span className="flex gap-1.5">
             {view.status === "Pending" && <button type="button" className={small} disabled={act.busy} onClick={() => void setStatus(view, "Confirmed")}>Confirm</button>}
@@ -332,8 +357,7 @@ function AppointmentCalendar() {
 
 // ═════════════ Telephone ═════════════
 export interface Call { id: string; code: string; direction: "Incoming" | "Outgoing"; caller: string; number: string | null; about: string; handled_by: string | null; duration_min: number; call_date: string; follow_up: "Not needed" | "Callback due" | "Done" }
-const CALL_ABOUT = ["Admission", "Fee due", "Bus delay", "Event enquiry", "Leave", "Vendor follow-up", "Other"];
-const fuTone = (s: Call["follow_up"]): "good" | "mute" => (s === "Done" ? "good" : "mute");
+const CALL_ABOUT = ["Admission", "Fee due", "Bus delay", "Event enquiry", "Other"];
 
 export type CallTab = "incoming-calls" | "outgoing-calls" | "call-register";
 export function CallPages({ tab }: { tab: CallTab }) {
@@ -343,38 +367,33 @@ export function CallPages({ tab }: { tab: CallTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Call | null>(null);
   const [adding, setAdding] = useState(false);
-  const staff = useStaff();
-  const blank = { direction: dir ?? "Incoming", caller: "", number: "", about: CALL_ABOUT[0], handled_by: "", duration_min: "0", call_date: todayIso(), follow_up: "Not needed" };
+  const blank = { direction: dir ?? "Incoming", caller: "", number: "", about: CALL_ABOUT[0], handled_by: "", call_date: todayIso() };
   const [f, setF] = useState(blank);
+  const [aboutOther, setAboutOther] = useState("");
   const rows = all.filter((r) => has(r, search));
-  const n = (s: Call["follow_up"]) => all.filter((r) => r.follow_up === s).length;
-  const order: Call["follow_up"][] = tab === "outgoing-calls" ? ["Callback due", "Not needed", "Done"] : ["Not needed", "Done", "Callback due"];
-  const regOrder: Call["follow_up"][] = ["Not needed", "Callback due", "Done"];
-  const tileOrder = tab === "call-register" ? regOrder : order;
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/calls", json("POST", { ...f, duration_min: Number(f.duration_min) || 0 })))) setAdding(false); };
-  const setFollow = async (c: Call, follow_up: Call["follow_up"]) => { if (await act.run(() => schoolFetch(`/school/front-office/calls/${c.id}`, json("PATCH", { follow_up })))) setView(null); };
+  const n = (d: Call["direction"]) => all.filter((r) => r.direction === d).length;
+  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/calls", json("POST", { ...f, about: withReason(f.about, aboutOther) })))) setAdding(false); };
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
-      <Tiles items={[{ label: "Calls", value: all.length, sub: "All records" }, ...tileOrder.map((s) => ({ label: s, value: n(s), sub: pct(n(s), all.length) }))]} />
-      <ListPanel title="Calls" noun="calls" search={search} onSearch={setSearch} exportName={tab} head={["Call no.", "Direction", "Caller / called", "Number", "About", "Handled by", "Duration (min)", "Date", "Follow-up"]}
-        extra={<button type="button" className={small} onClick={() => { setF(blank); setAdding(true); }}>+ Log call</button>}
-        exportRows={rows.map((r) => [r.code, r.direction, r.caller, r.number, r.about, r.handled_by, r.duration_min, day(r.call_date), r.follow_up])}
-        tableHead={["Call no.", "Direction", "Caller / called", "Number", "About", "Handled by", "Duration (min)", "Date", "Follow-up", ""]} empty={loading ? "Loading…" : "No calls yet."}
-        rows={rows.map((r) => [r.code, r.direction, r.caller, mask(r.number), r.about, r.handled_by ?? "—", <span key="d" className="block text-right">{r.duration_min}</span>, day(r.call_date), <Chip key="f" tone={fuTone(r.follow_up)}>{r.follow_up}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
+      <Tiles items={[{ label: "Calls", value: all.length, sub: "All records" }, { label: "Incoming", value: n("Incoming"), sub: pct(n("Incoming"), all.length) }, { label: "Outgoing", value: n("Outgoing"), sub: pct(n("Outgoing"), all.length) }]} />
+      <ListPanel title="Calls" noun="calls" search={search} onSearch={setSearch} exportName={tab} head={["Call no.", "Direction", "Caller / called", "Number", "About", "Handled by", "Date"]}
+        extra={<button type="button" className={small} onClick={() => { setF(blank); setAboutOther(""); setAdding(true); }}>+ Log call</button>}
+        exportRows={rows.map((r) => [r.code, r.direction, r.caller, r.number, r.about, r.handled_by, day(r.call_date)])}
+        tableHead={["Call no.", "Direction", "Caller / called", "Number", "About", "Handled by", "Date", ""]} empty={loading ? "Loading…" : "No calls yet."}
+        rows={rows.map((r) => [r.code, r.direction, r.caller, mask(r.number), r.about, r.handled_by ?? "—", day(r.call_date), <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.caller}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Direction" v={view.direction} /><Row k="Number" v={view.number ?? "—"} /><Row k="About" v={view.about} /><Row k="Handled by" v={view.handled_by ?? "—"} /><Row k="Duration" v={`${view.duration_min} min`} /><Row k="Date" v={day(view.call_date)} /><Row k="Follow-up" v={view.follow_up} /></dl>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex gap-1.5">{view.follow_up === "Callback due" && <button type="button" className={small} disabled={act.busy} onClick={() => void setFollow(view, "Done")}>Mark done</button>}{view.follow_up === "Not needed" && <button type="button" className={small} disabled={act.busy} onClick={() => void setFollow(view, "Callback due")}>Callback due</button>}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
+        <dl><Row k="Direction" v={view.direction} /><Row k="Number" v={view.number ?? "—"} /><Row k="About" v={view.about} /><Row k="Handled by" v={view.handled_by ?? "—"} /><Row k="Date" v={day(view.call_date)} /></dl>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span /><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
       <Modal open={adding} title="Log a call" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
           <Field label="Direction"><select className={inputCls} value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value as "Incoming" | "Outgoing" })}><option>Incoming</option><option>Outgoing</option></select></Field>
           <Field label="Caller / called"><input className={inputCls} required maxLength={150} value={f.caller} onChange={(e) => setF({ ...f, caller: e.target.value })} /></Field>
           <Field label="Number"><input className={inputCls} maxLength={30} inputMode="tel" value={f.number} onChange={(e) => setF({ ...f, number: e.target.value })} /></Field>
           <Field label="About"><SearchSelect className={inputCls} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })}>{CALL_ABOUT.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-          <Field label="Handled by"><SearchSelect className={inputCls} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })}><option value="">—</option>{(staff.data?.items ?? []).map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
-          <Field label="Duration (min)"><input type="number" min={0} max={600} className={inputCls} value={f.duration_min} onChange={(e) => setF({ ...f, duration_min: e.target.value })} /></Field>
+          <OtherReason show={isOther(f.about)} value={aboutOther} onChange={setAboutOther} />
+          <Field label="Handled by"><input className={inputCls} maxLength={150} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })} /></Field>
           <Field label="Date"><WheelDatePicker className={inputCls} value={f.call_date} onChange={(e) => setF({ ...f, call_date: e.target.value })} /></Field>
-          <Field label="Follow-up"><select className={inputCls} value={f.follow_up} onChange={(e) => setF({ ...f, follow_up: e.target.value })}><option>Not needed</option><option>Callback due</option><option>Done</option></select></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>
@@ -396,7 +415,6 @@ export function useCta(event: string, fn: () => void) {
 // ═════════════ Postal ═════════════
 export interface Post { id: string; code: string; direction: "Incoming" | "Outgoing"; party: string; post_type: string; courier: string | null; handled_by: string | null; post_date: string; status: "Delivered" | "In transit" | "Pending dispatch" }
 const POST_TYPES = ["Letter", "Parcel", "Registered post", "Courier", "Other"];
-const COURIERS = ["India Post", "DTDC", "Blue Dart", "Hand delivered", "Other"];
 
 export type PostTab = "incoming-post" | "outgoing-post" | "post-register";
 export function PostPages({ tab }: { tab: PostTab }) {
@@ -406,11 +424,10 @@ export function PostPages({ tab }: { tab: PostTab }) {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Post | null>(null);
   const [adding, setAdding] = useState(false);
-  const staff = useStaff();
-  const blank = { direction: dir ?? "Incoming", party: "", post_type: POST_TYPES[0], courier: COURIERS[0], handled_by: "", post_date: todayIso(), status: dir === "Outgoing" ? "Pending dispatch" : "Delivered" };
+  const blank = { direction: dir ?? "Incoming", party: "", post_type: POST_TYPES[0], courier: "", handled_by: "", post_date: todayIso(), status: "Pending dispatch" };
   const [f, setF] = useState(blank);
-  const [courierName, setCourierName] = useState("");
-  useCta("fo-log-post", () => { setF(blank); setCourierName(""); setAdding(true); });
+  const [typeOther, setTypeOther] = useState("");
+  useCta("fo-log-post", () => { setF(blank); setTypeOther(""); setAdding(true); });
   const rows = all.filter((r) => has(r, search));
   const n = (s: Post["status"]) => all.filter((r) => r.status === s).length;
   // incoming post has a sender and a receiver here; outgoing post has an addressee and the person who sent it
@@ -419,8 +436,8 @@ export function PostPages({ tab }: { tab: PostTab }) {
     ? (r.direction === "Incoming" ? [r.party, "—", r.handled_by ?? "—", "—"] : ["—", r.party, "—", r.handled_by ?? "—"])
     : [r.party, r.handled_by ?? "—"];
   const incoming = f.direction === "Incoming";
-  const order: Post["status"][] = tab === "outgoing-post" ? ["In transit", "Delivered", "Pending dispatch"] : tab === "post-register" ? ["Delivered", "In transit", "Pending dispatch"] : ["Delivered", "Pending dispatch", "In transit"];
-  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/post", json("POST", { ...f, courier: f.courier === "Other" ? courierName.trim() : f.courier })))) setAdding(false); };
+  const order: Post["status"][] = ["Delivered", "Pending dispatch"];
+  const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/post", json("POST", { ...f, post_type: withReason(f.post_type, typeOther) })))) setAdding(false); };
   const setStatus = async (p: Post, status: Post["status"]) => { if (await act.run(() => schoolFetch(`/school/front-office/post/${p.id}`, json("PATCH", { status })))) setView(null); };
   return (
     <div className="space-y-5" data-report>
@@ -429,20 +446,19 @@ export function PostPages({ tab }: { tab: PostTab }) {
       <ListPanel title="Post" noun="items" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Direction", ...cols, "Type", "Courier", "Date", "Status"]}
         exportRows={rows.map((r) => [r.code, r.direction, ...parties(r), r.post_type, r.courier, day(r.post_date), r.status])}
         tableHead={["Ref.", "Direction", ...cols, "Type", "Courier", "Date", "Status", ""]} empty={loading ? "Loading…" : "No post yet."}
-        rows={rows.map((r) => [r.code, r.direction, ...parties(r), r.post_type, r.courier ?? "—", day(r.post_date), <Chip key="s" tone={r.status === "Delivered" ? "good" : "mute"}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
+        rows={rows.map((r) => [r.code, r.direction, ...parties(r), r.post_type, r.courier ?? "—", day(r.post_date), <Chip key="s" tone={r.status === "Delivered" ? "good" : "mute"}>{r.status}</Chip>, <span key="v" className="flex gap-1.5">{r.status !== "Delivered" && <button type="button" className="rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50" disabled={act.busy} onClick={() => void setStatus(r, "Delivered")}>Delivered</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.party}` : ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Direction" v={view.direction} /><Row k={view.direction === "Incoming" ? "From" : "To"} v={view.party} /><Row k="Type" v={view.post_type} /><Row k="Courier" v={view.courier ?? "—"} /><Row k={view.direction === "Incoming" ? "Received by" : "Sent by"} v={view.handled_by ?? "—"} /><Row k="Date" v={day(view.post_date)} /><Row k="Status" v={view.status} /></dl>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex gap-1.5">{view.status === "Pending dispatch" && <button type="button" className={small} disabled={act.busy} onClick={() => void setStatus(view, "In transit")}>Mark dispatched</button>}{view.status !== "Delivered" && <button type="button" className={small} disabled={act.busy} onClick={() => void setStatus(view, "Delivered")}>Mark delivered</button>}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3"><span className="flex gap-1.5">{view.status !== "Delivered" && <button type="button" className={small} disabled={act.busy} onClick={() => void setStatus(view, "Delivered")}>Delivered</button>}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
       <Modal open={adding} title="Log post" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
           <Field label="Direction"><select className={inputCls} value={f.direction} onChange={(e) => setF({ ...f, direction: e.target.value as "Incoming" | "Outgoing" })}><option>Incoming</option><option>Outgoing</option></select></Field>
           <Field label={incoming ? "From" : "To"}><input className={inputCls} required maxLength={150} value={f.party} onChange={(e) => setF({ ...f, party: e.target.value })} /></Field>
           <Field label="Type"><SearchSelect className={inputCls} value={f.post_type} onChange={(e) => setF({ ...f, post_type: e.target.value })}>{POST_TYPES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-          <Field label="Courier"><SearchSelect className={inputCls} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })}>{COURIERS.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
-          {f.courier === "Other" && <Field label="Courier name *"><input className={inputCls} required minLength={2} maxLength={60} value={courierName} onChange={(e) => setCourierName(e.target.value)} /></Field>}
-          <Field label={incoming ? "Received by" : "Sent by"}><SearchSelect className={inputCls} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })}><option value="">—</option>{(staff.data?.items ?? []).map((s) => <option key={s.id}>{s.name}</option>)}</SearchSelect></Field>
+          <OtherReason show={isOther(f.post_type)} value={typeOther} onChange={setTypeOther} />
+          <Field label="Courier"><input className={inputCls} maxLength={60} value={f.courier} onChange={(e) => setF({ ...f, courier: e.target.value })} /></Field>
+          <Field label={incoming ? "Received by" : "Sent by"}><input className={inputCls} maxLength={150} value={f.handled_by} onChange={(e) => setF({ ...f, handled_by: e.target.value })} /></Field>
           <Field label="Date"><WheelDatePicker className={inputCls} value={f.post_date} onChange={(e) => setF({ ...f, post_date: e.target.value })} /></Field>
-          <Field label="Status"><select className={inputCls} value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option>Delivered</option><option>In transit</option><option>Pending dispatch</option></select></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 sm:col-span-2"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
       </Modal>

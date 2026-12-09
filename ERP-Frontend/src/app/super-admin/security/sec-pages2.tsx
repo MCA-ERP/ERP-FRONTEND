@@ -42,7 +42,7 @@ function Sessions() {
     window.addEventListener("mca-cta", h);
     return () => window.removeEventListener("mca-cta", h);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const timeout = data?.timeout_minutes ?? 480;
+  const timeout = data?.timeout_minutes ?? 10;
   const idle = (s: Sess) => Date.now() - new Date(s.last_seen_at).getTime() > 30 * 60_000;
   const rows = (data?.items ?? []).filter((s) => has(`${s.user_profiles?.first_name} ${s.user_profiles?.last_name} ${s.ip_address ?? ""}`, search));
   const name = (s: Sess) => `${s.user_profiles?.first_name ?? ""} ${s.user_profiles?.last_name ?? ""}`.trim();

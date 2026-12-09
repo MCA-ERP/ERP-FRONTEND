@@ -92,14 +92,14 @@ function Mfa() {
 }
 
 function Timeout() {
-  const s = useSettings({ "security.session_timeout_minutes": 480, "security.session_timeout_app_days": 90, "security.logout_on_browser_close": false, "security.single_session_staff": false });
+  const s = useSettings({ "security.session_timeout_minutes": 10, "security.session_timeout_app_days": 90, "security.logout_on_browser_close": false, "security.single_session_staff": false });
   const d = s.draft;
   const school = s.raw["security.session_timeout_school_minutes"];
   const [schoolMin, setSchoolMin] = useState<number | null>(null);
   const shown = schoolMin ?? (typeof school === "number" ? school : Number(d["security.session_timeout_minutes"]));
   const mins = (v: number) => (v < 60 ? `${v} minutes` : v === 60 ? "1 hour" : v % 60 === 0 ? `${v / 60} hours` : `${v} minutes`);
-  const portal: Opt[] = [15, 30, 60, 120, 480].map((v) => [v, mins(v)]);
-  const schools: Opt[] = [30, 60, 120, 240, 480].map((v) => [v, mins(v)]);
+  const portal: Opt[] = [10, 15, 30, 60, 120, 480].map((v) => [v, mins(v)]);
+  const schools: Opt[] = [10, 30, 60, 120, 240, 480].map((v) => [v, mins(v)]);
   const app: Opt[] = [30, 90, 180].map((v) => [v, `${v} days`]);
   return (
     <SettingsCard title="Session timeout" s={{ ...s, discard: () => { s.discard(); setSchoolMin(null); } }} onSubmit={(e: FormEvent) => void s.save(e, { "security.session_timeout_school_minutes": shown })}>

@@ -81,7 +81,7 @@ function Logos() {
       <Panel title="Current logo">
         <div className="grid min-h-[12rem] place-items-center p-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={current} alt="Current logo" className="max-h-32 max-w-full object-contain" />
+          <img loading="lazy" decoding="async" src={current} alt="Current logo" className="max-h-32 max-w-full object-contain" />
         </div>
       </Panel>
     </div>

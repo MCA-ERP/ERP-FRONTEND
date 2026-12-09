@@ -336,7 +336,7 @@ function DashboardContent() {
 
             {/* User Profile */}
             <div className="flex items-center gap-3">
-              <img
+              <img loading="lazy" decoding="async"
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=120"
                 alt="Profile Avatar"
                 className="w-9 h-9 rounded-2xl object-cover ring-2 ring-[#0294CE]/40"

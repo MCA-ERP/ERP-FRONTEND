@@ -196,25 +196,32 @@ html[data-assist="open"] header.sticky > div:has(input[type="search"]) { flex: 1
 .mca-line > select, .mca-line > span.relative { max-width: 14rem; }
 .mca-line > input[placeholder^="Search"], .mca-line > label:has(input[placeholder^="Search"]) { width: 20rem; max-width: 100%; }
 
-/* the screen shown while a portal opens (PortalLoader). The bus slows as it nears the school and never quite stops. */
-@keyframes mca-load-drive { from { left: 2%; } 45% { left: 52%; } to { left: 66%; } }
-@keyframes mca-load-bar { from { width: 6%; } 45% { width: 68%; } to { width: 94%; } }
-@keyframes mca-load-road { to { background-position-x: -48px; } }
-@keyframes mca-load-spin { to { transform: rotate(360deg); } }
-@keyframes mca-load-bounce { 50% { transform: translateY(-2px); } }
-@keyframes mca-load-cloud { from { transform: translateX(60px); } to { transform: translateX(-120px); } }
-@keyframes mca-load-star { 40% { transform: translateY(-14px) scale(1.5); opacity: 1; } to { transform: translateY(-30px) scale(0.4); opacity: 0; } }
-.mca-load-drive { left: 2%; animation: mca-load-drive 9s cubic-bezier(0.25, 0.6, 0.4, 1) forwards; }
-.mca-load-bar { width: 6%; animation: mca-load-bar 9s cubic-bezier(0.25, 0.6, 0.4, 1) forwards; }
-.mca-load-road { background: repeating-linear-gradient(90deg, #fff 0 24px, transparent 24px 48px); animation: mca-load-road 0.45s linear infinite; }
-.mca-load-wheel { animation: mca-load-spin 0.6s linear infinite; }
-.mca-load-bounce { animation: mca-load-bounce 0.4s ease-in-out infinite; }
-.mca-load-cloud { animation: mca-load-cloud 20s linear infinite alternate; }
-.mca-load-star { animation: mca-load-star 0.6s ease-out forwards; }
+/* the screen shown while a portal opens (PortalLoader): a 3D cube in the brand colours, turning inside two rings */
+.mca-load-scene { position: relative; width: 220px; height: 220px; perspective: 700px; display: grid; place-items: center; }
+.mca-load-cube { position: relative; width: 104px; height: 104px; transform-style: preserve-3d; animation: mca-load-turn 7s linear infinite; }
+.mca-load-face { position: absolute; inset: 0; display: grid; place-items: center; font-size: 46px; font-weight: 800; color: #fff; border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.28); backface-visibility: hidden; }
+.mca-load-front { transform: translateZ(52px); }
+.mca-load-back { transform: rotateY(180deg) translateZ(52px); }
+.mca-load-right { transform: rotateY(90deg) translateZ(52px); }
+.mca-load-left { transform: rotateY(-90deg) translateZ(52px); }
+.mca-load-top { transform: rotateX(90deg) translateZ(52px); }
+.mca-load-bottom { transform: rotateX(-90deg) translateZ(52px); }
+.mca-load-ring { position: absolute; inset: 6px; border-radius: 9999px; border: 2px solid rgba(2, 148, 206, 0.35); transform-style: preserve-3d; }
+.mca-load-ring i { position: absolute; top: -7px; left: calc(50% - 6px); width: 12px; height: 12px; border-radius: 9999px; }
+.mca-load-ring-a { transform: rotateX(72deg); animation: mca-load-orbit 3.2s linear infinite; }
+.mca-load-ring-a i { background: #e53a35; box-shadow: 0 0 12px #e53a35; }
+.mca-load-ring-b { inset: 22px; border-color: rgba(10, 127, 91, 0.4); transform: rotateX(72deg) rotateY(55deg); animation: mca-load-orbit 4.6s linear infinite reverse; }
+.mca-load-ring-b i { background: #0a7f5b; box-shadow: 0 0 12px #0a7f5b; }
+.mca-load-shadow { position: absolute; bottom: 4px; width: 120px; height: 20px; border-radius: 9999px; background: radial-gradient(ellipse at center, rgba(2, 111, 155, 0.35), transparent 70%); animation: mca-load-shadow 3.5s ease-in-out infinite; }
+.mca-load-bar { width: 40%; background: linear-gradient(90deg, #0294ce, #0a7f5b, #e53a35, #0294ce); background-size: 200% 100%; animation: mca-load-slide 1.4s ease-in-out infinite alternate, mca-load-flow 2s linear infinite; }
+@keyframes mca-load-turn { from { transform: rotateX(-24deg) rotateY(0deg); } to { transform: rotateX(-24deg) rotateY(360deg); } }
+@keyframes mca-load-orbit { to { transform: rotateX(72deg) rotateZ(360deg); } }
+@keyframes mca-load-shadow { 50% { transform: scale(0.8); opacity: 0.6; } }
+@keyframes mca-load-slide { from { margin-left: 0; } to { margin-left: 60%; } }
+@keyframes mca-load-flow { to { background-position: 200% 0; } }
 @media (prefers-reduced-motion: reduce) {
   .mca-load * { animation: none !important; }
-  .mca-load-drive { left: 40%; }
-  .mca-load-bar { width: 60%; }
+  .mca-load-cube { transform: rotateX(-24deg) rotateY(-30deg); }
 }
 
 /* the coloured statistics cards of every portal: their own pale colour, shading a little deeper towards one corner

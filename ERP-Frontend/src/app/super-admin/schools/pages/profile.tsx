@@ -141,7 +141,7 @@ function ProfileForm({ school, tab }: { school: SchoolRow; tab: ProfileTab }) {
           <div className="w-52 rounded-[28px] border-[6px] border-[#111827] bg-white px-4 py-6 text-center">
             {d.logo_url?.startsWith("https://")
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={d.logo_url} alt="School logo preview" className="mx-auto h-12 w-12 rounded-xl object-contain" />
+              ? <img loading="lazy" decoding="async" src={d.logo_url} alt="School logo preview" className="mx-auto h-12 w-12 rounded-xl object-contain" />
               : <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl text-base font-bold text-white" style={{ background: colour }}>{initials}</span>}
             <p className="mt-2 text-[13px] font-bold leading-snug text-slate-900">{d.app_name || d.name || school.name}</p>
             <p className="text-[11px]" style={{ color: colour }}>{d.city || school.city}</p>

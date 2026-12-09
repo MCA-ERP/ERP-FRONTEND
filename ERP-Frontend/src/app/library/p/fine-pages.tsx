@@ -12,6 +12,7 @@ import { Row } from "../../school/s/dash-pages";
 import { printHtml } from "../../school/s/fo-pages";
 import { useLibrary } from "../context";
 import { Buttons, L, useDesk } from "./desk";
+import { OtherReason, isOther, withReason } from "@/components/admin/other-reason";
 import { Done, Field, Status, StepStrip, Table, Tile, Tiles, card, day, inr, input, name, num, pill, primary, solid, useFind } from "./ui";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -51,7 +52,7 @@ export function FinesDue() {
   const { data: x, error, loading, reload } = useFines();
   const desk = useDesk(reload);
   const [take, setTake] = useState<Fine | null>(null); const [waive, setWaive] = useState<Fine | null>(null);
-  const [mode, setMode] = useState("Cash"); const [reason, setReason] = useState(WAIVE[0]!);
+  const [mode, setMode] = useState("Cash"); const [reason, setReason] = useState(WAIVE[0]!); const [why, setWhy] = useState("");
   const collect = (e: FormEvent) => {
     e.preventDefault(); const f = take!;
     void desk.say(async () => {
@@ -62,7 +63,7 @@ export function FinesDue() {
       return `${inr(f.amount)} collected from ${f.member}.`;
     }).then((ok) => ok && setTake(null));
   };
-  const give = (e: FormEvent) => { e.preventDefault(); const f = waive!; void desk.say(async () => { await schoolFetch(`${L}/fines/${f.id}`, json("PATCH", { status: "Waived", reason })); return `${f.code} waived: ${reason}.`; }).then((ok) => ok && setWaive(null)); };
+  const give = (e: FormEvent) => { e.preventDefault(); const f = waive!; void desk.say(async () => { await schoolFetch(`${L}/fines/${f.id}`, json("PATCH", { status: "Waived", reason: withReason(reason, why) })); return `${f.code} waived: ${withReason(reason, why)}.`; }).then((ok) => ok && setWaive(null)); };
   const month = x ? new Date(`${x.date}T00:00:00`).toLocaleDateString("en-IN", { month: "long" }) : "";
   return (
     <div data-report>
@@ -93,6 +94,7 @@ export function FinesDue() {
       <Modal open={!!waive} title={waive ? `Waive fine ${waive.code}` : ""} onClose={() => setWaive(null)}>{waive && <form onSubmit={give} className="space-y-3">
         <ErrorBanner message={desk.error} />
         <Field label="Reason"><select className={input} value={reason} onChange={(e) => setReason(e.target.value)}>{WAIVE.map((r) => <option key={r}>{r}</option>)}</select></Field>
+        <OtherReason show={isOther(reason)} value={why} onChange={setWhy} />
         <div className="flex justify-end"><button type="submit" className={primary} disabled={desk.busy}>Waive fine</button></div>
         <Buttons><button type="button" className={pill} onClick={() => setWaive(null)}>Close</button></Buttons>
       </form>}</Modal>

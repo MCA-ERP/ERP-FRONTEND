@@ -107,7 +107,7 @@ export function LeaveHistory() {
               <Lbl label="From"><WheelDatePicker required className={field} value={f.from_date} onChange={(e) => setF({ ...f, from_date: e.target.value })} /></Lbl>
               <Lbl label="To"><WheelDatePicker className={field} min={f.from_date} value={f.to_date} onChange={(e) => setF({ ...f, to_date: e.target.value })} /></Lbl>
               <Lbl label="Reason"><SearchSelect className={field} value={f.leave_type} onChange={(e) => setF({ ...f, leave_type: e.target.value })}>{LEAVE_TYPES.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Lbl>
-              <Lbl label="Note for the class teacher" className="sm:col-span-3"><textarea className={`${field} min-h-20`} maxLength={1000} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Lbl>
+              <Lbl label={f.leave_type === "Other" ? "Reason for the leave *" : "Note for the class teacher"} className="sm:col-span-3"><textarea className={`${field} min-h-20`} required={f.leave_type === "Other"} maxLength={1000} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Lbl>
             </div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-4 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={pill} onClick={() => { setF(blank); setDone(""); }}>Discard</button><button type="submit" className={bluePill} disabled={act.busy || !child || !f.from_date}>Apply for leave</button></div>
           </Panel>

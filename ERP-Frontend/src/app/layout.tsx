@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SaveToaster } from "@/components/admin/toast";
 import { IdleSignOut } from "@/components/idle-sign-out";
+import { BrandTheme } from "@/components/brand-theme";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   title: "My Class Assist | Educational Management System ERP",
   description: "Unified Educational Management System & Multi-Campus ERP - My Class Assist (MCA)",
   icons: {
-    icon: "/mca-logo.svg",
+    icon: "/mca-mark.svg",
   },
 };
 
@@ -30,6 +31,7 @@ export default function RootLayout({
         {children}
         <SaveToaster />
         <IdleSignOut />
+        <BrandTheme />
       </body>
     </html>
   );

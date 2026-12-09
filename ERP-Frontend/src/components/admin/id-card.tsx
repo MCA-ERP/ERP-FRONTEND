@@ -32,12 +32,12 @@ export function IdCard({ cfg, s }: { cfg: IdSettings; s: IdStudent }) {
   const photo = cfg.show.Photo && (
     <div className="grid h-[82px] w-16 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-white bg-[#dceff9] text-xl font-bold text-[#026f9b] shadow-[0_0_0_1px_#e5e7eb]">
       {/* eslint-disable-next-line @next/next/no-img-element -- a short-lived private link */}
-      {s.photo_url ? <img src={s.photo_url} alt={`Photo of ${s.name}`} className="size-full object-cover" /> : initials(s.name)}
+      {s.photo_url ? <img loading="lazy" decoding="async" src={s.photo_url} alt={`Photo of ${s.name}`} className="size-full object-cover" /> : initials(s.name)}
     </div>
   );
   const code = qrFor(cfg, s);
   // eslint-disable-next-line @next/next/no-img-element -- drawn in the browser, not a file
-  const qr = code && <img src={code} alt={`QR code ${s.qr_code}`} className="size-16 shrink-0 self-center" />;
+  const qr = code && <img loading="lazy" decoding="async" src={code} alt={`QR code ${s.qr_code}`} className="size-16 shrink-0 self-center" />;
   const details = <dl className="grid grid-cols-[4.2rem_1fr] content-start gap-x-2 gap-y-0.5 px-4 py-2 text-[11px]">{lines(cfg, s).map(([l, v]) => <div key={l} className="contents"><dt className="text-slate-500">{l}</dt><dd className="break-words font-semibold text-slate-900">{v}</dd></div>)}</dl>;
   return (
     <div className={`mx-auto overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md ${wide ? "w-[340px] max-w-full" : "w-[220px]"}`}>

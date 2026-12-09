@@ -42,7 +42,7 @@ export default function SiteHome() {
 
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-4">
         <a href="#top" aria-label="My Class Assist home" className="shrink-0">
-          <Image src="/mca-logo.svg" alt="My Class Assist" width={112} height={64} priority style={{ width: "96px", height: "auto" }} />
+          <Image src="/mca-logo.svg" alt="My Class Assist" width={112} height={52} priority style={{ width: "96px", height: "auto" }} />
         </a>
         <nav aria-label="Main" className="order-3 hidden w-full justify-center gap-6 text-[13px] font-medium text-slate-900 md:order-none md:flex md:w-auto">
           {NAV.map((n) => <a key={n} href={`#${n.toLowerCase().replace(/\s+/g, "-")}`} className="hover:text-[#026f9b]">{n}</a>)}

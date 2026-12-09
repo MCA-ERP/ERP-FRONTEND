@@ -68,7 +68,7 @@ export default function LoginView() {
     <main className={styles.root}>
       <section className={styles.brand}>
         <Link href="/login" className={styles.logoLink} aria-label="My Class Assist">
-          <Image src="/mca-logo.svg" alt="My Class Assist" width={225} height={127} priority style={{ width: "225px", height: "auto" }} />
+          <Image src="/mca-logo.svg" alt="My Class Assist" width={225} height={104} priority style={{ width: "225px", height: "auto" }} />
         </Link>
         <h2 className={styles.headline}>Your school, assisted.</h2>
         <p className={`${styles.lead} ${styles.hideSmall}`}>

@@ -153,7 +153,7 @@ export function FeeStructurePages({ tab }: { tab: StructTab }) {
       <Modal open={adding} title="Add an optional fee" onClose={() => setAdding(false)}><form onSubmit={submit} className="space-y-3">
         <Field label="Fee"><input className={inputCls} required minLength={2} maxLength={80} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></Field>
         <div className="grid grid-cols-2 gap-3"><Field label="Type"><SearchSelect className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{["Transport", "Hostel", "Mess", "Other"].map((k) => <option key={k}>{k}</option>)}</SearchSelect></Field><Field label="Amount (₹ a year)"><input type="number" min={0} required className={inputCls} value={f.amount_year} onChange={(e) => setF({ ...f, amount_year: e.target.value })} /></Field></div>
-        <Field label="Details"><input className={inputCls} maxLength={160} placeholder="₹9,000 a term" value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
+        <Field label={f.kind === "Other" ? "Details (what is this fee for?) *" : "Details"}><input className={inputCls} required={f.kind === "Other"} maxLength={160} placeholder="₹9,000 a term" value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} /></Field><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
 }
@@ -304,7 +304,7 @@ export function StudentFeePages({ tab }: { tab: AssignTab }) {
       <Modal open={adding} title="New concession" onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
         <Field label="Student"><SearchSelect className={inputCls} value={cf.student_id || con.data?.students[0]?.id || ""} onChange={(e) => setCf({ ...cf, student_id: e.target.value })}>{con.data?.students.map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
         <div className="grid grid-cols-2 gap-3"><Field label="Type"><SearchSelect className={inputCls} value={cf.ctype} onChange={(e) => setCf({ ...cf, ctype: e.target.value })}>{["Scholarship", "Sibling", "Staff ward", "Financial aid", "Other"].map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field><Field label="Amount (₹)"><input type="number" min={1} required className={inputCls} value={cf.amount} onChange={(e) => setCf({ ...cf, amount: e.target.value })} /></Field></div>
-        <Field label="Reason"><input className={inputCls} maxLength={200} value={cf.reason} onChange={(e) => setCf({ ...cf, reason: e.target.value })} /></Field><p className="text-xs text-slate-500">Approving lowers that student&apos;s annual fee by this amount.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
+        <Field label={cf.ctype === "Other" ? "Reason *" : "Reason"}><input className={inputCls} required={cf.ctype === "Other"} minLength={cf.ctype === "Other" ? 2 : undefined} maxLength={200} value={cf.reason} onChange={(e) => setCf({ ...cf, reason: e.target.value })} /></Field><p className="text-xs text-slate-500">Approving lowers that student&apos;s annual fee by this amount.</p><FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
   );
 }

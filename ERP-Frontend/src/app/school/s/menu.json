@@ -268,7 +268,7 @@
       },
       {
         "key": "appointment-management",
-        "label": "Appointment Management",
+        "label": "Appointment Schedule",
         "pages": [
           {
             "key": "new-appointment",
@@ -285,42 +285,6 @@
         ]
       },
       {
-        "key": "telephone-management",
-        "label": "Telephone Management",
-        "pages": [
-          {
-            "key": "incoming-calls",
-            "title": "Incoming Calls"
-          },
-          {
-            "key": "outgoing-calls",
-            "title": "Outgoing Calls"
-          },
-          {
-            "key": "call-register",
-            "title": "Call Register"
-          }
-        ]
-      },
-      {
-        "key": "postal-management",
-        "label": "Postal Management",
-        "pages": [
-          {
-            "key": "incoming-post",
-            "title": "Incoming Post"
-          },
-          {
-            "key": "outgoing-post",
-            "title": "Outgoing Post"
-          },
-          {
-            "key": "post-register",
-            "title": "Post Register"
-          }
-        ]
-      },
-      {
         "key": "complaint-register",
         "label": "Complaint Register",
         "pages": [
@@ -331,10 +295,6 @@
           {
             "key": "complaint-list",
             "title": "Complaint List"
-          },
-          {
-            "key": "resolution",
-            "title": "Resolution"
           }
         ]
       },
@@ -401,14 +361,6 @@
             "title": "Enquiry Report"
           },
           {
-            "key": "call-report",
-            "title": "Call Report"
-          },
-          {
-            "key": "postal-report",
-            "title": "Postal Report"
-          },
-          {
             "key": "complaint-report",
             "title": "Complaint Report"
           }
@@ -434,91 +386,9 @@
         ]
       },
       {
-        "key": "visitor-verification",
-        "label": "Visitor Verification",
-        "pages": [
-          {
-            "key": "identity-verification",
-            "title": "Identity Verification"
-          },
-          {
-            "key": "approval",
-            "title": "Approval"
-          }
-        ]
-      },
-      {
-        "key": "visitor-pass",
-        "label": "Visitor Pass",
-        "pages": [
-          {
-            "key": "generate",
-            "title": "Generate"
-          },
-          {
-            "key": "print",
-            "title": "Print"
-          },
-          {
-            "key": "cancel",
-            "title": "Cancel"
-          }
-        ]
-      },
-      {
-        "key": "entry-exit",
-        "label": "Entry / Exit",
-        "pages": [
-          {
-            "key": "entry-register",
-            "title": "Entry Register"
-          },
-          {
-            "key": "exit-register",
-            "title": "Exit Register"
-          }
-        ]
-      },
-      {
-        "key": "student-gate-pass",
-        "label": "Student Gate Pass",
-        "pages": [
-          {
-            "key": "request",
-            "title": "Request"
-          },
-          {
-            "key": "approval",
-            "title": "Approval"
-          },
-          {
-            "key": "issue",
-            "title": "Issue"
-          }
-        ]
-      },
-      {
-        "key": "staff-gate-pass",
-        "label": "Staff Gate Pass",
-        "pages": [
-          {
-            "key": "request",
-            "title": "Request"
-          },
-          {
-            "key": "approval",
-            "title": "Approval"
-          }
-        ]
-      },
-      {
         "key": "emergency-register",
         "label": "Emergency Register",
         "pages": [
-          {
-            "key": "emergency-contacts",
-            "title": "Emergency Contacts"
-          },
           {
             "key": "incident-register",
             "title": "Incident Register"
@@ -868,7 +738,7 @@
           },
           {
             "key": "bulk-import",
-            "title": "Bulk Import"
+            "title": "Bulk Upload"
           },
           {
             "key": "registration-list",
@@ -1161,7 +1031,7 @@
           },
           {
             "key": "bulk-import",
-            "title": "Bulk Import"
+            "title": "Bulk Upload"
           }
         ]
       },
@@ -2712,7 +2582,7 @@
           },
           {
             "key": "bulk-import",
-            "title": "Bulk Import"
+            "title": "Bulk Upload"
           }
         ]
       },

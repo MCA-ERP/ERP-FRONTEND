@@ -18,14 +18,21 @@ const NAME: Record<NoticeSeverity, string> = { critical: "Critical", warning: "W
  * Alerts & Notifications as every portal shows it: all notifications in one list, and the ones that need action as
  * alert cards. The portal supplies the items, and what opening one or reading them all does.
  */
-export function AlertsAndNotifications({ items, loading, busy, onOpen, onReadAll }: {
+export function AlertsAndNotifications({ items: fresh, loading, busy, onOpen: open, onReadAll: readAll }: {
   items: Notice[]; loading: boolean; busy?: boolean; onOpen: (key: string) => void; onReadAll: () => void;
 }) {
   const [tab, setTab] = useState<"notifications" | "alerts">("notifications");
+  // optimistic: what was just read looks read at once, without waiting for the server. When the list is loaded again it
+  // is the server's word that counts, so a change that did not save goes back to unread.
+  const [seen, setSeen] = useState<{ of: Notice[]; keys: Set<string> }>({ of: fresh, keys: new Set() });
+  const keys = seen.of === fresh ? seen.keys : new Set<string>();
+  const items = keys.size ? fresh.map((n) => (keys.has(n.key) ? { ...n, unread: false } : n)) : fresh;
+  const onOpen = (key: string) => { setSeen({ of: fresh, keys: new Set([...keys, key]) }); open(key); };
+  const onReadAll = () => { setSeen({ of: fresh, keys: new Set(fresh.map((n) => n.key)) }); readAll(); };
   const unread = items.filter((n) => n.unread).length;
   const alerts = items.filter((n) => n.severity !== "info");
   const of = (s: NoticeSeverity) => alerts.filter((n) => n.severity === s).length;
-  const readAll = <button type="button" disabled={busy || !unread} onClick={onReadAll} className="ml-auto rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold hover:border-slate-400 disabled:opacity-50">Mark all as read</button>;
+  const readAllButton = <button type="button" disabled={busy || !unread} onClick={onReadAll} className="ml-auto rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold hover:border-slate-400 disabled:opacity-50">Mark all as read</button>;
 
   return (
     <div className="space-y-5" data-report>
@@ -35,7 +42,7 @@ export function AlertsAndNotifications({ items, loading, busy, onOpen, onReadAll
           <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-5 py-3.5">
             <h2 className="text-base text-slate-900">All notifications</h2>
             <span className="text-xs font-semibold text-[#026f9b]">{unread} unread</span>
-            {readAll}
+            {readAllButton}
           </div>
           {!items.length ? (
             <p className="px-5 py-8 text-center text-sm text-slate-400">{loading ? "Loading…" : "Nothing new. You are up to date."}</p>

@@ -6,6 +6,7 @@ import { schoolFetch } from "@/lib/school-api";
 import { Panel } from "@/components/admin/dash";
 import { ErrorBanner, Modal, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { OtherReason, isOther, withReason } from "@/components/admin/other-reason";
 import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 import { Head } from "../../teacher/t/head";
 import { Loading } from "../../teacher/t/dash-pages";
@@ -139,12 +140,13 @@ export function RoomChanges() {
   const act = useDesk(reload);
   const [move, setMove] = useState<Change | null>(null); const [no, setNo] = useState<Change | null>(null); const [done, setDone] = useState("");
   const [f, setF] = useState(() => ({ student_id: "", left_on: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }), reason: REASONS[0]!, inspected: false, keys: false, dues: false }));
+  const [why, setWhy] = useState("");
   const residents = list.data?.items ?? [];
   const reject = (reason: string) => { setDone(""); void act.say(async () => { await post(`/hostel/room-changes/${no!.id}`, { action: "reject", reason }); return `${no!.code} rejected.`; }).then((ok) => ok && setNo(null)); };
   const vacate = (e: FormEvent) => {
     e.preventDefault(); setDone("");
     const student = f.student_id || residents[0]!.student_id; const who = residents.find((r) => r.student_id === student)?.student;
-    void act.say(async () => { const r = await post<{ bed: string }>("/hostel/vacate", { ...f, student_id: student }); return `Bed ${r.bed} is vacated. ${who}'s parents have been told.`; }).then((ok) => ok && setF({ ...f, student_id: "", inspected: false, keys: false, dues: false }));
+    void act.say(async () => { const r = await post<{ bed: string }>("/hostel/vacate", { ...f, student_id: student, other: isOther(f.reason) ? why.trim() : undefined }); return `Bed ${r.bed} is vacated. ${who}'s parents have been told.`; }).then((ok) => ok && setF({ ...f, student_id: "", inspected: false, keys: false, dues: false }));
   };
   return (
     <div data-report>
@@ -167,6 +169,7 @@ export function RoomChanges() {
                   <div className="grid gap-3 sm:grid-cols-[13rem_13rem]">
                     <Field label="Leaving on"><WheelDatePicker required className={input} value={f.left_on} onChange={(e) => setF({ ...f, left_on: e.target.value })} /></Field>
                     <Field label="Reason"><select className={input} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })}>{REASONS.map((r) => <option key={r}>{r}</option>)}</select></Field>
+                    <OtherReason show={isOther(f.reason)} value={why} onChange={setWhy} max={50} />
                   </div>
                   <fieldset><legend className="mb-1 text-[12.5px] font-medium text-slate-900">Clearance</legend><div className="flex flex-wrap gap-2">{CHECKS.map(([k, label]) => <label key={k} className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2.5 py-1.5 text-[12.5px] text-slate-800"><input type="checkbox" className="h-4 w-4 accent-[#0294CE]" checked={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.checked })} />{label}</label>)}</div></fieldset>
                 </div>

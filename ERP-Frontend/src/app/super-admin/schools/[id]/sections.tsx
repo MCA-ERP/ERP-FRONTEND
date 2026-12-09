@@ -112,7 +112,7 @@ export function ProfileSection({ id, onSaved }: { id: string; onSaved: () => voi
             <div className="flex items-center gap-4 rounded-xl border border-slate-200 p-4" style={{ borderTop: `4px solid ${draft.primary_color || "#0294ce"}` }}>
               {draft.logo_url?.startsWith("https://")
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={draft.logo_url} alt="School logo preview" className="size-14 rounded-lg object-contain" />
+                ? <img loading="lazy" decoding="async" src={draft.logo_url} alt="School logo preview" className="size-14 rounded-lg object-contain" />
                 : <div className="grid size-14 place-items-center rounded-lg bg-slate-100 text-xs text-slate-400">Logo</div>}
               <div>
                 <p className="font-bold text-slate-900">{draft.name}</p>

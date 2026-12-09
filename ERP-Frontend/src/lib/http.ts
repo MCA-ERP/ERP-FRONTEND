@@ -4,6 +4,8 @@
  * - every request has a time limit and ends with a message instead of loading for ever;
  * - at most MAX_READS reads are on the wire at once, the rest wait their turn (saving is never queued);
  * - screens that ask for the same thing at the same moment share one request;
+ * - lists that hardly ever change (classes, years, subjects, plans, languages) are kept for a minute, and forgotten the
+ *   moment anything is saved;
  * - a read that fails because the server is briefly unavailable is tried again, after a short random pause so that
  *   many browsers do not all return at the same instant. Saving is never repeated automatically.
  */
@@ -105,6 +107,11 @@ async function read(url: string, init: RequestInit, timeoutMs: number): Promise<
   }
 }
 
+// ── lists that hardly ever change ───────────────────────────
+const STEADY = new RegExp("/(school/(grades|years|sections|subjects)|subscriptions/plans|system/languages)(\\?[^/]*)?$");
+const STEADY_MS = 60_000;
+const steady = new Map<string, { at: number; reply: Reply }>();
+
 // ── sharing identical reads ─────────────────────────────────
 const inFlight = new Map<string, Promise<Reply>>();
 
@@ -112,9 +119,14 @@ function shared(url: string, init: RequestInit, timeoutMs: number): Promise<Repl
   if (init.signal) return read(url, init, timeoutMs);
   // the signed-in person is part of the key, so one account never receives another's reply
   const key = `${new Headers(init.headers).get("authorization") ?? ""} ${url}`;
+  const kept = STEADY.test(url) ? steady.get(key) : undefined;
+  if (kept && Date.now() - kept.at < STEADY_MS) return Promise.resolve(kept.reply);
   const running = inFlight.get(key);
   if (running) return running;
-  const request: Promise<Reply> = read(url, init, timeoutMs).finally(() => {
+  const request: Promise<Reply> = read(url, init, timeoutMs).then((reply) => {
+    if (reply.status === 200 && STEADY.test(url)) steady.set(key, { at: Date.now(), reply });
+    return reply;
+  }).finally(() => {
     if (inFlight.get(key) === request) inFlight.delete(key);
   });
   inFlight.set(key, request);
@@ -133,10 +145,12 @@ export async function apiJson<T>(url: string, init: RequestInit = {}, options: A
     else {
       // a read that started before this change may show the old data: the screen reloading afterwards must ask again
       inFlight.clear();
+      steady.clear();
       try {
         reply = await send(url, init, timeoutMs);
       } finally {
         inFlight.clear();
+        steady.clear();
       }
     }
   } catch (err) {

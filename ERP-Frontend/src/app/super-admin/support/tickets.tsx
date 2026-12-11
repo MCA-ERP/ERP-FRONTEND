@@ -7,6 +7,7 @@ import { TicketThread } from "@/components/admin/ticket-thread";
 import { Badge, Card, EmptyRow, ErrorBanner, Modal, Pagination, Th, btnGhost, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { usePoll } from "@/lib/use-poll";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askText } from "@/components/admin/dialog";
 
 export interface Sla { first_response_due: string; resolution_due: string; response_breached: boolean; resolution_breached: boolean; waiting_on_school: boolean }
 export type SupportTicket = TicketRow & { subtopic?: string | null; escalation_level?: number; first_response_at?: string | null; sla: Sla | null };
@@ -85,8 +86,8 @@ export function TicketPanel({ id }: { id: string }) {
   const { ticket, messages, escalations } = detail.data;
   const patch = (body: Record<string, unknown>) => act.run(() => adminFetch(`/support/tickets/${id}`, json("PATCH", body)));
   const send = async (body: string, internal: boolean) => { await adminFetch(`/support/tickets/${id}/messages`, json("POST", { body, internal })); detail.reload(); };
-  const escalate = () => {
-    const why = window.prompt("Why is this ticket being escalated? Its priority goes up one level.");
+  const escalate = async () => {
+    const why = await askText("Why is this ticket being escalated? Its priority goes up one level.");
     if (why?.trim()) void act.run(() => adminFetch(`/support/tickets/${id}/escalate`, json("POST", { note: why.trim() })));
   };
   const open = !["Resolved", "Closed"].includes(ticket.status);

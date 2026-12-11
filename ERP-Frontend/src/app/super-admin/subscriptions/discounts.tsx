@@ -9,6 +9,7 @@ import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls, u
 import { rupees, small } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => (
   <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>
@@ -87,7 +88,7 @@ export function Coupons() {
               <td className="whitespace-nowrap px-4 py-3 text-right">
                 <div className="flex justify-end gap-2">
                   <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/subscriptions/coupons/${c.id}`, json("PATCH", { is_active: !c.is_active })))}>{c.is_active ? "Switch off" : "Switch on"}</button>
-                  <button type="button" className={small} disabled={act.busy || c.redeemed_count > 0} title={c.redeemed_count ? "Used coupons are kept for the record" : undefined} onClick={() => window.confirm(`Delete ${c.code}?`) && act.run(() => adminFetch(`/subscriptions/coupons/${c.id}`, { method: "DELETE" }))}>Delete</button>
+                  <button type="button" className={small} disabled={act.busy || c.redeemed_count > 0} title={c.redeemed_count ? "Used coupons are kept for the record" : undefined} onClick={async () => await askConfirm(`Delete ${c.code}?`) && act.run(() => adminFetch(`/subscriptions/coupons/${c.id}`, { method: "DELETE" }))}>Delete</button>
                 </div>
               </td>
             </tr>
@@ -145,7 +146,7 @@ export function Offers() {
               <td className="px-4 py-3">{live(o.valid_from, o.valid_until, o.is_active) ? <Badge tone="green">Live</Badge> : <Badge tone="gray">{o.is_active ? "Not valid now" : "Off"}</Badge>}</td>
               <td className="whitespace-nowrap px-4 py-3 text-right"><div className="flex justify-end gap-2">
                 <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/subscriptions/offers/${o.id}`, json("PATCH", { is_active: !o.is_active })))}>{o.is_active ? "Switch off" : "Switch on"}</button>
-                <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Delete ${o.name}?`) && act.run(() => adminFetch(`/subscriptions/offers/${o.id}`, { method: "DELETE" }))}>Delete</button>
+                <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Delete ${o.name}?`) && act.run(() => adminFetch(`/subscriptions/offers/${o.id}`, { method: "DELETE" }))}>Delete</button>
               </div></td>
             </tr>
           ))}
@@ -198,7 +199,7 @@ export function Special() {
               <td className="px-4 py-3 text-xs text-slate-600">{validity(s.valid_from, s.valid_until)}</td>
               <td className="px-4 py-3 text-slate-600">{s.reason}</td>
               <td className="px-4 py-3">{live(s.valid_from, s.valid_until, s.is_active) ? <Badge tone="green">In effect</Badge> : <Badge tone="gray">{s.is_active ? "Not in effect" : "Ended"}</Badge>}</td>
-              <td className="px-4 py-3 text-right">{s.is_active && <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End this special price?") && act.run(() => adminFetch(`/subscriptions/special-pricing/${s.id}`, { method: "DELETE" }))}>End</button>}</td>
+              <td className="px-4 py-3 text-right">{s.is_active && <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("End this special price?") && act.run(() => adminFetch(`/subscriptions/special-pricing/${s.id}`, { method: "DELETE" }))}>End</button>}</td>
             </tr>
           ))}
         </tbody>

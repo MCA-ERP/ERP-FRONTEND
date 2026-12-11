@@ -59,7 +59,7 @@ export function Sell() {
               </div>
             </Panel>
           </div>
-          <Table title="Today's canteen sales" noun="sales" exportName="canteen-sales" search={false} empty="No sales yet today." head={["Time", "Student", "Items", "Amount"]}
+          <Table title="Today's canteen sales" noun="sales" exportName="canteen-sales" search={false} empty="No sales yet today." head={["Time", "Student name", "Items", "Amount"]}
             rows={x.sales.map((s, n) => ({ key: `${s.sold_at}-${n}`, find: `${s.student} ${s.items}`, out: [clock(s.sold_at), s.student, s.items, s.amount], cells: [clock(s.sold_at), <b key="s" className="font-semibold text-slate-900">{s.student}</b>, s.items, inr(s.amount)] }))} />
         </div>
       )}

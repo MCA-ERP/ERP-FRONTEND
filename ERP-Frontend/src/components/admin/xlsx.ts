@@ -44,11 +44,11 @@ const col = (i: number) => { let s = ""; for (let n = i + 1; n > 0; n = Math.flo
 const text = (v: Cell) => String(v ?? "").split(/\s+/).join(" ").trim();
 
 /** One worksheet: the header row, the data below it, fitted columns. */
-function sheetXml(header: string[], rows: Cell[][]): string {
+function sheetXml(header: string[], rows: Cell[][], plainHeader = false): string {
   const cols = Math.max(header.length, ...rows.map((r) => r.length), 1);
   const widths = Array.from({ length: cols }, (_, c) => Math.min(60, Math.max(10, ...[header[c], ...rows.map((r) => r[c])].map((v) => text(v).length + 2))));
   const str = (ref: string, s: number, v: string) => `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
-  let data = `<row r="1">${Array.from({ length: cols }, (_, c) => str(`${col(c)}1`, 1, text(header[c]))).join("")}</row>`;
+  let data = `<row r="1">${Array.from({ length: cols }, (_, c) => str(`${col(c)}1`, plainHeader ? 0 : 1, text(header[c]))).join("")}</row>`;
   rows.forEach((r, i) => {
     const n = i + 2;
     data += `<row r="${n}">${Array.from({ length: cols }, (_, c) => {
@@ -64,7 +64,7 @@ function sheetXml(header: string[], rows: Cell[][]): string {
 }
 
 /** A workbook with one sheet for each entry; sheet names are cleaned and kept different. */
-export function buildWorkbook(sheets: { name: string; header: string[]; rows: Cell[][] }[]): Blob {
+export function buildWorkbook(sheets: { name: string; header: string[]; rows: Cell[][]; plainHeader?: boolean }[]): Blob {
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs></styleSheet>`;
   const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const used = new Set<string>();
@@ -75,11 +75,11 @@ export function buildWorkbook(sheets: { name: string; header: string[]; rows: Ce
     { name: "xl/workbook.xml", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${names.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`) },
     { name: "xl/_rels/workbook.xml.rels", data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`) },
     { name: "xl/styles.xml", data: enc.encode(styles) },
-    ...sheets.map((x, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(sheetXml(x.header, x.rows)) })),
+    ...sheets.map((x, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(sheetXml(x.header, x.rows, x.plainHeader)) })),
   ];
   return new Blob([zip(files) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
 
-export function buildXlsx(title: string, subtitle: string, header: string[], rows: Cell[][]): Blob {
-  return buildWorkbook([{ name: title || "Report", header, rows }]);
+export function buildXlsx(title: string, subtitle: string, header: string[], rows: Cell[][], plainHeader = false): Blob {
+  return buildWorkbook([{ name: title || "Report", header, rows, plainHeader }]);
 }

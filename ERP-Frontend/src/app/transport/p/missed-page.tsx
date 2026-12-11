@@ -18,7 +18,7 @@ export function MissedBoardings() {
       <Head title="Missed Boardings" subtitle="Students who were expected on a bus but didn't board, and what happened. Each one alerted the transport desk and the parent." />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
-      {x && <Filtered title="Missed boardings today" noun="students" exportName="missed-boardings" empty="Nobody missed the bus today." head={["Student", "Class", "Trip", "Stop", "Status", "Resolution"]}
+      {x && <Filtered title="Missed boardings today" noun="students" exportName="missed-boardings" empty="Nobody missed the bus today." head={["Student name", "Class", "Trip", "Stop", "Status", "Resolution"]}
         rows={x.items.map((m) => { const klass = m.class_label.replace(/^Class /, ""); return { key: `${m.student_id}:${m.trip}`, find: `${m.student} ${klass} ${m.trip} ${m.stop} ${m.status} ${m.resolution}`, out: [m.student, klass, m.trip, m.stop, m.status, m.resolution], cells: [<b key="n" className="font-semibold text-slate-900">{m.student}</b>, klass, m.trip, m.stop, <Chip key="s" tone={tone(m.status)}>{m.status}</Chip>, m.resolution] }; })} />}
     </div>
   );

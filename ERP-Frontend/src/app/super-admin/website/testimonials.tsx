@@ -6,6 +6,7 @@ import type { CmsItem } from "@/lib/admin-api";
 import { Panel } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, createItem, dataText, deleteItem, small, updateItem, useItems } from "./shared";
+import { askConfirm } from "@/components/admin/dialog";
 
 const hasConsent = (t: CmsItem) => t.data?.consent === true || t.data?.consent === "true";
 const LABEL = { draft: "Pending", published: "Approved", archived: "Rejected" } as const;
@@ -61,7 +62,7 @@ export function TestimonialsTab() {
                     {t.status === "draft" && <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => run(() => updateItem(t.id, { status: "archived" }))}>Reject</button>}
                     {t.status === "published" && <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => run(() => updateItem(t.id, { status: "draft" }))}>Take down</button>}
                     <button type="button" className={`${btnGhost} ${small}`} onClick={() => openForm(t)}>Edit</button>
-                    <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => window.confirm("Delete this testimonial?") && run(() => deleteItem(t.id))}>Delete</button>
+                    <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={async () => await askConfirm("Delete this testimonial?") && run(() => deleteItem(t.id))}>Delete</button>
                   </div>
                 </td>
               </tr>

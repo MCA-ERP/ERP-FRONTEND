@@ -35,7 +35,7 @@ function NewRequest({ open, close, kind, types, mobile, onSaved }: { open: boole
       <form onSubmit={save} className="space-y-3">
         <ErrorBanner message={act.error} />
         <Field label="Parent"><SearchSelect className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></Field>
-        {!mobile && <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>}
+        {!mobile && <Field label="Student name"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>}
         {types && <Field label="Type"><SearchSelect className={inputCls} value={f.req_type || types[0]} onChange={(e) => setF({ ...f, req_type: e.target.value })}>{types.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Field>}
         {mobile ? <>
           <Field label="New number"><input className={inputCls} required inputMode="tel" placeholder="+91" maxLength={30} value={f.new_number} onChange={(e) => setF({ ...f, new_number: e.target.value })} /></Field>
@@ -99,8 +99,8 @@ export function ParentRequestPages({ tab }: { tab: ReqTab }) {
     const rows = all.filter((r) => has(r, search));
     return (
       <div data-report>{err}
-        <ListPanel title="All requests from the parent and student apps" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request", "Type", "Child", "Parent", "Details", "Sent", "Status"]} exportRows={rows.map((r) => [r.code, r.req_type, r.student, r.parent, r.details, day(r.raised_on), r.status])}
-          extra={addBtn} tableHead={["Request", "Type", "Child", "Details", "Sent", "Status", ""]} empty={loading ? "Loading…" : "Nothing from the apps yet."}
+        <ListPanel title="All requests from the parent and student apps" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request", "Type", "Child name", "Parent", "Details", "Sent", "Status"]} exportRows={rows.map((r) => [r.code, r.req_type, r.student, r.parent, r.details, day(r.raised_on), r.status])}
+          extra={addBtn} tableHead={["Request", "Type", "Child name", "Details", "Sent", "Status", ""]} empty={loading ? "Loading…" : "Nothing from the apps yet."}
           rows={rows.map((r) => { const [label, to] = APP_ACTION(r.req_type); return [r.code, r.req_type, <Who key="c" name={r.student ? `${r.student} · ${r.class_label.replace(/^Class /, "")}` : "—"} sub={r.parent} />, r.details, day(r.raised_on), <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>,
             <span key="a" className="flex gap-1.5">{r.document && <button type="button" className={small} title={r.document} onClick={() => openDoc(r.id)}>Prescription</button>}{r.status === "Sent" && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, to)}>{label}</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(r, "Declined")}>Decline</button></>}{r.status !== "Sent" && <button type="button" className={small} onClick={() => setView(r)}>View details</button>}</span>]; })} />
         <Detail r={view} close={() => setView(null)} />
@@ -114,8 +114,8 @@ export function ParentRequestPages({ tab }: { tab: ReqTab }) {
   return (
     <div className="space-y-5" data-report>{err}
       <Tiles items={tiles} />
-      <ListPanel title="Parent requests" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Parent", "Student", "Type", "Details", "Raised", "Status"]} exportRows={rows.map((r) => [r.code, r.parent, r.student, cfg.label, r.details, day(r.raised_on), r.status])}
-        extra={addBtn} tableHead={["Request no.", "Parent", "Student", "Type", "Details", "Raised", "Status", ""]} empty={loading ? "Loading…" : "No requests yet."}
+      <ListPanel title="Parent requests" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Parent", "Student name", "Type", "Details", "Raised", "Status"]} exportRows={rows.map((r) => [r.code, r.parent, r.student, cfg.label, r.details, day(r.raised_on), r.status])}
+        extra={addBtn} tableHead={["Request no.", "Parent", "Student name", "Type", "Details", "Raised", "Status", ""]} empty={loading ? "Loading…" : "No requests yet."}
         rows={rows.map((r) => [r.code, r.parent, <span key="s" className="font-semibold text-[#026f9b]">{r.student || "—"}</span>, cfg.label, <span key="d" className="block min-w-[10rem] max-w-[16rem] whitespace-normal">{r.details}</span>, day(r.raised_on), <Chip key="t" tone={tone(r.status)}>{r.status}</Chip>,
           <span key="a" className="flex min-w-[11rem] flex-wrap justify-end gap-1.5">{open(r.status) && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Approved")}>Approve</button><button type="button" className={quietCls} disabled={act.busy} onClick={() => void set(r, "Rejected")}>Reject</button></>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Detail r={view} close={() => setView(null)} />
@@ -125,7 +125,7 @@ export function ParentRequestPages({ tab }: { tab: ReqTab }) {
 }
 function Detail({ r, close, left }: { r: Req | null; close: () => void; left?: ReactNode }) {
   return <Modal open={!!r} title={r ? `${r.code} · ${r.parent}` : ""} onClose={close}>{r && <>
-    <dl>{r.student && <Row k="Student" v={`${r.student} · ${r.class_label}`} />}{r.req_type && <Row k="Type" v={r.req_type} />}<Row k="Details" v={r.details} />{r.new_number && <><Row k="Current number" v={r.current_number} /><Row k="New number" v={r.new_number} /></>}{r.reason && <Row k="Reason" v={r.reason} />}<Row k="Raised" v={day(r.raised_on)} /><Row k="Status" v={r.status} /></dl>
+    <dl>{r.student && <Row k="Student name" v={`${r.student} · ${r.class_label}`} />}{r.req_type && <Row k="Type" v={r.req_type} />}<Row k="Details" v={r.details} />{r.new_number && <><Row k="Current number" v={r.current_number} /><Row k="New number" v={r.new_number} /></>}{r.reason && <Row k="Reason" v={r.reason} />}<Row k="Raised" v={day(r.raised_on)} /><Row k="Status" v={r.status} /></dl>
     <Foot close={close} left={left} /></>}</Modal>;
 }
 
@@ -156,19 +156,19 @@ export function ParentFeedbackPages({ tab }: { tab: FbTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || parents.error || act.error} />
       <Tiles items={[{ label: "Parent feedback", value: all.length, sub: "All records" }, ...order.map((s) => ({ label: s, value: n(s), sub: pct(n(s), all.length) }))]} />
-      <ListPanel title="Parent feedback" noun="feedback" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Parent", "Student", "Type", "About", "Rating", "Date", "Status"]} exportRows={rows.map((r) => [r.code, r.parent, r.student, label(r), r.about, r.rating, day(r.raised_on), r.status])}
+      <ListPanel title="Parent feedback" noun="feedback" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Parent", "Student name", "Type", "About", "Rating", "Date", "Status"]} exportRows={rows.map((r) => [r.code, r.parent, r.student, label(r), r.about, r.rating, day(r.raised_on), r.status])}
         extra={<button type="button" className={small} onClick={() => setAdding(true)}>+ New feedback</button>}
-        tableHead={["Ref.", "Parent", "Student", "Type", "About", "Rating", "Date", "Status", ""]} empty={loading ? "Loading…" : "No feedback yet."}
+        tableHead={["Ref.", "Parent", "Student name", "Type", "About", "Rating", "Date", "Status", ""]} empty={loading ? "Loading…" : "No feedback yet."}
         rows={rows.map((r) => [r.code, r.parent, <span key="s" className="font-semibold text-[#026f9b]">{r.student || "—"}</span>, label(r), r.about, <span key="r" className="block text-right">{r.rating ?? "—"}</span>, day(r.raised_on), <Chip key="t" tone={tone(r.status)}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{tab === "resolution" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Resolved")}>Mark resolved</button>}<button type="button" className={small} onClick={() => { setView(r); setNote(r.resolution); }}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.about}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Parent" v={view.parent} /><Row k="Student" v={view.student || "—"} /><Row k="Type" v={label(view)} /><Row k="Rating" v={view.rating ?? "—"} /><Row k="Date" v={day(view.raised_on)} /><Row k="Status" v={view.status} />{view.comment && <Row k="Comment" v={view.comment} />}{view.status === "Resolved" && <Row k="Resolution" v={view.resolution || "—"} />}</dl>
+        <dl><Row k="Parent" v={view.parent} /><Row k="Student name" v={view.student || "—"} /><Row k="Type" v={label(view)} /><Row k="Rating" v={view.rating ?? "—"} /><Row k="Date" v={day(view.raised_on)} /><Row k="Status" v={view.status} />{view.comment && <Row k="Comment" v={view.comment} />}{view.status === "Resolved" && <Row k="Resolution" v={view.resolution || "—"} />}</dl>
         {view.status !== "Resolved" && <div className="mt-3"><Field label="Resolution note"><textarea className={`${inputCls} min-h-16`} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} /></Field></div>}
         <Foot close={() => setView(null)} left={view.status !== "Resolved" ? <>{view.status === "Open" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "In progress")}>Mark in progress</button>}<button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Resolved", note)}>Mark resolved</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="New feedback" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
           <Field label="Parent"><SearchSelect className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></Field>
-          <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student name"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
           <div className="grid grid-cols-2 gap-3"><Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option value="feedback">Feedback</option><option value="complaint">Complaint</option></select></Field><Field label="Rating"><SearchSelect className={inputCls} value={f.rating} onChange={(e) => setF({ ...f, rating: e.target.value })}>{[1, 2, 3, 4, 5].map((v) => <option key={v}>{v}</option>)}</SearchSelect></Field></div>
           <Field label="About"><input className={inputCls} required minLength={2} maxLength={150} value={f.about} onChange={(e) => setF({ ...f, about: e.target.value })} /></Field>
           <Field label="Comment"><textarea className={`${inputCls} min-h-16`} maxLength={2000} value={f.comment} onChange={(e) => setF({ ...f, comment: e.target.value })} /></Field>
@@ -191,10 +191,10 @@ export function LoginActivityPage() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error} />
       <Tiles items={[{ label: "Parents signed in", value: data?.signed_in ?? 0, sub: `${pct(data?.signed_in ?? 0, data?.total ?? 0)} of parents` }, { label: "Daily active", value: data?.daily ?? 0, sub: "In the last day" }, { label: "Never signed in", value: data?.never ?? 0, sub: "No sign-in recorded" }]} />
-      <ListPanel title="Recent sign-ins" noun="sign-ins" search={search} onSearch={setSearch} exportName="login-activity" head={["Parent", "Student", "Device", "Last sign-in"]} exportRows={rows.map((r) => [r.parent, r.student, r.device, when(r.last)])}
-        tableHead={["Parent", "Student", "Device", "Last sign-in", ""]} empty={loading ? "Loading…" : "No parent has a login yet."}
+      <ListPanel title="Recent sign-ins" noun="sign-ins" search={search} onSearch={setSearch} exportName="login-activity" head={["Parent", "Student name", "Device", "Last sign-in"]} exportRows={rows.map((r) => [r.parent, r.student, r.device, when(r.last)])}
+        tableHead={["Parent", "Student name", "Device", "Last sign-in", ""]} empty={loading ? "Loading…" : "No parent has a login yet."}
         rows={rows.map((r) => [<b key="n" className="font-semibold text-slate-900">{r.parent}</b>, <span key="s" className="font-semibold text-[#026f9b]">{r.student || "—"}</span>, r.device || "—", when(r.last), <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
-      <Modal open={!!view} title={view?.parent ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Student" v={view.student || "—"} /><Row k="Device" v={view.device || "—"} /><Row k="Last sign-in" v={when(view.last)} /></dl><Foot close={() => setView(null)} /></>}</Modal>
+      <Modal open={!!view} title={view?.parent ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Student name" v={view.student || "—"} /><Row k="Device" v={view.device || "—"} /><Row k="Last sign-in" v={when(view.last)} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
   );
 }

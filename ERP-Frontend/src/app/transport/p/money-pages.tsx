@@ -88,7 +88,7 @@ function StudentFees({ route }: { route?: string }) {
           <PillSelect label="Route" value={pick} onChange={setPick}><option value="">All routes</option>{x.routes.map((r) => <option key={r.id}>{r.name}</option>)}</PillSelect>
           <PillSelect label="Show" value={show} onChange={setShow}><option value="all">Everyone</option><option value="pending">Pending</option><option value="overdue">Overdue</option><option value="clear">Nothing pending</option></PillSelect>
         </Bar>
-        <Filtered title="Student transport fees" noun="students" exportName="student-transport-fees" empty="No students to show." head={["Student", "Route and stop", ...Array.from({ length: count }, (_, i) => `Term ${i + 1}`), "Pending", "Reminder", ""]}
+        <Filtered title="Student transport fees" noun="students" exportName="student-transport-fees" empty="No students to show." head={["Student name", "Route and stop", ...Array.from({ length: count }, (_, i) => `Term ${i + 1}`), "Pending", "Reminder", ""]}
           rows={rows.map((s) => ({ key: s.id, find: `${s.name} ${s.class_label} ${s.route} ${s.stop}`, out: [`${s.name} (${s.class_label})`, `${s.route} ${s.stop}`, ...s.terms.map((t) => t.state), s.pending, s.reminded_on ? day(s.reminded_on) : ""], cells: [
             name(s.name, s.class_label), name(s.route, s.stop || undefined),
             ...s.terms.map((t, i) => (t.state ? <Chip key={i} tone={termTone(t.state)}>{t.state}</Chip> : "—")),

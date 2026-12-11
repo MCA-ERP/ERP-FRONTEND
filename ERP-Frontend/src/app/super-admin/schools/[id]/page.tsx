@@ -8,6 +8,7 @@ import { Panel, PlanTag, StatusPill, TabBar, useAction } from "@/components/admi
 import { Badge, ErrorBanner, PageHeader, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { AdminsSection, CampusSection, ConfigSection, DocumentsSection, HistorySection, ProfileSection } from "./sections";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Tab = "setup" | "profile" | "config" | "campuses" | "admins" | "documents" | "plan" | "status" | "history";
 const TABS: [Tab, string][] = [
@@ -168,7 +169,7 @@ function StatusSection({ id, status, onChanged }: { id: string; status: string; 
                 <p className="font-bold text-slate-900">{a.title}</p>
                 <p className="mb-3 mt-0.5 text-sm text-slate-600">{a.text}</p>
                 <button type="button" className={a.key === "suspend" ? `${btnGhost} text-rose-700` : btnGhost} disabled={act.busy || !allowed || (a.reason && !reason.trim())}
-                  onClick={() => window.confirm(`${a.title} this school?`) && act.run(() => adminFetch(`/schools/${id}/status-action`, json("POST", { action: a.key, reason: reason.trim() || undefined })).then(() => setReason("")))}>
+                  onClick={async () => await askConfirm(`${a.title} this school?`) && act.run(() => adminFetch(`/schools/${id}/status-action`, json("POST", { action: a.key, reason: reason.trim() || undefined })).then(() => setReason("")))}>
                   {a.title}
                 </button>
               </div>

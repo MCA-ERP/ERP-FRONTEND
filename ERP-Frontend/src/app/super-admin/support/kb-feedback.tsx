@@ -7,6 +7,7 @@ import { Panel, StatGrid, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { priorityTone } from "./tickets";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 const small = "rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>;
@@ -51,7 +52,7 @@ export function KnowledgeBase() {
                 <td className="whitespace-nowrap px-4 py-3 text-right"><div className="flex justify-end gap-2">
                   <button type="button" className={small} onClick={() => openForm(k)}>Edit</button>
                   <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/support/kb/${k.id}`, json("PATCH", { status: k.status === "published" ? "draft" : "published" })))}>{k.status === "published" ? "Unpublish" : "Publish"}</button>
-                  <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Delete "${k.title}"?`) && act.run(() => adminFetch(`/support/kb/${k.id}`, { method: "DELETE" }))}>Delete</button>
+                  <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Delete "${k.title}"?`) && act.run(() => adminFetch(`/support/kb/${k.id}`, { method: "DELETE" }))}>Delete</button>
                 </div></td>
               </tr>
             ))}

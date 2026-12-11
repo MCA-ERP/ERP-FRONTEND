@@ -12,6 +12,7 @@ import { Fields, Field, Select, SelectLine, SettingsCard, ToggleLine, useSetting
 import type { Opt } from "../settings/kit";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -151,7 +152,7 @@ function Alerts() {
       <Modal open={!!view} title={view?.title ?? ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Severity" v={alertSev[view.severity][0]} /><Row k="Details" v={view.detail} /><Row k="When" v={when(view.when)} /><Row k="Status" v={view.status} />{view.ip && <Row k="IP address" v={view.blocked ? `${view.ip} (blocked)` : view.ip} />}</dl>
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <span>{view.ip && !view.blocked && <button type="button" className={small} disabled={act.busy} onClick={async () => { if (window.confirm(`Block ${view.ip}? Nobody can sign in from it until you unblock it.`) && (await act.run(() => adminFetch("/ip-blocklist", json("POST", { cidr: view.ip, reason: view.title })))) ) setView(null); }}>Block IP</button>}</span>
+          <span>{view.ip && !view.blocked && <button type="button" className={small} disabled={act.busy} onClick={async () => { if (await askConfirm(`Block ${view.ip}? Nobody can sign in from it until you unblock it.`) && (await act.run(() => adminFetch("/ip-blocklist", json("POST", { cidr: view.ip, reason: view.title })))) ) setView(null); }}>Block IP</button>}</span>
           <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button>
         </div></>}</Modal>
     </div>

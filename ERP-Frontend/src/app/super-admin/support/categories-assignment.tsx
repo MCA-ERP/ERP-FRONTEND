@@ -8,6 +8,7 @@ import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, in
 import { SlaBadge, Tickets, priorityTone, type SupportTicket } from "./tickets";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const small = "rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50";
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => <tr><td colSpan={cols} className="px-4 py-8 text-center text-slate-400">{loading ? "Loading…" : text}</td></tr>;
@@ -159,7 +160,7 @@ function Reassign({ load, done }: { load: Workload | null; done: () => void }) {
             <SearchSelect className={`${inputCls} max-w-xs`} aria-label="From" value={from} onChange={(e) => { setFrom(e.target.value); setMsg(""); }}><option value="">Move tickets from…</option>{load?.agents.filter((a) => a.open > 0).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</SearchSelect>
             <span className="text-slate-400">→</span>
             <SearchSelect className={`${inputCls} max-w-xs`} aria-label="To" value={to} onChange={(e) => setTo(e.target.value)}><option value="">…to</option>{load?.agents.filter((a) => a.id !== from).map((a) => <option key={a.id} value={a.id}>{a.name} ({a.open})</option>)}</SearchSelect>
-            <button type="button" className={btnPrimary} disabled={act.busy || !from || !to} onClick={() => window.confirm(`Move ${mine?.open ?? 0} open ticket(s)?`) && act.run(async () => { const r = await adminFetch<{ moved: number }>("/support/reassign", json("POST", { from_agent_id: from, to_agent_id: to })); setMsg(`Moved ${r.moved} ticket${r.moved === 1 ? "" : "s"}.`); })}>Reassign</button>
+            <button type="button" className={btnPrimary} disabled={act.busy || !from || !to} onClick={async () => await askConfirm(`Move ${mine?.open ?? 0} open ticket(s)?`) && act.run(async () => { const r = await adminFetch<{ moved: number }>("/support/reassign", json("POST", { from_agent_id: from, to_agent_id: to })); setMsg(`Moved ${r.moved} ticket${r.moved === 1 ? "" : "s"}.`); })}>Reassign</button>
           </div>
           <p className="text-xs text-slate-400">To move a single ticket, open it and change &quot;Assigned to&quot;.</p>
         </div>

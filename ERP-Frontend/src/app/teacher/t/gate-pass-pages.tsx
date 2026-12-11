@@ -29,8 +29,8 @@ export function ClassGatePasses() {
       <Loading on={loading && !data} />
       {data && !data.is_class_teacher && <Panel title="Gate passes"><Empty text="Gate passes go to the class teacher. You are not a class teacher this year." /></Panel>}
       {data && data.is_class_teacher && (
-        <Panel title="Gate passes" sub={`${data.waiting} waiting`} right={<ExportPrint name="class-gate-passes" head={["Pass", "Student", "Reason", "Picked up by", "Date", "Status"]} rows={items.map((p) => [p.code, p.name, p.details || p.reason, p.picked_up_by, day(p.pass_date), p.status])} />}>
-          <SimpleTable head={["Pass", "Student", "Reason", "Picked up by", "Check", "Date", "Status", ""].map((h) => ({ h }))} empty="No gate passes for your class in the last 60 days."
+        <Panel title="Gate passes" sub={`${data.waiting} waiting`} right={<ExportPrint name="class-gate-passes" head={["Pass", "Student name", "Reason", "Picked up by", "Date", "Status"]} rows={items.map((p) => [p.code, p.name, p.details || p.reason, p.picked_up_by, day(p.pass_date), p.status])} />}>
+          <SimpleTable head={["Pass", "Student name", "Reason", "Picked up by", "Check", "Date", "Status", ""].map((h) => ({ h }))} empty="No gate passes for your class in the last 60 days."
             rows={items.map((p) => [p.code, <b key="s" className="font-semibold text-slate-900">{p.name}</b>, p.details || p.reason, <span key="c">{p.picked_up_by || "—"}{p.collector_mobile && <span className="block text-[11.5px] text-slate-500">{p.collector_mobile}</span>}</span>, check(p), `${day(p.pass_date)}${p.requested_at ? ` ${p.requested_at}` : ""}`, <Chip key="st" tone={tone(p.status)}>{p.status}</Chip>,
               p.status === "Pending approval" ? <span key="a" className="flex justify-end gap-1.5"><button type="button" className={smallBtn} disabled={act.busy && busyId === p.id} onClick={() => decide(p.id, "reject")}>Reject</button><button type="button" className={blueBtn} disabled={act.busy && busyId === p.id} onClick={() => decide(p.id, "approve")}>Approve</button></span> : null])} />
         </Panel>

@@ -9,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { Badge, Card, EmptyRow, ErrorBanner, Field, Modal, Pagination, Th, btnGhost, btnPrimary, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { small } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Row = AdminUser & { classes?: string | null; failed_login_count?: number; locked_until?: string | null; must_change_password?: boolean; last_login_at?: string | null };
 export type Layout = "super" | "support" | "admins" | "principals" | "teachers" | "accountants" | "otherstaff" | "directory";
@@ -120,7 +121,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
         const resetBtn = (u: Row) => <button type="button" className={small} onClick={() => { setReset(u); setResetMode("temporary"); setResetPw(""); setResetResult(""); }}>Reset password</button>;
         const details = (u: Row) => <button type="button" className={small} onClick={() => openEdit(u)}>Edit</button>;
         const toggle = (u: Row) => (u.status === "active"
-          ? <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Deactivate ${u.first_name}'s account? They will be signed out.`) && stateAct(u, "disable")}>Deactivate</button>
+          ? <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Deactivate ${u.first_name}'s account? They will be signed out.`) && stateAct(u, "disable")}>Deactivate</button>
           : <button type="button" className={small} disabled={act.busy} onClick={() => stateAct(u, "enable")}>Activate</button>);
         const unlock = (u: Row) => <button type="button" className="rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67]" disabled={act.busy} onClick={() => stateAct(u, "unlock")}>Unlock</button>;
         const typeOf = (u: Row) => { const n = u.roles?.name ?? ""; return n === "SuperAdmin" ? "Super Admin" : !u.institution_id ? "Support staff" : n === "InstitutionAdmin" ? "School admin" : n === "Principal" ? "Principal" : n === "Faculty" ? "Teacher" : u.roles?.display_name ?? "—"; };
@@ -202,7 +203,7 @@ export function Directory({ fixedGroup, fixedState, layout }: { fixedGroup?: str
                       <button type="button" className={small} onClick={() => { setReset(u); setResetMode("temporary"); setResetPw(""); setResetResult(""); }}>Reset password</button>
                       {isLocked(u) && <button type="button" className={small} disabled={act.busy} onClick={() => stateAct(u, "unlock")}>Unlock</button>}
                       {u.status === "active"
-                        ? <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Turn off ${u.first_name}'s account? They will be signed out.`) && stateAct(u, "disable")}>Disable</button>
+                        ? <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Turn off ${u.first_name}'s account? They will be signed out.`) && stateAct(u, "disable")}>Disable</button>
                         : <button type="button" className={small} disabled={act.busy} onClick={() => stateAct(u, "enable")}>Enable</button>}
                     </div>
                   </td>

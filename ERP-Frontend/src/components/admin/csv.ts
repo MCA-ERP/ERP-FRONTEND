@@ -1,7 +1,7 @@
 import { buildXlsx } from "./xlsx";
 
 type Cell = string | number | null | undefined;
-export interface Report { filename: string; header: string[]; rows: Cell[][] }
+export interface Report { filename: string; header: string[]; rows: Cell[][]; /** Upload templates keep the heading row in plain type. */ plainHeader?: boolean }
 
 const today = () => new Date().toISOString().slice(0, 10);
 const clean = (v: Cell) => String(v ?? "").replace(/\s+/g, " ").trim();
@@ -24,9 +24,9 @@ export function saveCsv({ filename, header, rows }: Report): void {
 }
 
 /** Saves the rows as an Excel sheet. */
-export function saveExcel({ filename, header, rows }: Report): void {
+export function saveExcel({ filename, header, rows, plainHeader }: Report): void {
   const sub = `My Class Assist · ${today()} · ${rows.length} row${rows.length === 1 ? "" : "s"}`;
-  save(buildXlsx(reportTitle(filename), sub, header, rows), `${filename}-${today()}.xlsx`);
+  save(buildXlsx(reportTitle(filename), sub, header, rows, plainHeader), `${filename}-${today()}.xlsx`);
 }
 
 /** A printable page: the title, the date and the table. Shown in the preview and printed from there. */

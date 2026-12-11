@@ -11,6 +11,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small } from "../schools/pages/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 export type ConfigTab = "settings" | "dependencies" | "flags";
 interface ModFlags { code: string; name: string; category: string; min_plan: string | null; is_core: boolean; show_in_parent_app: boolean; show_in_teacher_app: boolean; offline_mode: boolean }
@@ -161,7 +162,7 @@ function Flags() {
                 onMouseUp={async (e) => { const v = Number((e.target as HTMLInputElement).value); if (await patch(view, { rollout_percent: v })) setView({ ...view, rollout_percent: v }); }} />
             </Labelled>
             <div className="flex justify-between border-t border-slate-100 pt-3">
-              <button type="button" className={small} disabled={act.busy} onClick={async () => { if (window.confirm(`Delete ${view.key}?`) && (await act.run(() => adminFetch(`/module-config/flags/${view.id}`, { method: "DELETE" })))) setView(null); }}>Delete</button>
+              <button type="button" className={small} disabled={act.busy} onClick={async () => { if (await askConfirm(`Delete ${view.key}?`) && (await act.run(() => adminFetch(`/module-config/flags/${view.id}`, { method: "DELETE" })))) setView(null); }}>Delete</button>
               <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button>
             </div>
           </div>

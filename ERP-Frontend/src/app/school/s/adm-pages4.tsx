@@ -55,9 +55,9 @@ function MeritList() {
       </div>
       <Note>{p && p.test_weight === 0 ? `${p.name} has no written test. Rank is by the child-and-parent interaction score; ties go to the older child.` : "Rank is by the weighted written-test and interview score; ties go to the older child. A child with no score yet shows as “Not assessed”."}</Note>
       <Tiles items={[{ label: "Ranked", value: scored, sub: "assessment done" }, { label: "Eligible for offer", value: n("Eligible for offer"), sub: `top ${p?.seats_on_merit ?? 0}` }, { label: "Waitlist", value: n("Waitlist"), sub: "in rank order" }, { label: "Cut-off score", value: data?.cutoff ?? "—", sub: data?.cutoff == null ? "no scores yet" : "last seat on merit" }]} />
-      <ListPanel title={`Merit list · ${p?.name ?? ""}`} noun="candidates" search={search} onSearch={setSearch} exportName="merit-list" head={["Rank", "Application", "Child", "Category", "Test %", "Interview", "Score", "Status"]}
+      <ListPanel title={`Merit list · ${p?.name ?? ""}`} noun="candidates" search={search} onSearch={setSearch} exportName="merit-list" head={["Rank", "Application", "Child name", "Category", "Test %", "Interview", "Score", "Status"]}
         exportRows={rows.map((r) => [r.rank, r.code, r.child, r.category, r.test, r.interview, r.score, r.state])}
-        tableHead={["Rank", "Application", "Child", "Category", "Test", "Interview", "Score", "Status"]} empty={loading ? "Loading…" : "No candidates for this programme yet."}
+        tableHead={["Rank", "Application", "Child name", "Category", "Test", "Interview", "Score", "Status"]} empty={loading ? "Loading…" : "No candidates for this programme yet."}
         rows={rows.map((r) => [r.rank, r.code, <b key="c" className="font-semibold text-slate-900">{r.child}</b>, r.category, r.test ?? "—", r.interview ?? "—", <b key="s">{r.score ?? "—"}</b>, <Chip key="st" tone={r.state === "Eligible for offer" || r.state === "Offered" ? "info" : r.state === "Waitlist" ? "warn" : "mute"}>{r.state}</Chip>])} />
     </div>
   );
@@ -120,9 +120,9 @@ function SeatTracking() {
       <div className="flex flex-wrap items-center justify-end gap-3"><button type="button" onClick={() => void release()} disabled={act.busy} className="rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#ac2c28] disabled:opacity-60">Release expired and offer next{late ? ` (${late})` : ""}</button></div>
       {msg && <Toast>{msg}</Toast>}
       <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>{(["Offered", "Accepted", "Fee paid", "Confirmed", "Expired"] as const).map((s) => <div key={s} className={`rounded-2xl border px-4 py-3 ${s === "Expired" ? "border-[#f3c4c2] bg-[#fff5f4]" : "border-slate-200 bg-white"}`}><p className="text-2xl font-bold text-slate-900">{n(s)}</p><p className="text-xs text-slate-600">{s}</p></div>)}</div>
-      <ListPanel title={`Seat offers · ${yearLabel()}`} noun="offers" search={search} onSearch={setSearch} exportName="seat-offers" head={["Application", "Child", "Class", "Category", "Offered", "Accept by", "Status"]}
+      <ListPanel title={`Seat offers · ${yearLabel()}`} noun="offers" search={search} onSearch={setSearch} exportName="seat-offers" head={["Application", "Child name", "Class", "Category", "Offered", "Accept by", "Status"]}
         exportRows={rows.map((r) => [r.app?.code, r.app?.child, r.app?.class_sought, r.category, day(r.offered_on), day(r.accept_by), r.status])}
-        tableHead={["Application", "Child", "Class", "Category", "Offered", "Accept by", "Status", ""]} empty={loading ? "Loading…" : "No offers yet. An offer is made when the last approval level approves an application."}
+        tableHead={["Application", "Child name", "Class", "Category", "Offered", "Accept by", "Status", ""]} empty={loading ? "Loading…" : "No offers yet. An offer is made when the last approval level approves an application."}
         rows={rows.map((r) => [r.app?.code ?? "—", <b key="c" className="font-semibold text-slate-900">{r.app?.child}</b>, r.app?.class_sought ?? "—", r.category, day(r.offered_on), day(r.accept_by), <Chip key="s" tone={offerTone(r.status)}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{r.status === "Offered" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(r, "Accepted")}>Mark accepted</button>}{r.status === "Accepted" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(r, "Fee paid")}>Fee paid</button>}{r.status === "Fee paid" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Confirmed")}>Confirm admission</button>}{r.status === "Confirmed" && "—"}</span>])} />
     </div>
@@ -173,15 +173,15 @@ function OfferLetters() {
   const group = (cls: string) => { const i = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, k) => `Class ${k + 1}`)].findIndex((x) => cls === x || cls.startsWith(x + " ")); return i <= 2 ? 0 : i <= 7 ? 1 : i <= 12 ? 2 : 3; };
   const fees = useLoad(() => schoolFetch<{ rows: { admission_fee: number; caution: number }[] }>("/school/front-office/admission/fee-setup"), []);
   const text = o && set.data ? (() => { const f = fees.data?.rows[Math.min(group(o.app?.class_sought ?? ""), (fees.data?.rows.length ?? 1) - 1)]; return fill(set.data.template, { school: set.data.school, child: o.app?.child ?? "", class: o.app?.class_sought ?? "", category: o.category, app: o.app?.code ?? "", date: day(o.offered_on), fee: f ? `₹${(f.admission_fee + f.caution).toLocaleString("en-IN")}` : "the fees", deadline: day(o.accept_by) }); })() : "";
-  const html = o && set.data ? letterHtml(set.data, text, [["Student", o.app?.child ?? ""], ["Class", o.app?.class_sought ?? ""], ["Category", o.category], ["Application no.", o.app?.code ?? ""], ["Accept by", day(o.accept_by)]], o.app?.code ?? "", day(o.offered_on)) : "";
+  const html = o && set.data ? letterHtml(set.data, text, [["Student name", o.app?.child ?? ""], ["Class", o.app?.class_sought ?? ""], ["Category", o.category], ["Application no.", o.app?.code ?? ""], ["Accept by", day(o.accept_by)]], o.app?.code ?? "", day(o.offered_on)) : "";
   const download = () => o && printHtml(html);
   void progs;
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={offers.error || set.error || fees.error} />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <ListPanel title="Offer letters" noun="offers" search="" onSearch={() => undefined} exportName="offer-letters" head={["Child", "Class", "Status"]} exportRows={all.map((r) => [r.app?.child, r.app?.class_sought, r.status])}
-          tableHead={["Child", "Class", "Status", ""]} empty={offers.loading ? "Loading…" : "No offers yet."} hideSearch
+        <ListPanel title="Offer letters" noun="offers" search="" onSearch={() => undefined} exportName="offer-letters" head={["Child name", "Class", "Status"]} exportRows={all.map((r) => [r.app?.child, r.app?.class_sought, r.status])}
+          tableHead={["Child name", "Class", "Status", ""]} empty={offers.loading ? "Loading…" : "No offers yet."} hideSearch
           rows={all.map((r) => [<b key="c" className="font-semibold text-slate-900">{r.app?.child}</b>, r.app?.class_sought ?? "—", <Chip key="s" tone={offerTone(r.status)}>{r.status}</Chip>, <button key="p" type="button" className={small} onClick={() => setPick(r.id)}>{o?.id === r.id ? "Showing" : "Preview"}</button>])} />
         <Panel title={o ? `Offer letter · ${o.app?.child ?? ""}` : "Offer letter"} right={<button type="button" className={small} disabled={!o} onClick={download}>Download PDF</button>}>
           {html ? <iframe title="Offer letter preview" srcDoc={html} sandbox="" className="h-[640px] w-full border-0 bg-white" /> : <p className="p-5 text-[13px] text-slate-500">Choose an offer to preview its letter.</p>}

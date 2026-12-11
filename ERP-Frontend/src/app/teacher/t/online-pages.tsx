@@ -202,7 +202,7 @@ export function TestsResults({ go }: { go: (tab: string) => void }) {
       {res && (
         <Modal open title={`${res.name} · ${res.code}`} onClose={() => setRes(null)}>
           <KV rows={[["Submitted", `${res.submitted} of ${res.total}`], ["Average", res.average === null ? "—" : `${res.average}%`], ["Highest", res.highest === null ? "—" : `${res.highest}%`]]} />
-          <div className="mt-3 max-h-[45vh] overflow-y-auto"><SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Score", right: true }]} empty="No student has submitted yet." rows={res.students.map((s) => [s.roll_no, s.name, s.score === null ? "—" : `${s.score}%`])} /></div>
+          <div className="mt-3 max-h-[45vh] overflow-y-auto"><SimpleTable head={[{ h: "Roll" }, { h: "Student name" }, { h: "Score", right: true }]} empty="No student has submitted yet." rows={res.students.map((s) => [s.roll_no, s.name, s.score === null ? "—" : `${s.score}%`])} /></div>
         </Modal>
       )}
       {edit && (

@@ -43,6 +43,7 @@ export const MENU_ICONS: Record<string, LucideIcon> = {
   // Super Admin
   "Overview": Gauge, "Alerts & Notifications": BellRing, "School Statistics": School, "User Statistics": UsersRound,
   "Subscription Statistics": CircleDollarSign, "Revenue Analytics": TrendingUp, "Activity Monitor": Activity, "School Registration": FilePlus2,
+  "School Upload": School, "Student Upload": GraduationCap, "Staff Upload": BriefcaseBusiness,
   "School Profile": IdCard, "Education Groups": Network, "Campus Management": MapPinned, "School Configuration": Settings2,
   "School Admin": UserCog, "School Documents": FolderOpen, "School Directory": BookUser, "School Status": CircleCheckBig,
   "School History": History, "Plan Management": Package, "Plan Features": ListChecks, "Trial Management": Hourglass,

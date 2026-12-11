@@ -81,7 +81,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
     })();
     return () => { live = false; };
   }, [router]);
-  usePoll(refreshMe, 60_000);
+  usePoll(refreshMe, 120_000);
   const ctx = useMemo(() => (user && school && me ? { user, school, me, child: me.children.find((c) => c.id === childId) ?? me.children[0] ?? null, setChild, refreshMe, hasModule: (m: string) => (user.modules ?? []).includes(m), can: (p: string) => (user.permissions ?? []).includes(p) } : null), [user, school, me, childId, setChild, refreshMe]);
 
   if (error) {

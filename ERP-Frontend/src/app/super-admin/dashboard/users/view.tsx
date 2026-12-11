@@ -7,10 +7,10 @@ import { userBuckets, usersBySchool } from "@/components/admin/dash-data";
 import { useRange } from "@/components/admin/range";
 import { useLoad } from "@/components/admin/ui";
 
-type Tab = "total" | "admins" | "teachers" | "students" | "parents";
-type Group = "admins" | "teachers" | "students" | "parents";
+type Tab = "total" | "admins" | "teachers" | "nonteaching" | "students" | "parents";
+type Group = "admins" | "teachers" | "nonTeaching" | "students" | "parents";
 
-const NAME: Record<Group, string> = { admins: "Admins", teachers: "Teachers", students: "Students", parents: "Parents" };
+const NAME: Record<Group, string> = { admins: "Admins", teachers: "Teaching", nonTeaching: "Non-teaching", students: "Students", parents: "Parents" };
 
 interface Activity { active_yesterday: { total: number; by_kind: Record<string, number> } }
 
@@ -49,13 +49,14 @@ export default function UserStatisticsPage({ tab = "total" }: { tab?: Tab }) {
                 <Tiles items={[
                   { label: "Total users", value: num(u.total), sub: "Accounts plus student records" },
                   { label: "Admins", value: num(u.admins), sub: `${u.platform} platform + ${u.schoolAdmins} school` },
-                  { label: "Teachers", value: num(u.teachers), sub: u.teachers && u.students ? `1 per ${Math.round(u.students / u.teachers)} students` : undefined },
+                  { label: "Teaching staff", value: num(u.teachers), sub: u.teachers && u.students ? `1 per ${Math.round(u.students / u.teachers)} students` : undefined },
+                  { label: "Non-teaching staff", value: num(u.nonTeaching), sub: "Accounts, library, front office and so on" },
                   { label: "Students", value: num(u.students), sub: `In ${live} live school${live === 1 ? "" : "s"}` },
                   { label: "Parents", value: num(u.parents), sub: "Parent accounts" },
                 ]} />
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                   <Panel title="Users by role" sub={`${num(u.total)} users`}>
-                    <StackedBar parts={[{ label: "Admins", value: u.admins }, { label: "Teachers", value: u.teachers }, { label: "Students", value: u.students }, { label: "Parents", value: u.parents }]} />
+                    <StackedBar parts={[{ label: "Admins", value: u.admins }, { label: "Teaching", value: u.teachers }, { label: "Non-teaching", value: u.nonTeaching }, { label: "Students", value: u.students }, { label: "Parents", value: u.parents }]} />
                     <p className="px-4 pb-4 pt-2 text-xs text-slate-500">Students are enrolled student records, which may not all have a login.</p>
                   </Panel>
                   <Panel title="Active yesterday" sub={yesterday ? `${num(yesterday.total)} signed in` : "By kind of person"}>
@@ -64,11 +65,11 @@ export default function UserStatisticsPage({ tab = "total" }: { tab?: Tab }) {
                 </div>
                 <Panel title="Users by school" sub={`${rows.length} school${rows.length === 1 ? "" : "s"}`}>
                   <SimpleTable
-                    head={[{ h: "School" }, { h: "Admins", right: true }, { h: "Teachers", right: true }, { h: "Students", right: true }, { h: "Parents", right: true }, { h: "Total", right: true }, { h: "" }]}
+                    head={[{ h: "School" }, { h: "Admins", right: true }, { h: "Teaching", right: true }, { h: "Non-teaching", right: true }, { h: "Students", right: true }, { h: "Parents", right: true }, { h: "Total", right: true }, { h: "" }]}
                     empty="No schools yet."
                     rows={[...rows].sort((a, b) => b.total - a.total).map((r) => [
                       <div key="s"><p className="font-semibold text-slate-900">{r.school.name}</p><p className="text-xs text-slate-400">{r.school.code}{r.school.city ? ` · ${r.school.city}` : ""}</p></div>,
-                      num(r.admins), num(r.teachers), num(r.students), num(r.parents), <b key="t" className="font-semibold text-slate-900">{num(r.total)}</b>,
+                      num(r.admins), num(r.teachers), num(r.nonTeaching), num(r.students), num(r.parents), <b key="t" className="font-semibold text-slate-900">{num(r.total)}</b>,
                       <ViewButton key="v" href={`/super-admin/schools/${r.school.id}`} />,
                     ])}
                   />
@@ -81,20 +82,30 @@ export default function UserStatisticsPage({ tab = "total" }: { tab?: Tab }) {
                 <Tiles items={[
                   { label: "Admins", value: num(u.admins), sub: "Everyone who runs the platform or a school" },
                   { label: "Platform team", value: num(u.platform), sub: "Not tied to a school" },
-                  { label: "School admins & staff", value: num(u.schoolAdmins), sub: "Principals, registrars, accountants" },
+                  { label: "School admins", value: num(u.schoolAdmins), sub: "School Admin, Principal, Vice Principal" },
                 ]} />
-                {byRole("admins", "Admins by school", "School administrators and staff")}
+                {byRole("admins", "Admins by school", "School administrators")}
               </>
             )}
 
             {tab === "teachers" && (
               <>
                 <Tiles items={[
-                  { label: "Teachers", value: num(u.teachers) },
+                  { label: "Teaching staff", value: num(u.teachers), sub: "Teachers, class teachers, heads of department" },
                   { label: "Schools with teachers", value: num(group("teachers").filter((r) => r.n > 0).length), sub: `of ${schools.length}` },
                   { label: "Students per teacher", value: u.teachers ? Math.round(u.students / u.teachers) : "—", sub: "Across the platform" },
                 ]} />
-                {byRole("teachers", "Teachers by school", "Teacher accounts")}
+                {byRole("teachers", "Teaching staff by school", "Teacher accounts")}
+              </>
+            )}
+
+            {tab === "nonteaching" && (
+              <>
+                <Tiles items={[
+                  { label: "Non-teaching staff", value: num(u.nonTeaching), sub: "Everyone on a school's staff who does not teach" },
+                  { label: "Schools with non-teaching staff", value: num(group("nonTeaching").filter((r) => r.n > 0).length), sub: `of ${schools.length}` },
+                ]} />
+                {byRole("nonTeaching", "Non-teaching staff by school", "Accounts, library, front office, transport and so on")}
               </>
             )}
 

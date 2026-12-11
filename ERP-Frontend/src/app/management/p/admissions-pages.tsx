@@ -11,6 +11,7 @@ import { Head, redBtn } from "../../teacher/t/head";
 import { useCan } from "./form";
 import { BLUE, BarRows, Empty, Grid, Loading, Note, Page, Table, Tile, blueBtn, cell, dmy, num, pillBtn } from "./ui";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const NONE = "No school here has admissions in its plan.";
 
@@ -77,7 +78,7 @@ export function TrackingPage() {
     catch (e) { setProblem(e instanceof Error ? e.message : "That did not work."); }
     setBusy("");
   };
-  const release = () => { if (window.confirm("Mark every offer past its date as expired and offer those seats to the next waitlisted families?")) void act("release", "/management/offers/release", {}, (r) => `${r.expired} expired, ${r.offered} offered to the next family.`); };
+  const release = async () => { if (await askConfirm("Mark every offer past its date as expired and offer those seats to the next waitlisted families?")) void act("release", "/management/offers/release", {}, (r) => `${r.expired} expired, ${r.offered} offered to the next family.`); };
   const button = (o: Offer) => {
     if (!can || !o.writable) return null;
     if (o.releasable) return <button type="button" disabled={!!busy} className={blueBtn} onClick={release}>Release and offer next</button>;
@@ -94,7 +95,7 @@ export function TrackingPage() {
       {!d ? !error && <Loading /> : (
         <>
           <Grid min={150}>{d.counts.map((c) => <div key={c.status} className={`rounded-2xl border px-4 py-3.5 ${c.status === "Expired" ? "border-[#f5c2c0] bg-[#fff5f5]" : "border-slate-200 bg-white"}`}><p className="text-[21px] font-bold tabular-nums text-slate-900">{c.count}</p><p className="text-xs text-slate-500">{c.status}</p></div>)}</Grid>
-          <div className="mt-5"><Table title={`Seat offers${d.year ? ` · ${d.year}` : ""}`} noun="offers" head={["Application", "Child", "Class", "Branch", "Category", "Offered", "Accept by", "Status"]}
+          <div className="mt-5"><Table title={`Seat offers${d.year ? ` · ${d.year}` : ""}`} noun="offers" head={["Application", "Child name", "Class", "Branch", "Category", "Offered", "Accept by", "Status"]}
             rows={d.items.map((o) => [cell(o.code), cell(o.child), cell(o.class_name), cell(o.school), cell(o.category), cell(o.offered_on, dmy(o.offered_on)), cell(o.accept_by, dmy(o.accept_by)), cell(o.status, <Chip tone={TONE[o.status] ?? "mute"}>{o.status}</Chip>)])}
             actions={d.items.map((o) => <span key={o.id}>{button(o)}</span>)} empty="No seat has been offered yet." /></div>
           <Note>Reminders and fee links are asked of the school&apos;s Admissions team through its help desk. Confirming needs the family&apos;s sign-ins and fee plan, as in the Admissions portal.</Note>
@@ -117,7 +118,7 @@ export function MeritPage() {
   const [busy, setBusy] = useState(false); const [problem, setProblem] = useState(""); const [done, setDone] = useFlash("");
   const p = d?.programme;
   const publish = async () => {
-    if (!d || !p || !window.confirm(`No portal publishes merit lists to families yet. Ask the school's Admissions team to publish the ${p.name} list?`)) return;
+    if (!d || !p || !await askConfirm(`No portal publishes merit lists to families yet. Ask the school's Admissions team to publish the ${p.name} list?`)) return;
     setBusy(true); setProblem(""); setDone("");
     try { const r = await schoolFetch<{ school: string }>("/management/merit-list/publish", json("POST", { school: d.school_id, programme: p.name })); setDone(`Asked the Admissions team of ${r.school}.`); }
     catch (e) { setProblem(e instanceof Error ? e.message : "That did not work."); }
@@ -146,7 +147,7 @@ export function MeritPage() {
             <Tile label="Waitlist" value={waiting} sub="In rank order" bg={BLUE} />
             <Tile label="Cut-off score" value={d.cutoff ?? "—"} sub={d.cutoff === null ? undefined : "Last seat on merit"} bg={BLUE} />
           </Grid>
-          <div className="mt-5"><Table title={`Merit list · ${p.name}`} noun="candidates" head={["Rank", "Application", "Child", "Category", "Test", "Interview", "Score", "Status"]}
+          <div className="mt-5"><Table title={`Merit list · ${p.name}`} noun="candidates" head={["Rank", "Application", "Child name", "Category", "Test", "Interview", "Score", "Status"]}
             rows={d.rows.map((r) => [cell(r.rank), cell(r.code), cell(r.child), cell(r.category), cell(r.test), cell(r.interview), cell(r.score, <b>{r.score ?? "—"}</b>), cell(r.state, <Chip tone={r.state === "Waitlist" ? "warn" : r.state === "Not assessed" || r.state === "Expired" ? "mute" : "info"}>{r.state}</Chip>)])} empty="No candidate yet." /></div>
         </>
       )}

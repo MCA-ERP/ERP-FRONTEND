@@ -6,6 +6,7 @@ import type { CmsItem } from "@/lib/admin-api";
 import { Panel } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, StatusBadge, createItem, dataText, deleteItem, small, updateItem, useItems } from "./shared";
+import { askConfirm } from "@/components/admin/dialog";
 
 export function FaqTab() {
   const [view, setView] = useState<"questions" | "categories">("questions");
@@ -69,7 +70,7 @@ export function FaqTab() {
                   <td className="px-4 py-3"><StatusBadge status={q.status} /></td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     <button type="button" className={`${btnGhost} mr-2 ${small}`} onClick={() => openForm(q)}>Edit</button>
-                    <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => window.confirm("Delete this question?") && run(() => deleteItem(q.id))}>Delete</button>
+                    <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={async () => await askConfirm("Delete this question?") && run(() => deleteItem(q.id))}>Delete</button>
                   </td>
                 </tr>
               ))}

@@ -35,9 +35,9 @@ function VendorDialog({ s, save, close }: { s: Supplier; save: Save; close: () =
       <ErrorBanner message={save.error} />
       <dl><Row k="GSTIN" v={s.gstin ? `${s.gstin}${s.gst_ok ? "" : " (not valid)"}` : "—"} /><Row k="Bank account" v={s.account_last4 ? `Ends ${s.account_last4} · ${s.bank_status}` : "—"} /><Row k="Checks" v={s.vendor_status} /></dl>
       <Grid>
-        <Field label="PAN" className="sm:col-span-2"><input className={input} maxLength={10} value={f.pan} onChange={(e) => setF({ ...f, pan: e.target.value.toUpperCase() })} /></Field>
-        <Field label="IFSC" className="sm:col-span-2"><input className={input} maxLength={11} value={f.ifsc} onChange={(e) => setF({ ...f, ifsc: e.target.value.toUpperCase() })} /></Field>
-        <Field label="New account number" className="sm:col-span-2"><input className={input} inputMode="numeric" autoComplete="off" maxLength={20} placeholder="Leave empty to keep" value={f.bank_account} onChange={(e) => setF({ ...f, bank_account: e.target.value })} /></Field>
+        <Field label="PAN" className="sm:col-span-2"><input className={input} maxLength={10} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title="PAN looks like ABCDE1234F: 5 letters, 4 digits, 1 letter" value={f.pan} onChange={(e) => setF({ ...f, pan: e.target.value.toUpperCase() })} /></Field>
+        <Field label="IFSC" className="sm:col-span-2"><input className={input} maxLength={11} pattern="[A-Z]{4}0[A-Z0-9]{6}" title="IFSC has 11 characters, like SBIN0001234" value={f.ifsc} onChange={(e) => setF({ ...f, ifsc: e.target.value.toUpperCase() })} /></Field>
+        <Field label="New account number" className="sm:col-span-2"><input className={input} inputMode="numeric" autoComplete="off" maxLength={20} pattern="[0-9]{6,20}" title="Account numbers are 6 to 20 digits" placeholder="Leave empty to keep" value={f.bank_account} onChange={(e) => setF({ ...f, bank_account: e.target.value })} /></Field>
         <Field label="MSME registration" className="sm:col-span-2"><input className={input} maxLength={30} value={f.msme} onChange={(e) => setF({ ...f, msme: e.target.value })} /></Field>
         <Field label="Store team's rating (1 to 5)" className="sm:col-span-2"><input className={input} type="number" min={1} max={5} step={0.1} value={f.rating} onChange={(e) => setF({ ...f, rating: e.target.value })} /></Field>
       </Grid>
@@ -86,7 +86,7 @@ export function AddSupplier() {
           <Field label="Supplies"><input className={input} maxLength={160} placeholder="What they supply" value={f.supplies} onChange={set("supplies")} /></Field>
           <Field label="Contact person"><input className={input} maxLength={80} value={f.contact_person} onChange={set("contact_person")} /></Field>
           <Field label="Mobile"><input className={input} type="tel" maxLength={40} placeholder="+91" value={f.contact} onChange={set("contact")} /></Field>
-          <Field label="GSTIN"><input className={input} maxLength={15} placeholder="36…" value={f.gstin} onChange={set("gstin")} /></Field>
+          <Field label="GSTIN"><input className={input} maxLength={15} pattern="[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]" title="GSTIN has 15 characters, like 36ABCDE1234F1Z5" placeholder="36…" value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value.toUpperCase() })} /></Field>
           <Field label="Payment terms"><select className={input} value={f.payment_terms} onChange={set("payment_terms")}>{["30 days", "15 days", "45 days", "On delivery", "Advance 50%"].map((t) => <option key={t}>{t}</option>)}</select></Field>
         </div>
       </FormPanel>

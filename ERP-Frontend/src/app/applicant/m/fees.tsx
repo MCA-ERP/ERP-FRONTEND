@@ -66,7 +66,7 @@ export function ApplicationFee() {
           {line?.status === "Waived" && <Note tone="green">The school waived the application fee.</Note>}
           <DataTable title="Application fee" noun="payments" search={search} onSearch={setSearch} exportName="application-fee" exportHead={["Receipt", "Paid on", "For", "Amount", "Mode"]} exportRows={receiptRows(rows)}
             head={["Receipt", "Paid on", "For", "Amount", "Mode", "Status", ""]} empty="No payment yet."
-            rows={rows.map((x) => [<span key="r" className="font-mono text-[12px]">{x.ref}</span>, dmy(x.on), `${x.label} · ${it.code}`, inr(x.amount), x.mode || "—", <Chip key="s" tone="good">Paid</Chip>, <button key="b" type="button" className={whiteBtn.replace("px-4 py-2", "px-3 py-1")} onClick={() => printRows(`receipt-${x.ref}`, [["Receipt", x.ref], ["Child", it.child], ["For", x.label], ["Amount", inr(x.amount)], ["Mode", x.mode || "—"], ["Date", dmy(x.on)]])}>Receipt</button>])} />
+            rows={rows.map((x) => [<span key="r" className="font-mono text-[12px]">{x.ref}</span>, dmy(x.on), `${x.label} · ${it.code}`, inr(x.amount), x.mode || "—", <Chip key="s" tone="good">Paid</Chip>, <button key="b" type="button" className={whiteBtn.replace("px-4 py-2", "px-3 py-1")} onClick={() => printRows(`receipt-${x.ref}`, [["Receipt", x.ref], ["Child name", it.child], ["For", x.label], ["Amount", inr(x.amount)], ["Mode", x.mode || "—"], ["Date", dmy(x.on)]])}>Receipt</button>])} />
         </>
       )}
     </div>
@@ -113,7 +113,7 @@ export function Receipts() {
       <ErrorBanner message={r.error} />
       <DataTable title="Receipts" noun="receipts" search={search} onSearch={setSearch} exportName="receipts" exportHead={["Receipt", "Date", "For", "Amount"]} exportRows={rows.map((x) => [x.ref, dmy(x.on), x.label, x.amount])}
         head={["Receipt", "Date", "For", "Amount", ""]} empty={r.loading ? "Loading…" : "No payments yet."}
-        rows={rows.map((x) => [<span key="r" className="font-mono text-[12px]">{x.ref}</span>, dmy(x.on), <b key="f" className="font-semibold text-slate-900">{x.label}</b>, inr(x.amount), <button key="p" type="button" className={whiteBtn.replace("px-4 py-2", "px-3 py-1")} onClick={() => printRows(`receipt-${x.ref}`, [["Receipt", x.ref], ["Child", x.child], ["For", x.label], ["Amount", inr(x.amount)], ["Mode", x.mode || "—"], ["Date", dmy(x.on)]])}>Download</button>])} />
+        rows={rows.map((x) => [<span key="r" className="font-mono text-[12px]">{x.ref}</span>, dmy(x.on), <b key="f" className="font-semibold text-slate-900">{x.label}</b>, inr(x.amount), <button key="p" type="button" className={whiteBtn.replace("px-4 py-2", "px-3 py-1")} onClick={() => printRows(`receipt-${x.ref}`, [["Receipt", x.ref], ["Child name", x.child], ["For", x.label], ["Amount", inr(x.amount)], ["Mode", x.mode || "—"], ["Date", dmy(x.on)]])}>Download</button>])} />
     </div>
   );
 }

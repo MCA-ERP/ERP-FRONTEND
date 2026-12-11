@@ -10,6 +10,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, small, smallPrimary } from "../schools/pages/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const CHANNEL: [string, string, string[]][] = [["inapp", "In-app", ["in_app"]], ["email", "Email", ["email"]], ["both", "Email + In-app", ["email", "in_app"]], ["emailsms", "Email + SMS", ["email", "sms"]], ["all", "Email + In-app + SMS", ["email", "in_app", "sms"]]];
@@ -36,7 +37,7 @@ export function AnnouncementPages({ tab }: { tab: AnnTab }) {
   const title = { schedule: "Schedule", publish: "Drafts", history: "Sent" }[tab];
   const toIso = (d: string) => new Date(`${d}T09:00:00`).toISOString();
   const schedule = (a: Announcement) => { const d = date[a.id]; if (d) void act.run(() => adminFetch(`/communication/announcements/${a.id}`, json("PATCH", { scheduled_for: toIso(d) }))); };
-  const publish = (a: Announcement) => { if (window.confirm(`Send "${a.title}" now? This cannot be undone.`)) void act.run(() => adminFetch(`/communication/announcements/${a.id}/send`, json("POST", {}))); };
+  const publish = async (a: Announcement) => { if (await askConfirm(`Send "${a.title}" now? This cannot be undone.`)) void act.run(() => adminFetch(`/communication/announcements/${a.id}/send`, json("POST", {}))); };
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
   const detail = (a: Announcement) => <button key="v" type="button" className={small} onClick={() => setView(a)}>View details</button>;
   const head = tab === "schedule" ? [{ h: "Title" }, { h: "Audience" }, { h: "Channels" }, { h: "Status" }, { h: "Send on" }, { h: "" }] : tab === "publish" ? [{ h: "Title" }, { h: "Audience" }, { h: "Channels" }, { h: "" }] : [{ h: "Title" }, { h: "Audience" }, { h: "Channels" }, { h: "Sent" }, { h: "Read by", right: true }, { h: "" }];

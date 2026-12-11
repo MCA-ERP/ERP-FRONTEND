@@ -12,6 +12,7 @@ import { inr } from "../../school/s/fee-pages";
 import { Head } from "../../teacher/t/head";
 import { useAccounts } from "../context";
 import { short } from "./dash-pages";
+import { askConfirm } from "@/components/admin/dialog";
 
 const blueBtn = "rounded-full bg-[#026f9b] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const pillBtn = "rounded-full border border-slate-200 bg-white px-3 py-1 text-[12px] font-semibold text-slate-900 hover:border-slate-400 disabled:opacity-50";
@@ -70,7 +71,7 @@ export function PostApprovals() {
   const [q, setQ] = useState(""); const [q2, setQ2] = useState("");
   const [view, setView] = useState<Vac | null>(null);
   const waiting = (r.data?.waiting ?? []).filter((v) => has(v, q)); const decided = (r.data?.decided ?? []).filter((v) => has(v, q2));
-  const decide = (v: Vac, action: "approve" | "reject") => { if (action === "reject" && !window.confirm(`Reject ${v.code}, ${v.post}? It goes back to HR.`)) return; void act.run(() => schoolFetch(`/accounts/hiring/posts/${v.id}`, json("POST", { action }))); };
+  const decide = async (v: Vac, action: "approve" | "reject") => { if (action === "reject" && !await askConfirm(`Reject ${v.code}, ${v.post}? It goes back to HR.`)) return; void act.run(() => schoolFetch(`/accounts/hiring/posts/${v.id}`, json("POST", { action }))); };
   return (
     <div className="space-y-5">
       <Head title="Post Approvals" subtitle="Posts the Principal approved. Check the cost against this year's salary budget." />

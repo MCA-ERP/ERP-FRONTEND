@@ -101,8 +101,8 @@ export function StudentList() {
           <Tiles items={data.sections.slice(0, 5).map((s) => ({ label: s.label, value: `${s.students} students`, sub: `${pctText(s.attendance_pct)} attendance${s.mine ? " · yours" : ""}` }))} />
           <Panel title={sec ? `${data.sections.find((s) => s.id === sec)?.label ?? ""}` : "All my students"} sub={`${items.length} students`}>
             <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search all my students" />
-              <select aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"><option value="">Boys and girls</option><option value="male">Boys</option><option value="female">Girls</option></select><ExportPrint name="my-students" head={["Section", "Roll", "Student", "Gender", "Admission no.", "Father", "Mobile", "Attendance"]} rows={items.map((s) => [s.section, s.roll_no, s.name, s.gender, s.registration_no, s.father, s.mobile, s.attendance_pct])} /></div>
-            <SimpleTable head={[{ h: "Section" }, { h: "Roll" }, { h: "Student" }, { h: "Gender" }, { h: "Admission no." }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "" }]} empty="No students match." rows={items.map((s) => [s.section, s.roll_no, <button key="n" type="button" onClick={() => open(s.id, s.section_id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, s.gender || "—", s.registration_no, s.father || "—", s.mobile || "—", pctText(s.attendance_pct), <button key="v" type="button" className={smallBtn} onClick={() => setView(s)}>View details</button>])} />
+              <select aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px]"><option value="">Boys and girls</option><option value="male">Boys</option><option value="female">Girls</option></select><ExportPrint name="my-students" head={["Section", "Roll", "Student name", "Gender", "Admission no.", "Father", "Mobile", "Attendance"]} rows={items.map((s) => [s.section, s.roll_no, s.name, s.gender, s.registration_no, s.father, s.mobile, s.attendance_pct])} /></div>
+            <SimpleTable head={[{ h: "Section" }, { h: "Roll" }, { h: "Student name" }, { h: "Gender" }, { h: "Admission no." }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "" }]} empty="No students match." rows={items.map((s) => [s.section, s.roll_no, <button key="n" type="button" onClick={() => open(s.id, s.section_id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, s.gender || "—", s.registration_no, s.father || "—", s.mobile || "—", pctText(s.attendance_pct), <button key="v" type="button" className={smallBtn} onClick={() => setView(s)}>View details</button>])} />
           </Panel>
         </div>
       )}
@@ -133,7 +133,7 @@ export function StudentProfile() {
       <Loading on={(dir.loading && !dir.data) || (loading && !p)} />
       {dir.data && (
         <div className="mb-5 flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-          {[["Section", sec, (v: string) => { pickSec(v); setStu(""); }, dir.data.sections.map((s) => ({ value: s.id, label: s.label }))] as const, ["Student", stu, setStu, list.map((s) => ({ value: s.id, label: `${s.roll_no}. ${s.name}` }))] as const].map(([label, value, on, opts]) => (
+          {[["Section", sec, (v: string) => { pickSec(v); setStu(""); }, dir.data.sections.map((s) => ({ value: s.id, label: s.label }))] as const, ["Student name", stu, setStu, list.map((s) => ({ value: s.id, label: `${s.roll_no}. ${s.name}` }))] as const].map(([label, value, on, opts]) => (
             <label key={label} className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">{label}<SearchSelect aria-label={label} value={value} onChange={(e) => on(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</SearchSelect></label>
           ))}
         </div>
@@ -180,8 +180,8 @@ export function HealthAlerts() {
             <>
               <Tiles items={[{ label: "Students with alerts", value: data.alerts, sub: `of ${data.students}` }, { label: "Severe allergies", value: data.severe, sub: "Check before food or class activities" }]} />
               <Panel title={`Health alerts · ${data.label}`} sub={`${data.alerts} students`}>
-                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search health alerts · ${data.label.toLowerCase()}`} /><ExportPrint name="health-alerts" head={["Roll", "Student", "Alert", "What to do"]} rows={items.map((s) => [s.roll_no, s.name, s.alert, s.what_to_do])} /></div>
-                <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Alert" }, { h: "What to do" }]} empty="No student in this class has a health alert." rows={items.map((s) => [s.roll_no, <button key="n" type="button" onClick={() => openStudent(s.id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, <Chip key="a" tone={s.severe ? "bad" : "warn"}>{s.alert}</Chip>, s.what_to_do])} />
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search health alerts · ${data.label.toLowerCase()}`} /><ExportPrint name="health-alerts" head={["Roll", "Student name", "Alert", "What to do"]} rows={items.map((s) => [s.roll_no, s.name, s.alert, s.what_to_do])} /></div>
+                <SimpleTable head={[{ h: "Roll" }, { h: "Student name" }, { h: "Alert" }, { h: "What to do" }]} empty="No student in this class has a health alert." rows={items.map((s) => [s.roll_no, <button key="n" type="button" onClick={() => openStudent(s.id)} className="font-semibold text-[#026f9b] hover:underline">{s.name}</button>, <Chip key="a" tone={s.severe ? "bad" : "warn"}>{s.alert}</Chip>, s.what_to_do])} />
               </Panel>
             </>
           )}
@@ -213,7 +213,7 @@ export function HousePoints() {
           <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">Award points</h2></div>
             <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-              <L label="Student"><SearchSelect className={inputCls} value={student} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
+              <L label="Student name"><SearchSelect className={inputCls} value={student} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L>
               <L label="House"><SearchSelect className={inputCls} value={house} onChange={(e) => setF({ ...f, house_id: e.target.value })}>{data.houses.map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</SearchSelect></L>
               <L label="Points"><SearchSelect className={inputCls} value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })}>{[5, 10, 15, 20, 25, 50].map((n) => <option key={n} value={n}>{n}</option>)}</SearchSelect></L>
               <L label="For"><input className={inputCls} required minLength={3} maxLength={160} placeholder="For example, Won the class debate" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></L>
@@ -222,8 +222,8 @@ export function HousePoints() {
           </form>
           {!data.houses.length && <p className="rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800">The school has not set up houses yet. The School Admin adds them in Activities.</p>}
           <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>{data.board.map((h, i) => <div key={h.id} className={`rounded-xl border border-t-[3px] border-slate-200 bg-white px-4 py-3 ${EDGE[i] ?? ""}`}><p className="text-[11px] text-slate-500">{ORD[i] ?? `${i + 1}th`}</p><p className="text-[17px] font-bold text-slate-900">{h.name}</p><p className="text-[12px] text-slate-600">{h.points.toLocaleString("en-IN")} points</p></div>)}</div>
-          <Panel title="Recent awards" sub={`${data.items.length} awards`} right={<ExportPrint name="house-points" head={["Date", "Student", "House", "Points", "For", "By"]} rows={data.items.map((a) => [a.date, a.student, a.house, a.points, a.reason, a.by])} />}>
-            <SimpleTable head={[{ h: "Date" }, { h: "Student" }, { h: "House" }, { h: "Points" }, { h: "For" }, { h: "By" }]} empty="No points have been awarded yet." rows={data.items.map((a) => [day(a.date), <b key="s" className="font-semibold text-slate-900">{a.student}</b>, a.house, <b key="p" className="font-semibold text-[#065740]">+{a.points}</b>, <span key="r" className="whitespace-normal">{a.reason}</span>, a.by])} />
+          <Panel title="Recent awards" sub={`${data.items.length} awards`} right={<ExportPrint name="house-points" head={["Date", "Student name", "House", "Points", "For", "By"]} rows={data.items.map((a) => [a.date, a.student, a.house, a.points, a.reason, a.by])} />}>
+            <SimpleTable head={[{ h: "Date" }, { h: "Student name" }, { h: "House" }, { h: "Points" }, { h: "For" }, { h: "By" }]} empty="No points have been awarded yet." rows={data.items.map((a) => [day(a.date), <b key="s" className="font-semibold text-slate-900">{a.student}</b>, a.house, <b key="p" className="font-semibold text-[#065740]">+{a.points}</b>, <span key="r" className="whitespace-normal">{a.reason}</span>, a.by])} />
           </Panel>
         </div>
       )}

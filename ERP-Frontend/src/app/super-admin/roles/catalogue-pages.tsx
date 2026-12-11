@@ -9,6 +9,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, small } from "../schools/pages/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askText } from "@/components/admin/dialog";
 
 export type RoleTab = "default" | "custom";
 interface Role {
@@ -47,8 +48,8 @@ export function RoleCatalogue({ tab }: { tab: RoleTab }) {
     const ok = await act.run(() => adminFetch("/role-config/roles", json("POST", { display_name: f.name, description: f.description || null, scope: copy?.scope ?? f.scope, institution_id: (copy?.scope ?? f.scope) === "school" && f.school ? f.school : null, copy_from: f.copy || null })));
     if (ok) { setAdd(false); setF(blank); }
   };
-  const copyRole = (r: Role) => {
-    const name = window.prompt(`Name for the copy of ${r.display_name}:`, `${r.display_name} (copy)`);
+  const copyRole = async (r: Role) => {
+    const name = await askText(`Name for the copy of ${r.display_name}:`, `${r.display_name} (copy)`);
     if (name?.trim()) void act.run(() => adminFetch("/role-config/roles", json("POST", { display_name: name.trim(), scope: r.scope, copy_from: r.id })));
   };
   const openEdit = (r: Role) => { setEf({ name: r.display_name, description: r.description ?? "", data_scope: r.data_scope }); setEdit(r); };

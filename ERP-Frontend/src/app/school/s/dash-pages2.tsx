@@ -19,7 +19,7 @@ export function FeeOverview({ tab }: { tab: FeeTab }) {
   const { year, setYear } = useYear();
   const [search, setSearch] = useState("");
   const { data, error } = useLoad(() => schoolFetch<YearData>(`/school/dashboard/overview${qs({ year })}`), [year]);
-  const t = { collected: ["Fee payments", ["Receipt", "Student", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status"]], pending: ["Pending fees", ["Student", "Class", "Father", "Mobile", "Due", "Days overdue", "Last reminder"]], overdue: ["Overdue fees", ["Student", "Class", "Father", "Mobile", "Due", "Days overdue", "Last reminder"]] }[tab] as [string, string[]];
+  const t = { collected: ["Fee payments", ["Receipt", "Student name", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status"]], pending: ["Pending fees", ["Student name", "Class", "Father", "Mobile", "Due", "Days overdue", "Last reminder"]], overdue: ["Overdue fees", ["Student name", "Class", "Father", "Mobile", "Due", "Days overdue", "Last reminder"]] }[tab] as [string, string[]];
   return (
     <div data-report>
       <ErrorBanner message={error} />

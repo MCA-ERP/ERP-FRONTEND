@@ -15,6 +15,7 @@ import {
 } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askText } from "@/components/admin/dialog";
 
 const METHODS = ["UPI", "Card", "Net banking", "Bank transfer", "Cheque", "Cash", "Other"];
 const toPaise = (rupees: string) => Math.round(Number(rupees) * 100);
@@ -234,8 +235,8 @@ export function InvoicePanel({ id, onChange, onRecorded }: { id: string; onChang
       )}
 
       {invoice.status !== "Void" && invoice.paid_paise === 0 && (
-        <button type="button" className="text-sm font-semibold text-rose-700 hover:underline" disabled={busy} onClick={() => {
-          const reason = window.prompt("Why is this invoice being voided?");
+        <button type="button" className="text-sm font-semibold text-rose-700 hover:underline" disabled={busy} onClick={async () => {
+          const reason = await askText("Why is this invoice being voided?");
           if (reason) void run(() => adminFetch(`/payments/invoices/${id}/void`, json("POST", { reason })));
         }}>Void this invoice</button>
       )}

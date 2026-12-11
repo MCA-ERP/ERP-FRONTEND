@@ -12,6 +12,7 @@ import { limitText, rupees, small, type PlanFull, type SubRow } from "./shared";
 import type { SchoolStatus } from "@/lib/admin-api";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 type Tab = "plans" | "list" | "renewals" | "changes" | "trials" | "discounts" | "billing";
 const TABS: [Tab, string][] = [["plans", "Plans"], ["list", "Subscriptions"], ["renewals", "Renewals"], ["changes", "Upgrades & downgrades"], ["trials", "Trials"], ["discounts", "Discounts"], ["billing", "Billing"]];
@@ -276,13 +277,13 @@ function Changes() {
   const [planCode, setPlanCode] = useState("");
   const [done, setDone] = useFlash("");
 
-  const decide = (r: Req, approve: boolean) => {
+  const decide = async (r: Req, approve: boolean) => {
     let note: string | undefined;
     if (!approve) {
-      const why = window.prompt("Why is this request declined? The school will see it.");
+      const why = await askText("Why is this request declined? The school will see it.");
       if (!why?.trim()) return;
       note = why.trim();
-    } else if (!window.confirm(`Move ${r.institutions?.name} to ${r.to_plan?.name}?`)) return;
+    } else if (!await askConfirm(`Move ${r.institutions?.name} to ${r.to_plan?.name}?`)) return;
     void act.run(() => adminFetch(`/subscriptions/requests/${r.id}/decide`, json("POST", { approve, note })));
   };
 
@@ -355,8 +356,8 @@ function Trials() {
   const [saved, setSaved] = useFlash(false);
   useEffect(() => { if (data) setDays(String(data.settings.trial_days)); }, [data]);
 
-  const extend = (id: string, name: string) => {
-    const v = window.prompt(`Extend ${name}'s trial by how many days? (1-60)`, "7");
+  const extend = async (id: string, name: string) => {
+    const v = await askText(`Extend ${name}'s trial by how many days? (1-60)`, "7");
     const n = Number(v);
     if (v && Number.isInteger(n) && n >= 1 && n <= 60) void act.run(() => adminFetch(`/subscriptions/schools/${id}/extend-trial`, json("POST", { days: n })));
   };

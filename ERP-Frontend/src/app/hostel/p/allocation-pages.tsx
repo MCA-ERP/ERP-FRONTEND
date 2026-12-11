@@ -43,7 +43,7 @@ export function Applications() {
       <ErrorBanner message={error || (no ? "" : act.error)} />
       {(done || act.done) && <Done text={done || act.done} />}
       <Loading on={loading && !x} />
-      {x && <Table key={find} title="Hostel applications" noun="applications" exportName="hostel-applications" initialSearch={find} empty="No applications are waiting. Approve one under Parent App Applications and it appears here." head={["Application", "Student", "Prefers", "Mess", "Parent", "Applied", "Status", ""]}
+      {x && <Table key={find} title="Hostel applications" noun="applications" exportName="hostel-applications" initialSearch={find} empty="No applications are waiting. Approve one under Parent App Applications and it appears here." head={["Application", "Student name", "Prefers", "Mess", "Parent", "Applied", "Status", ""]}
         rows={x.items.map((a) => { const who = [a.class_label && `Class ${a.class_label}`, child(a.gender), a.home_town && `from ${a.home_town}`].filter(Boolean).join(" · "); return { key: a.id, find: `${a.code} ${a.student} ${a.parent} ${a.home_town}`, out: [a.code, `${a.student} · ${who}`, a.prefers, [a.diet, a.diet_note].filter(Boolean).join(" · "), `${a.parent} ${a.mobile}`, day(a.applied_on), a.status],
           cells: [a.code, name(a.student, who), dash(a.prefers), <span key="m">{a.diet ? <Status s={a.diet} /> : "—"}{a.diet_note && <span className="block text-[11px] text-slate-500">{a.diet_note}</span>}</span>, <span key="p">{dash(a.parent)}<span className="block text-[11px] text-slate-500">{a.mobile}</span></span>, day(a.applied_on), <Status key="s" s={a.status} />,
             <span key="b" className="flex justify-end gap-1.5"><button type="button" className={solid} onClick={() => { setDone(""); act.clear(); setAsk({ application: { student_id: a.student_id, code: a.code, prefers: a.prefers, diet: a.diet, note: a.note, home_town: a.home_town } }); }}>Allocate bed</button><button type="button" className={pill} onClick={() => { setDone(""); act.clear(); setNo(a); }}>Reject</button></span>] }; })} />}
@@ -96,7 +96,7 @@ export function Residents() {
             <Tile label="Special diets" value={num(x.counts.special)} sub="Told to the mess" />
             <Tile label="Out-of-state" value={num(x.counts.out_of_state)} sub="Incl. abroad" />
           </Tiles>
-          <Table key={find} title="Residents" noun="residents" exportName="hostel-residents" initialSearch={find} empty="Nobody is allocated yet." head={["Student", "Hostel", "Bed", "Mess", "Home", "Parent", "Now", ""]}
+          <Table key={find} title="Residents" noun="residents" exportName="hostel-residents" initialSearch={find} empty="Nobody is allocated yet." head={["Student name", "Hostel", "Bed", "Mess", "Home", "Parent", "Now", ""]}
             filters={[{ all: "Both hostels", options: [...new Set(items.map((r) => r.hostel))] }]}
             rows={items.map((r) => { const who = [r.class_label && `Class ${r.class_label}`, r.registration_no].filter(Boolean).join(" · "); return { key: r.id, find: `${r.student} ${who} ${r.bed} ${r.hostel} ${r.home_town} ${r.parent}`, tags: [r.hostel], out: [`${r.student} · ${who}`, r.hostel, r.bed, [r.meal_plan, r.diet].filter(Boolean).join(" · "), r.home_town, `${r.parent} ${r.mobile}`, r.now],
               cells: [<span key="n">{r.student}<span className="block text-[11px] text-slate-500">{who}</span></span>, r.hostel, r.bed, <span key="m">{r.meal_plan ? <Status s={r.meal_plan} /> : "—"}{r.diet && <span className="block text-[11px] text-slate-500">{r.diet}</span>}</span>, dash(r.home_town), <span key="p">{dash(r.parent)}<span className="block text-[11px] text-slate-500">{r.mobile}</span></span>, <Status key="s" s={r.now} />,
@@ -157,7 +157,7 @@ export function RoomChanges() {
       <Loading on={(asks.loading && !asks.data) || (list.loading && !list.data)} />
       {asks.data && list.data && (
         <div className="space-y-4">
-          <Table title="Room change requests" noun="requests" exportName="hostel-room-changes" empty="No room change requests. Parents ask from the parent app." head={["Request", "Student", "Now in", "Reason", "Asked", "Status", ""]}
+          <Table title="Room change requests" noun="requests" exportName="hostel-room-changes" empty="No room change requests. Parents ask from the parent app." head={["Request", "Student name", "Now in", "Reason", "Asked", "Status", ""]}
             rows={asks.data.items.map((r) => { const who = [r.class_label && `Class ${r.class_label}`, r.registration_no].filter(Boolean).join(" · "); return { key: r.id, find: `${r.code} ${r.student} ${r.now_in} ${r.reason}`, out: [r.code, `${r.student} · ${who}`, r.now_in, r.reason, r.asked_on ? day(r.asked_on) : "", r.status],
               cells: [r.code, <span key="n">{r.student}<span className="block text-[11px] text-slate-500">{who}</span></span>, r.now_in, r.reason, r.asked_on ? day(r.asked_on) : "—", <Status key="s" s={r.status} />,
                 <span key="b" className="flex justify-end gap-1.5"><button type="button" className={solid} disabled={act.busy} onClick={() => { setDone(""); act.clear(); setMove(r); }}>Move</button><button type="button" className={pill} disabled={act.busy} onClick={() => { setDone(""); act.clear(); if (r.to_bed_id) void act.say(async () => { await post(`/hostel/room-changes/${r.id}`, { action: "reject" }); return "Transfer cancelled."; }); else setNo(r); }}>Reject</button></span>] }; })} />
@@ -199,7 +199,7 @@ export function ParentApplications() {
       <ErrorBanner message={error || (no ? "" : act.error)} />
       {act.done && <Done text={act.done} />}
       <Loading on={loading && !x} />
-      {x && <Table title="Hostel applications from the parent app" noun="requests" exportName="hostel-parent-app" empty="No requests are waiting." head={["Request", "Child", "Details", "Sent", "Status", ""]}
+      {x && <Table title="Hostel applications from the parent app" noun="requests" exportName="hostel-parent-app" empty="No requests are waiting." head={["Request", "Child name", "Details", "Sent", "Status", ""]}
         rows={x.items.map((r) => ({ key: r.id, find: `${r.code} ${r.student} ${r.parent} ${r.details}`, out: [r.code, `${r.student} · ${r.class_label} · ${r.parent}`, r.details, day(r.sent_on), r.status],
           cells: [r.code, name(`${r.student}${r.class_label ? ` · ${r.class_label}` : ""}`, r.parent), r.details, day(r.sent_on), <Status key="s" s={r.status} />,
             <span key="b" className="flex justify-end gap-1.5"><button type="button" className={solid} disabled={act.busy} onClick={() => approve(r)}>Approve</button><button type="button" className={pill} disabled={act.busy} onClick={() => { act.clear(); setNo(r); }}>Decline</button></span>] }))} />}

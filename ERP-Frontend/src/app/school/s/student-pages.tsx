@@ -6,6 +6,8 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { json, qs } from "@/lib/admin-api";
 import { downloadCsv } from "@/components/admin/csv";
+import { useRoster } from "./student-pages2";
+import { BulkUpload, isoDate, type BulkField, type BulkLine, type BulkRow } from "@/components/admin/bulk-upload";
 import { schoolFetch } from "@/lib/school-api";
 import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Chip } from "@/components/admin/dash-ui";
@@ -14,7 +16,7 @@ import { Field, FormCard, ListPanel } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
-import { Toast, useFlash } from "@/components/admin/toast";
+
 
 const Foot = ({ close }: { close: () => void }) => <div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={close}>Close</button></div>;
 const mask = (m: string) => { const d = (m ?? "").replace(/\D/g, ""); return d.length >= 10 ? `+91 ${d.slice(-10, -5)} ${d.slice(-5)}` : m || "—"; };
@@ -44,8 +46,8 @@ export function StudentDirectoryPages({ tab }: { tab: DirTab }) {
           <input className={`${inputCls} max-w-xs`} placeholder={`Search ${TITLE[tab].toLowerCase()}`} aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
           <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
           <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
-        <button type="button" className={small} onClick={() => downloadCsv(`students-${tab}`, ["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"], rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, status(r)]))}>Export</button></div>
-        <SimpleTable head={["Student", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""].map((h) => ({ h }))} empty={loading ? "Loading…" : "No students."}
+        <button type="button" className={small} onClick={() => downloadCsv(`students-${tab}`, ["Student name", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"], rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, status(r)]))}>Export</button></div>
+        <SimpleTable head={["Student name", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""].map((h) => ({ h }))} empty={loading ? "Loading…" : "No students."}
           rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="block group"><p className="font-semibold text-[#026f9b] group-hover:underline">{r.name}</p><p className="text-xs text-slate-400 group-hover:text-[#026f9b]">{r.registration_no}</p></Link>, r.class_section, r.gender, r.father, mask(r.mobile), "—", "—", <Chip key="s" tone={r.raw_status === "Active" ? "good" : "mute"}>{status(r)}</Chip>,
             <span key="a" className="flex gap-1.5"><Link href={`/school/students/student-profile?studentId=${r.id}`} className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       </Panel>
@@ -102,76 +104,79 @@ function AddStudent() {
   );
 }
 
-const COLS = ["Name", "Class", "Section", "Date of birth", "Father", "Mobile"];
-interface Line { row: number; name: string; cls: string; section: string; dob: string; father: string; mobile: string; problem: string }
-export function parseCsv(text: string): string[][] {
-  const out: string[][] = []; let row: string[] = []; let cell = ""; let q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
-    else if (c === '"') q = true; else if (c === ",") { row.push(cell); cell = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(cell); out.push(row); row = []; cell = ""; } else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); out.push(row); }
-  return out.filter((r) => r.some((x) => x.trim()));
-}
+const STUDENT_FIELDS: BulkField[] = [
+  { key: "name", label: "Name", required: true, format: "First and last name", example: "Riya Shah" },
+  { key: "cls", label: "Class", required: true, format: "Must match a class name of the school", example: "Class 1" },
+  { key: "section", label: "Section", required: true, format: "A section that exists in that class", example: "A" },
+  { key: "dob", label: "Date of birth", required: true, date: true, format: "DD/MM/YYYY, or an Excel date", example: "12/04/2019" },
+  { key: "father", label: "Father", required: true, format: "Father's name", example: "Kiran Shah" },
+  { key: "mobile", label: "Mobile", required: true, format: "At least 10 digits", example: "9848012311" },
+];
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 function BulkImport() {
   const setup = useSetup();
-  const act = useAction(() => undefined);
-  const [lines, setLines] = useState<Line[]>([]);
-  const [fileError, setFileError] = useState("");
-  const [result, setResult] = useFlash("");
+  const roster = useRoster();
   const G = setup.data?.grades ?? [];
-  const check = (cells: string[], row: number): Line => {
-    const [name = "", cls = "", section = "", dob = "", father = "", mobile = ""] = cells.map((c) => c.trim());
-    const bits = (dob.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/) ?? []);
-    const problems: string[] = [];
-    if (!name.includes(" ")) problems.push("name (first and last)");
-    if (!G.some((g) => g.name.toLowerCase() === cls.toLowerCase())) problems.push("class");
-    if (!bits.length) problems.push("date of birth");
-    const classId = G.find((g) => g.name.toLowerCase() === cls.toLowerCase())?.id;
-    const own = (setup.data?.sections ?? []).filter((x) => x.grade_id === classId);
-    if (own.length && !own.some((x) => x.name.toLowerCase() === section.toLowerCase())) problems.push("section");
-    if (!father) problems.push("father's name");
-    if (mobile.replace(/\D/g, "").length < 10) problems.push("mobile");
-    return { row, name, cls, section, dob, father, mobile, problem: problems.join(", ") };
-  };
-  const onFile = async (file: File | undefined) => {
-    setResult(""); setFileError("");
-    if (!file) return;
-    if (file.size > 500_000) { setFileError("Keep the file under 500 KB."); return; }
-    const rows = parseCsv(await file.text());
-    if (rows.length < 2) { setFileError("The file has no student rows."); return; }
-    setLines(rows.slice(1, 301).map((r, i) => check(r, i + 2)));
-  };
-  const valid = lines.filter((l) => !l.problem);
-  const doImport = async () => {
-    let ok = 0; const fails: string[] = [];
-    await act.run(async () => {
-      for (const l of valid) {
-        const [first, ...rest] = l.name.split(/\s+/);
-        const [d, m, y] = l.dob.split("/");
-        try { await schoolFetch("/sis/students", json("POST", { first_name: first, last_name: rest.join(" "), grade: G.find((g) => g.name.toLowerCase() === l.cls.toLowerCase())!.name, section: l.section, date_of_birth: `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`, guardian_name: l.father, guardian_phone: l.mobile, guardian_relation: "Father" })); ok++; }
-        catch (e) { fails.push(`Row ${l.row}: ${e instanceof Error ? e.message : "failed"}`); }
-      }
+  const check = (rows: BulkRow[]) => {
+    const here = new Set((roster.data?.items ?? []).map((r) => `${r.name}|${r.class_label}`.toLowerCase()));
+    const seen = new Set<string>();
+    return rows.map((r) => {
+      const problems: string[] = [];
+      const grade = G.find((g) => same(g.name, r.cls));
+      const own = (setup.data?.sections ?? []).filter((x) => x.grade_id === grade?.id);
+      if (!r.name.includes(" ")) problems.push("name (first and last)");
+      if (!grade) problems.push("class");
+      if (grade && (own.length ? !own.some((x) => same(x.name, r.section)) : !!r.section)) problems.push("section");
+      if (!isoDate(r.dob)) problems.push("date of birth");
+      if (!r.father) problems.push("father's name");
+      if (/e\+/i.test(r.mobile) || r.mobile.replace(/\D/g, "").length < 10) problems.push("mobile");
+      if (problems.length) return `Check ${problems.join(", ")}`;
+      // the same child twice would be enrolled twice, so a second upload of the same file adds nobody
+      const key = `${r.name}|${grade!.name} ${r.section}`.toLowerCase();
+      if (here.has(key)) return "Duplicate: already in this section";
+      const again = `${r.name}|${r.dob}|${r.mobile.replace(/\D/g, "").slice(-10)}`.toLowerCase();
+      if (seen.has(again)) return "Duplicate: same name, date of birth and mobile as an earlier row";
+      seen.add(again);
+      return "";
     });
-    setResult(`${ok} students uploaded.${fails.length ? ` ${fails.length} failed: ${fails.slice(0, 3).join(" · ")}` : ""}`);
-    setLines(lines.filter((l) => l.problem));
   };
-  const template = () => downloadCsv("student-import-template", COLS, [["Riya Shah", G[0]?.name ?? "Class 1", "A", "12/04/2019", "Kiran Shah", "9848012311"]]);
-  const box = "flex min-h-[8.5rem] flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4";
+  const upload = async (lines: BulkLine[], progress: (n: number) => void, stopped: () => boolean) => {
+    let done = 0, tried = 0;
+    const failed: { line: number; message: string }[] = [];
+    const one = async ({ values: v }: BulkLine) => {
+      const [first, ...rest] = v.name.split(/\s+/);
+      const grade = G.find((g) => same(g.name, v.cls))!;
+      const section = (setup.data?.sections ?? []).find((x) => x.grade_id === grade.id && same(x.name, v.section))?.name ?? v.section;
+      const body = { first_name: first, last_name: rest.join(" "), grade: grade.name, section, date_of_birth: isoDate(v.dob), guardian_name: v.father, guardian_phone: v.mobile, guardian_relation: "Father" };
+      for (let attempt = 0; ; attempt++) {
+        try { await schoolFetch("/sis/students", json("POST", body)); return; }
+        catch (e) {
+          // a refusal for going too fast is safe to repeat: nothing was saved
+          if (attempt < 4 && e instanceof Error && /too many requests/i.test(e.message)) { await wait(20_000); continue; }
+          throw e;
+        }
+      }
+    };
+    // one section at a time keeps roll numbers in order; different sections go side by side
+    const groups = [...lines.reduce((m, l) => m.set(`${l.values.cls}|${l.values.section}`.toLowerCase(), [...(m.get(`${l.values.cls}|${l.values.section}`.toLowerCase()) ?? []), l]), new Map<string, BulkLine[]>()).values()];
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let group = groups.shift(); group; group = groups.shift()) {
+        for (const l of group) {
+          if (stopped()) return;
+          try { await one(l); done++; } catch (e) { failed.push({ line: l.line, message: e instanceof Error ? e.message : "failed" }); }
+          progress(++tried);
+        }
+      }
+    }));
+    roster.reload();
+    return { done, failed: failed.sort((a, b) => a.line - b.line) };
+  };
   return (
     <div className="space-y-5">
-      <ErrorBanner message={fileError || setup.error || act.error} />
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className={box}><b className="text-[14px] text-slate-900">1. Download the template</b><p className="text-xs text-slate-500">A CSV with the right columns and an example row</p><button type="button" className={`${small} mt-auto w-fit`} onClick={template}>Download template</button></div>
-        <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per student; every column is required. Dates as DD/MM/YYYY. The class must match a class name exactly.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
-        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before uploading</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
-      </div>
-      {result && <Toast>{result}</Toast>}
-      <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Uploading…" : "Upload valid rows"}</button>}>
-        <SimpleTable head={["Row", ...COLS, "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.name, l.cls, l.section, l.dob, l.father, l.mobile, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
-      </Panel>
+      <ErrorBanner message={setup.error || roster.error} />
+      <BulkUpload noun="students" templateName="student-upload-template" openHref="/school/students/student-directory" openLabel="Open student directory" fields={STUDENT_FIELDS} ready={!!setup.data && !!roster.data} check={check} upload={upload} />
     </div>
   );
 }
@@ -184,9 +189,9 @@ function RegistrationList() {
   return (
     <div data-report>
       <ErrorBanner message={error} />
-      <ListPanel title="Registrations" noun="students" search={search} onSearch={setSearch} exportName="registrations" head={["Student", "Admission no.", "Class", "Father", "Mobile", "Registered"]}
+      <ListPanel title="Registrations" noun="students" search={search} onSearch={setSearch} exportName="registrations" head={["Student name", "Admission no.", "Class", "Father", "Mobile", "Registered"]}
         exportRows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.father, r.mobile, day(r.admission_date)])}
-        tableHead={["Student", "Admission no.", "Class", "Father", "Mobile", "Registered"]} empty={loading ? "Loading…" : "Nobody registered this year yet."}
+        tableHead={["Student name", "Admission no.", "Class", "Father", "Mobile", "Registered"]} empty={loading ? "Loading…" : "Nobody registered this year yet."}
         rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="font-semibold text-[#026f9b] hover:underline">{r.name}</Link>, <Link key="id" href={`/school/students/student-profile?studentId=${r.id}`} className="font-medium text-[#026f9b] hover:underline">{r.registration_no}</Link>, r.class_section, r.father, mask(r.mobile), day(r.admission_date)])} />
     </div>
   );

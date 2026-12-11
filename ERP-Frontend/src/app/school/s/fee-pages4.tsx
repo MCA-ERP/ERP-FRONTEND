@@ -39,7 +39,7 @@ function Queue() {
   return (
     <div className="space-y-5" data-report><ErrorBanner message={q.error || act.error} />{okBox(msg)}
       <Tiles items={[{ label: "Going out today", value: x.going_out, sub: "Scheduled, not held back" }, { label: "Overdue steps", value: x.overdue_steps, sub: "After the due date" }, { label: "Skipped", value: x.skipped, sub: `Already paid · ${x.skipped_paid}${x.skipped_concession ? ` · concession under review ${x.skipped_concession}` : ""}` }, { label: "Calls for accounts", value: x.calls, sub: "From the call-list step" }]} />
-      <ListPanel title="Today's queue" noun="reminders" search={search} onSearch={setSearch} exportName="reminder-queue" head={["Family", "Student", "Fee", "Amount", "Step", "Channel", "Status"]} exportRows={rows.map((i) => [i.father, `${i.student} · ${i.class_label}`, i.fee, i.amount, i.step, i.channel, i.status])}
+      <ListPanel title="Today's queue" noun="reminders" search={search} onSearch={setSearch} exportName="reminder-queue" head={["Family", "Student name", "Fee", "Amount", "Step", "Channel", "Status"]} exportRows={rows.map((i) => [i.father, `${i.student} · ${i.class_label}`, i.fee, i.amount, i.step, i.channel, i.status])}
         tableHead={["Family", "Fee", "Amount", "Step", "Channel", "Status", ""]} empty={q.loading ? "Loading…" : "No reminders are due today."}
         rows={rows.map((i) => [<span key="f"><b className="font-semibold text-slate-900">{i.father || "—"}</b><span className="block text-[11px] text-slate-500">{i.student} · {i.class_label}</span></span>, i.fee, inr(i.amount), i.step, i.channel, <Chip key="s" tone={T(i.status)}>{i.status}</Chip>,
           <span key="b" className="flex gap-1.5">{i.status !== "Sent" && <><button type="button" className={small} disabled={act.busy} onClick={() => hold(i)}>{i.status === "Held back" ? "Release" : "Hold back"}</button><button type="button" className={`${primaryCls} !py-1`} disabled={act.busy} onClick={() => void send([i.key])}>Send now</button></>}</span>])} />
@@ -120,8 +120,8 @@ export function ReconPages({ tab }: { tab: "live-status" | "gateway-settlements"
   }
   if (tab === "payment-matching") {
     const rows = (pay.data?.items ?? []).filter((i) => has(i, search));
-    return <div data-report>{err}<ListPanel title="Payment matching" noun="payments" search={search} onSearch={setSearch} exportName="payment-matching" head={["Payment", "Student", "Amount", "Mode", "Time", "Receipt", "Payout", "Status"]} exportRows={rows.map((i) => [i.payment, i.student, i.amount, i.mode, at(i.at), i.receipt, i.payout, i.status])}
-      tableHead={["Payment", "Student", "Amount", "Mode", "Time", "Receipt", "Payout", "Status"]} empty={pay.loading ? "Loading…" : "No online payments yet."}
+    return <div data-report>{err}<ListPanel title="Payment matching" noun="payments" search={search} onSearch={setSearch} exportName="payment-matching" head={["Payment", "Student name", "Amount", "Mode", "Time", "Receipt", "Payout", "Status"]} exportRows={rows.map((i) => [i.payment, i.student, i.amount, i.mode, at(i.at), i.receipt, i.payout, i.status])}
+      tableHead={["Payment", "Student name", "Amount", "Mode", "Time", "Receipt", "Payout", "Status"]} empty={pay.loading ? "Loading…" : "No online payments yet."}
       rows={rows.map((i) => [i.payment, <span key="n"><b className="font-semibold text-slate-900">{i.student}</b><span className="block text-[11px] text-slate-500">{i.class_label}</span></span>, inr(i.amount), i.mode, at(i.at), i.receipt === "Missing" ? <Chip key="r" tone="bad">Missing</Chip> : i.receipt, i.payout, <Chip key="s" tone={T(i.status)}>{i.status}</Chip>])} /></div>;
   }
   if (tab === "exceptions") {

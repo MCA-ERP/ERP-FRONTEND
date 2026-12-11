@@ -7,6 +7,7 @@ import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Toggle } from "@/components/admin/toggle";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface Entity { id: string; name: string; kind: string }
 interface Linked { institution_id: string; institution_name: string; kind: "School" | "College"; legal_entity_id: string | null; name: string; branch: string; code: string; status: string; left_out: string | null }
@@ -69,23 +70,23 @@ export function EducationGroups() {
       {!g ? <p className="py-10 text-center text-sm text-slate-400">{loading ? "Loading…" : "No education group yet. Add one, then add its schools and management logins."}</p> : (
         <div className="space-y-5">
           <Panel title="Legal entities" sub={`${g.entities.length}`} right={<button type="button" className={small} onClick={() => show("entity", { kind: "Trust" })}>+ Add entity</button>}>
-            <SimpleTable head={[{ h: "Name" }, { h: "Type" }, { h: "" }]} empty="No legal entity yet." rows={g.entities.map((e) => [e.name, e.kind, <button key="r" type="button" className={small} onClick={() => window.confirm(`Remove ${e.name}?`) && void send(`/edu-groups/${g.id}/entities/${e.id}`, "DELETE")}>Remove</button>])} />
+            <SimpleTable head={[{ h: "Name" }, { h: "Type" }, { h: "" }]} empty="No legal entity yet." rows={g.entities.map((e) => [e.name, e.kind, <button key="r" type="button" className={small} onClick={async () => await askConfirm(`Remove ${e.name}?`) && void send(`/edu-groups/${g.id}/entities/${e.id}`, "DELETE")}>Remove</button>])} />
           </Panel>
           <Panel title="Schools" sub={`${g.schools.length}`} right={<button type="button" className={small} onClick={() => show("school", { kind: "School" })}>+ Add school</button>}>
             <SimpleTable head={[{ h: "School" }, { h: "Institution" }, { h: "Type" }, { h: "Legal entity" }, { h: "In the portal" }, { h: "" }]} empty="No school in this group yet."
               rows={g.schools.map((s) => [
                 <span key="n">{[s.name, s.branch].filter(Boolean).join(" · ")}<span className="block text-xs text-slate-400">{s.code} · {s.status}</span></span>, s.institution_name, s.kind, g.entities.find((e) => e.id === s.legal_entity_id)?.name ?? "—",
                 s.left_out ? <span key="p"><Badge tone="red">Left out</Badge><span className="block max-w-[15rem] whitespace-normal text-xs text-slate-500">{s.left_out}</span></span> : <Badge key="p" tone="green">Counted</Badge>,
-                <span key="a" className="flex justify-end gap-2"><button type="button" className={small} onClick={() => show("school", { school: s.institution_id, institution: s.institution_name, kind: s.kind, entity: s.legal_entity_id ?? "", editing: [s.name, s.branch].filter(Boolean).join(" · ") })}>Edit</button><button type="button" className={small} onClick={() => window.confirm(`Remove ${s.name} from the group? The management stops seeing it at once.`) && void send(`/edu-groups/${g.id}/schools/${s.institution_id}`, "DELETE")}>Remove</button></span>,
+                <span key="a" className="flex justify-end gap-2"><button type="button" className={small} onClick={() => show("school", { school: s.institution_id, institution: s.institution_name, kind: s.kind, entity: s.legal_entity_id ?? "", editing: [s.name, s.branch].filter(Boolean).join(" · ") })}>Edit</button><button type="button" className={small} onClick={async () => await askConfirm(`Remove ${s.name} from the group? The management stops seeing it at once.`) && void send(`/edu-groups/${g.id}/schools/${s.institution_id}`, "DELETE")}>Remove</button></span>,
               ])} />
           </Panel>
           <Panel title="Management logins" sub={`${g.members.length}`} right={<button type="button" className={small} onClick={() => show("member", { title: "Chairman", role: "chairman" })}>+ Add login</button>}>
             <SimpleTable head={[{ h: "Name" }, { h: "Title" }, { h: "Role" }, { h: "Email" }, { h: "Login" }, { h: "" }]} empty="No management login yet."
-              rows={g.members.map((m) => [m.name, m.title, m.role, m.email, m.status === "active" ? "Active" : "Switched off", <button key="r" type="button" className={small} onClick={() => window.confirm(`Remove ${m.name}? Their login is switched off.`) && void send(`/edu-groups/${g.id}/members/${m.profile_id}`, "DELETE")}>Remove</button>])} />
+              rows={g.members.map((m) => [m.name, m.title, m.role, m.email, m.status === "active" ? "Active" : "Switched off", <button key="r" type="button" className={small} onClick={async () => await askConfirm(`Remove ${m.name}? Their login is switched off.`) && void send(`/edu-groups/${g.id}/members/${m.profile_id}`, "DELETE")}>Remove</button>])} />
           </Panel>
           <Panel title="Group policies" sub={`${g.policies.length}`} right={<button type="button" className={small} onClick={() => show("policy", { date: new Date().toLocaleDateString("en-CA") })}>+ Add policy</button>}>
             <SimpleTable head={[{ h: "Policy" }, { h: "Issued" }, { h: "" }]} empty="No policy yet."
-              rows={g.policies.map((p) => [<span key="t" title={p.note}>{p.title}</span>, p.issued_on, <button key="r" type="button" className={small} onClick={() => window.confirm(`Remove the policy “${p.title}”?`) && void send(`/edu-groups/${g.id}/policies/${p.id}`, "DELETE")}>Remove</button>])} />
+              rows={g.policies.map((p) => [<span key="t" title={p.note}>{p.title}</span>, p.issued_on, <button key="r" type="button" className={small} onClick={async () => await askConfirm(`Remove the policy “${p.title}”?`) && void send(`/edu-groups/${g.id}/policies/${p.id}`, "DELETE")}>Remove</button>])} />
           </Panel>
           <FeeRules key={g.id} group={g} busy={act.busy} onSave={(body) => void send(`/edu-groups/${g.id}`, "PATCH", body)} />
         </div>

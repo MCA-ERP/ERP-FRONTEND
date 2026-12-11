@@ -178,12 +178,12 @@ export function FeesTab({ plain = false }: { plain?: boolean }) {
               <Panel title="Collection by fee head"><BarRows rows={d.by_head.map((m) => ({ label: m.label, value: m.total, max: hmax, text: crore(m.total) }))} /></Panel>
             </div>
             <div className="mt-5">
-              <DataTable title="Fee payments" noun="payments" search={q} onSearch={setQ} exportName="fee-payments" exportHead={["Receipt", "Student", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status"]}
+              <DataTable title="Fee payments" noun="payments" search={q} onSearch={setQ} exportName="fee-payments" exportHead={["Receipt", "Student name", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status"]}
                 exportRows={rows.map((p) => [p.receipt_no, p.student, p.class_label, p.fee, p.total, p.mode, p.collected_at, p.paid_on, p.status])}
-                head={["Receipt", "Student", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status", ""]} empty="No payments yet."
+                head={["Receipt", "Student name", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status", ""]} empty="No payments yet."
                 rows={rows.map((p) => [p.receipt_no, <b key="s" className="font-semibold text-[#026f9b]">{p.student}</b>, p.class_label, p.fee, inr(p.total), p.mode, p.collected_at, dmy(p.paid_on), <Chip key="t" tone={PAY_TONE[p.status] ?? "mute"}>{p.status}</Chip>, <button key="v" type="button" className={pill} onClick={() => setView(p)}>View details</button>])} />
             </div>
-            <Modal open={!!view} title={view ? `${view.receipt_no} · ${view.student}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Student" v={view.student} /><Row k="Class" v={view.class_label || "—"} /><Row k="Fee" v={view.fee || "—"} /><Row k="Amount" v={inr(view.total)} /><Row k="Mode" v={view.mode} /><Row k="Collected at" v={view.collected_at} /><Row k="Date" v={dmy(view.paid_on)} /><Row k="Status" v={view.status} /></dl><div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
+            <Modal open={!!view} title={view ? `${view.receipt_no} · ${view.student}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Student name" v={view.student} /><Row k="Class" v={view.class_label || "—"} /><Row k="Fee" v={view.fee || "—"} /><Row k="Amount" v={inr(view.total)} /><Row k="Mode" v={view.mode} /><Row k="Collected at" v={view.collected_at} /><Row k="Date" v={dmy(view.paid_on)} /><Row k="Status" v={view.status} /></dl><div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
           </>
         )}
       </Frame>
@@ -216,12 +216,12 @@ export function AdmissionsTab() {
             </div>
             <div className="mt-5"><Panel title="Admission funnel" sub={year(d.year?.name)}><BarRows rows={d.funnel.map((f) => ({ label: f.label, value: f.count, max: fmax, text: String(f.count) }))} /></Panel></div>
             <div className="mt-5">
-              <DataTable title="Applications" noun="applications" search={q} onSearch={setQ} exportName="applications" exportHead={["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+              <DataTable title="Applications" noun="applications" search={q} onSearch={setQ} exportName="applications" exportHead={["Application no.", "Child name", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]}
                 exportRows={rows.map((a) => [a.code, a.child, a.class_sought, a.parent_name, mask(a.mobile), a.source, a.applied_on, a.status])}
-                head={["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty="No applications yet."
+                head={["Application no.", "Child name", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty="No applications yet."
                 rows={rows.map((a) => [a.code, a.child, a.class_sought, a.parent_name, mask(a.mobile), a.source, dmy(a.applied_on), <Chip key="s" tone={APP_TONE(a.status)}>{a.status}</Chip>, <button key="v" type="button" className={pill} onClick={() => setView(a)}>View details</button>])} />
             </div>
-            <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Child" v={view.child} /><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={mask(view.mobile)} /><Row k="Source" v={view.source} /><Row k="Applied on" v={dmy(view.applied_on)} /><Row k="Status" v={view.status} /></dl><div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
+            <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Child name" v={view.child} /><Row k="Class sought" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={mask(view.mobile)} /><Row k="Source" v={view.source} /><Row k="Applied on" v={dmy(view.applied_on)} /><Row k="Status" v={view.status} /></dl><div className="mt-4 flex justify-end border-t border-slate-100 pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
           </>
         )}
       </Frame>

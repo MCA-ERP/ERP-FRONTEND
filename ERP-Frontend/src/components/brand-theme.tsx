@@ -27,7 +27,7 @@ function css(hex: string): string {
   return `:root{${vars}}${rules.join("")}`;
 }
 
-export interface SchoolBrand { name: string | null; logo: string | null; primary_color: string | null }
+export interface SchoolBrand { name: string | null; logo: string | null; primary_color: string | null; favicon?: string | null }
 /** The last school brand seen in this browser, so the loading screen can wear it from its first frame. */
 const KEPT = "mca.brand";
 const watchers = new Set<() => void>();
@@ -64,6 +64,19 @@ export function BrandTheme() {
     else if (portal === "super-admin") keep(PLATFORM);
     else if (portal) void loadSchoolBrand();
   }, [portal]);
+
+  // a school portal wears the school: its own favicon if it uploaded one, otherwise its logo. The Super Admin and sign-in pages keep MCA's.
+  const brand = useSchoolBrand();
+  const icon = brand?.favicon || brand?.logo || "";
+  useEffect(() => {
+    const links = Array.from(document.querySelectorAll<HTMLLinkElement>("link[rel~='icon']"));
+    links.forEach((l) => {
+      if (!l.dataset.platform) l.dataset.platform = l.href;
+      // one link per size and type is declared; a school's picture replaces all of them, as the browser may use any
+      l.href = icon || l.dataset.platform;
+      if (icon) { l.removeAttribute("sizes"); l.removeAttribute("type"); } 
+    });
+  }, [icon]);
 
   useEffect(() => {
     document.getElementById("brand-theme")?.remove();

@@ -32,7 +32,7 @@ export function ReportAttendance() {
   const rows = (data?.below ?? []).filter((s) => !q || s.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <div data-report>
-      <Head title="Attendance" subtitle={`Attendance report for ${data?.label ?? "your class"}${data?.year ? `, ${data.year.replace(/^(\d{4})-\d{2}(\d{2})$/, "$1–$2")}` : ""}.`} action={<button type="button" className={redBtn} disabled={!data} onClick={() => data && print(`attendance-${data.label}`, ["Roll", "Student", "Attendance", "Days absent", "Father", "Mobile"], data.below.map((s) => [s.roll_no, s.name, `${s.attendance}%`, s.days_absent, s.father, s.mobile]))}>Download report</button>} />
+      <Head title="Attendance" subtitle={`Attendance report for ${data?.label ?? "your class"}${data?.year ? `, ${data.year.replace(/^(\d{4})-\d{2}(\d{2})$/, "$1–$2")}` : ""}.`} action={<button type="button" className={redBtn} disabled={!data} onClick={() => data && print(`attendance-${data.label}`, ["Roll", "Student name", "Attendance", "Days absent", "Father", "Mobile"], data.below.map((s) => [s.roll_no, s.name, `${s.attendance}%`, s.days_absent, s.father, s.mobile]))}>Download report</button>} />
       <ErrorBanner message={reg.error || error} />
       <Loading on={(reg.loading && !reg.data) || (loading && !data)} />
       {reg.data && !reg.data.sections.length && <Panel title="Attendance report"><Empty text="Attendance reports are for the class teacher. You are not a class teacher this year." /></Panel>}
@@ -48,8 +48,8 @@ export function ReportAttendance() {
                 )}
               </Panel>
               <Panel title="Students below 85%" sub={`${data.below.length} students`}>
-                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search students below 85%" /><ExportPrint name="students-below-85" head={["Roll", "Student", "Attendance", "Days absent", "Father", "Mobile"]} rows={rows.map((s) => [s.roll_no, s.name, `${s.attendance}%`, s.days_absent, s.father, s.mobile])} /></div>
-                <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Attendance" }, { h: "Days absent" }, { h: "Father" }, { h: "Mobile" }, { h: "" }]} empty="Every student is at 85% or above." rows={rows.map((s) => [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, <span key="a" className="font-semibold text-[#ac2c28]">{s.attendance}%</span>, s.days_absent, s.father || "—", s.mobile || "—", <span key="b" className="flex gap-1.5">{s.mobile && <a href={`tel:${s.mobile.replace(/\s/g, "")}`} className={smallBtn}>Call parent</a>}<button type="button" className={smallBtn} onClick={() => setView(s)}>View details</button></span>])} />
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search students below 85%" /><ExportPrint name="students-below-85" head={["Roll", "Student name", "Attendance", "Days absent", "Father", "Mobile"]} rows={rows.map((s) => [s.roll_no, s.name, `${s.attendance}%`, s.days_absent, s.father, s.mobile])} /></div>
+                <SimpleTable head={[{ h: "Roll" }, { h: "Student name" }, { h: "Attendance" }, { h: "Days absent" }, { h: "Father" }, { h: "Mobile" }, { h: "" }]} empty="Every student is at 85% or above." rows={rows.map((s) => [s.roll_no, <b key="n" className="font-semibold text-slate-900">{s.name}</b>, <span key="a" className="font-semibold text-[#ac2c28]">{s.attendance}%</span>, s.days_absent, s.father || "—", s.mobile || "—", <span key="b" className="flex gap-1.5">{s.mobile && <a href={`tel:${s.mobile.replace(/\s/g, "")}`} className={smallBtn}>Call parent</a>}<button type="button" className={smallBtn} onClick={() => setView(s)}>View details</button></span>])} />
               </Panel>
             </>
           )}
@@ -67,7 +67,7 @@ export function ReportAcademic() {
   const { data, error, loading } = useLoad(() => (sec ? schoolFetch<Acad>(`/teacher/reports/academic/${sec}`) : Promise.resolve(null)), [sec]);
   return (
     <div data-report>
-      <Head title="Academic Performance" subtitle={`${data?.subject ?? "Subject"} performance for ${data?.label ?? "your class"} this term.`} action={<button type="button" className={redBtn} disabled={!data} onClick={() => data && print(`academic-${data.label}`, ["Student", "Percent"], [...data.top5.map((s) => [s.name, `${s.percent}%`]), ...data.support.map((s) => [`${s.name} (needs support)`, `${s.percent}%`])])}>Download report</button>} />
+      <Head title="Academic Performance" subtitle={`${data?.subject ?? "Subject"} performance for ${data?.label ?? "your class"} this term.`} action={<button type="button" className={redBtn} disabled={!data} onClick={() => data && print(`academic-${data.label}`, ["Student name", "Percent"], [...data.top5.map((s) => [s.name, `${s.percent}%`]), ...data.support.map((s) => [`${s.name} (needs support)`, `${s.percent}%`])])}>Download report</button>} />
       <ErrorBanner message={reg.error || error} />
       <Loading on={(reg.loading && !reg.data) || (loading && !data)} />
       {reg.data && !reg.data.sections.length && <Panel title="Academic performance"><Empty text="You have no classes with a subject yet." /></Panel>}
@@ -117,7 +117,7 @@ export function ReportStudent() {
         <div className="space-y-5">
           <div className="flex flex-wrap gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
             <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Section<SearchSelect aria-label="Section" value={sec} onChange={(e) => { pick(e.target.value); setStu(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{reg.data.sections.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></label>
-            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student<SearchSelect aria-label="Student" value={stu} onChange={(e) => setStu(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</SearchSelect></label>
+            <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student name<SearchSelect aria-label="Student name" value={stu} onChange={(e) => setStu(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</SearchSelect></label>
           </div>
           {data && (
             <>

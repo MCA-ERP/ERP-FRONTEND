@@ -12,6 +12,7 @@ import menuJson from "../s/menu.json";
 import { SCHOOL_PAGES, slug } from "./school-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface R { id: string; name: string; display_name: string; description: string | null; scope: "platform" | "school"; data_scope: "school" | "campus"; user_count: number; is_system_default: boolean; school_name: string | null }
 const useRoles = () => useLoad(() => adminFetch<{ roles: R[] }>("/role-config/roles"), []);
@@ -383,7 +384,7 @@ export function PermissionAudit({ tab }: { tab: AuditTab }) {
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search role versions" aria-label="Search role versions" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="role-versions" head={["Role", "Version", "Date", "By", "Change"]} rows={versions.map((c) => [name(c), `v${ver(c)}`, c.created_at.slice(0, 10), c.actor_name, c.summary])} /></div>
         <SimpleTable head={[{ h: "Role" }, { h: "Version" }, { h: "Date" }, { h: "By" }, { h: "Change" }, { h: "" }]} empty={loading ? "Loading…" : "No versions."}
           rows={versions.map((c) => [<b key="r" className="font-semibold text-slate-900">{name(c)}</b>, `v${ver(c)}`, fmtDay(c.created_at.slice(0, 10)), c.actor_name ?? "System", c.summary,
-            <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy || c.role_name === "SuperAdmin"} onClick={() => window.confirm(`Put ${name(c)} back to this version? The current version stays in the history.`) && act.run(() => adminFetch(`/role-config/roles/${c.role_id}/restore`, json("POST", { change_id: c.id })))}>Restore</button><button type="button" className={small} onClick={() => setView(c)}>View details</button></span>])} />
+            <span key="a" className="flex gap-1.5"><button type="button" className={small} disabled={act.busy || c.role_name === "SuperAdmin"} onClick={async () => await askConfirm(`Put ${name(c)} back to this version? The current version stays in the history.`) && act.run(() => adminFetch(`/role-config/roles/${c.role_id}/restore`, json("POST", { change_id: c.id })))}>Restore</button><button type="button" className={small} onClick={() => setView(c)}>View details</button></span>])} />
       </Panel>
       <Modal open={!!view} title={view ? name(view) : ""} onClose={() => setView(null)}>{view && <>{detail(view)}<div className="flex justify-end pt-3"><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button></div></>}</Modal>
     </div>

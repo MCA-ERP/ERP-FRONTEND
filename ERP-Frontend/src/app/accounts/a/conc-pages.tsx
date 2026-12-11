@@ -30,8 +30,8 @@ export function ConcessionRegister() {
       <Head title="Concession Register" subtitle="Students with a concession this year and what it saves them." />
       <ErrorBanner message={r.error} />
       {x && <div className="mb-5 grid gap-3 sm:grid-cols-2"><div className="rounded-2xl bg-[#dceff9] px-4 py-3.5"><p className="text-xs text-slate-700">Students</p><p className="text-[26px] font-bold tabular-nums">{x.students}</p><p className="text-xs text-slate-700">With a concession</p></div><div className="rounded-2xl bg-[#dceff9] px-4 py-3.5"><p className="text-xs text-slate-700">Given this year</p><p className="text-[26px] font-bold tabular-nums">{inr(x.given)}</p><p className="text-xs text-slate-700">{x.terms} terms</p></div></div>}
-      <ListPanel title={`Concession register · ${yearLabel()}`} noun="students" search={q} onSearch={setQ} exportName="concession-register" head={["Student", "Class", "Admission no.", "Concession", "Per term", "A year"]}
-        exportRows={rows.map((m) => [m.student, m.class_label, m.registration_no, m.concession, m.per_term, m.year])} tableHead={["Student", "Concession", "Per term", "A year"]}
+      <ListPanel title={`Concession register · ${yearLabel()}`} noun="students" search={q} onSearch={setQ} exportName="concession-register" head={["Student name", "Class", "Admission no.", "Concession", "Per term", "A year"]}
+        exportRows={rows.map((m) => [m.student, m.class_label, m.registration_no, m.concession, m.per_term, m.year])} tableHead={["Student name", "Concession", "Per term", "A year"]}
         rows={rows.map((m) => [person(m.student, `${m.class_label} · ${m.registration_no}`), m.concession, inr(m.per_term), inr(m.year)])} empty="No approved concessions yet." />
     </div>
   );
@@ -46,8 +46,8 @@ export function ConcessionRequests({ parent }: { parent: boolean }) {
     <div>
       <Head title={parent ? "Parent Requests" : "Requests"} subtitle={parent ? "Concession requests from parents. The Principal decides them; your view shows where each one is." : "Concession requests. Once approved, the concession applies to invoices not yet paid."} />
       <ErrorBanner message={r.error} />
-      <ListPanel title={parent ? "Parent requests" : "Concession requests"} noun="requests" search={q} onSearch={setQ} exportName={parent ? "parent-concession-requests" : "concession-requests"} head={["Student", "Class", "Concession", "Reason", "From", "Date", "Saves a term", "Status"]}
-        exportRows={rows.map((m) => [m.student, m.class_label, m.concession, m.reason, m.from, dmy(m.on), m.per_term, m.status])} tableHead={["Student", "Concession", "Reason", "From", "Saves a term", "Status"]}
+      <ListPanel title={parent ? "Parent requests" : "Concession requests"} noun="requests" search={q} onSearch={setQ} exportName={parent ? "parent-concession-requests" : "concession-requests"} head={["Student name", "Class", "Concession", "Reason", "From", "Date", "Saves a term", "Status"]}
+        exportRows={rows.map((m) => [m.student, m.class_label, m.concession, m.reason, m.from, dmy(m.on), m.per_term, m.status])} tableHead={["Student name", "Concession", "Reason", "From", "Saves a term", "Status"]}
         rows={rows.map((m) => [person(m.student, `${m.class_label} · ${m.registration_no}`), <b key="c">{m.concession}</b>, m.reason || "—", person(m.from, dmy(m.on)), inr(m.per_term), <Chip key="s" tone={tone(m.status)}>{m.status}</Chip>])} empty="No requests yet." />
       <p className="mt-3 text-[12px] text-slate-500">Pending requests wait for the Principal or School Admin, who decide them in the School Admin portal.</p>
     </div>
@@ -107,8 +107,8 @@ export function ParentPay() {
       <Head title="Outstanding & Pay" subtitle="What a parent sees in the Parent portal: outstanding fees, a payment method, then the payment gateway. Use it to check the flow or take a payment with a parent on the phone." />
       <ErrorBanner message={list.error || v.error || act.error} />
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
-          <SearchSelect aria-label="Student" value={pick} onChange={(e) => { setSid(e.target.value); setDone(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect></label>
+        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student name
+          <SearchSelect aria-label="Student name" value={pick} onChange={(e) => { setSid(e.target.value); setDone(""); }} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect></label>
         {x?.parent && <span className="ml-auto text-[12px] text-slate-500">Parent: {x.parent}</span>}
       </div>
       {done && <Toast>{done}</Toast>}

@@ -79,8 +79,8 @@ function StudentContacts() {
       {x && (
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-3" data-noprint="">
-            <label className="inline-flex items-center gap-3 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] px-3 py-1 text-[13px] text-[#026f9b]">Student
-              <SearchSelect className="bg-transparent font-semibold text-slate-900 outline-none" aria-label="Student" value={id} onChange={(e) => setPicked(e.target.value)}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect>
+            <label className="inline-flex items-center gap-3 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] px-3 py-1 text-[13px] text-[#026f9b]">Student name
+              <SearchSelect className="bg-transparent font-semibold text-slate-900 outline-none" aria-label="Student name" value={id} onChange={(e) => setPicked(e.target.value)}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect>
             </label>
           </div>
           {id ? <StudentCard key={id} id={id} /> : <Panel title="Student"><Empty text="No students are enrolled this year." /></Panel>}

@@ -14,6 +14,7 @@ import { Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { Actions, Buttons, Done, Field, Lines, Status, StepStrip, Table, Tile, Tiles, Who, clock, day, input, num, pill, plusDays, post, solid, todayIst, useFind } from "./ui";
 import { useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const API = "/health-desk";
 const sub = (p: { class_label: string; registration_no: string }) => `${p.class_label} · ${p.registration_no}`;
@@ -81,7 +82,7 @@ export function HealthProfiles() {
           <Tile label="Conditions" value={num(x.counts.conditions)} sub="Asthma, diabetes, epilepsy and more" />
           <Tile label="Not updated this year" value={num(x.counts.stale)} sub="Ask parents to update" />
         </Tiles>
-        <Table key={find} initialSearch={find} title="Health profiles" noun="students" exportName="health-profiles" empty="No students are enrolled this year." filter={["With allergies", "Severe allergies", "With conditions", "No profile"]} head={["Student", "Blood", "Allergies", "Condition", "Family doctor", "Updated", ""]}
+        <Table key={find} initialSearch={find} title="Health profiles" noun="students" exportName="health-profiles" empty="No students are enrolled this year." filter={["With allergies", "Severe allergies", "With conditions", "No profile"]} head={["Student name", "Blood", "Allergies", "Condition", "Family doctor", "Updated", ""]}
           rows={x.items.map((p) => ({
             key: p.id, find: `${p.name} ${sub(p)} ${p.allergies} ${p.conditions} ${p.doctor_name}`,
             group: [p.allergies && "With allergies", p.severe_allergy && "Severe allergies", p.conditions && "With conditions", !p.has_profile && "No profile"].filter(Boolean) as string[],
@@ -119,7 +120,7 @@ export function Alerts() {
       <StepStrip active="records" />
       <ErrorBanner message={error} />
       <Loading on={loading && !data} />
-      {data && <Table title="Allergy and condition alerts" noun="students" exportName="health-alerts" empty="No student has an allergy or condition on record." head={["Student", "Alert", "What to do", "Parent"]}
+      {data && <Table title="Allergy and condition alerts" noun="students" exportName="health-alerts" empty="No student has an allergy or condition on record." head={["Student name", "Alert", "What to do", "Parent"]}
         rows={data.items.map((a) => ({ key: a.id, find: `${a.name} ${sub(a)} ${a.alert} ${a.parent}`, out: [`${a.name} (${sub(a)})`, a.alert, a.what_to_do, [a.parent, a.mobile].filter(Boolean).join(" · ")], cells: [<Who key="s" name={a.name} sub={sub(a)} />, <b key="a" className="font-semibold text-slate-900">{a.alert}</b>, a.what_to_do, a.parent ? <Who key="p" name={a.parent} sub={a.mobile} /> : "—"] }))} />}
     </div>
   );
@@ -150,7 +151,7 @@ export function Vaccinations() {
           <Tile tone="amber" label="Typhoid due" value={num(x.counts.typhoid)} sub="Every 3 years" />
           <Tile tone="amber" label="Td due" value={num(x.counts.td)} sub="At 10 and 16" />
         </Tiles>
-        <Table title="Vaccinations" noun="students" exportName="vaccinations" empty="No students are enrolled this year." head={["Student", ...x.vaccines.map((n) => COLUMN[n] ?? n), ""]}
+        <Table title="Vaccinations" noun="students" exportName="vaccinations" empty="No students are enrolled this year." head={["Student name", ...x.vaccines.map((n) => COLUMN[n] ?? n), ""]}
           rows={x.items.map((v) => ({
             key: v.id, find: `${v.name} ${sub(v)}`, out: [`${v.name} (${sub(v)})`, ...x.vaccines.map((n) => v.vax[n])],
             cells: [<Who key="s" name={v.name} sub={sub(v)} />, ...x.vaccines.map((n) => <span key={n}>{mark(v.vax[n]!)}</span>),
@@ -186,7 +187,7 @@ export function MedicationConsent() {
     if (!allowed.clinical) return null;
     if (!m.consent) return <button type="button" className={pill} disabled={act.busy} onClick={() => run(() => post(`${API}/medication/${m.id}/ask-consent`), `${m.student}'s parents were asked for consent.`)}>Ask for consent</button>;
     if (m.blocked) return null;
-    return <button type="button" className={solid} disabled={act.busy} onClick={() => { if (window.confirm(`Mark ${m.medicine} as given to ${m.student} now?`)) run(() => post(`${API}/medication/${m.id}/dose`), `Dose recorded for ${m.student}.`); }}>Mark given</button>;
+    return <button type="button" className={solid} disabled={act.busy} onClick={async () => { if (await askConfirm(`Mark ${m.medicine} as given to ${m.student} now?`)) run(() => post(`${API}/medication/${m.id}/dose`), `Dose recorded for ${m.student}.`); }}>Mark given</button>;
   };
   const today = (m: Med) => (m.given.length ? m.given.map((g) => `Given ${clock(g.at)}`).join(", ") : "—");
   return (
@@ -197,7 +198,7 @@ export function MedicationConsent() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !x} />
       {x && <>
-        <Table title={`Medication register · ${day(x.date)}`} noun="medicines" exportName="medication-register" empty="No medicine is on the register today." head={["Student", "Medicine", "When", "Until", "Parent consent", "Today", ""]}
+        <Table title={`Medication register · ${day(x.date)}`} noun="medicines" exportName="medication-register" empty="No medicine is on the register today." head={["Student name", "Medicine", "When", "Until", "Parent consent", "Today", ""]}
           rows={x.items.map((m) => ({
             key: m.id, find: `${m.student} ${sub(m)} ${m.medicine}`, out: [`${m.student} (${sub(m)})`, [m.medicine, m.dose].filter(Boolean).join(" · "), m.dose_when, day(m.until), m.consent ? "Signed" : "Not signed", today(m)],
             cells: [<Who key="s" name={m.student} sub={sub(m)} />, <span key="m"><b className="block font-semibold text-slate-900">{m.medicine}</b>{m.dose && <span className="block text-[11px] text-[#8a5a0b]">{m.dose}</span>}</span>, m.dose_when, day(m.until), <span key="c" title={m.consent && m.consent_by ? `Recorded: ${m.consent_by}` : undefined}><Status s={m.consent ? "Signed" : "Not signed"} /></span>, today(m), <Actions key="a">{action(m)}</Actions>],
@@ -205,7 +206,7 @@ export function MedicationConsent() {
         {allowed.clinical && <Panel title="Add a medicine">
           <form onSubmit={add}>
             <div className="space-y-3 px-5 py-4">
-              <Field label="Student"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+              <Field label="Student name"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
               <div className="grid gap-3 sm:grid-cols-5">
                 <Field label="Medicine and strength"><input className={input} required minLength={2} maxLength={80} value={f.medicine} onChange={(e) => setF({ ...f, medicine: e.target.value })} /></Field>
                 <Field label="Dose"><input className={input} maxLength={80} value={f.dose} onChange={(e) => setF({ ...f, dose: e.target.value })} /></Field>
@@ -240,13 +241,13 @@ export function ParentConsents() {
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !x} />
       {x && <>
-        <Table title="Medication consents from parents" noun="requests" exportName="medication-consents" empty="No medication consents from parents." head={["Request", "Child", "Details", "Sent", "Status", ""]}
+        <Table title="Medication consents from parents" noun="requests" exportName="medication-consents" empty="No medication consents from parents." head={["Request", "Child name", "Details", "Sent", "Status", ""]}
           rows={x.items.map((r) => ({
             key: r.id, find: `${r.code} ${r.child} ${r.parent} ${r.details} ${r.status}`, out: [r.code, `${r.child} ${r.class_label} (${r.parent})`, r.details, day(r.sent_on), r.status],
             cells: [r.code, child(r), <span key="d">{r.details}{file(r.document, `${API}/consents/${r.id}/document`)}</span>, day(r.sent_on), <Status key="s" s={r.status} />,
-              allowed.clinical && r.status === "Sent" ? <Actions key="a"><button type="button" className={solid} disabled={act.busy} onClick={() => decide(`${API}/consents/${r.id}`, "approve", `${r.code} approved and added to the register.`)}>Approve</button><button type="button" className={pill} disabled={act.busy} onClick={() => { if (window.confirm(`Decline ${r.code}?`)) decide(`${API}/consents/${r.id}`, "decline", `${r.code} declined.`); }}>Decline</button></Actions> : null],
+              allowed.clinical && r.status === "Sent" ? <Actions key="a"><button type="button" className={solid} disabled={act.busy} onClick={() => decide(`${API}/consents/${r.id}`, "approve", `${r.code} approved and added to the register.`)}>Approve</button><button type="button" className={pill} disabled={act.busy} onClick={async () => { if (await askConfirm(`Decline ${r.code}?`)) decide(`${API}/consents/${r.id}`, "decline", `${r.code} declined.`); }}>Decline</button></Actions> : null],
           }))} />
-        {x.updates.length > 0 && <Table title="Health updates from parents" noun="updates" exportName="parent-health-updates" empty="No health updates from parents." head={["Request", "Child", "Details", "Sent", "Status", ""]}
+        {x.updates.length > 0 && <Table title="Health updates from parents" noun="updates" exportName="parent-health-updates" empty="No health updates from parents." head={["Request", "Child name", "Details", "Sent", "Status", ""]}
           rows={x.updates.map((u) => ({
             key: u.id, find: `${u.code} ${u.child} ${u.parent} ${u.kind} ${u.details} ${u.status}`, out: [u.code, `${u.child} ${u.class_label} (${u.parent})`, `${u.kind}: ${u.details}`, day(u.sent_on), u.status],
             cells: [u.code, child(u), <span key="d">{u.kind} · {u.details}{file(u.document, `${API}/updates/${u.id}/document`)}</span>, day(u.sent_on), <Status key="s" s={u.status} />,

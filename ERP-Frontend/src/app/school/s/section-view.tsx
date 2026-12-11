@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/admin/ui";
 import { BUILT, MENU, PAGE_CTA, PAGE_TEXT, sectionsFor } from "./menu-config";
 import { useSchool } from "../context";
 import { renderPage } from "./registry";
+import { StudentChain } from "./student-pages2";
 import { TabContext } from "./tab-context";
 import { AdmissionSteps } from "./adm-steps";
 
@@ -26,6 +27,8 @@ export function SectionView({ module, section }: { module: string; section: stri
   return <Suspense fallback={null}><Body key={`${module}/${section}`} module={module} moduleLabel={mod.label} flow={mod.flow} sectionKey={sec.key} sectionLabel={sec.label} pages={sec.pages} /></Suspense>;
 }
 
+/** The student pages the chain at the top of a student profile steps through: the chain stays on screen on each of them. */
+const CHAIN_PAGES = ["parent-guardian", "student-documents", "student-id", "student-behaviour", "student-health", "student-achievements", "student-certificates"];
 function Body({ module, moduleLabel, flow, sectionKey, sectionLabel, pages }: { module: string; moduleLabel: string; flow?: string; sectionKey: string; sectionLabel: string; pages: { key: string; title: string }[] }) {
   const params = useSearchParams();
   const wanted = params.get("tab");
@@ -52,6 +55,7 @@ function Body({ module, moduleLabel, flow, sectionKey, sectionLabel, pages }: { 
       {home && page.key === pages[0].key && top && createPortal(<WelcomeBoard name={school.user.fullName || school.user.email.split("@")[0]} school={school.school.name} />, top)}
       <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#026f9b]">{moduleLabel} · {sectionLabel}</p>
       <PageHeader title={title} subtitle={subtitle} action={action} />
+      {module === "students" && CHAIN_PAGES.includes(sectionKey) && params.get("studentId") && <StudentChain id={params.get("studentId") as string} current={sectionKey} />}
       {pages.length > 1 && <TabBar value={tab} onChange={setTab} tabs={pages.map((p) => [p.key, p.title] as [string, string])} />}
       {module === "admission" ? <AdmissionSteps section={sectionKey} tab={tab} /> : flow && <p className="mb-5 text-xs text-slate-500">{flow}</p>}
       <TabContext.Provider value={setTab}>{body ?? <p className="py-10 text-center text-sm text-slate-400">This page is not available yet.</p>}</TabContext.Provider>

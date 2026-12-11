@@ -1,169 +1,144 @@
 "use client";
 
-import { useState } from "react";
 import { adminFetch, json, type Plan } from "@/lib/admin-api";
-import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
-
-const COLUMNS = ["School name", "Branch", "Board", "City", "State", "School email", "School phone", "Students", "Campus address", "Plan", "Start", "Admin name", "Admin email"] as const;
-type Column = (typeof COLUMNS)[number];
-const MAX = 50;
-interface Line { row: number; values: Record<Column, string>; problem: string; result?: "done" | "failed"; password?: string }
+import { downloadCsv } from "@/components/admin/csv";
+import { BulkUpload, type BulkField, type BulkLine, type BulkRow } from "@/components/admin/bulk-upload";
+import { ErrorBanner, useLoad } from "@/components/admin/ui";
+import { BOARDS, CLASSES, DOC_AFF, DOC_REG, MEDIUMS, STATES, TYPES, needsBoardDocs } from "./add-school";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Splits CSV text into rows and cells; quoted cells may hold commas and line breaks. */
-function parseCsv(text: string): string[][] {
-  const out: string[][] = [];
-  let row: string[] = [], cell = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === ",") { row.push(cell); cell = ""; }
-    else if (c === "\n") { row.push(cell); out.push(row); row = []; cell = ""; }
-    else if (c !== "\r") cell += c;
-  }
-  if (cell || row.length) { row.push(cell); out.push(row); }
-  return out.filter((r) => r.some((x) => x.trim()));
-}
-const quote = (v: string) => {
-  const safe = /^[=+\-@]/.test(v) ? `'${v}` : v; // keeps a spreadsheet from running a cell as a formula
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-};
-const download = (name: string, rows: string[][]) => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["﻿" + rows.map((r) => r.map(quote).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-};
 const tempPassword = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
   const bytes = crypto.getRandomValues(new Uint32Array(12));
-  return Array.from(bytes, (b) => chars[b % chars.length]).join("") + "7#";
+  return Array.from(bytes, (b) => chars[b % chars.length]).join("") + "7#"; // ends with a number and a symbol, which the password rules may require
 };
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const oneOf = (list: string[], v: string) => list.find((x) => same(x, v));
+const DOCS = [...DOC_REG.map((t) => ({ t, cat: "registration" as const })), ...DOC_AFF.map((t) => ({ t, cat: "affiliation" as const }))];
+const docKey = (t: string) => `doc:${t}`;
 
-/** Registers many schools from one CSV file: the school, its main campus and its admin account. */
-export function BulkSchools({ onDone }: { onDone?: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [lines, setLines] = useState<Line[]>([]);
-  const [plans, setPlans] = useState<Plan[]>([]);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState("");
-  const ready = lines.filter((l) => !l.problem && !l.result);
-  const created = lines.filter((l) => l.result === "done");
+const fieldsFor = (plans: Plan[]): BulkField[] => [
+  { key: "name", label: "School name", required: true, format: "Full name of the school", example: "Green Valley High School" },
+  { key: "branch", label: "Branch", required: true, format: "The branch; the main branch if there is only one", example: "Kukatpally" },
+  { key: "board", label: "Board", required: true, format: BOARDS.join(", "), example: "CBSE" },
+  { key: "type", label: "School type", required: true, format: TYPES.join(", "), example: TYPES[0] },
+  { key: "medium", label: "Medium", required: true, format: MEDIUMS.join(", "), example: "English" },
+  { key: "classes", label: "Classes offered", required: true, format: CLASSES.join(", "), example: CLASSES[2] },
+  { key: "students", label: "Students", required: true, format: "Number of students, 1 or more", example: "800" },
+  { key: "udise", label: "UDISE code", required: true, format: "11 digits", example: "36010101234" },
+  { key: "affiliation", label: "Affiliation number", required: false, format: "Required, except for Play school and Montessori", example: "3630123" },
+  { key: "established", label: "Year established", required: true, format: "Four digits", example: "2008" },
+  { key: "city", label: "City", required: true, format: "City or town", example: "Hyderabad" },
+  { key: "state", label: "State", required: true, format: "State name", example: "Telangana" },
+  { key: "email", label: "School email", required: true, format: "An email address", example: "office@greenvalley.example" },
+  { key: "phone", label: "School phone", required: true, format: "At least 10 digits", example: "9848012311" },
+  { key: "campus", label: "Campus name", required: true, format: "Name of the main campus", example: "Main campus" },
+  { key: "head", label: "Campus head", required: true, format: "Principal or campus in-charge", example: "Mrs. Anita Rao" },
+  { key: "address", label: "Campus address", required: true, format: "Building, street, area", example: "Plot 12, KPHB Colony" },
+  { key: "pin", label: "PIN code", required: true, format: "6 digits", example: "500072" },
+  { key: "plan", label: "Plan", required: true, format: plans.map((p) => p.name).join(", ") || "A plan name", example: plans[0]?.name ?? "Starter" },
+  { key: "start", label: "Start", required: true, format: "Trial or Paid", example: "Trial" },
+  { key: "admin", label: "Admin name", required: true, format: "First and last name", example: "Ravi Kumar" },
+  { key: "adminEmail", label: "Admin email", required: true, format: "Their sign-in. Not used by another account", example: "ravi@greenvalley.example" },
+  { key: "adminPhone", label: "Admin phone", required: true, format: "At least 10 digits", example: "9848012312" },
+  ...DOCS.map(({ t, cat }): BulkField => ({ key: docKey(t), label: t, required: cat === "registration", format: cat === "registration" ? "Certificate number" : "Certificate number. Required, except for Play school and Montessori", example: "REG/2008/1042" })),
+];
 
-  const show = () => {
-    setOpen(true); setError(""); setLines([]);
-    adminFetch<{ plans: Plan[] }>("/plans").then((r) => setPlans(r.plans)).catch((e: Error) => setError(e.message));
-  };
-  const close = () => {
-    if (busy) return;
-    if (created.length && !window.confirm("The temporary passwords are shown only here. Close anyway?")) return;
-    setOpen(false);
-    if (created.length) onDone?.();
-  };
+/** Registers many schools from one Excel or CSV file: the school, its main campus, its documents and its admin login. */
+export function BulkSchools() {
+  const plans = useLoad(() => adminFetch<{ plans: Plan[] }>("/plans"), []);
+  const list = plans.data?.plans ?? [];
+  const planFor = (name: string) => list.find((p) => same(p.code, name) || same(p.name, name));
 
-  const planFor = (name: string) => plans.find((p) => p.code.toLowerCase() === name.toLowerCase() || p.name.toLowerCase() === name.toLowerCase());
-  const check = (v: Record<Column, string>): string => {
-    if (v["School name"].length < 2) return "No school name";
-    if (!v.City) return "No city";
-    if (!EMAIL.test(v["School email"])) return "School email is not valid";
-    if (!(Number(v.Students) >= 1)) return "Students must be a number";
-    if (!v["Campus address"]) return "No campus address";
-    if (!planFor(v.Plan)) return `Unknown plan "${v.Plan}"`;
-    if (v.Start && !/^(trial|paid)$/i.test(v.Start)) return "Start is Trial or Paid";
-    if (v["Admin name"].length < 2) return "No admin name";
-    if (!EMAIL.test(v["Admin email"])) return "Admin email is not valid";
-    return "";
-  };
-
-  const read = async (file: File) => {
-    setError(""); setLines([]);
-    const [head, ...body] = parseCsv((await file.text()).replace(/^﻿/, ""));
-    const at = COLUMNS.map((c) => (head ?? []).findIndex((h) => h.trim().toLowerCase() === c.toLowerCase()));
-    const missing = COLUMNS.filter((_, i) => at[i] < 0);
-    if (missing.length) return setError(`The file is missing these columns: ${missing.join(", ")}.`);
-    if (!body.length) return setError("The file has no schools.");
-    if (body.length > MAX) return setError(`Upload up to ${MAX} schools at a time.`);
+  const check = (rows: BulkRow[]) => {
     const seen = new Set<string>();
-    setLines(body.map((r, i) => {
-      const values = Object.fromEntries(COLUMNS.map((c, k) => [c, (r[at[k]] ?? "").trim()])) as Record<Column, string>;
-      const email = values["Admin email"].toLowerCase();
-      const problem = check(values) || (seen.has(email) ? "Same admin email as an earlier row" : "");
-      seen.add(email);
-      return { row: i + 2, values, problem };
-    }));
+    const same_ = new Set<string>();
+    return rows.map((v) => {
+      const bad: string[] = [];
+      const board = oneOf(BOARDS, v.board);
+      const conditional = !board || needsBoardDocs(board);
+      if (v.name.length < 2) bad.push("school name");
+      if (!v.branch) bad.push("branch");
+      if (!board) bad.push("board");
+      if (!oneOf(TYPES, v.type)) bad.push("school type");
+      if (!oneOf(MEDIUMS, v.medium)) bad.push("medium");
+      if (!oneOf(CLASSES, v.classes)) bad.push("classes offered");
+      if (!(Number(v.students) >= 1)) bad.push("students");
+      if (!/^\d{11}$/.test(v.udise)) bad.push("UDISE code");
+      if (conditional && !v.affiliation) bad.push("affiliation number");
+      if (!(Number(v.established) >= 1800 && Number(v.established) <= new Date().getFullYear())) bad.push("year established");
+      if (!v.city) bad.push("city");
+      if (!oneOf(STATES, v.state)) bad.push("state");
+      if (!EMAIL.test(v.email)) bad.push("school email");
+      if (v.phone.replace(/\D/g, "").length < 10) bad.push("school phone");
+      if (!v.campus) bad.push("campus name");
+      if (!v.head) bad.push("campus head");
+      if (!v.address) bad.push("campus address");
+      if (!/^\d{6}$/.test(v.pin)) bad.push("PIN code");
+      if (!planFor(v.plan)) bad.push("plan");
+      if (!/^(trial|paid)$/i.test(v.start)) bad.push("start (Trial or Paid)");
+      if (v.admin.length < 2) bad.push("admin name");
+      if (!EMAIL.test(v.adminEmail)) bad.push("admin email");
+      if (v.adminPhone.replace(/\D/g, "").length < 10) bad.push("admin phone");
+      for (const { t, cat } of DOCS) if ((cat === "registration" || conditional) && !v[docKey(t)]) bad.push(t.toLowerCase());
+      if (bad.length) return `Check ${bad.join(", ")}`;
+      const email = v.adminEmail.toLowerCase();
+      if (seen.has(email)) return "Duplicate: admin email is the same as an earlier row";
+      const udise = `u:${v.udise}`;
+      const named = `n:${v.name}|${v.branch}`.toLowerCase();
+      if (same_.has(udise)) return "Duplicate: UDISE code is the same as an earlier row";
+      if (same_.has(named)) return "Duplicate: school name and branch are the same as an earlier row";
+      seen.add(email); same_.add(udise); same_.add(named);
+      return "";
+    });
   };
 
-  const register = async () => {
-    const todo = ready;
-    for (let n = 0; n < todo.length; n++) {
-      const { row, values: v } = todo[n];
-      setBusy(`Registering ${n + 1} of ${todo.length}…`);
-      const update = (patch: Partial<Line>) => setLines((all) => all.map((l) => (l.row === row ? { ...l, ...patch } : l)));
+  const upload = async (lines: BulkLine[], progress: (n: number) => void, stopped: () => boolean) => {
+    const failed: { line: number; message: string }[] = [];
+    const made: { school: string; email: string; password: string }[] = [];
+    let n = 0;
+    for (const { line, values: v } of lines) {
+      if (stopped()) break;
       const password = tempPassword();
-      const [first, ...rest] = v["Admin name"].split(/\s+/);
-      let made = false;
+      const [first, ...rest] = v.admin.split(/\s+/);
+      let id = "";
       try {
-        const school = await adminFetch<{ school: { id: string } }>("/schools", json("POST", {
-          name: v["School name"], branch: v.Branch || null, board: v.Board || "CBSE", city: v.City, state: v.State || null,
-          contact_email: v["School email"], contact_phone: v["School phone"] || null, student_estimate: Number(v.Students),
-          plan_code: planFor(v.Plan)!.code, status: /^paid$/i.test(v.Start) ? "Active" : "Trial",
-          admin: { first_name: first, last_name: rest.join(" ") || "Admin", email: v["Admin email"], password },
+        const created = await adminFetch<{ school: { id: string } }>("/schools", json("POST", {
+          name: v.name, branch: v.branch, board: oneOf(BOARDS, v.board), type: oneOf(TYPES, v.type), medium_of_instruction: oneOf(MEDIUMS, v.medium), classes_offered: oneOf(CLASSES, v.classes),
+          city: v.city, state: oneOf(STATES, v.state), contact_email: v.email, contact_phone: v.phone, student_estimate: Number(v.students), udise_code: v.udise,
+          affiliation_number: v.affiliation || null, established_year: Number(v.established),
+          plan_code: planFor(v.plan)!.code, status: /^paid$/i.test(v.start) ? "Active" : "Trial",
+          admin: { first_name: first, last_name: rest.join(" ") || "Admin", email: v.adminEmail, phone: v.adminPhone, password },
         }));
-        made = true;
-        update({ result: "done", password });
-        await adminFetch(`/schools/${school.school.id}/campuses`, json("POST", { code: "MAIN", name: "Main campus", address: v["Campus address"], city: v.City, state: v.State || null, is_main: true }));
+        id = created.school.id;
+        made.push({ school: v.name, email: v.adminEmail, password });
+        await adminFetch(`/schools/${id}/campuses`, json("POST", { code: "MAIN", name: v.campus, address: v.address, city: v.city, state: oneOf(STATES, v.state), postal_code: v.pin, principal_name: v.head, is_main: true }));
+        for (const { t, cat } of DOCS) {
+          if (!v[docKey(t)]) continue;
+          await adminFetch(`/schools/${id}/documents`, json("POST", { category: cat, doc_type: t, number: v[docKey(t)], file_url: null }));
+        }
       } catch (e) {
         const why = e instanceof Error ? e.message : "Could not register";
-        update(made ? { problem: `Registered, but the campus was not added: ${why}` } : { result: "failed", problem: why });
+        failed.push({ line, message: id ? `The school was registered, but a later step failed: ${why}. Open it to finish setting it up.` : why });
       }
+      progress(++n);
     }
-    setBusy("");
+    return {
+      done: made.length,
+      failed,
+      extra: made.length ? (
+        <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] text-slate-800">
+          Download the sign-in details now. The temporary passwords are not shown again.
+          <button type="button" className="ml-2 font-semibold text-[#026f9b] underline" onClick={() => downloadCsv("school-admin-logins", ["School", "Admin email", "Temporary password"], made.map((m) => [m.school, m.email, m.password]))}>Download sign-in details</button>
+        </p>
+      ) : null,
+    };
   };
 
   return (
-    <>
-      <button type="button" className={btnGhost} onClick={show}>Bulk upload</button>
-      <Modal stayOpen open={open} title="Bulk upload schools" onClose={close}>
-        <div className="space-y-3">
-          <p className="text-[13px] text-slate-700">Download the template, add one school in each row and upload it. Up to {MAX} schools at a time. Documents are added later on each school&apos;s page.</p>
-          <p className="text-xs text-slate-500">Plan: {plans.map((p) => p.name).join(", ") || "loading…"}. Start: Trial or Paid.</p>
-          <button type="button" className={`${btnGhost} !px-3 !py-1.5 text-[13px]`} onClick={() => download("schools-template.csv", [[...COLUMNS], ["Green Valley High School", "", "CBSE", "Hyderabad", "Telangana", "office@school.example", "", "800", "12 Park Road", plans[0]?.name ?? "", "Trial", "Asha Rao", "admin@school.example"]])}>Download template</button>
-          <input type="file" aria-label="Filled template (CSV)" accept=".csv,text/csv" className={inputCls} disabled={!!busy || !plans.length} onChange={(e) => { const f = e.target.files?.[0]; if (f) void read(f); e.target.value = ""; }} />
-          <ErrorBanner message={error} />
-          {lines.length > 0 && (
-            <div className="max-h-64 overflow-auto rounded-xl border border-slate-200">
-              <table className="w-full text-[12.5px]">
-                <thead className="bg-slate-50 text-left text-slate-500"><tr><th className="px-3 py-2">Row</th><th className="px-3 py-2">School</th><th className="px-3 py-2">Status</th></tr></thead>
-                <tbody className="divide-y divide-slate-100">
-                  {lines.map((l) => (
-                    <tr key={l.row}>
-                      <td className="px-3 py-1.5">{l.row}</td>
-                      <td className="px-3 py-1.5 font-medium text-slate-900">{l.values["School name"] || "—"}</td>
-                      <td className={`px-3 py-1.5 ${l.problem ? "text-rose-700" : l.result ? "text-emerald-700" : "text-slate-600"}`}>{l.problem || (l.result === "done" ? "Registered" : "Ready")}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {created.length > 0 && !busy && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[13px] text-slate-800">
-              {created.length} {created.length === 1 ? "school" : "schools"} registered. Download the sign-in details now; the temporary passwords are not shown again.
-              <button type="button" className="ml-2 font-semibold text-[#026f9b] underline" onClick={() => download("school-admin-logins.csv", [["School name", "Admin email", "Temporary password"], ...created.map((l) => [l.values["School name"], l.values["Admin email"], l.password ?? ""])])}>Download sign-in details</button>
-            </div>
-          )}
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-            <span className="mr-auto text-xs text-slate-500">{busy}</span>
-            <button type="button" className={btnGhost} disabled={!!busy} onClick={close}>Close</button>
-            <button type="button" className={btnPrimary} disabled={!!busy || !ready.length} onClick={() => void register()}>Register {ready.length || ""} {ready.length === 1 ? "school" : "schools"}</button>
-          </div>
-        </div>
-      </Modal>
-    </>
+    <div className="space-y-4">
+      <ErrorBanner message={plans.error} />
+      <BulkUpload noun="schools" templateName="school-upload-template" fields={fieldsFor(list)} ready={!!plans.data} check={check} upload={upload} openHref="/super-admin/schools/directory" openLabel="Open school directory" />
+    </div>
   );
 }

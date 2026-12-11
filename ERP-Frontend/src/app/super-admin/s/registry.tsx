@@ -67,6 +67,8 @@ import { RecentLogins, RecentRegistrations, SystemActivity } from "./activity";
 import { AlertsPanel } from "./alerts";
 import { KpiSummary } from "./kpi";
 import { WithSchool } from "./school-picker";
+import { BulkSchools } from "@/app/super-admin/schools/bulk-schools";
+import { BulkStaffForSchool, BulkStudentsForSchool } from "@/app/super-admin/schools/bulk-people";
 
 /**
  * What each submenu shows. Pages inside a submenu are tabs only where each one shows different content (see PAGED);
@@ -74,7 +76,7 @@ import { WithSchool } from "./school-picker";
  */
 export const PAGED = new Set([
   "dashboard/overview", "dashboard/schools", "dashboard/users", "dashboard/subs", "dashboard/revenue", "dashboard/activity", "dashboard/alerts",
-  "schools/registration", "schools/directory", "schools/status", "schools/profile", "schools/configuration", "schools/campus", "schools/admin",
+  "schools/registration", "bulk/schools", "bulk/students", "bulk/staff", "schools/directory", "schools/status", "schools/profile", "schools/configuration", "schools/campus", "schools/admin",
   "schools/documents", "schools/history", "subscriptions/plans", "subscriptions/features", "subscriptions/list", "subscriptions/school", "subscriptions/renewal",
   "subscriptions/change", "subscriptions/trial", "subscriptions/discounts", "subscriptions/billing", "modules/catalogue", "modules/academic", "modules/administrative", "modules/communication", "modules/advanced",
   "modules/configuration", "modules/allocation", "modules/pricing", "modules/updates", "roles/catalogue", "roles/creation", "roles/permissions", "roles/approvals", "roles/menu", "roles/data", "roles/assignment", "roles/audit", "payments/transactions", "payments/school", "payments/invoices", "payments/refunds", "payments/gateway", "payments/tax", "payments/revenue", "support/tickets", "support/categories", "support/assignment", "support/kb", "support/feedback", "support/escalations", "reports/schools", "reports/users", "reports/financial", "reports/subscriptions", "reports/modules", "reports/security", "reports/system", "communication/announcements", "communication/email", "communication/sms", "communication/whatsapp", "communication/notifications", "communication/history", "cms/pages", "cms/content", "cms/banners", "cms/blog", "cms/testimonials", "cms/faq", "cms/seo", "integrations/payment", "integrations/sms", "integrations/whatsapp", "integrations/email", "integrations/maps", "integrations/biometric", "integrations/api", "security/login", "security/audit", "security/access", "security/backups", "security/retention", "security/settings", "security/incidents", "system-settings/general", "system-settings/regional", "system-settings/language", "system-settings/datetime", "system-settings/files", "system-settings/email", "system-settings/config",
@@ -87,15 +89,18 @@ type Render = (page: string) => ReactNode;
 const table: Record<string, Render> = {
   // ── Dashboard ──
   "dashboard/overview": (p) => (p === "kpi" ? <KpiSummary key="k" /> : <PlatformOverviewPage key="o" />),
-  "dashboard/schools": (p) => <SchoolStats key={p} tab={p as "total" | "active" | "inactive"} />,
-  "dashboard/users": (p) => <UserStats key={p} tab={p as "total" | "admins" | "teachers" | "students" | "parents"} />,
-  "dashboard/subs": (p) => <SubscriptionStats key={p} tab={p as "active" | "expired" | "trial" | "renewal"} />,
+  "dashboard/schools": (p) => <SchoolStats key={p} tab={p as "total" | "active" | "inactive" | "suspended" | "trial"} />,
+  "dashboard/users": (p) => <UserStats key={p} tab={p as "total" | "admins" | "teachers" | "nonteaching" | "students" | "parents"} />,
+  "dashboard/subs": (p) => <SubscriptionStats key={p} tab={p as "active" | "renewal" | "trial" | "suspended"} />,
   "dashboard/revenue": (p) => <RevenueStats key={p} tab={p as "monthly" | "annual" | "outstanding"} />,
   "dashboard/activity": (p) => (p === "logins" ? <RecentLogins key="l" /> : p === "registrations" ? <RecentRegistrations key="r" /> : <SystemActivity key="s" />),
   "dashboard/alerts": (p) => <AlertsPanel category={p} key={p} />,
 
   // ── School Management ──
-  "schools/registration": (p) => (p === "application" ? <SchoolApplications /> : p === "approval" ? <SchoolApproval /> : <AddSchool />),
+  "schools/registration": (p) => (p === "application" ? <SchoolApplications /> : p === "approval" ? <SchoolApproval /> : p === "bulk" ? <BulkSchools /> : <AddSchool />),
+  "bulk/schools": () => <BulkSchools />,
+  "bulk/students": () => <WithSchool>{(id) => <BulkStudentsForSchool schoolId={id} />}</WithSchool>,
+  "bulk/staff": () => <WithSchool>{(id) => <BulkStaffForSchool schoolId={id} />}</WithSchool>,
   "schools/education-groups": () => <EducationGroups />,
   "schools/directory": (p) => <SchoolDirectory tab={p as DirectoryTab} key={p} />,
   "schools/profile": (p) => <SchoolProfile tab={p as ProfileTab} key={p} />,

@@ -72,10 +72,10 @@ export function EnquiryList() {
       <Head title="Enquiry List" subtitle="New enquiries waiting to be picked up by a counsellor. Create a lead to start follow-up." />
       <PipelineStrip active={1} />
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="New enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="new-enquiries" exportHead={["Child", "Class", "Enquiry no.", "Parent", "Mobile", "Source", "Received"]}
+      <DataTable title="New enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="new-enquiries" exportHead={["Child name", "Class", "Enquiry no.", "Parent", "Mobile", "Source", "Received"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.parent_name, x.mobile, x.source, dmy(x.enquiry_date)])}
         filter={<SearchSelect aria-label="Filter by source" className={`${inputCls} max-w-[11rem]`} value={source} onChange={(e) => setSource(e.target.value)}><option value="">All sources</option>{[...new Set(all.map((x) => x.source))].map((s) => <option key={s}>{s}</option>)}</SearchSelect>}
-        head={["Child", "Parent", "Source", "Received", ""]} empty={r.loading ? "Loading…" : "No new enquiries. Record one under New Enquiry."}
+        head={["Child name", "Parent", "Source", "Received", ""]} empty={r.loading ? "Loading…" : "No new enquiries. Record one under New Enquiry."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, <ParentCell key="p" name={x.parent_name} mobile={x.mobile} />, <Chip key="s" tone="info">{x.source}</Chip>, dmy(x.enquiry_date), <button key="l" type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/admissions/enquiries/${x.id}/lead`, json("POST", {})))}>Create lead</button>])} />
     </div>
   );
@@ -97,9 +97,9 @@ export function Leads({ due }: { due: boolean }) {
       {due ? <Head title="Follow-ups Due" subtitle="Follow-ups due today or overdue." /> : <Head title="Leads" subtitle="Families your team is following up. Log every call or visit; send the application form when they're ready to apply." />}
       <PipelineStrip active={2} />
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title={due ? "Follow-ups due" : "Leads"} noun="leads" search={search} onSearch={setSearch} exportName={due ? "followups-due" : "leads"} exportHead={["Child", "Class", "Parent", "Mobile", "Interest", "Last contact", "Next follow-up", "Counsellor"]}
+      <DataTable title={due ? "Follow-ups due" : "Leads"} noun="leads" search={search} onSearch={setSearch} exportName={due ? "followups-due" : "leads"} exportHead={["Child name", "Class", "Parent", "Mobile", "Interest", "Last contact", "Next follow-up", "Counsellor"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.parent_name, x.mobile, x.interest, x.last_on ? `${dmy(x.last_on)} · ${x.last_how}` : "", dmy(x.next_followup), x.counsellor])}
-        head={["Child", "Parent", "Interest", "Last contact", "Next follow-up", "Counsellor", ""]} empty={r.loading ? "Loading…" : due ? "Nothing is due. You are up to date." : "No leads yet. Create one from the Enquiry List."}
+        head={["Child name", "Parent", "Interest", "Last contact", "Next follow-up", "Counsellor", ""]} empty={r.loading ? "Loading…" : due ? "Nothing is due. You are up to date." : "No leads yet. Create one from the Enquiry List."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, <ParentCell key="p" name={x.parent_name} mobile={x.mobile} />, <Chip key="i" tone={INTEREST_TONE[x.interest]}>{x.interest}</Chip>, x.last_on ? `${dmy(x.last_on)} · ${x.last_how}` : "—", <span key="n" className={x.overdue ? "text-[#c0392b]" : ""}>{dmy(x.next_followup)}</span>, x.counsellor,
           <span key="a" className="flex gap-1.5"><button type="button" className={pillBtn} onClick={() => setLog(x)}>Log follow-up</button><button type="button" className={blueBtn} disabled={act.busy} onClick={() => void send(x)}>Send application</button><button type="button" className={pillBtn} onClick={() => setLost(x)}>Mark lost</button></span>])} />
       {log && <LogFollowup lead={log} onClose={() => setLog(null)} onDone={() => { setLog(null); r.reload(); }} />}
@@ -155,9 +155,9 @@ export function FollowupHistory() {
       <Head title="Follow-up History" subtitle="Every call, visit and message logged by the admission team." />
       <PipelineStrip active={2} />
       <ErrorBanner message={r.error} />
-      <DataTable title="Follow-up history" noun="follow-ups" search={search} onSearch={setSearch} exportName="followup-history" exportHead={["Date", "Child", "Class", "How", "By", "Outcome", "Interest"]}
+      <DataTable title="Follow-up history" noun="follow-ups" search={search} onSearch={setSearch} exportName="followup-history" exportHead={["Date", "Child name", "Class", "How", "By", "Outcome", "Interest"]}
         exportRows={rows.map((x) => [dmy(x.done_on), x.child, x.class_sought, x.how, x.by, x.outcome, x.interest])}
-        head={["Date", "Child", "How", "By", "Outcome", "Interest"]} empty={r.loading ? "Loading…" : "No follow-ups logged yet."}
+        head={["Date", "Child name", "How", "By", "Outcome", "Interest"]} empty={r.loading ? "Loading…" : "No follow-ups logged yet."}
         rows={rows.map((x) => [dmy(x.done_on), <ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.how, x.by, x.outcome, <Chip key="i" tone={INTEREST_TONE[x.interest]}>{x.interest}</Chip>])} />
     </div>
   );

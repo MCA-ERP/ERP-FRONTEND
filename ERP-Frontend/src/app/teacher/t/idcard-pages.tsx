@@ -49,7 +49,7 @@ export function IdCards() {
           <Tiles items={[{ label: "Students", value: all.length, sub: data.sections.find((s) => s.id === section)?.label ?? "" }, { label: "Photos uploaded", value: all.filter((r) => r.has_photo).length, sub: `${all.filter((r) => !r.has_photo).length} missing` }, { label: "Cards generated", value: made.length, sub: `${ready.length} ready to generate` }]} />
           <Panel title="Students" sub={`${items.length} students`} right={<button type="button" className={blueBtn} disabled={act.busy || !made.length} onClick={() => void printAll()}>Print generated cards</button>}>
             <div className="border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search students" /></div>
-            <SimpleTable head={[{ h: "Roll" }, { h: "Student" }, { h: "Admission no." }, { h: "Photo" }, { h: "ID card" }, { h: "" }]} empty="No students in this class yet." rows={items.map((r) => [
+            <SimpleTable head={[{ h: "Roll" }, { h: "Student name" }, { h: "Admission no." }, { h: "Photo" }, { h: "ID card" }, { h: "" }]} empty="No students in this class yet." rows={items.map((r) => [
               r.roll_no || "—", <b key="n" className="font-semibold text-slate-900">{r.name}</b>, r.registration_no,
               <Chip key="p" tone={r.has_photo ? "good" : "bad"}>{r.has_photo ? "Uploaded" : "Missing"}</Chip>,
               <Chip key="c" tone={r.generated ? "info" : "warn"}>{r.generated ? "Generated" : "Pending"}</Chip>,

@@ -12,7 +12,7 @@ import { Field, FormCard, ListPanel, has, pct, useStaff } from "./fo-pages";
 import { Row, small } from "./dash-pages";
 import { useExams } from "./exam-pages2";
 import { useRoster } from "./student-pages2";
-import { parseCsv } from "./student-pages";
+import { readSheet } from "@/components/admin/sheet-file";
 import { SearchSelect } from "@/components/ui/search-select";
 import { SuccessNote } from "@/components/admin/success-note";
 import { useFlash } from "@/components/admin/toast";
@@ -121,7 +121,7 @@ function MarksSheet({ component }: { component: string }) {
       </Bar>
       <Panel title={`${subL} · ${secL}`} sub={sh ? `Out of ${sh.max}${sh.status !== "New" ? ` · ${sh.status}` : ""}` : undefined}>
         {locked && sh && <p className="border-b border-slate-100 bg-amber-50 px-5 py-2 text-[13px] text-amber-800">{sh.status === "Verified" ? "These marks are verified and locked." : `The marks entry window closed on ${sh.closes}.`}</p>}
-        <SimpleTable head={["Roll", "Student", "Marks", "%", "Grade", "Absent"].map((h) => ({ h }))} empty={sheet.loading ? "Loading…" : "No students in this section."}
+        <SimpleTable head={["Roll", "Student name", "Marks", "%", "Grade", "Absent"].map((h) => ({ h }))} empty={sheet.loading ? "Loading…" : "No students in this section."}
           rows={(sh?.students ?? []).map((s) => { const v = val(s); const p = v.marks === "" || v.absent ? null : Math.round((Number(v.marks) / sh!.max) * 100); const bad = v.marks !== "" && (Number(v.marks) > sh!.max || Number(v.marks) < 0); return [s.roll_no || "—", <b key="n" className="font-semibold text-slate-900">{s.name}</b>,
             <input key="m" type="number" min={0} max={sh!.max} step="0.5" aria-label={`${s.name} marks`} disabled={v.absent || locked} className={`w-20 rounded border px-2 py-1 text-[13px] ${bad ? "border-[#e5413a]" : "border-slate-300"}`} value={v.absent ? "" : v.marks} onChange={(e) => patch(s.id, { marks: e.target.value })} />, p === null ? "—" : `${p}%`, p === null || bad ? "—" : <Chip key="g" tone="info">{gradeOf(sh!.bands, p) || "—"}</Chip>,
             <input key="a" type="checkbox" aria-label={`${s.name} absent`} disabled={locked} className="h-4 w-4 accent-[#026f9b]" checked={v.absent} onChange={(e) => patch(s.id, { absent: e.target.checked })} />]; })} />
@@ -132,7 +132,7 @@ function MarksSheet({ component }: { component: string }) {
 }
 
 // ── bulk entry ──
-const COLS = ["Admission no.", "Student", "Subject", "Exam", "Marks", "Max"];
+const COLS = ["Admission no.", "Student name", "Subject", "Exam", "Marks", "Max"];
 interface Line { row: number; adm: string; student: string; subject: string; exam: string; marks: string; max: string; problem: string }
 function BulkEntry() {
   const roster = useRoster();
@@ -153,7 +153,7 @@ function BulkEntry() {
     if (marks === "" || isNaN(Number(marks))) p.push("marks");
     return { row, adm, student: k?.name ?? student, subject, exam, marks, max, problem: p.join(", ") };
   };
-  const onFile = async (f: File | undefined) => { setMsg(""); setFileError(""); if (!f) return; if (f.size > 500_000) { setFileError("Keep the file under 500 KB."); return; } const rows = parseCsv(await f.text()); if (rows.length < 2) { setFileError("The file has no rows."); return; } setLines(rows.slice(1, 1001).map((r, i) => check(r, i + 2))); };
+  const onFile = async (f: File | undefined) => { setMsg(""); setFileError(""); if (!f) return; if (f.size > 5_000_000) { setFileError("Keep the file under 5 MB."); return; } let rows: string[][]; try { rows = await readSheet(f); } catch (e) { setFileError(e instanceof Error ? e.message : "Could not read that file."); return; } if (rows.length < 2) { setFileError("The file has no rows."); return; } setLines(rows.slice(1, 1001).map((r, i) => check(r, i + 2))); };
   const valid = lines.filter((l) => !l.problem);
   const go = async () => { setMsg(""); let t = ""; if (await act.run(async () => { const r = await schoolFetch<{ saved: number; skipped_locked: number; problems: { row: number; message: string }[] }>(`${EX}/marks/bulk`, json("POST", { rows: valid.map((l) => ({ admission_no: l.adm, subject: l.subject, exam: l.exam, marks: Number(l.marks) })) })); t = `${r.saved} marks imported as draft.${r.problems.length ? ` ${r.problems.length} failed: ${r.problems.slice(0, 3).map((p) => `row ${p.row} ${p.message}`).join(" · ")}` : ""}${r.skipped_locked ? ` ${r.skipped_locked} were already verified.` : ""}`; })) { setMsg(t); setLines([]); } };
   const box = "flex min-h-[8.5rem] flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4";
@@ -162,10 +162,10 @@ function BulkEntry() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className={box}><b className="text-[14px] text-slate-900">1. Download the template</b><p className="text-xs text-slate-500">A CSV with the right columns and an example row</p><button type="button" className={`${small} mt-auto w-fit`} onClick={() => downloadCsv("marks-import-template", COLS, [[roster.data?.items[0]?.registration_no ?? "", roster.data?.items[0]?.name ?? "", subs.data?.items[0]?.name ?? "", exams.data?.items[0]?.name ?? "", "34", "40"]])}>Download template</button></div>
         <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per mark. The exam and subject must match exactly.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
-        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before uploading</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
+        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before uploading</p><input type="file" accept=".csv,.xlsx,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
       </div>
       <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void go()}>{act.busy ? "Uploading…" : "Upload valid rows"}</button>}>
-        <SimpleTable head={["Row", "Admission no.", "Student", "Subject", "Exam", "Marks", "Max", "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.adm, l.student, l.subject, l.exam, l.marks, l.max, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
+        <SimpleTable head={["Row", "Admission no.", "Student name", "Subject", "Exam", "Marks", "Max", "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.adm, l.student, l.subject, l.exam, l.marks, l.max, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
       </Panel>
     </div>
   );
@@ -190,7 +190,7 @@ function Coscholastic() {
       <Bar><Pill label="Section"><SearchSelect aria-label="Section" value={sid} onChange={(e) => { setSec(e.target.value); setD({}); }} className={pillSel}>{secs.data?.items.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</SearchSelect></Pill><Pill label="Term"><select aria-label="Term" value={term} onChange={(e) => { setTerm(e.target.value); setD({}); }} className={pillSel}><option>Term 1</option><option>Term 2</option></select></Pill><span className="ml-auto text-xs text-slate-500">{c?.students.length ?? 0} students · {c?.areas.length ?? 0} areas</span></Bar>
       <SimpleTable head={["Area", "What's assessed"].map((h) => ({ h }))} empty="" rows={(c?.areas ?? []).map((a) => [<b key="a" className="font-semibold text-slate-900">{a.name}</b>, a.about])} />
       <Panel title={`${secL} · ${term}`} sub="Grade A / B / C" right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !Object.keys(d).length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save grades"}</button>}>
-        <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="px-4 py-2.5 font-medium">Roll</th><th className="px-3 py-2.5 font-medium">Student</th>{(c?.areas ?? []).map((a) => <th key={a.name} className="px-3 py-2.5 font-medium">{a.name}</th>)}</tr></thead>
+        <div className="overflow-x-auto"><table className="w-full min-w-[760px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="px-4 py-2.5 font-medium">Roll</th><th className="px-3 py-2.5 font-medium">Student name</th>{(c?.areas ?? []).map((a) => <th key={a.name} className="px-3 py-2.5 font-medium">{a.name}</th>)}</tr></thead>
           <tbody>{(c?.students ?? []).map((s) => <tr key={s.id} className="border-t border-slate-100"><td className="px-4 py-2">{s.roll_no || "—"}</td><td className="px-3 py-2 font-semibold text-slate-900">{s.name}</td>{(c?.areas ?? []).map((a) => <td key={a.name} className="px-3 py-1.5"><select aria-label={`${s.name} ${a.name}`} className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[13px]" value={d[key(s.id, a.name)] ?? s.grades[a.name] ?? ""} onChange={(e) => { setD({ ...d, [key(s.id, a.name)]: e.target.value }); setMsg(""); }}><option value="">—</option><option>A</option><option>B</option><option>C</option></select></td>)}</tr>)}
             {!c?.students.length && <tr><td colSpan={8} className="p-6 text-center text-slate-400">{co.loading ? "Loading…" : "No students in this section."}</td></tr>}</tbody></table></div>
       </Panel>

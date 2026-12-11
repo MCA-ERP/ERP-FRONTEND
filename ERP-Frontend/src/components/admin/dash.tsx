@@ -212,15 +212,15 @@ export function DashboardPage({
 }: {
   title: string;
   subtitle: string;
-  children: (data: DashboardSummary) => ReactNode;
+  children: (data: DashboardSummary, reload: () => void) => ReactNode;
 }) {
-  const { data, error, loading } = useSummary();
+  const { data, error, loading, reload } = useSummary();
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} />
       <ErrorBanner message={error} />
       {!data && loading && <div className="h-40 animate-pulse rounded-2xl bg-slate-100" />}
-      {data && <div className="space-y-6">{children(data)}</div>}
+      {data && <div className="space-y-6">{children(data, reload)}</div>}
     </>
   );
 }

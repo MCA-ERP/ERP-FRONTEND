@@ -46,7 +46,7 @@ function Form({ ask, onDone, reload }: { ask: Ask; onDone: (text: string) => voi
     <form onSubmit={save} className="space-y-3">
       <ErrorBanner message={act.error} />
       {app && <p className="text-[13px] text-slate-600">Application {app.code}{app.prefers ? ` · prefers ${app.prefers}` : ""}</p>}
-      <Field label="Student"><SearchSelect className={input} required value={student} disabled={!!app} onChange={(e) => setStudent(e.target.value)}><option value="">Choose the student</option>{(app ? x.students : students).map((s) => <option key={s.id} value={s.id}>{`${s.name} · ${s.class_label} · ${s.registration_no}`}</option>)}</SearchSelect></Field>
+      <Field label="Student name"><SearchSelect className={input} required value={student} disabled={!!app} onChange={(e) => setStudent(e.target.value)}><option value="">Choose the student</option>{(app ? x.students : students).map((s) => <option key={s.id} value={s.id}>{`${s.name} · ${s.class_label} · ${s.registration_no}`}</option>)}</SearchSelect></Field>
       <Field label="Bed"><SearchSelect className={input} required value={bed} onChange={(e) => setBed(e.target.value)}><option value="">Choose a free bed</option>{within.map((b) => <option key={b.id} value={b.id}>{bedLabel(b)}</option>)}</SearchSelect></Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Meal plan"><select className={input} value={meal} onChange={(e) => setPlan(e.target.value)}><option value="">No plan yet</option>{x.plans.map((p) => <option key={p.id} value={p.id}>{p.name}{p.per_month ? ` · ₹${p.per_month.toLocaleString("en-IN")} a month` : ""}</option>)}</select></Field>

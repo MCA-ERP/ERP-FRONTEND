@@ -7,6 +7,7 @@ import { Panel } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, StatusBadge, createItem, dataText, deleteItem, small, updateItem, useItems } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 export function BlogTab() {
   const [view, setView] = useState<"posts" | "categories" | "authors">("posts");
@@ -69,7 +70,7 @@ function Posts() {
                 <div className="flex justify-end gap-2">
                   <button type="button" className={`${btnGhost} ${small}`} disabled={posts.busy} onClick={() => posts.run(() => updateItem(p.id, { status: p.status === "published" ? "draft" : "published" }))}>{p.status === "published" ? "Unpublish" : "Publish"}</button>
                   <button type="button" className={`${btnGhost} ${small}`} onClick={() => openForm(p)}>Edit</button>
-                  <button type="button" className={`${btnGhost} ${small}`} disabled={posts.busy} onClick={() => window.confirm(`Delete "${p.title}"?`) && posts.run(() => deleteItem(p.id))}>Delete</button>
+                  <button type="button" className={`${btnGhost} ${small}`} disabled={posts.busy} onClick={async () => await askConfirm(`Delete "${p.title}"?`) && posts.run(() => deleteItem(p.id))}>Delete</button>
                 </div>
               </td>
             </tr>
@@ -148,7 +149,7 @@ function Categories() {
               <td className="px-4 py-3 tabular-nums text-slate-600">{count(c)}</td>
               <td className="whitespace-nowrap px-4 py-3 text-right">
                 <button type="button" className={`${btnGhost} mr-2 ${small}`} onClick={() => { setEditing(c); setName(c.title); }}>Rename</button>
-                <button type="button" className={`${btnGhost} ${small}`} disabled={cats.busy} onClick={() => window.confirm(`Delete "${c.title}"?`) && cats.run(() => deleteItem(c.id))}>Delete</button>
+                <button type="button" className={`${btnGhost} ${small}`} disabled={cats.busy} onClick={async () => await askConfirm(`Delete "${c.title}"?`) && cats.run(() => deleteItem(c.id))}>Delete</button>
               </td>
             </tr>
           ))}
@@ -207,7 +208,7 @@ function Authors() {
               <td className="px-4 py-3">{a.status === "published" ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Inactive</Badge>}</td>
               <td className="whitespace-nowrap px-4 py-3 text-right">
                 <button type="button" className={`${btnGhost} mr-2 ${small}`} onClick={() => openForm(a)}>Edit</button>
-                <button type="button" className={`${btnGhost} ${small}`} disabled={authors.busy} onClick={() => window.confirm(`Delete "${a.title}"?`) && authors.run(() => deleteItem(a.id))}>Delete</button>
+                <button type="button" className={`${btnGhost} ${small}`} disabled={authors.busy} onClick={async () => await askConfirm(`Delete "${a.title}"?`) && authors.run(() => deleteItem(a.id))}>Delete</button>
               </td>
             </tr>
           ))}

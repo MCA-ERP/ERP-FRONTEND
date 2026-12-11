@@ -8,6 +8,7 @@ import { Pills } from "@/components/admin/pills";
 import { ErrorBanner, Field, Th, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { Events } from "../users/activity";
 import { small } from "../users/shared";
+import { askConfirm } from "@/components/admin/dialog";
 
 export function LoginSecurity() {
   const [view, setView] = useState<"history" | "failed" | "blocked">("history");
@@ -46,7 +47,7 @@ function Blocked() {
               <td className="px-4 py-3 font-mono text-xs font-semibold">{b.cidr}</td>
               <td className="px-4 py-3 text-slate-600">{b.reason || "—"}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(b.created_at)}</td>
-              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={busy} onClick={() => window.confirm(`Unblock ${b.cidr}?`) && run(() => adminFetch(`/ip-blocklist/${b.id}`, { method: "DELETE" }))}>Unblock</button></td>
+              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={busy} onClick={async () => await askConfirm(`Unblock ${b.cidr}?`) && run(() => adminFetch(`/ip-blocklist/${b.id}`, { method: "DELETE" }))}>Unblock</button></td>
             </tr>
           ))}
         </tbody>

@@ -90,7 +90,7 @@ function printBill(school: string, b: Bill) {
 }
 const BillView = ({ b, school, close }: { b: Bill; school: string; close: () => void }) => (
   <div className="space-y-3">
-    <dl><Row k="Date" v={day(b.sold_on)} /><Row k="Student" v={[b.student, b.class_label].filter(Boolean).join(" · ")} /><Row k="Paid by" v={b.paid_by} /><Row k="Sold at" v={b.sold_at} /></dl>
+    <dl><Row k="Date" v={day(b.sold_on)} /><Row k="Student name" v={[b.student, b.class_label].filter(Boolean).join(" · ")} /><Row k="Paid by" v={b.paid_by} /><Row k="Sold at" v={b.sold_at} /></dl>
     <ul className="divide-y divide-slate-100 border-t border-slate-100">{b.lines.map((l) => <li key={l.item_id} className="flex gap-3 py-2 text-[13px]"><span className="flex-1">{name(l.item, `${l.qty} × ${inr(l.price)}${l.returned ? ` · ${l.returned} returned` : ""}`)}</span><b>{inr(l.qty * l.price)}</b></li>)}</ul>
     <Buttons><button type="button" className={pill} onClick={close}>Close</button><button type="button" className={solid} onClick={() => printBill(school, b)}>Print bill</button></Buttons>
   </div>
@@ -132,7 +132,7 @@ export function CounterSale() {
           <Field label="Paid by"><select className={input} value={f.paid_by} onChange={(e) => setF({ ...f, paid_by: e.target.value })}>{["UPI", "Cash", "Card"].map((m) => <option key={m}>{m}</option>)}</select></Field>
           {item && <p className="text-[13px] text-slate-700">{inr(item.price)} each · {num(item.in_stock)} in stock · total <b>{inr(item.price * (Number(f.qty) || 0))}</b></p>}
         </FormPanel>
-        <Table title="Latest bills" noun="bills" exportName="latest-store-bills" empty="Nothing has been sold yet." head={["Bill", "Date", "Student", "Items", "Amount", "Paid by", "Sold at", ""]}
+        <Table title="Latest bills" noun="bills" exportName="latest-store-bills" empty="Nothing has been sold yet." head={["Bill", "Date", "Student name", "Items", "Amount", "Paid by", "Sold at", ""]}
           rows={x.bills.map((b) => ({ key: b.id, find: `${b.code} ${b.student} ${b.items}`, out: [b.code, day(b.sold_on), b.student, b.items, b.amount, b.paid_by, b.sold_at], cells: [b.code, day(b.sold_on), name(b.student, b.class_label), b.items, inr(b.amount), b.paid_by, b.sold_at, <button key="v" type="button" className={pill} onClick={() => setOpen(b)}>View details</button>] }))} />
       </div>}
       <Modal open={!!open} title={open ? `Bill ${open.code}` : ""} onClose={() => setOpen(null)}>{open && <BillView b={open} school={school.name} close={() => setOpen(null)} />}</Modal>
@@ -184,9 +184,9 @@ export function Sales() {
           <Tile label="Stock value" value={inr(x.stock_value)} sub="Uniforms, books and kits" />
           <Tile tone={x.low ? "amber" : "blue"} label="Low stock" value={num(x.low)} sub="Uniform sizes to reorder" />
         </Tiles>
-        <Table title="Store bills" noun="bills" exportName="store-bills" empty="Nothing has been sold yet." head={["Bill", "Date", "Student", "Items", "Amount", "Paid by", "Sold at", ""]}
+        <Table title="Store bills" noun="bills" exportName="store-bills" empty="Nothing has been sold yet." head={["Bill", "Date", "Student name", "Items", "Amount", "Paid by", "Sold at", ""]}
           rows={x.bills.map((b) => ({ key: b.id, find: `${b.code} ${b.student} ${b.items} ${b.sold_at}`, out: [b.code, day(b.sold_on), b.student, b.items, b.amount, b.paid_by, b.sold_at], cells: [b.code, day(b.sold_on), name(b.student, b.class_label), b.items, inr(b.amount), b.paid_by, b.sold_at, <span key="a" className="flex gap-1.5"><button type="button" className={pill} onClick={() => setView(b)}>View details</button>{x.can_return && b.lines.some((l) => l.qty > l.returned) && <button type="button" className={pill} onClick={() => setRet(b)}>Return</button>}</span>] }))} />
-        <Table title="Returns and exchanges" noun="returns" exportName="store-returns" empty="No returns yet." head={["Ref.", "Date", "Student", "Bill", "What", "Type", "Refund"]}
+        <Table title="Returns and exchanges" noun="returns" exportName="store-returns" empty="No returns yet." head={["Ref.", "Date", "Student name", "Bill", "What", "Type", "Refund"]}
           rows={x.returns.map((r) => ({ key: r.id, find: `${r.code} ${r.student} ${r.bill} ${r.what} ${r.type}`, out: [r.code, day(r.date), r.student, r.bill, r.what, r.type, r.refund], cells: [r.code, day(r.date), name(r.student), r.bill, r.what, <Status key="t" s={r.type} />, inr(r.refund)] }))} />
         <p className={note}>To take an item back, press <b>Return</b> on its bill. Stock is added back and the refund is recorded.</p>
       </div>}
@@ -216,12 +216,12 @@ export function ParentOrders() {
           <Tile label="Packing" value={num(x.packing)} />
           <Tile tone="green" label="Collected this week" value={num(x.week)} />
         </Tiles>
-        <Table title="Parent orders" noun="orders" exportName="parent-orders" empty="No orders from the parent app yet." head={["Order", "Date", "Student", "Items", "Amount", "Payment", "Status", ""]}
+        <Table title="Parent orders" noun="orders" exportName="parent-orders" empty="No orders from the parent app yet." head={["Order", "Date", "Student name", "Items", "Amount", "Payment", "Status", ""]}
           rows={x.items.map((o) => ({ key: o.id, find: `${o.code} ${o.student} ${o.items} ${o.status}`, out: [o.code, day(o.date), o.student, o.items, o.amount, "Paid online", o.status], cells: [o.code, day(o.date), name(o.student, o.class_label), o.items, inr(o.amount), "Paid online", <Status key="s" s={o.status} />,
             <span key="a" className="flex gap-1.5">{o.status === "Packing" && <button type="button" className={solid} disabled={save.busy} onClick={() => void save.say(async () => { const r = await post<{ told: number }>(`/inventory/store/orders/${o.id}/ready`); return `${o.code} is ready.${r.told ? " The parent has been told." : ""}`; })}>Mark ready</button>}{o.status === "Ready to collect" && <button type="button" className={pill} disabled={save.busy} onClick={() => void save.say(async () => { await post(`/inventory/store/orders/${o.id}/collect`); return `${o.code} handed over.`; })}>Hand over</button>}<button type="button" className={pill} onClick={() => setOpen(o)}>View details</button></span>] }))} />
       </div>}
       <Modal open={!!open} title={open ? `Order ${open.code}` : ""} onClose={() => setOpen(null)}>
-        {open && <div className="space-y-3"><dl><Row k="Ordered" v={day(open.date)} /><Row k="Student" v={[open.student, open.class_label].filter(Boolean).join(" · ")} /><Row k="Items" v={open.items} /><Row k="Amount" v={`${inr(open.amount)} · paid online`} /><Row k="Status" v={open.status} /><Row k="Ready on" v={day(open.ready_on)} /><Row k="Collected on" v={day(open.collected_on)} /></dl><Buttons><button type="button" className={solid} onClick={() => setOpen(null)}>Close</button></Buttons></div>}
+        {open && <div className="space-y-3"><dl><Row k="Ordered" v={day(open.date)} /><Row k="Student name" v={[open.student, open.class_label].filter(Boolean).join(" · ")} /><Row k="Items" v={open.items} /><Row k="Amount" v={`${inr(open.amount)} · paid online`} /><Row k="Status" v={open.status} /><Row k="Ready on" v={day(open.ready_on)} /><Row k="Collected on" v={day(open.collected_on)} /></dl><Buttons><button type="button" className={solid} onClick={() => setOpen(null)}>Close</button></Buttons></div>}
       </Modal>
     </div>
   );

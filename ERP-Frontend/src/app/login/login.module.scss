@@ -30,6 +30,10 @@ $good-soft: #d9efe8;
   }
 }
 
+.checking { opacity: 0; }
+.ready { opacity: 1; transition: opacity 0.28s ease; }
+@media (prefers-reduced-motion: reduce) { .ready { transition: none; } }
+
 .loadingState {
   min-height: 100vh;
   display: flex;

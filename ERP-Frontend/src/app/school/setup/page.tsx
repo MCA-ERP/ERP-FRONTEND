@@ -11,6 +11,7 @@ import { Panel, TabBar, fmtDay, num } from "@/components/admin/dash";
 import { Badge, ErrorBanner, PageHeader, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { useSchool } from "../context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Tab = "years" | "grades" | "sections" | "subjects";
 
@@ -239,7 +240,7 @@ function Sections({ editable }: { editable: boolean }) {
                   <button
                     type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy || s.enrolled > 0}
                     title={s.enrolled > 0 ? "Move the students first" : undefined}
-                    onClick={() => window.confirm(`Delete ${s.grade_name} ${s.name}?`) && run(() => schoolFetch(`/school/sections/${s.id}`, { method: "DELETE" }))}
+                    onClick={async () => await askConfirm(`Delete ${s.grade_name} ${s.name}?`) && run(() => schoolFetch(`/school/sections/${s.id}`, { method: "DELETE" }))}
                   >
                     Delete
                   </button>

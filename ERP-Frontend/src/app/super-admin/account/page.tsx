@@ -6,6 +6,7 @@ import { API_BASE, getAuthHeaders } from "@/lib/api";
 import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, PageHeader, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 /** Calls the sign-in service's own account endpoints (these are not under /admin). */
 async function authFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
@@ -208,7 +209,7 @@ function Activity() {
                 <td className="px-4 py-3 text-slate-800">{device(s.user_agent)}<span className="block text-xs text-slate-400">{s.ip_address}</span>{s.session_id === data.current_session_id && <Badge tone="green">This device</Badge>}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(s.created_at)}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(s.last_seen_at)}</td>
-                <td className="px-4 py-3 text-right">{s.session_id !== data.current_session_id && <button type="button" className="rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50" disabled={act.busy} onClick={() => window.confirm("End this session?") && act.run(() => authFetch(`/my-activity/sessions/${s.session_id}/end`, send("POST", {})))}>End session</button>}</td>
+                <td className="px-4 py-3 text-right">{s.session_id !== data.current_session_id && <button type="button" className="rounded-xl border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50" disabled={act.busy} onClick={async () => await askConfirm("End this session?") && act.run(() => authFetch(`/my-activity/sessions/${s.session_id}/end`, send("POST", {})))}>End session</button>}</td>
               </tr>
             ))}
           </tbody>

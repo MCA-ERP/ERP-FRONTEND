@@ -112,14 +112,14 @@ function LateArrivals() {
           <form onSubmit={save} data-noprint="">
             <Panel title="Record late arrival">
               <div className="grid gap-3 px-4 py-4 sm:grid-cols-3">
-                <Field label="Student"><SearchSelect className={input} aria-label="Student" value={student} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {classOf(s.class_label)}</option>)}</SearchSelect></Field>
+                <Field label="Student name"><SearchSelect className={input} aria-label="Student name" value={student} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {classOf(s.class_label)}</option>)}</SearchSelect></Field>
                 <Field label="Arrived at"><input className={input} type="time" required value={at} onChange={(e) => setF({ ...f, arrived_at: e.target.value })} /></Field>
                 <Field label="Reason"><input className={input} required minLength={2} maxLength={160} placeholder="For example, traffic" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
               </div>
               <div className="flex justify-end border-t border-slate-100 px-4 py-3"><button type="submit" className={primary} disabled={act.busy || !student}>Record and tell parent</button></div>
             </Panel>
           </form>
-          <Table title="Late arrivals today" noun="students" exportName="late-arrivals" empty="No late arrivals recorded at the gate today." head={["Student", "Arrived", "Late by", "Reason", "Parent"]}
+          <Table title="Late arrivals today" noun="students" exportName="late-arrivals" empty="No late arrivals recorded at the gate today." head={["Student name", "Arrived", "Late by", "Reason", "Parent"]}
             rows={x.items.map((l) => ({ key: l.id, find: `${l.student} ${l.class_label} ${l.admission_no} ${l.reason}`, out: [l.student, l.arrived_at, `${l.late_min} min`, l.reason, l.parent_state], cells: [name(l.student, [l.class_label, l.admission_no].filter(Boolean).join(" · ")), l.arrived_at, `${l.late_min} min`, l.reason, <Status key="p" s={l.parent_state === "Sent" ? "Delivered" : "Not delivered"} />] }))} />
         </div>
       )}

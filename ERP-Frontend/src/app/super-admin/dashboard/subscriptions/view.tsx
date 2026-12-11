@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import type { SchoolRow } from "@/lib/admin-api";
 import { DashboardPage, Panel, PlanTag, SimpleTable, StatusPill, daysTo, fmtDay, inr, isLive, lakh, num } from "@/components/admin/dash";
 import { CountBars, DaysChip, Tiles, ViewButton } from "@/components/admin/dash-ui";
 
-type Tab = "active" | "expired" | "trial" | "renewal";
+type Tab = "active" | "renewal" | "trial" | "suspended";
 
 export default function SubscriptionStatisticsPage({ tab = "active" }: { tab?: Tab }) {
 
@@ -13,7 +14,7 @@ export default function SubscriptionStatisticsPage({ tab = "active" }: { tab?: T
       {({ schools, plans }) => {
         const active = schools.filter((s) => s.status === "Active");
         const trial = schools.filter((s) => s.status === "Trial");
-        const lapsed = schools.filter((s) => s.status === "Expired" || s.status === "Overdue" || s.status === "Suspended");
+        const suspended = schools.filter((s) => s.status === "Suspended");
         const renewals = schools
           .filter((s) => isLive(s) && s.renews_on && (daysTo(s.renews_on) ?? -1) >= 0 && (daysTo(s.renews_on) ?? 999) <= 90)
           .sort((a, b) => (a.renews_on! < b.renews_on! ? -1 : 1));
@@ -32,7 +33,10 @@ export default function SubscriptionStatisticsPage({ tab = "active" }: { tab?: T
                 fmtDay(date(s)),
                 ...(chip ? [<DaysChip key="d" days={daysTo(date(s)) ?? 0} />] : []),
                 <StatusPill key="st" status={s.status} />,
-                <ViewButton key="v" href={`/super-admin/subscriptions/${s.id}`} />,
+                <span key="v" className="flex items-center justify-end gap-1.5">
+                  {tab === "renewal" && <Link href="/super-admin/dashboard/schools?tab=active" className="whitespace-nowrap rounded-lg bg-mca-blue px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-mca-blue-shade">Renewal</Link>}
+                  <ViewButton href={`/super-admin/subscriptions/${s.id}`} />
+                </span>,
               ])}
             />
           </Panel>
@@ -58,15 +62,14 @@ export default function SubscriptionStatisticsPage({ tab = "active" }: { tab?: T
               </>
             )}
 
-            {tab === "expired" && (
+            {tab === "suspended" && (
               <>
                 <Tiles items={[
-                  { label: "Expired & overdue", value: num(lapsed.length), sub: "Including suspended" },
-                  { label: "Revenue at risk", value: lakh(arr(lapsed)), sub: "Annual value of these schools" },
-                  { label: "Expired", value: num(schools.filter((s) => s.status === "Expired").length), sub: "Did not renew" },
-                  { label: "Overdue", value: num(schools.filter((s) => s.status === "Overdue").length), sub: "Payment late" },
+                  { label: "Suspended", value: num(suspended.length), sub: "Turned off by the platform team" },
+                  { label: "Revenue at risk", value: lakh(arr(suspended)), sub: "Annual value of these schools" },
+                  { label: "Students affected", value: num(suspended.reduce((a, s) => a + s.students, 0)), sub: "Cannot sign in" },
                 ]} />
-                {table(lapsed, "Expired, overdue and suspended", "Renewal date", (s) => s.renews_on)}
+                {table(suspended, "Suspended subscriptions", "Renewal date", (s) => s.renews_on)}
               </>
             )}
 

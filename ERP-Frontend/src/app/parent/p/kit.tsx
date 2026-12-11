@@ -67,7 +67,7 @@ export function ChildBar({ children }: { children?: ReactNode }) {
   if (!child) return <Empty>No child is linked to your account yet. Please contact the school office.</Empty>;
   return (
     <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-      <Select label="Child" value={child.id} onChange={setChild} options={me.children.map((c) => [c.id, [c.first_name, c.class_label].filter(Boolean).join(" · ")])} />
+      <Select label="Child name" value={child.id} onChange={setChild} options={me.children.map((c) => [c.id, [c.first_name, c.class_label].filter(Boolean).join(" · ")])} />
       {children}
       <p className="ml-auto pr-1 text-[11.5px] text-slate-500">{[child.name, child.roll_no ? `roll ${child.roll_no}` : "", child.class_teacher ? `class teacher ${child.class_teacher}` : ""].filter(Boolean).join(" · ")}</p>
     </div>

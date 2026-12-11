@@ -76,11 +76,14 @@ export function useLoginLogic() {
 
         const user = session.user;
         if (isUserVerified(user)) {
+          // already signed in: the opening screen carries on from here, with no sign-in form or spinner in between
+          if (isMounted) setIsOpening(true);
           const profile = await resolveUserProfile(user, session.access_token);
           if (profile) {
             persistAndRedirect(profile);
             return;
           }
+          if (isMounted) setIsOpening(false);
           await supabase.auth.signOut();
         }
 

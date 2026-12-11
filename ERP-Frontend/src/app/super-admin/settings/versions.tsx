@@ -6,6 +6,7 @@ import type { FormEvent } from "react";
 import { adminFetch, json } from "@/lib/admin-api";
 import { Panel, StatGrid, useAction } from "@/components/admin/dash";
 import { ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface Info {
   platform_version: string; api_version: string; node: string; environment: string; started_at: string; database: string;
@@ -56,7 +57,7 @@ export function Releases() {
                 <td className="px-4 py-3 font-mono text-xs font-semibold">{r.version}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{r.released_on}</td>
                 <td className="max-w-lg px-4 py-3 text-slate-600">{r.notes || "—"}</td>
-                <td className="px-4 py-3 text-right"><button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm(`Remove ${r.version}?`) && run(() => adminFetch(`/system/releases/${r.id}`, { method: "DELETE" }))}>Remove</button></td>
+                <td className="px-4 py-3 text-right"><button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm(`Remove ${r.version}?`) && run(() => adminFetch(`/system/releases/${r.id}`, { method: "DELETE" }))}>Remove</button></td>
               </tr>
             ))}
           </tbody>

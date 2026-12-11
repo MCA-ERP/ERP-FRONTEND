@@ -7,6 +7,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { BuildBadge, Empty, rupees, small, type BuildStatus } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 // ═════════════ Pricing ═════════════
 interface PriceData {
@@ -75,7 +76,7 @@ export function Pricing() {
                     <td className="px-4 py-3">{b.is_active ? <Badge tone="green">On sale</Badge> : <Badge tone="gray">Off</Badge>}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-right"><div className="flex justify-end gap-2">
                       <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/module-config/bundles/${b.id}`, json("PATCH", { is_active: !b.is_active })))}>{b.is_active ? "Switch off" : "Switch on"}</button>
-                      <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Delete ${b.name}?`) && act.run(() => adminFetch(`/module-config/bundles/${b.id}`, { method: "DELETE" }))}>Delete</button>
+                      <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Delete ${b.name}?`) && act.run(() => adminFetch(`/module-config/bundles/${b.id}`, { method: "DELETE" }))}>Delete</button>
                     </div></td>
                   </tr>
                 );
@@ -167,7 +168,7 @@ export function Updates({ only }: { only?: "notes" | "status" } = {}) {
                     {r.status === "planned" && <button type="button" className={small} disabled={act.busy} onClick={() => change(r, { status: "rolling_out", rollout_percent: 10 })}>Start rollout</button>}
                     {r.status === "rolling_out" && <button type="button" className={small} disabled={act.busy} onClick={() => change(r, { rollout_percent: Math.min(100, r.rollout_percent + 20) })}>+20%</button>}
                     {(r.status === "rolling_out" || r.status === "planned") && <button type="button" className={`${btnPrimary} !px-2.5 !py-1 text-xs`} disabled={act.busy} onClick={() => change(r, { status: "live" })}>Mark live</button>}
-                    {(r.status === "rolling_out" || r.status === "live") && <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("Mark this release as rolled back?") && change(r, { status: "rolled_back" })}>Roll back</button>}
+                    {(r.status === "rolling_out" || r.status === "live") && <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("Mark this release as rolled back?") && change(r, { status: "rolled_back" })}>Roll back</button>}
                   </div></td>
                 </tr>
               ))}

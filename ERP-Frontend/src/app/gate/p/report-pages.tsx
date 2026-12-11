@@ -27,13 +27,13 @@ const registerSheets = (x: Report): Sheet[] => [{ name: "Visitor register", head
 function passSheets(x: Report): Sheet[] {
   const of = (k: string) => x.passes.filter((p) => p.for_kind === k);
   return [
-    { name: "Student passes", header: ["Pass", "Date", "Student", "Class", "Reason", "Picked up by", "Left at", "Status"], rows: of("Student").map((p) => [p.code, day(p.pass_date), p.name, p.class_dept, p.details || p.reason, p.picked_up_by, p.out_at, p.status]) },
+    { name: "Student passes", header: ["Pass", "Date", "Student name", "Class", "Reason", "Picked up by", "Left at", "Status"], rows: of("Student").map((p) => [p.code, day(p.pass_date), p.name, p.class_dept, p.details || p.reason, p.picked_up_by, p.out_at, p.status]) },
     { name: "Staff passes", header: ["Pass", "Date", "Staff", "Designation", "Reason", "Out", "Returned", "Status"], rows: of("Staff").map((p) => [p.code, day(p.pass_date), p.name, p.class_dept, p.reason, p.out_at, p.returned_at, p.status]) },
     { name: "Material passes", header: ["Pass", "Date", "Items", "Quantity", "Type", "Going to", "Carried by", "Status"], rows: of("Material").map((p) => [p.code, day(p.pass_date), p.items, p.quantity, p.returnable ? "Returnable" : "Non-returnable", p.going_to, p.name, p.status]) },
   ];
 }
 const movementSheets = (x: Report): Sheet[] => [
-  { name: "Late arrivals", header: ["Date", "Student", "Class", "Arrived", "Late by (min)", "Reason"], rows: x.late.map((l) => [day(l.date), l.student, l.class_label, l.arrived_at, l.late_min, l.reason]) },
+  { name: "Late arrivals", header: ["Date", "Student name", "Class", "Arrived", "Late by (min)", "Reason"], rows: x.late.map((l) => [day(l.date), l.student, l.class_label, l.arrived_at, l.late_min, l.reason]) },
   { name: "Staff in and out", header: ["Staff", "Designation", "Came in", "Late", "Out on pass", "Now"], rows: x.staff.map((s) => [s.name, s.designation, s.in_time, s.late ? "Yes" : "", s.pass, s.now]) },
   { name: "Gate log", header: ["Time", "In / Out", "Who", "Details"], rows: x.log.map((l) => [l.time, l.movement, l.who, l.details]) },
 ];

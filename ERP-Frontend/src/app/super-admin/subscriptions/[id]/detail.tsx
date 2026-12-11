@@ -9,6 +9,7 @@ import { Badge, ErrorBanner, PageHeader, Th, btnGhost, btnPrimary, inputCls, use
 import { RenewModal } from "../renew-modal";
 import { PricingBadge, UsageBar, rupees, small, type Quote } from "../shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 interface Detail {
   school: { id: string; code: string; name: string; status: SchoolStatus; students: number; arr_paise: number };
@@ -37,13 +38,13 @@ export function SchoolSubscription({ schoolId }: { schoolId?: string }) {
   const sub = data?.subscription;
   const p = sub?.plans;
 
-  const extend = () => {
-    const v = window.prompt("Extend the trial by how many days? (1-60)", "7");
+  const extend = async () => {
+    const v = await askText("Extend the trial by how many days? (1-60)", "7");
     const n = Number(v);
     if (v && Number.isInteger(n) && n >= 1 && n <= 60) void act.run(() => adminFetch(`/subscriptions/schools/${id}/extend-trial`, json("POST", { days: n })));
   };
-  const cancel = () => {
-    const why = window.prompt("Why is this school leaving? This is kept in its history.");
+  const cancel = async () => {
+    const why = await askText("Why is this school leaving? This is kept in its history.");
     if (why?.trim().length) void act.run(() => adminFetch(`/subscriptions/schools/${id}/cancel`, json("POST", { reason: why.trim() })));
   };
 
@@ -93,7 +94,7 @@ export function SchoolSubscription({ schoolId }: { schoolId?: string }) {
                 <SearchSelect className={`${inputCls} max-w-[12rem]`} aria-label="Move to plan" value={planCode} onChange={(e) => setPlanCode(e.target.value)}>
                   <option value="">Move to…</option>{plans.data?.plans.filter((x) => x.code !== p.code).map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}
                 </SearchSelect>
-                <button type="button" className={btnGhost} disabled={act.busy || !planCode} onClick={() => window.confirm("Move this school to the new plan now?") && act.run(() => adminFetch(`/subscriptions/schools/${id}/change-plan`, json("POST", { plan_code: planCode })).then(() => setPlanCode(""))) }>Change plan</button>
+                <button type="button" className={btnGhost} disabled={act.busy || !planCode} onClick={async () => await askConfirm("Move this school to the new plan now?") && act.run(() => adminFetch(`/subscriptions/schools/${id}/change-plan`, json("POST", { plan_code: planCode })).then(() => setPlanCode(""))) }>Change plan</button>
               </div>
             </div>
           </Panel>

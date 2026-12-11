@@ -81,7 +81,7 @@ export default function AccountsLayout({ children }: { children: ReactNode }) {
     })();
     return () => { live = false; };
   }, [router, refreshBadges]);
-  usePoll(refreshBadges, 60_000);
+  usePoll(refreshBadges, 120_000);
 
   const ctx = useMemo(() => (user && school ? { user, school, line, badges, refreshBadges, hasModule: (m: string) => (user.modules ?? []).includes(m), can: (p: string) => (user.permissions ?? []).includes(p) } : null), [user, school, line, badges, refreshBadges]);
 

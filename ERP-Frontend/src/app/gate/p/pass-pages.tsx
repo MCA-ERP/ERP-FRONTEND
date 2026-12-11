@@ -25,7 +25,7 @@ const shownStatus = (p: Pass) => (p.status === "Left" && (p.for_kind !== "Studen
 const dated = (p: Pass) => (p.pass_date === new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) ? "" : day(p.pass_date));
 
 function passRows(p: Pass): [string, string][] {
-  return [["Student", p.name], ["Class", p.class_dept], ["Reason", p.details ? `${p.reason} · ${p.details}` : p.reason], ["Picked up by", p.picked_up_by], ["Collector mobile", p.collector_mobile], ["Check", p.pickup_via === "OTP" ? `Code sent to ${p.otp_to.toLowerCase() || "parent"}` : p.pickup_via], ["Date", day(p.pass_date)], ["Requested", p.requested_at ?? ""], ["Left at", p.status === "Left" ? p.out_at ?? "" : ""], ["Status", p.status]];
+  return [["Student name", p.name], ["Class", p.class_dept], ["Reason", p.details ? `${p.reason} · ${p.details}` : p.reason], ["Picked up by", p.picked_up_by], ["Collector mobile", p.collector_mobile], ["Check", p.pickup_via === "OTP" ? `Code sent to ${p.otp_to.toLowerCase() || "parent"}` : p.pickup_via], ["Date", day(p.pass_date)], ["Requested", p.requested_at ?? ""], ["Left at", p.status === "Left" ? p.out_at ?? "" : ""], ["Status", p.status]];
 }
 
 /** "Pass" opens the pass: print it, and let it out, take it back or cancel it. Approval happens elsewhere. */
@@ -147,12 +147,12 @@ function StudentPasses() {
           <div data-noprint="">
             <Panel title="New student gate pass" sub={request ? `For pickup request ${request.code} from ${request.parent}` : undefined}>
               {x.students.length ? <>
-                <div className="px-4 py-3"><Field label="Student"><SearchSelect className={input} aria-label="Student" value={student} onChange={(e) => { setPicked(e.target.value); setDone(""); if (requestId) router.replace(goTo("passes", "student-passes")); }}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · Class {s.class_label.replace(/^(Grade|Class)\s+/i, "")}</option>)}</SearchSelect></Field></div>
+                <div className="px-4 py-3"><Field label="Student name"><SearchSelect className={input} aria-label="Student name" value={student} onChange={(e) => { setPicked(e.target.value); setDone(""); if (requestId) router.replace(goTo("passes", "student-passes")); }}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · Class {s.class_label.replace(/^(Grade|Class)\s+/i, "")}</option>)}</SearchSelect></Field></div>
                 <Collect key={`${student}:${request?.id ?? ""}:${form}`} studentId={student} request={request && request.student_id === student ? request : undefined} reasons={x.reasons} onDone={(t) => { setDone(t); setForm((n) => n + 1); reload(); if (requestId) router.replace(goTo("passes", "student-passes")); }} />
               </> : <p className="px-4 py-8 text-center text-sm text-slate-400">No students are enrolled this year.</p>}
             </Panel>
           </div>
-          <Table title="Student gate passes today" noun="passes" exportName="student-gate-passes" empty="No student gate passes today." head={["Pass", "Student", "Reason", "Picked up by", "Requested", "Left at", "Status", ""]}
+          <Table title="Student gate passes today" noun="passes" exportName="student-gate-passes" empty="No student gate passes today." head={["Pass", "Student name", "Reason", "Picked up by", "Requested", "Left at", "Status", ""]}
             rows={x.items.map((p) => { const tag = p.pickup_via === "OTP" ? `OTP to ${p.otp_to.toLowerCase() || "parent"}` : p.pickup_via; return { key: p.id, find: `${p.code} ${p.name} ${p.class_dept} ${p.picked_up_by} ${p.status}`, out: [p.code, p.name, p.reason, `${p.picked_up_by} ${tag}`.trim(), p.requested_at, p.status === "Left" ? p.out_at : "", p.status],
               cells: [p.code, name(p.name, [p.class_dept && `Class ${p.class_dept.replace(/^(Grade|Class)\s+/i, "")}`, p.admission_no, dated(p)].filter(Boolean).join(" · ")), p.details || p.reason, <span key="c">{name(p.collector_name || p.picked_up_by || "—", p.collector_relation)}{tag && <span className="mt-0.5 block"><span className="inline-flex items-center rounded-full bg-[#d9efe8] px-2 py-0.5 text-[11px] font-semibold text-[#065740]">{tag}</span></span>}</span>, dash(p.requested_at), p.status === "Left" ? dash(p.out_at) : "—", <Status key="s" s={p.status} />, dialog.buttons(p)] }; })} />
           {dialog.modal}
@@ -275,7 +275,7 @@ function PickupRequests() {
       <Head title="Pickup Requests" subtitle="Requests sent from the parent and student apps. Your reply goes straight back to them." />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
-      {x && <Table title="Early pickup requests" noun="requests" exportName="pickup-requests" empty="No pickup requests in the last 30 days." head={["Request", "Child", "Details", "Sent", "Status", ""]}
+      {x && <Table title="Early pickup requests" noun="requests" exportName="pickup-requests" empty="No pickup requests in the last 30 days." head={["Request", "Child name", "Details", "Sent", "Status", ""]}
         rows={x.items.map((a) => ({ key: a.id, find: `${a.code} ${a.student} ${a.parent} ${a.collector}`, out: [a.code, `${a.student} · ${a.class_label}`, asked(a), day(a.raised_on), a.status], cells: [a.code, name([a.student, a.class_label].filter(Boolean).join(" · "), a.parent), asked(a), day(a.raised_on), <Status key="s" s={a.status} />,
           a.status === "Sent" ? <span key="a" className="flex justify-end gap-1.5">{a.due && a.student_id && <button type="button" className={solid} onClick={() => router.push(`${goTo("passes", "student-passes")}&request=${a.id}`)}>Issue pass</button>}<button type="button" className={pill} onClick={() => { setReason(""); setNo(a); }}>Decline</button></span> : null] }))} />}
       <Modal open={!!no} title={no ? `Decline ${no.code} · ${no.student}` : ""} onClose={() => setNo(null)}>

@@ -14,6 +14,7 @@ import { Empty, Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { Actions, Buttons, Done, Field, Lines, Status, StepStrip, Table, Tile, Tiles, Who, day, input, note, num, pill, post, solid, todayIst, useFind } from "./ui";
 import { useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const API = "/health-desk";
 type Go = (tab: string, extra?: Record<string, string>) => void;
@@ -29,7 +30,7 @@ export function SickRoom({ go }: { go: Go }) {
   const { allowed, refreshBadges } = useHealth();
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<{ beds: number; free: number[]; resting: Resting[] }>(`${API}/sick-room`), []);
   const act = useAction(() => { reload(); refreshBadges(); });
-  const leave = (r: Resting, status: string) => { if (status !== "Back to class" && !window.confirm(`${status === "Hospital" ? "Send to hospital" : "Send home"}: ${r.student}? The parents are told.`)) return; void act.run(() => post(`${API}/visits/${r.id}/status`, { status })); };
+  const leave = async (r: Resting, status: string) => { if (status !== "Back to class" && !await askConfirm(`${status === "Hospital" ? "Send to hospital" : "Send home"}: ${r.student}? The parents are told.`)) return; void act.run(() => post(`${API}/visits/${r.id}/status`, { status })); };
   const beds = Array.from({ length: x?.beds ?? 0 }, (_, i) => i + 1);
   // anyone resting without a bed number still gets a card
   const cards = x ? [...beds.map((n) => ({ bed: n as number | null, who: x.resting.find((r) => r.bed === n) })), ...x.resting.filter((r) => r.bed === null || r.bed > x.beds).map((r) => ({ bed: r.bed, who: r }))] : [];
@@ -88,7 +89,7 @@ export function CheckIn({ go }: { go: Go }) {
         <form onSubmit={save}>
           <div className="space-y-3 px-5 py-4">
             <ErrorBanner message={act.error} />
-            <Field label="Student"><SearchSelect className={input} required value={pick?.id ?? ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+            <Field label="Student name"><SearchSelect className={input} required value={pick?.id ?? ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
             {watch && <p role="status" className="rounded-xl border border-[#f1d9a6] bg-[#fff8e6] px-3.5 py-2.5 text-[12.5px] text-slate-900">{pick.alert && <b>⚠ {pick.alert}</b>}{pick.alert && pick.consented.length > 0 && " · "}{pick.consented.length > 0 && `consent on file for ${pick.consented.join(", ")}`}</p>}
             <div className="grid gap-3 sm:grid-cols-4">
               <Field label="Complaint"><select className={input} value={f.complaint} onChange={(e) => setF({ ...f, complaint: e.target.value })}>{x.complaints.map((c) => <option key={c}>{c}</option>)}</select></Field>
@@ -120,7 +121,7 @@ export function InfirmaryRegister() {
       <StepStrip active="infirmary" />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
-      {x && <Table title="Infirmary register" noun="visits" exportName="infirmary-register" empty="No sick-room visits yet." filter={["Resting", "Back to class", "Sent home", "Hospital"]} head={["Date", "In", "Student", "Complaint", "Treatment", "Out", "Outcome", "Seen by"]}
+      {x && <Table title="Infirmary register" noun="visits" exportName="infirmary-register" empty="No sick-room visits yet." filter={["Resting", "Back to class", "Sent home", "Hospital"]} head={["Date", "In", "Student name", "Complaint", "Treatment", "Out", "Outcome", "Seen by"]}
         rows={x.items.map((v) => ({ key: v.id, find: `${v.student} ${sub(v)} ${v.complaint} ${v.treatment} ${v.seen_by}`, group: [outcome(v.status)], out: [day(v.visit_date), v.in_time, `${v.student} (${sub(v)})`, v.complaint, v.treatment, v.out_time, outcome(v.status), v.seen_by], cells: [day(v.visit_date), v.in_time || "—", <Who key="s" name={v.student} sub={sub(v)} />, v.complaint, v.treatment, v.out_time || "—", <Status key="o" s={outcome(v.status)} />, v.seen_by] }))} />}
     </div>
   );
@@ -205,7 +206,7 @@ export function Screening() {
           <form onSubmit={save}>
             <div className="space-y-3 px-5 py-4">
               <ErrorBanner message={act.error} />
-              <Field label="Student"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+              <Field label="Student name"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
               <div className="grid gap-3 sm:grid-cols-5">
                 <Field label="Height (cm)"><input type="number" min={30} max={250} className={input} value={f.height_cm} onChange={(e) => setF({ ...f, height_cm: e.target.value })} /></Field>
                 <Field label="Weight (kg)"><input type="number" min={3} max={250} step="0.1" className={input} value={f.weight_kg} onChange={(e) => setF({ ...f, weight_kg: e.target.value })} /></Field>
@@ -216,7 +217,7 @@ export function Screening() {
             <Foot><button type="submit" className={solid} disabled={act.busy}>Save and work out BMI</button></Foot>
           </form>
         </Panel>}
-        <Table title="Latest measurements" noun="students" exportName="latest-measurements" empty="No measurements recorded." head={["Student", "Height", "Weight", "BMI", "Vision"]}
+        <Table title="Latest measurements" noun="students" exportName="latest-measurements" empty="No measurements recorded." head={["Student name", "Height", "Weight", "BMI", "Vision"]}
           rows={x.latest.map((l) => ({ key: l.id, find: `${l.student} ${sub(l)} ${l.vision}`, out: [`${l.student} (${sub(l)})`, l.height_cm, l.weight_kg, l.bmi, l.vision], cells: [<Who key="s" name={l.student} sub={sub(l)} />, l.height_cm === null ? "—" : `${l.height_cm} cm`, l.weight_kg === null ? "—" : `${l.weight_kg} kg`, l.bmi === null ? "—" : <span key="b" className="inline-flex items-center gap-1.5">{l.bmi.toFixed(1)}<Status s={l.band} /></span>, l.vision || "—"] }))} />
       </>}
     </div>
@@ -232,7 +233,7 @@ export function IncidentReports() {
   const { data: x, error, loading, reload } = useLoad(() => schoolFetch<Incidents>(`${API}/incidents`), []);
   const act = useAction(reload);
   const [view, setView] = useState<Incident | null>(null);
-  const set = (i: Incident, status: string) => { if (status === "Closed" && !window.confirm(`Close ${i.code}?`)) return; void act.run(() => post(`${API}/incidents/${i.id}/status`, { status })).then((ok) => ok && setView(null)); };
+  const set = async (i: Incident, status: string) => { if (status === "Closed" && !await askConfirm(`Close ${i.code}?`)) return; void act.run(() => post(`${API}/incidents/${i.id}/status`, { status })).then((ok) => ok && setView(null)); };
   return (
     <div data-report className="space-y-4">
       <Head title="Incident Reports" subtitle="Injuries, medical events and behaviour incidents, with first aid, when parents were told and the follow-up." />

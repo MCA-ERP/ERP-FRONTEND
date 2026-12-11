@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   description: "Unified Educational Management System & Multi-Campus ERP - My Class Assist (MCA)",
   // Google asks for a square icon in multiples of 48 px, linked from every page and reachable without signing in
   icons: {
-    icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon-48.png", type: "image/png", sizes: "48x48" }, { url: "/icon-192.png", type: "image/png", sizes: "192x192" }, { url: "/mca-mark.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon-48.png", type: "image/png", sizes: "48x48" }, { url: "/icon-192.png", type: "image/png", sizes: "192x192" }, { url: "/mca-favicon.svg", type: "image/svg+xml" }],
     apple: "/apple-touch-icon.png",
   },
 };

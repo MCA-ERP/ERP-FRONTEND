@@ -55,17 +55,9 @@ export default function LoginView() {
 
   if (L.isOpening) return <PortalLoader />;
 
-  if (L.isCheckingSession) {
-    return (
-      <div className={styles.loadingState} role="status">
-        <div className={styles.spinner} />
-        <span>Checking your session…</span>
-      </div>
-    );
-  }
-
+  // the form is in place from the first moment and fades in once the saved sign-in has been looked at, so nothing jumps
   return (
-    <main className={styles.root}>
+    <main className={`${styles.root} ${L.isCheckingSession ? styles.checking : styles.ready}`} aria-busy={L.isCheckingSession}>
       <section className={styles.brand}>
         <Link href="/login" className={styles.logoLink} aria-label="My Class Assist">
           <Image src="/mca-logo.svg" alt="My Class Assist" width={225} height={104} priority style={{ width: "225px", height: "auto" }} />

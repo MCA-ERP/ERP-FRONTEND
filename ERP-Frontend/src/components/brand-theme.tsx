@@ -65,13 +65,17 @@ export function BrandTheme() {
     else if (portal) void loadSchoolBrand();
   }, [portal]);
 
-  // the school's own favicon replaces the platform's on its tab, and the platform's comes back when there is none
-  const icon = useSchoolBrand()?.favicon ?? "";
+  // a school portal wears the school: its own favicon if it uploaded one, otherwise its logo. The Super Admin and sign-in pages keep MCA's.
+  const brand = useSchoolBrand();
+  const icon = brand?.favicon || brand?.logo || "";
   useEffect(() => {
-    const link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
-    if (!link) return;
-    if (!link.dataset.platform) link.dataset.platform = link.href;
-    link.href = icon || link.dataset.platform;
+    const links = Array.from(document.querySelectorAll<HTMLLinkElement>("link[rel~='icon']"));
+    links.forEach((l) => {
+      if (!l.dataset.platform) l.dataset.platform = l.href;
+      // one link per size and type is declared; a school's picture replaces all of them, as the browser may use any
+      l.href = icon || l.dataset.platform;
+      if (icon) { l.removeAttribute("sizes"); l.removeAttribute("type"); } 
+    });
   }, [icon]);
 
   useEffect(() => {

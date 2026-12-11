@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { WheelDatePicker } from "@/components/ui/wheel-date-picker";
 
 import { useState } from "react";
@@ -230,7 +231,7 @@ export function EligibilityChecker() {
         <div role="status" className={`rounded-2xl border bg-white ${out.ok ? "border-[#85bfad]" : "border-[#e53a35]"}`}>
           <div className="flex items-baseline gap-3 border-b border-slate-100 px-5 py-3.5"><h2 className="text-base font-semibold text-slate-900">{out.ok ? "Eligible" : "Not eligible"}</h2><span className="text-xs text-slate-500">{out.cls}</span></div>
           <ul className="px-5 py-1 text-[13.5px]">{out.checks.map((c, i) => <li key={i} className="border-b border-dashed border-slate-200 py-2.5"><span className={`mr-2 font-bold ${c.pass ? "text-[#0a7f5b]" : "text-[#e53a35]"}`}>{c.pass ? "✓" : "✗"}</span>{c.text}</li>)}</ul>
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><p className="text-sm text-slate-600">{out.ok ? "This child can apply. Open New Application to continue." : "You can still message the admissions office if there is something we should know."}</p>{!out.ok && <a href="/school/admission/admission-enquiry" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400">Message admissions</a>}</div>
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><p className="text-sm text-slate-600">{out.ok ? "This child can apply. Open New Application to continue." : "You can still message the admissions office if there is something we should know."}</p>{!out.ok && <Link href="/school/admission/admission-enquiry" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400">Message admissions</Link>}</div>
         </div>
       )}
     </div>

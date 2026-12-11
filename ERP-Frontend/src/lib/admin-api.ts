@@ -266,7 +266,7 @@ export interface CmsItem {
   title: string;
   body: string;
   // values are strings, except a page's sections list and a testimonial's consent
-  data: Record<string, any>;
+  data: Record<string, unknown>;
   status: "draft" | "published" | "archived";
   sort_order: number;
   published_at: string | null;

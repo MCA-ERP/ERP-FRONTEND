@@ -133,8 +133,8 @@ export function useLoginLogic() {
     user: {
       id: string;
       email?: string;
-      user_metadata?: Record<string, any>;
-      app_metadata?: Record<string, any>;
+      user_metadata?: Record<string, unknown>;
+      app_metadata?: Record<string, unknown>;
     },
     accessToken: string
   ): Promise<VerifiedUserProfile | null> => {
@@ -157,12 +157,12 @@ export function useLoginLogic() {
 
     const role = serverUser.role as UserRole;
     const isSuperAdmin = role === "SuperAdmin";
-    const schoolCode: string = isSuperAdmin ? "ALL" : (metadata.school_code || "MCA");
+    const schoolCode: string = isSuperAdmin ? "ALL" : (String(metadata.school_code ?? "") || "MCA");
     const schoolName: string = isSuperAdmin
       ? "My Class Assist Multi-Campus Group"
-      : (metadata.school_name || "My Class Assist Campus");
+      : (String(metadata.school_name ?? "") || "My Class Assist Campus");
 
-    const displayName = metadata.full_name || metadata.display_name || metadata.name || "";
+    const displayName = String(metadata.full_name || metadata.display_name || metadata.name || "");
 
     return {
       id: user.id,

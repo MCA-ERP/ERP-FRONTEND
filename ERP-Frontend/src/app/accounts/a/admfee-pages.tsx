@@ -39,14 +39,14 @@ export function AdmissionFees() {
       <Head title="Admission Fees" subtitle="Admission fee and caution deposit of approved applicants." />
       <ErrorBanner message={r.error || act.error} />
       <Tiles items={[{ label: "Waiting to pay", value: r.data?.due.length ?? 0, sub: "Approved applicants" }, { label: "Paid", value: r.data?.payments.length ?? 0, sub: "Receipts" }]} />
-      <ListPanel title="Fee to collect" noun="applicants" search={search} onSearch={setSearch} exportName="admission-fees-due" head={["Application", "Child", "Class", "Parent", "Mobile", "Amount"]}
+      <ListPanel title="Fee to collect" noun="applicants" search={search} onSearch={setSearch} exportName="admission-fees-due" head={["Application", "Child name", "Class", "Parent", "Mobile", "Amount"]}
         exportRows={due.map((x) => [x.code, x.child, x.class_sought, x.parent_name, x.mobile, x.total])}
-        tableHead={["Application no.", "Child", "Class", "Parent", "Admission no.", "Amount", ""]} empty={r.loading ? "Loading…" : "Nobody is waiting to pay."}
+        tableHead={["Application no.", "Child name", "Class", "Parent", "Admission no.", "Amount", ""]} empty={r.loading ? "Loading…" : "Nobody is waiting to pay."}
         rows={due.map((x) => [x.code, <b key="c" className="font-semibold text-slate-900">{x.child}</b>, x.class_sought, x.parent_name, x.admission_no ?? "—", inr(x.total),
           <button key="p" type="button" className={pill} onClick={() => { setMode(MODES[0]); setPay(x); }}>Collect fee</button>])} />
-      <ListPanel title="Collected" noun="payments" search={paidSearch} onSearch={setPaidSearch} exportName="admission-fees-paid" head={["Application", "Child", "Class", "Admission fee", "Caution", "Mode", "Paid on"]}
+      <ListPanel title="Collected" noun="payments" search={paidSearch} onSearch={setPaidSearch} exportName="admission-fees-paid" head={["Application", "Child name", "Class", "Admission fee", "Caution", "Mode", "Paid on"]}
         exportRows={paid.map((x) => [x.app?.code, x.app?.child, x.app?.class_sought, x.admission_fee, x.caution, x.mode, dmy(x.paid_on)])}
-        tableHead={["Application no.", "Child", "Class", "Amount", "Mode", "Paid on"]} empty={r.loading ? "Loading…" : "No admission fee collected yet."}
+        tableHead={["Application no.", "Child name", "Class", "Amount", "Mode", "Paid on"]} empty={r.loading ? "Loading…" : "No admission fee collected yet."}
         rows={paid.map((x) => [x.app?.code ?? "—", <b key="c" className="font-semibold text-slate-900">{x.app?.child}</b>, x.app?.class_sought ?? "—", inr(Number(x.admission_fee) + Number(x.caution)), x.mode, dmy(x.paid_on)])} />
       <Modal open={!!pay} title={pay ? `Collect fee · ${pay.child}` : ""} onClose={() => setPay(null)}>
         {pay && (

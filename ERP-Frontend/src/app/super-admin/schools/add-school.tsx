@@ -1,6 +1,5 @@
 "use client";
 
-import { BulkSchools } from "./bulk-schools";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -9,13 +8,13 @@ import { ErrorBanner, Field, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { SearchSelect } from "@/components/ui/search-select";
 
 const STEPS = ["School details", "Documents", "Campus", "Plan", "School admin", "Modules", "Activate"];
-const BOARDS = ["CBSE", "ICSE", "State Board", "IB", "Cambridge", "Montessori", "Play school"];
-const TYPES = ["Co-ed day school", "Boys school", "Girls school", "Residential", "Day and residential"];
-const MEDIUMS = ["English", "Hindi", "Telugu", "Tamil", "Kannada", "Marathi", "Malayalam", "Bengali"];
-const CLASSES = ["Playgroup – UKG", "Nursery – Class 5", "Nursery – Class 10", "Nursery – Class 12", "Class 1 – Class 12", "Class 6 – Class 12"];
-const STATES = ["Andhra Pradesh", "Delhi", "Gujarat", "Haryana", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Punjab", "Rajasthan", "Tamil Nadu", "Telangana", "Uttar Pradesh", "West Bengal"];
-const DOC_REG = ["Registration certificate", "Trust / society deed", "PAN of the trust", "State recognition certificate"];
-const DOC_AFF = ["Board affiliation certificate", "Affiliation renewal letter", "No-objection certificate (NOC)"];
+export const BOARDS = ["CBSE", "ICSE", "State Board", "IB", "Cambridge", "Montessori", "Play school"];
+export const TYPES = ["Co-ed day school", "Boys school", "Girls school", "Residential", "Day and residential"];
+export const MEDIUMS = ["English", "Hindi", "Telugu", "Tamil", "Kannada", "Marathi", "Malayalam", "Bengali"];
+export const CLASSES = ["Playgroup – UKG", "Nursery – Class 5", "Nursery – Class 10", "Nursery – Class 12", "Class 1 – Class 12", "Class 6 – Class 12"];
+export const STATES = ["Andhra Pradesh", "Delhi", "Gujarat", "Haryana", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Punjab", "Rajasthan", "Tamil Nadu", "Telangana", "Uttar Pradesh", "West Bengal"];
+export const DOC_REG = ["Registration certificate", "Trust / society deed", "PAN of the trust", "State recognition certificate"];
+export const DOC_AFF = ["Board affiliation certificate", "Affiliation renewal letter", "No-objection certificate (NOC)"];
 
 interface Doc { number: string; link: string }
 interface Data {
@@ -32,7 +31,7 @@ const blank: Data = {
   docs: {}, campusName: "Main campus", campusHead: "", campusAddress: "", campusPin: "", plan: "", start: "trial", customName: "", customPrice: "", customLimit: "", trialDays: "", adminName: "", adminEmail: "", adminPhone: "", modules: {},
 };
 
-const needsBoardDocs = (board: string) => board !== "Play school" && board !== "Montessori";
+export const needsBoardDocs = (board: string) => board !== "Play school" && board !== "Montessori";
 const money = (paise: number) => "₹" + (paise / 100).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 const tempPassword = () => {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
@@ -73,17 +72,24 @@ export function AddSchool() {
   const problem = (s: number): string => {
     if (s === 0) {
       if (d.name.trim().length < 2) return "Enter the school name.";
+      if (!d.branch.trim()) return "Enter the branch.";
       if (!students) return "Enter the number of students.";
+      if (!/^\d{11}$/.test(d.udise.trim())) return "The UDISE+ code has 11 digits.";
+      if (needsBoardDocs(d.board) && !d.affiliation.trim()) return "Enter the affiliation number.";
+      if (!(Number(d.established) >= 1800 && Number(d.established) <= new Date().getFullYear())) return "Enter the year the school was established.";
       if (!d.city.trim()) return "Enter the city.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return "Enter a valid school email.";
+      if (d.phone.replace(/\D/g, "").length < 10) return "Enter the school phone number (at least 10 digits).";
     }
     if (s === 1) {
-      if (!hasDoc(DOC_REG[0])) return "Add the registration certificate's number or link.";
-      if (needsBoardDocs(d.board) && !hasDoc(DOC_AFF[0])) return "Add the board affiliation certificate's number or link.";
+      const missing = docRows.find(({ t }) => !hasDoc(t));
+      if (missing) return `Add the number or link for: ${missing.t}.`;
     }
     if (s === 2) {
       if (!d.campusName.trim()) return "Enter the campus name.";
+      if (!d.campusHead.trim()) return "Enter the campus head.";
       if (!d.campusAddress.trim()) return "Enter the campus address.";
+      if (!/^\d{6}$/.test(d.campusPin.trim())) return "The PIN code has 6 digits.";
     }
     if (s === 3) {
       if (!plan) return "Choose a plan.";
@@ -95,6 +101,7 @@ export function AddSchool() {
     if (s === 4) {
       if (d.adminName.trim().length < 2) return "Enter the admin's name.";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.adminEmail.trim())) return "Enter a valid admin email.";
+      if (d.adminPhone.replace(/\D/g, "").length < 10) return "Enter the admin's phone number (at least 10 digits).";
     }
     return "";
   };
@@ -124,7 +131,7 @@ export function AddSchool() {
           : { plan_code: plan!.code }),
         status: d.start === "trial" ? "Trial" : "Active",
         ...(d.start === "trial" && d.trialDays !== "" ? { trial_days: trialDays } : {}),
-        admin: { first_name: first, last_name: rest.join(" ") || "Admin", email: d.adminEmail.trim(), password },
+        admin: { first_name: first, last_name: rest.join(" ") || "Admin", email: d.adminEmail.trim(), phone: d.adminPhone.trim(), password },
       }));
       id = created.school.id;
       setPartial(id);
@@ -187,7 +194,6 @@ export function AddSchool() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-500">Add school → Enter school details → Upload documents → Create campus → Assign plan → Create school admin → Configure modules → Activate school</p>
-        <BulkSchools />
       </div>
       <ol className="flex gap-1.5 overflow-x-auto pb-1">
         {STEPS.map((w, i) => (
@@ -216,20 +222,20 @@ export function AddSchool() {
 
           {step === 0 && (<>
             {text("name", "School name", { req: true, full: true, ph: "e.g. Green Valley High School" })}
-            {text("branch", "Branch", { full: true, ph: "e.g. Kukatpally", hint: "Fill this if the school has more than one branch" })}
+            {text("branch", "Branch", { full: true, req: true, ph: "e.g. Kukatpally", hint: "The main branch if the school has only one" })}
             {pick("board", "Board", BOARDS)}{pick("type", "School type", TYPES)}{pick("medium", "Medium of instruction", MEDIUMS)}{pick("classes", "Classes offered", CLASSES)}
-            {text("students", "Number of students", { type: "number", req: true, ph: "800" })}{text("udise", "UDISE+ code", { ph: "11 digits" })}
-            {text("affiliation", "Affiliation number", { ph: "From the board certificate" })}{text("established", "Year established", { type: "number", ph: "2008" })}
-            {text("city", "City", { req: true })}{pick("state", "State", STATES)}{text("email", "School email", { type: "email", req: true, ph: "office@school.edu.in" })}{text("phone", "School phone", { type: "tel", ph: "+91" })}
+            {text("students", "Number of students", { type: "number", req: true, ph: "800" })}{text("udise", "UDISE+ code", { req: true, ph: "11 digits" })}
+            {text("affiliation", "Affiliation number", { req: needsBoardDocs(d.board), ph: "From the board certificate" })}{text("established", "Year established", { type: "number", req: true, ph: "2008" })}
+            {text("city", "City", { req: true })}{pick("state", "State", STATES)}{text("email", "School email", { type: "email", req: true, ph: "office@school.edu.in" })}{text("phone", "School phone", { type: "tel", req: true, ph: "+91" })}
           </>)}
 
           {step === 1 && (<>
             <p className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-[13px] sm:col-span-2">
-              Required: <b>Registration certificate</b>{needsBoardDocs(d.board) && <> and <b>Board affiliation certificate</b></>}. For each, enter its number, a link to the scanned file, or both. The rest can follow later.
+              Every document is required. For each, enter its number, a link to the scanned file, or both.
             </p>
-            {docRows.map(({ t }, i) => (
+            {docRows.map(({ t }) => (
               <div key={t} className="rounded-xl border border-slate-200 p-3">
-                <p className="mb-2 text-sm font-medium text-slate-800">{t}{(i === 0 || t === DOC_AFF[0]) && <span className="text-rose-600"> *</span>}</p>
+                <p className="mb-2 text-sm font-medium text-slate-800">{t}<span className="text-rose-600"> *</span></p>
                 <input className={`${inputCls} mb-2`} placeholder="Certificate number" value={d.docs[t]?.number ?? ""} onChange={(e) => set("docs", { ...d.docs, [t]: { link: d.docs[t]?.link ?? "", number: e.target.value } })} />
                 <input className={inputCls} placeholder="Link to the file (https://…)" value={d.docs[t]?.link ?? ""} onChange={(e) => set("docs", { ...d.docs, [t]: { number: d.docs[t]?.number ?? "", link: e.target.value } })} />
               </div>
@@ -237,8 +243,8 @@ export function AddSchool() {
           </>)}
 
           {step === 2 && (<>
-            {text("campusName", "Campus name", { req: true })}{text("campusHead", "Campus head", { ph: "Principal or campus in-charge" })}
-            {text("campusAddress", "Address", { req: true, full: true, ph: "Building, street, area" })}{text("campusPin", "PIN code", { ph: "500081" })}
+            {text("campusName", "Campus name", { req: true })}{text("campusHead", "Campus head", { req: true, ph: "Principal or campus in-charge" })}
+            {text("campusAddress", "Address", { req: true, full: true, ph: "Building, street, area" })}{text("campusPin", "PIN code", { req: true, ph: "500081" })}
           </>)}
 
           {step === 3 && (<>
@@ -273,7 +279,7 @@ export function AddSchool() {
           </>)}
 
           {step === 4 && (<>
-            {text("adminName", "Admin name", { req: true })}{text("adminEmail", "Admin email", { type: "email", req: true, hint: "Used to sign in" })}
+            {text("adminName", "Admin name", { req: true })}{text("adminEmail", "Admin email", { type: "email", req: true, hint: "Used to sign in" })}{text("adminPhone", "Admin phone", { type: "tel", req: true, ph: "+91" })}
             <p className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-[13px] sm:col-span-2">A temporary password is created when you activate the school. You will see it once, and the admin must change it at first sign-in.</p>
           </>)}
 

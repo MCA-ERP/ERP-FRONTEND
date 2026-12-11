@@ -33,28 +33,28 @@ interface Cfg { kind: string; noun: string; tabs: string[]; cols: string[]; cell
 
 const BEH = (kind: string, noun: string, order: string[]): Cfg => ({
   kind, noun, tabs: [], allLabel: "Behaviour records", tileOrder: order, titleLabel: "Details", extraLabel: "Recorded by",
-  cols: ["Student", "Class", "Type", "Details", "Recorded by", "Date", "Status"],
+  cols: ["Student name", "Class", "Type", "Details", "Recorded by", "Date", "Status"],
   cell: (r) => [r.name, r.class_label, { behaviour: "Behaviour record", disciplinary: "Disciplinary action", remark: "Remark" }[kind] ?? kind, r.title, r.extra ?? "—", day(r.record_date)],
   exportRow: (r) => [r.name, r.class_label, kind, r.title, r.extra, day(r.record_date), r.status],
   actions: (r) => (r.status === "Open" ? [["Parent informed", "Parent informed", false], ["Close", "Closed", false]] : r.status === "Parent informed" ? [["Close", "Closed", false]] : []),
 });
 const HEALTH = (kind: string, order: string[]): Cfg => ({
   kind, noun: "health records", tabs: [], allLabel: "Health records", tileOrder: order, titleLabel: "Details",
-  cols: ["Student", "Class", "Type", "Details", "Blood group", "Recorded", "Status"],
+  cols: ["Student name", "Class", "Type", "Details", "Blood group", "Recorded", "Status"],
   cell: (r) => [r.name, r.class_label, kind === "medical" ? "Medical information" : "Health incident", r.title, r.blood_group || "—", day(r.record_date)],
   exportRow: (r) => [r.name, r.class_label, kind, r.title, r.blood_group, day(r.record_date), r.status],
   actions: (r) => (r.status === "Active" ? [["Mark resolved", "Resolved", true]] : []),
 });
 const ACH = (kind: string, cat: string, order: string[]): Cfg => ({
   kind, noun: "achievements", tabs: [], allLabel: "Achievements", tileOrder: order, titleLabel: "Achievement", extraLabel: "Level",
-  cols: ["Student", "Class", "Category", "Achievement", "Level", "Date", "Status"],
+  cols: ["Student name", "Class", "Category", "Achievement", "Level", "Date", "Status"],
   cell: (r) => [r.name, r.class_label, cat, r.title, r.extra ?? "—", day(r.record_date)],
   exportRow: (r) => [r.name, r.class_label, cat, r.title, r.extra, day(r.record_date), r.status],
   actions: (r) => (r.status === "Pending" ? [["Verify", "Verified", true]] : []),
 });
 const TRANSFER = (kind: string, label: string, order: string[]): Cfg => ({
   kind, noun: "transfers", tabs: [], allLabel: "Transfers", tileOrder: order, titleLabel: "Reason", extraLabel: "",
-  cols: ["Student", "From", "To", "Type", "Reason", "Requested", "Status"],
+  cols: ["Student name", "From", "To", "Type", "Reason", "Requested", "Status"],
   cell: (r) => [r.name, r.from_label ?? "—", r.to_label ?? "—", label, r.title, day(r.record_date)],
   exportRow: (r) => [r.name, r.from_label, r.to_label, label, r.title, day(r.record_date), r.status],
   actions: (r) => (r.status === "Pending" ? [["Reject", "Rejected", false], ["Approve", "Approved", true]] : r.status === "Approved" ? [["Mark completed", "Completed", true]] : []),
@@ -92,6 +92,8 @@ export function StudentRecordPages({ tab }: { tab: string }) {
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ student_id: "", title: "", extra: "", to: "" });
   const all = data?.items ?? [];
+  const admNo = new Map((roster.data?.items ?? []).map((x) => [x.id, x.registration_no]));
+  const adm = (r: Rec) => admNo.get(r.student_id) ?? "—";
   const rows = all.filter((r) => has(r, search));
   const n = (s: string) => all.filter((r) => r.status === s).length;
   const T = ALL_LABEL[tab];
@@ -112,16 +114,16 @@ export function StudentRecordPages({ tab }: { tab: string }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || roster.error || act.error} />
       <Tiles items={tiles} />
-      <ListPanel title={T} noun={cfg.noun} search={search} onSearch={setSearch} exportName={tab} head={cfg.cols} exportRows={rows.map(cfg.exportRow)}
+      <ListPanel title={T} noun={cfg.noun} search={search} onSearch={setSearch} exportName={tab} head={[cfg.cols[0], "Admission no.", ...cfg.cols.slice(1)]} exportRows={rows.map((r) => { const x = cfg.exportRow(r); return [x[0], adm(r), ...x.slice(1)]; })}
         extra={<button type="button" className={small} onClick={openForm}>+ New {noun}</button>}
-        tableHead={[...cfg.cols, ""]} empty={loading ? "Loading…" : "Nothing recorded yet."}
-        rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, ...cfg.cell(r).slice(1), <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
+        tableHead={[cfg.cols[0], "Admission no.", ...cfg.cols.slice(1), ""]} empty={loading ? "Loading…" : "Nothing recorded yet."}
+        rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, adm(r), ...cfg.cell(r).slice(1), <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Class" v={view.class_label || "—"} />{cfg.kind.startsWith("transfer") ? <><Row k="From" v={view.from_label ?? "—"} /><Row k="To" v={view.to_label ?? "—"} /></> : null}<Row k={cfg.titleLabel} v={view.title} />{cfg.extraLabel && <Row k={cfg.extraLabel} v={view.extra ?? "—"} />}{view.blood_group && <Row k="Blood group" v={view.blood_group} />}<Row k="Date" v={day(view.record_date)} /><Row k="Status" v={view.status} /></dl>
         <Foot close={() => setView(null)} left={<>{(cfg.actions?.(view) ?? []).map(([label, status, primary]) => <button key={status} type="button" className={primary ? primaryCls : status === "Rejected" ? rejectCls : small} disabled={act.busy} onClick={() => void set(view, status)}>{label}</button>)}</>} /></>}</Modal>
       <Modal open={adding} title={`New ${noun}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student name"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
           {cfg.kind === "transfer_within" && <Field label="Move to"><SearchSelect className={inputCls} required value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="">Choose a section</option>{yearSecs.map((s) => <option key={s.id} value={s.id}>{s.grade_name} {s.name}</option>)}</SearchSelect></Field>}
           {cfg.kind === "transfer_campus" && <Field label="Move to campus"><SearchSelect className={inputCls} required value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })}><option value="">Choose a campus</option>{(camps.data?.items ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></Field>}
           <Field label={cfg.titleLabel}><input className={inputCls} required minLength={2} maxLength={300} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
@@ -151,6 +153,8 @@ export function WithdrawalPages({ tab }: { tab: WithdrawTab }) {
   const base = tab === "approval" ? all.filter((r) => r.status === "Pending") : tab === "leaving-records" ? all.filter((r) => r.status === "Completed") : all;
   const rows = base.filter((r) => has(r, search));
   const n = (s: Wd["status"]) => base.filter((r) => r.status === s).length;
+  const admNo = new Map((roster.data?.items ?? []).map((x) => [x.id, x.registration_no]));
+  const adm = (id: string) => admNo.get(id) ?? "—";
   const set = async (r: Wd, status: string) => { if (await act.run(() => schoolFetch(`${SM}/withdrawals/${r.id}`, json("PATCH", { status })))) setView(null); };
   const save = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch(`${SM}/withdrawals`, json("POST", { student_id: f.student_id, reason: f.reason, last_day: f.last_day, dues: Number(f.dues) || 0 })))) setAdding(false); };
   const clear = (r: Wd) => act.run(() => schoolFetch(`${SM}/withdrawals/${r.id}/dues`, json("PUT", { dues: 0 })));
@@ -161,18 +165,18 @@ export function WithdrawalPages({ tab }: { tab: WithdrawTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || roster.error || act.error} />
       <Tiles items={tiles} />
-      <ListPanel title="Withdrawals" noun="withdrawals" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Student", "Class", "Reason", "Last day", "Dues", "Requested", "Status"]}
+      <ListPanel title="Withdrawals" noun="withdrawals" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Student name", "Admission no.", "Class", "Reason", "Last day", "Dues", "Requested", "Status"]}
         extra={tab === "withdrawal-request" ? <button type="button" className={small} onClick={() => { setF({ student_id: roster.data?.items[0]?.id ?? "", reason: "", last_day: todayIso(), dues: "0" }); setAdding(true); }}>+ New request</button> : null}
-        exportRows={rows.map((r) => [r.code, r.name, r.class_label, r.reason, day(r.last_day), r.dues, day(r.requested_on), r.status])}
-        tableHead={["Request no.", "Student", "Class", "Reason", "Last day", "Dues", "Requested", "Status", ""]} empty={loading ? "Loading…" : "No withdrawal requests."}
-        rows={rows.map((r) => [r.code, <b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.class_label, r.reason, day(r.last_day), <span key="d" className="block text-right">{inr(r.dues)}</span>, day(r.requested_on), <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>,
+        exportRows={rows.map((r) => [r.code, r.name, adm(r.student_id), r.class_label, r.reason, day(r.last_day), r.dues, day(r.requested_on), r.status])}
+        tableHead={["Request no.", "Student name", "Admission no.", "Class", "Reason", "Last day", "Dues", "Requested", "Status", ""]} empty={loading ? "Loading…" : "No withdrawal requests."}
+        rows={rows.map((r) => [r.code, <b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, adm(r.student_id), r.class_label, r.reason, day(r.last_day), <span key="d" className="block text-right">{inr(r.dues)}</span>, day(r.requested_on), <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{r.status === "Pending" && <><button type="button" className={rejectCls} disabled={act.busy} onClick={() => void set(r, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Approved")}>Approve</button></>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.name}` : ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Class" v={view.class_label || "—"} /><Row k="Reason" v={view.reason} /><Row k="Last day" v={day(view.last_day)} /><Row k="Dues" v={inr(view.dues)} /><Row k="Requested" v={day(view.requested_on)} /><Row k="Status" v={view.status} /></dl>
         <Foot close={() => setView(null)} left={<>{view.status === "Approved" && view.dues > 0 && <button type="button" className={small} disabled={act.busy} onClick={async () => { if (await clear(view)) setView({ ...view, dues: 0 }); }}>Mark dues cleared</button>}{view.status === "Approved" && <button type="button" className={primaryCls} disabled={act.busy || view.dues > 0} onClick={() => void set(view, "Completed")}>Complete withdrawal</button>}</>} /></>}</Modal>
       <Modal open={adding} title="New withdrawal request" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student name"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
           <Field label="Reason"><input className={inputCls} required minLength={2} maxLength={200} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
           <div className="grid grid-cols-2 gap-3"><Field label="Last day"><WheelDatePicker className={inputCls} required value={f.last_day} onChange={(e) => setF({ ...f, last_day: e.target.value })} /></Field><Field label="Dues (₹)"><input type="number" min={0} className={inputCls} value={f.dues} onChange={(e) => setF({ ...f, dues: e.target.value })} /></Field></div>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
@@ -265,10 +269,10 @@ export function StudentReportPages({ tab }: { tab: ReportsTab }) {
   if (tab === "student-list") {
     return (
       <div className="space-y-5" data-report>{eb}
-        <ListPanel title="Student list" noun="students" search={search} onSearch={setSearch} exportName="student-list" head={["Student", "Admission no.", "Class", "Gender", "Status"]} exportRows={list.map((r) => [r.name, r.registration_no, r.class_label, gOf(r), stat(r)])}
+        <ListPanel title="Student list" noun="students" search={search} onSearch={setSearch} exportName="student-list" head={["Student name", "Admission no.", "Class", "Gender", "Status"]} exportRows={list.map((r) => [r.name, r.registration_no, r.class_label, gOf(r), stat(r)])}
           extra={<><SearchSelect className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{classes.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</SearchSelect><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option>Male</option><option>Female</option></select></>}
-          tableHead={["Student", "Class", "Gender", "Roll no.", "Status", ""]} empty={roster.loading ? "Loading…" : "No students."}
-          rows={list.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p><p className="text-xs text-slate-400">{r.registration_no}</p></div>, r.class_label, gOf(r), r.roll_no || "—", <Chip key="s" tone={r.status === "Enrolled" ? "good" : "mute"}>{stat(r)}</Chip>, <button key="v" type="button" className={small} onClick={() => setView({ title: r.name, rows: [["Admission no.", r.registration_no], ["Class", r.class_label], ["Gender", gOf(r)], ["Roll no.", r.roll_no || "—"], ["Status", stat(r)]] })}>View details</button>])} />
+          tableHead={["Student name", "Admission no.", "Class", "Gender", "Roll no.", "Status", ""]} empty={roster.loading ? "Loading…" : "No students."}
+          rows={list.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p></div>, r.registration_no, r.class_label, gOf(r), r.roll_no || "—", <Chip key="s" tone={r.status === "Enrolled" ? "good" : "mute"}>{stat(r)}</Chip>, <button key="v" type="button" className={small} onClick={() => setView({ title: r.name, rows: [["Admission no.", r.registration_no], ["Class", r.class_label], ["Gender", gOf(r)], ["Roll no.", r.roll_no || "—"], ["Status", stat(r)]] })}>View details</button>])} />
         <Detail view={view} close={() => setView(null)} />
       </div>
     );
@@ -301,10 +305,10 @@ export function StudentReportPages({ tab }: { tab: ReportsTab }) {
   return (
     <div className="space-y-5" data-report>{eb}
       <Tiles items={[{ label: "Active", value: n("Active").toLocaleString("en-IN"), sub: pct(n("Active"), all.length) }, { label: "Inactive", value: n("Inactive"), sub: "Suspended, transferred or graduated" }, { label: "Withdrawn", value: n("Withdrawn"), sub: "Left the school" }]} />
-      <ListPanel title="Not active" noun="students" search={search} onSearch={setSearch} exportName="status-report" head={["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]}
+      <ListPanel title="Not active" noun="students" search={search} onSearch={setSearch} exportName="status-report" head={["Student name", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]}
         exportRows={gone.map((r) => [r.name, r.registration_no, r.class_label, gOf(r), father(r.id)?.name ?? "", father(r.id)?.mobile ?? "", stat(r)])}
         extra={<><SearchSelect className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{classes.map(([id, nm]) => <option key={id} value={id}>{nm}</option>)}</SearchSelect><select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option>Male</option><option>Female</option></select></>}
-        tableHead={["Student", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""]} empty={roster.loading ? "Loading…" : "Nobody is inactive or withdrawn."}
+        tableHead={["Student name", "Class", "Gender", "Father", "Mobile", "Attendance", "Fee due", "Status", ""]} empty={roster.loading ? "Loading…" : "Nobody is inactive or withdrawn."}
         rows={gone.map((r) => [<div key="n"><p className="font-semibold text-[#026f9b]">{r.name}</p><p className="text-xs text-slate-400">{r.registration_no}</p></div>, r.class_label, gOf(r), father(r.id)?.name ?? "—", father(r.id)?.mobile || "—", "—", "—", <Chip key="s" tone="mute">{stat(r)}</Chip>,
           <span key="a" className="flex gap-1.5"><Link href="/school/students/student-profile" className={small}>Profile</Link><button type="button" className={small} onClick={() => setView({ title: r.name, rows: [["Admission no.", r.registration_no], ["Class", r.class_label], ["Gender", gOf(r)], ["Father", father(r.id)?.name ?? "—"], ["Mobile", father(r.id)?.mobile || "—"], ["Status", stat(r)]] })}>View details</button></span>])} />
       <Detail view={view} close={() => setView(null)} />

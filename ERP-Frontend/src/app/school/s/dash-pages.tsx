@@ -158,8 +158,8 @@ export function StudentStatistics({ tab }: { tab: StudentTab }) {
             <input className={`${inputCls} max-w-xs`} placeholder="Search students" aria-label="Search students" value={search} onChange={(e) => setSearch(e.target.value)} />
             <SearchSelect className={`${inputCls} max-w-[10rem]`} aria-label="Class" value={grade} onChange={(e) => setGrade(e.target.value)}><option value="">All classes</option>{(data?.grades ?? []).map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>
             <select className={`${inputCls} max-w-[10rem]`} aria-label="Gender" value={gender} onChange={(e) => setGender(e.target.value)}><option value="">All genders</option><option value="male">Male</option><option value="female">Female</option></select>
-          <ExportPrint name={`students-${tab}`} head={["Student", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]} rows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, r.status])} /></div>
-          <SimpleTable head={[{ h: "Student" }, { h: "Class" }, { h: "Gender" }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "Fee due" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No students."}
+          <ExportPrint name={`students-${tab}`} head={["Student name", "Admission no.", "Class", "Gender", "Father", "Mobile", "Status"]} rows={rows.map((r) => [r.name, r.registration_no, r.class_section, r.gender, r.father, r.mobile, r.status])} /></div>
+          <SimpleTable head={[{ h: "Student name" }, { h: "Class" }, { h: "Gender" }, { h: "Father" }, { h: "Mobile" }, { h: "Attendance" }, { h: "Fee due" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No students."}
             rows={rows.map((r) => [<Link key="n" href={`/school/students/student-profile?studentId=${r.id}`} className="block group"><p className="font-semibold text-[#026f9b] group-hover:underline">{r.name}</p><p className="text-xs text-slate-400 group-hover:text-[#026f9b]">{r.registration_no}</p></Link>, r.class_section, r.gender, r.father, r.mobile, "—", "—", <Chip key="s" tone={status(r)}>{r.status}</Chip>,
               <span key="a" className="flex gap-1.5"><Link href={`/school/students/student-profile?studentId=${r.id}`} className={small}>Profile</Link><button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
         </Panel>
@@ -309,10 +309,10 @@ type AdmissionTab = "enquiries" | "applications" | "approved" | "rejected";
 interface AdmissionRow { id: string; code: string; child: string; class_sought: string; parent: string; mobile: string; source: string; date: string; status: string; counsellor?: string; raw?: string }
 interface AdmissionData extends YearData { available: boolean; names: boolean; rejected: number; funnel: { enquiries: number; applications: number; tested: number; approved: number; admitted: number }; enquiries: AdmissionRow[]; applications: AdmissionRow[] }
 const LIST: Record<AdmissionTab, [string, string[]]> = {
-  enquiries: ["Admission enquiries", ["Enquiry no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status"]],
-  applications: ["Applications", ["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
-  approved: ["Applications", ["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
-  rejected: ["Applications", ["Application no.", "Child", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
+  enquiries: ["Admission enquiries", ["Enquiry no.", "Child name", "Class sought", "Parent", "Mobile", "Source", "Counsellor", "Date", "Status"]],
+  applications: ["Applications", ["Application no.", "Child name", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
+  approved: ["Applications", ["Application no.", "Child name", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
+  rejected: ["Applications", ["Application no.", "Child name", "Class sought", "Parent", "Mobile", "Source", "Applied on", "Status"]],
 };
 const OK = ["Approved", "Fee paid", "Registered", "Allocated"];
 

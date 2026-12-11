@@ -12,6 +12,7 @@ import { Loading } from "../../teacher/t/dash-pages";
 import { useHealth } from "../context";
 import { Actions, Buttons, Done, Field, Status, StepStrip, Table, Who, day, input, note, pill, post, solid, todayIst, when } from "./ui";
 import { useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const API = "/health-desk";
 const sub = (p: { class_label: string; registration_no: string }) => `${p.class_label} · ${p.registration_no}`;
@@ -73,7 +74,7 @@ export function Appointments() {
     const referred_by = f.referred_by === "Incident" ? `Incident ${f.incident}`.trim() : f.referred_by;
     if (await act.run(() => post(`${API}/counselling`, { student_id: f.student_id || x?.students[0]?.id, session_at: `${f.date}T${f.time}`, referred_by, counsellor: f.counsellor || x?.counsellors[0], ...(f.about ? { about: f.about } : {}) }))) { setF(null); setDone("Appointment booked."); }
   };
-  const missed = (s: Appointment) => { if (!window.confirm(`Mark ${s.student}'s appointment as missed?`)) return; setDone(""); void act.run(() => post(`${API}/counselling/${s.id}/status`, { status: "Missed" })); };
+  const missed = async (s: Appointment) => { if (!await askConfirm(`Mark ${s.student}'s appointment as missed?`)) return; setDone(""); void act.run(() => post(`${API}/counselling/${s.id}/status`, { status: "Missed" })); };
   const record = async (e: FormEvent) => {
     e.preventDefault(); if (!rec) return; setDone("");
     if (await act.run(() => post(`${API}/counselling/${rec.id}/record`, { note: r.note, progress: r.progress, next_on: r.next_on || null, shared: r.shared }))) { setRec(null); setDone("Session recorded."); }
@@ -86,13 +87,13 @@ export function Appointments() {
       <Done text={done} />
       <ErrorBanner message={error || (f || rec ? "" : act.error)} />
       <Loading on={loading && !x} />
-      {x && <Table title="Appointments" noun="appointments" exportName="counselling-appointments" empty="No appointments yet." filter={["Scheduled", "Done", "Missed"]} head={["When", "Student", "About", "Referred by", "Status", ""]}
+      {x && <Table title="Appointments" noun="appointments" exportName="counselling-appointments" empty="No appointments yet." filter={["Scheduled", "Done", "Missed"]} head={["When", "Student name", "About", "Referred by", "Status", ""]}
         rows={x.items.map((s) => ({ key: s.id, find: `${s.student} ${sub(s)} ${s.referred_by} ${s.about ?? ""}`, group: [s.status], out: [when(s.session_at), `${s.student} (${sub(s)})`, s.about === null ? "Confidential" : s.about, s.referred_by, s.status],
           cells: [when(s.session_at), <Who key="s" name={s.student} sub={sub(s)} />, s.about === null ? <Status key="a" s="Confidential" /> : s.about || "—", s.referred_by, <Status key="x" s={s.status} />,
             s.status === "Scheduled" ? <Actions key="b">{allowed.counsel && <button type="button" className={solid} disabled={act.busy} onClick={() => { setDone(""); setR({ note: "", progress: "Improving", next_on: "", shared: false }); setRec(s); }}>Record session</button>}<button type="button" className={pill} disabled={act.busy} onClick={() => missed(s)}>Missed</button></Actions> : null] }))} />}
       <Modal open={!!f} title="Book appointment" onClose={() => setF(null)}>{f && x && <form onSubmit={book} className="space-y-3">
         <ErrorBanner message={act.error} />
-        <Field label="Student"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+        <Field label="Student name"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Date"><WheelDatePicker required min={todayIst()} className={input} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
           <Field label="Time"><input type="time" required className={input} value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></Field>
@@ -137,7 +138,7 @@ export function SessionRecords() {
       <ViewingAs counsellor={who.data?.counsellor ?? ""} />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
-      {x && <Table title="Session records" noun="sessions" exportName="session-records" empty="No sessions have been held yet." head={["Case", "Student", "Session", "Notes", "Next", "Progress"]}
+      {x && <Table title="Session records" noun="sessions" exportName="session-records" empty="No sessions have been held yet." head={["Case", "Student name", "Session", "Notes", "Next", "Progress"]}
         rows={x.items.map((r) => ({ key: r.id, find: `${r.case_code} ${r.student} ${sub(r)} ${r.progress}`, out: [r.case_code, `${r.student} (${sub(r)})`, nth(r), "Confidential", r.next_on ? day(r.next_on) : "", r.progress],
           cells: [r.case_code || "—", <Who key="s" name={r.student} sub={sub(r)} />, nth(r), notes(r), r.next_on ? day(r.next_on) : "—", r.progress ? <Status key="p" s={r.progress} /> : "—"] }))} />}
       <Modal open={!!open} wide title={open ? `${open.case_code ? `${open.case_code} · ` : ""}${open.student}` : ""} onClose={() => { setOpen(null); reload(); }}>{open && session && <div className="space-y-3">
@@ -167,7 +168,7 @@ export function Referrals() {
       <ViewingAs counsellor={who.data?.counsellor ?? ""} />
       <ErrorBanner message={error} />
       <Loading on={loading && !x} />
-      {x && <Table title="Referrals" noun="referrals" search={false} exportName="referrals" empty="No referrals yet." head={["Ref.", "Student", "Referred to", "Why", "On", "Update", ""]}
+      {x && <Table title="Referrals" noun="referrals" search={false} exportName="referrals" empty="No referrals yet." head={["Ref.", "Student name", "Referred to", "Why", "On", "Update", ""]}
         rows={x.items.map((r) => ({ key: r.id, find: `${r.code} ${r.student} ${r.referred_to}`, out: [r.code, `${r.student} (${sub(r)})`, r.referred_to, r.why === null ? "Confidential" : r.why, day(r.opened_on), [r.update, r.status === "Closed" && "closed"].filter(Boolean).join(" · ")],
           cells: [r.code, <Who key="s" name={r.student} sub={sub(r)} />, r.referred_to, r.why === null ? <Status key="w" s="Confidential" /> : r.why || "—", day(r.opened_on), [r.update, r.status === "Closed" && "closed"].filter(Boolean).join(" · ") || "—",
             r.status === "Open" ? <button key="u" type="button" className={pill} onClick={() => { setU({ update: r.update, close: false }); setEdit(r); }}>Update</button> : null] }))} />}
@@ -179,7 +180,7 @@ export function Referrals() {
       </form>}</Modal>
       <Modal open={!!f} title="Add referral" onClose={() => setF(null)}>{f && x && <form onSubmit={add} className="space-y-3">
         <ErrorBanner message={act.error} />
-        <Field label="Student"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
+        <Field label="Student name"><SearchSelect className={input} required value={f.student_id || x.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</SearchSelect></Field>
         <Field label="Referred to"><input className={input} required minLength={2} maxLength={120} value={f.referred_to} onChange={(e) => setF({ ...f, referred_to: e.target.value })} /></Field>
         <Field label="Why"><input className={input} required minLength={2} maxLength={200} value={f.why} onChange={(e) => setF({ ...f, why: e.target.value })} /></Field>
         {allowed.counsel && <label className="flex items-center gap-2 text-[12.5px] text-slate-900"><input type="checkbox" className="accent-[#0294CE]" checked={f.confidential} onChange={(e) => setF({ ...f, confidential: e.target.checked })} />Keep the reason confidential</label>}
@@ -200,14 +201,14 @@ export function Requests() {
     e.preventDefault(); if (!book) return;
     if (await act.run(() => post(`${API}/counselling-requests/${book.id}`, { action: "book", session_at: `${f.date}T${f.time}`, counsellor: f.counsellor || x?.counsellors[0] }))) { setDone(`${book.code} booked. The parent was told.`); setBook(null); }
   };
-  const decline = (r: Ask) => { if (!window.confirm(`Decline ${r.code}?`)) return; setDone(""); void act.run(() => post(`${API}/counselling-requests/${r.id}`, { action: "decline" })).then((ok) => ok && setDone(`${r.code} declined. The parent was told.`)); };
+  const decline = async (r: Ask) => { if (!await askConfirm(`Decline ${r.code}?`)) return; setDone(""); void act.run(() => post(`${API}/counselling-requests/${r.id}`, { action: "decline" })).then((ok) => ok && setDone(`${r.code} declined. The parent was told.`)); };
   return (
     <div data-report className="space-y-4">
       <Head title="Parent and Student Requests" subtitle="Requests sent from the parent and student apps. Your reply goes straight back to them." />
       <Done text={done} />
       <ErrorBanner message={error || (book ? "" : act.error)} />
       <Loading on={loading && !x} />
-      {x && <Table title="Counselling requests" noun="requests" exportName="counselling-requests" empty="No counselling requests." head={["Request", "Child", "Details", "Sent", "Status", ""]}
+      {x && <Table title="Counselling requests" noun="requests" exportName="counselling-requests" empty="No counselling requests." head={["Request", "Child name", "Details", "Sent", "Status", ""]}
         rows={x.items.map((r) => ({ key: r.id, find: `${r.code} ${r.child} ${r.parent} ${r.details} ${r.status}`, out: [r.code, `${r.child} ${r.class_label} (${r.parent})`, r.details, day(r.sent_on), r.status], cells: [r.code, <span key="c"><b className="block font-semibold text-slate-900">{[r.child, r.class_label].filter(Boolean).join(" · ")}</b><span className="block text-[11px] text-[#026f9b]">{r.parent}</span></span>, r.details, day(r.sent_on), <Status key="s" s={r.status} />,
           r.status === "Sent" ? <Actions key="a"><button type="button" className={solid} disabled={act.busy} onClick={() => { setDone(""); setF({ date: todayIst(), time: "", counsellor: "" }); setBook(r); }}>Book</button><button type="button" className={pill} disabled={act.busy} onClick={() => decline(r)}>Decline</button></Actions> : null] }))} />}
       <Modal open={!!book} title={book ? `Book · ${book.code} · ${book.child}` : ""} onClose={() => setBook(null)}>{book && <form onSubmit={save} className="space-y-3">

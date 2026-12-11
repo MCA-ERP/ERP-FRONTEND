@@ -8,6 +8,7 @@ import { Panel } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, createItem, dataText, dayEnd, dayStart, deleteItem, small, toDay, updateItem, useItems } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 const WHERE = ["Home · top", "Pricing", "Features", "Dashboard (school portal)"];
 
@@ -81,7 +82,7 @@ export function BannersTab() {
                           <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => run(() => updateItem(b.id, { status: "archived" }))}>Archive</button>
                         </>
                       )}
-                      <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => window.confirm(`Delete "${b.title}"?`) && run(() => deleteItem(b.id))}>Delete</button>
+                      <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={async () => await askConfirm(`Delete "${b.title}"?`) && run(() => deleteItem(b.id))}>Delete</button>
                     </div>
                   </td>
                 </tr>

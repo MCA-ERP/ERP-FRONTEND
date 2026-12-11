@@ -59,8 +59,8 @@ export function ParentConvPages({ tab }: { tab: "parent-messages" | "teacher-rep
   const d = useLoad(() => schoolFetch<{ items: Conv[] }>(`${V}/conversations`), []); const [search, setSearch] = useState(""); const [v, setV] = useState<Conv | null>(null);
   const kind = tab === "parent-messages" ? "Parent message" : "Teacher reply"; const scope = (d.data?.items ?? []).filter((i) => i.kind === kind).map((i) => ({ ...i, status: i.status })); const rows = scope.filter((i) => has(i, search));
   return <div className="space-y-5" data-report><ErrorBanner message={d.error} />{tiles([["Parent conversations", scope.length, "Sample records shown"], ...present(scope, tab === "parent-messages" ? ["Unread", "Closed", "Replied"] : ["Replied", "Closed", "Unread"])])}
-    <ListPanel title="Parent conversations" noun="conversations" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Student", "Teacher", "Last message", "Type", "Time", "Status"]} exportRows={rows.map((i) => [i.parent_name, i.student_name, i.teacher_name, i.last_message, i.kind, day(i.created_at), i.status])}
-      tableHead={["Parent", "Student", "Teacher", "Last message", "Type", "Time", "Status", ""]} empty={d.loading ? "Loading…" : "No conversations yet. They come from the Parent app."}
+    <ListPanel title="Parent conversations" noun="conversations" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Student name", "Teacher", "Last message", "Type", "Time", "Status"]} exportRows={rows.map((i) => [i.parent_name, i.student_name, i.teacher_name, i.last_message, i.kind, day(i.created_at), i.status])}
+      tableHead={["Parent", "Student name", "Teacher", "Last message", "Type", "Time", "Status", ""]} empty={d.loading ? "Loading…" : "No conversations yet. They come from the Parent app."}
       rows={rows.map((i) => [i.parent_name, <b key="s" className="font-semibold text-[#026f9b]">{i.student_name}</b>, i.teacher_name, i.last_message, i.kind, day(i.created_at), <Chip key="c" tone={T(i.status)}>{i.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setV(i)}>View details</button>])} />
     <Modal open={!!v} title={v ? `${v.parent_name} · ${v.student_name}` : ""} onClose={() => setV(null)}>{v && <><dl><Row k="Teacher" v={v.teacher_name} /><Row k="Type" v={v.kind} /><Row k="Time" v={when(v.created_at)} /><Row k="Status" v={v.status} /><Row k="Last message" v={v.last_message} /></dl><Close on={() => setV(null)} /></>}</Modal></div>;
 }
@@ -138,8 +138,8 @@ export function GalleryPages({ tab }: { tab: "albums" | "create-album" | "pendin
   }
   if (tab === "photo-consent") {
     const rows = (c.data?.items ?? []).filter((i) => has(i, search));
-    return <div className="space-y-5" data-report><ErrorBanner message={err} /><ListPanel title="No photo consent" noun="students" search={search} onSearch={setSearch} exportName="photo-consent" head={["Student", "Class", "Parent", "Recorded", "Reason", "Status"]} exportRows={rows.map((i) => [i.student_name, i.class_label, i.parent_name, day(i.recorded_on), i.reason, i.status])}
-      tableHead={["Student", "Class", "Parent", "Recorded", "Reason", "Status", ""]} empty={c.loading ? "Loading…" : "Every student has photo consent."}
+    return <div className="space-y-5" data-report><ErrorBanner message={err} /><ListPanel title="No photo consent" noun="students" search={search} onSearch={setSearch} exportName="photo-consent" head={["Student name", "Class", "Parent", "Recorded", "Reason", "Status"]} exportRows={rows.map((i) => [i.student_name, i.class_label, i.parent_name, day(i.recorded_on), i.reason, i.status])}
+      tableHead={["Student name", "Class", "Parent", "Recorded", "Reason", "Status", ""]} empty={c.loading ? "Loading…" : "Every student has photo consent."}
       rows={rows.map((i) => [<b key="n" className="font-semibold text-slate-900">{i.student_name}</b>, i.class_label, i.parent_name, day(i.recorded_on), i.reason, <Chip key="s" tone={T(i.status)}>{i.status}</Chip>, <button key="m" type="button" className={small} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${V}/consent/${i.id}/received`, json("POST", {})))}>Mark consent received</button>])} /></div>;
   }
   const cards = (x?.items ?? []).filter((i) => i.status !== "Sent back");

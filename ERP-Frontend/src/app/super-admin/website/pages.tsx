@@ -7,6 +7,7 @@ import { Panel } from "@/components/admin/dash";
 import { ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls } from "@/components/admin/ui";
 import { Empty, Pills, StatusBadge, createItem, dataText, deleteItem, small, updateItem, useItems } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface Section { name: string; heading: string; text: string }
 const LAYOUTS = ["Standard", "Landing page", "Article", "Legal"];
@@ -76,7 +77,7 @@ export function PagesTab() {
                   <div className="flex justify-end gap-2">
                     <button type="button" className={`${i.status === "published" ? btnGhost : btnPrimary} ${small}`} disabled={busy} onClick={() => run(() => updateItem(i.id, { status: i.status === "published" ? "draft" : "published" }))}>{i.status === "published" ? "Unpublish" : "Publish"}</button>
                     <button type="button" className={`${btnGhost} ${small}`} onClick={() => openForm(i)}>Edit</button>
-                    <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={() => window.confirm(`Delete "${i.title}"?`) && run(() => deleteItem(i.id))}>Delete</button>
+                    <button type="button" className={`${btnGhost} ${small}`} disabled={busy} onClick={async () => await askConfirm(`Delete "${i.title}"?`) && run(() => deleteItem(i.id))}>Delete</button>
                   </div>
                 </td>
               </tr>

@@ -29,9 +29,9 @@ export function FeePlans() {
     <div>
       <Head title="Annual Fee Plan" subtitle="The annual fee plan of each child who has a class. It comes from the school's fee structure for the class; concessions are decided by the accounts team." />
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="Annual fee plans" noun="children" search={search} onSearch={setSearch} exportName="annual-fee-plans" exportHead={["Child", "Class", "Admission no.", "Annual fee", "Plan"]}
+      <DataTable title="Annual fee plans" noun="children" search={search} onSearch={setSearch} exportName="annual-fee-plans" exportHead={["Child name", "Class", "Admission no.", "Annual fee", "Plan"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.admission_no, x.annual, x.assigned ? "Assigned" : "Not assigned"])}
-        head={["Child", "Admission no.", "Annual fee", "Plan", ""]} empty={r.loading ? "Loading…" : "No child has a class yet. Finish Class Allocation first."}
+        head={["Child name", "Admission no.", "Annual fee", "Plan", ""]} empty={r.loading ? "Loading…" : "No child has a class yet. Finish Class Allocation first."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.admission_no ?? "—", inr(x.annual), <Mark key="p" ok={x.assigned} yes="Assigned" no="Not assigned" />,
           x.assigned ? "" : <button key="a" type="button" className={blueBtn} disabled={act.busy || !x.has_group} title={x.has_group ? "" : "The school has no fee group for this class yet"} onClick={() => void act.run(() => schoolFetch(`/admissions/fee-plans/${x.application_id}`, json("POST", {})))}>Assign fee plan</button>])} />
     </div>
@@ -55,9 +55,9 @@ export function PortalAccounts({ tab }: { tab: "to-create" | "created" }) {
     <div>
       <><Head title="Generate Accounts" subtitle="Create Student portal and Parent portal logins. Usernames are generated; the temporary passwords are shown once, to hand to the family." /><PipelineStrip active={10} /></>
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="Accounts to generate" noun="children" search={search} onSearch={setSearch} exportName={todo ? "signins-to-create" : "signins-created"} exportHead={["Child", "Class", "Admission no.", "Parent", "Mobile", "Student sign-in", "Parent sign-in"]}
+      <DataTable title="Accounts to generate" noun="children" search={search} onSearch={setSearch} exportName={todo ? "signins-to-create" : "signins-created"} exportHead={["Child name", "Class", "Admission no.", "Parent", "Mobile", "Student sign-in", "Parent sign-in"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.admission_no, x.parent_name, x.mobile, x.student_login ? "Created" : "Not yet", x.parent_login ? "Created" : "Not yet"])}
-        head={["Child", "Admission no.", "Parent", "Student sign-in", "Parent sign-in", ""]} empty={r.loading ? "Loading…" : todo ? "Nothing to create. Every child with a class has sign-ins." : "No sign-ins created yet."}
+        head={["Child name", "Admission no.", "Parent", "Student sign-in", "Parent sign-in", ""]} empty={r.loading ? "Loading…" : todo ? "Nothing to create. Every child with a class has sign-ins." : "No sign-ins created yet."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.admission_no ?? "—", <ParentCell key="p" name={x.parent_name} mobile={x.mobile} />, <Mark key="s" ok={x.student_login} yes="Created" no="Not yet" />, <Mark key="g" ok={x.parent_login} yes="Created" no="Not yet" />,
           todo ? <button key="a" type="button" className={blueBtn} disabled={act.busy} onClick={() => void create(x)}>Generate</button> : ""])} />
       <Modal open={!!made} title={made ? `Sign-ins for ${made.child}` : ""} onClose={() => setMade(null)}>{made && <>
@@ -86,9 +86,9 @@ export function Confirmation({ tab }: { tab: "to-confirm" | "admitted" }) {
     <div>
       <><Head title="Send Confirmation" subtitle="Send the admission confirmation and the welcome message. This completes the admission. It needs the sign-ins and the fee plan." /><PipelineStrip active={11} /></>
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="Ready to confirm" noun="children" search={search} onSearch={setSearch} exportName={todo ? "to-confirm" : "admitted"} exportHead={["Child", "Class", "Admission no.", "Sign-ins", "Fee plan"]}
+      <DataTable title="Ready to confirm" noun="children" search={search} onSearch={setSearch} exportName={todo ? "to-confirm" : "admitted"} exportHead={["Child name", "Class", "Admission no.", "Sign-ins", "Fee plan"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.admission_no, x.accounts ? "Created" : "Not yet", x.fee_plan ? "Assigned" : "Not assigned"])}
-        head={["Child", "Admission no.", "Sign-ins", "Fee plan", ""]} empty={r.loading ? "Loading…" : todo ? "Nothing waiting. Allocate a class first." : "Nobody is admitted yet."}
+        head={["Child name", "Admission no.", "Sign-ins", "Fee plan", ""]} empty={r.loading ? "Loading…" : todo ? "Nothing waiting. Allocate a class first." : "Nobody is admitted yet."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.admission_no ?? "—", <Mark key="s" ok={x.accounts} yes="Created" no="Not yet" />, <Mark key="f" ok={x.fee_plan} yes="Assigned" no="Not assigned" />,
           todo ? <span key="a" className="flex gap-1.5">{x.accounts && x.fee_plan ? <button type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/admissions/confirmations/${x.application_id}`, json("POST", {})))}>Send and confirm</button> : <Link className={pillBtn} href={!x.accounts ? sectionHref("portal-accounts", "portal-accounts") : `${sectionHref("fee-assignment", "fee-assignment")}?tab=fee-plans`}>{!x.accounts ? "Create sign-ins" : "Assign fee plan"}</Link>}</span> : ""])} />
     </div>

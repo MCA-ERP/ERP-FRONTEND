@@ -7,6 +7,7 @@ import { fmtDay, num, useAction } from "@/components/admin/dash";
 import { Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { small, smallPrimary } from "../pages/shared";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 interface Readiness {
   ready: boolean;
@@ -35,8 +36,8 @@ export default function ApprovalPage() {
   }, [list.data]);
 
   const approve = (id: string, docsDone: boolean) => act.run(() => adminFetch(`/schools/${id}/approve`, json("POST", { status: "Trial", force: !docsDone })));
-  const reject = (id: string, name: string) => {
-    const why = window.prompt(`Why is ${name} being rejected? The reason is kept in its history.`);
+  const reject = async (id: string, name: string) => {
+    const why = await askText(`Why is ${name} being rejected? The reason is kept in its history.`);
     if (!why?.trim()) return;
     void act.run(() => adminFetch(`/schools/${id}/reject`, json("POST", { reason: why.trim() })));
   };
@@ -66,7 +67,7 @@ export default function ApprovalPage() {
                 <Link href={`/super-admin/schools/${sc.id}?tab=setup`} className={small}>Review</Link>
                 <button type="button" className={small} disabled={act.busy} onClick={() => reject(sc.id, sc.name)}>Reject</button>
                 <button type="button" className={smallPrimary} disabled={act.busy || !r?.ready} title={!r?.ready ? "A campus, plan and admin are needed first" : undefined}
-                  onClick={() => (docsDone || window.confirm(`No document has been verified for ${sc.name}. Approve anyway?`)) && approve(sc.id, docsDone)}>
+                  onClick={async () => (docsDone || await askConfirm(`No document has been verified for ${sc.name}. Approve anyway?`)) && approve(sc.id, docsDone)}>
                   Approve
                 </button>
               </span>

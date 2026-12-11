@@ -47,7 +47,7 @@ export function FeeStructure() {
 
 // ═════════════ paid, pending and receipts ═════════════
 interface Receipt { receipt_no: string; school: string; student: string; class_label: string; registration_no: string; paid_on: string; mode: string; total: number; concession: number; lines: { label: string; amount: number }[] }
-const receiptRows = (x: Receipt, parent: string): [string, string][] => [["School", x.school], ["Receipt", x.receipt_no], ["Date", dmy(x.paid_on)], ["Student", `${x.student} · ${x.class_label}`], ["Admission no.", x.registration_no], ["Paid by", `${parent} · ${x.mode}`], ...x.lines.map((l) => [l.label, inr(l.amount)] as [string, string]), ...(x.concession ? [["Concession", `– ${inr(x.concession)}`] as [string, string]] : []), ["Total paid", inr(x.total)]];
+const receiptRows = (x: Receipt, parent: string): [string, string][] => [["School", x.school], ["Receipt", x.receipt_no], ["Date", dmy(x.paid_on)], ["Student name", `${x.student} · ${x.class_label}`], ["Admission no.", x.registration_no], ["Paid by", `${parent} · ${x.mode}`], ...x.lines.map((l) => [l.label, inr(l.amount)] as [string, string]), ...(x.concession ? [["Concession", `– ${inr(x.concession)}`] as [string, string]] : []), ["Total paid", inr(x.total)]];
 const printReceipt = (x: Receipt, parent: string) => { armPrint(); downloadCsv(`receipt-${x.receipt_no}`, ["Item", "Details"], receiptRows(x, parent)); };
 
 export function PaidFees() {
@@ -62,7 +62,7 @@ export function PaidFees() {
         <Loaded r={r}>{(d) => (
           <>
             <Tiles items={[{ label: "Paid this year", value: inr(d.payments.reduce((n, p) => n + p.total, 0)), sub: `${d.payments.length} payments`, tone: "green" }]} />
-            <DataTable title="Paid fees" sub={`${d.payments.length} payments`} name="paid-fees" search head={[{ h: "Date" }, { h: "Child" }, { h: "Term" }, { h: "Amount" }, { h: "Mode" }, { h: "Receipt" }]} empty="No payment yet."
+            <DataTable title="Paid fees" sub={`${d.payments.length} payments`} name="paid-fees" search head={[{ h: "Date" }, { h: "Child name" }, { h: "Term" }, { h: "Amount" }, { h: "Mode" }, { h: "Receipt" }]} empty="No payment yet."
               rows={d.payments.map((p) => row([p.paid_on, `${p.child} · ${p.class_label}`, p.term, p.total, p.mode, p.receipt_no], [bold(dmy(p.paid_on)), `${p.child} · ${p.class_label}`, p.term, inr(p.total), p.mode, p.receipt_no],
                 <button type="button" className={pill} disabled={act.busy} onClick={() => void act.run(async () => printReceipt(await schoolFetch<Receipt>(`/parent/fees/receipts/${p.id}`), me.parent.name))}>Receipt</button>))} />
           </>
@@ -86,7 +86,7 @@ export function PendingFees() {
           return (
             <>
               <Tiles items={[{ label: "To pay now", value: inr(sum(now)), sub: "Overdue or due within 30 days", tone: "amber" }, { label: "Later this year", value: inr(sum(d.dues) - sum(now)), sub: "Not due yet", tone: "amber" }]} />
-              <DataTable title="Pending fees" sub={`${d.dues.length} dues`} name="pending-fees" search head={[{ h: "Child" }, { h: "Term" }, { h: "Due date" }, { h: "Amount" }, { h: "Late fee" }, { h: "Status" }]} empty="Nothing is pending."
+              <DataTable title="Pending fees" sub={`${d.dues.length} dues`} name="pending-fees" search head={[{ h: "Child name" }, { h: "Term" }, { h: "Due date" }, { h: "Amount" }, { h: "Late fee" }, { h: "Status" }]} empty="Nothing is pending."
                 rows={d.dues.map((x) => row([`${x.child} ${x.class_label}`, x.name, x.due_date, x.amount, x.late, x.status], [<span key="c"><b className="text-slate-900">{x.child}</b> <span className="text-slate-500">{x.class_label}</span></span>, x.name, dmy(x.due_date), inr(x.amount), x.late ? <span key="l" className="text-[#ac2c28]">{inr(x.late)}</span> : "—", <Status key="s" value={x.status} />],
                   x.payable ? <button type="button" className={bluePill} onClick={() => router.push(`${goTab("pay")}&due=${x.student_id}:${x.term}`)}>Pay</button> : undefined))} />
             </>
@@ -259,7 +259,7 @@ export function RequestConcession() {
           <Panel title="Request a concession">
             <ErrorBanner message={act.error} />
             <div className="grid gap-3.5 p-4 sm:grid-cols-3">
-              <Lbl label="Child"><SearchSelect className={field} value={f.student_id || child?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{me.children.map((c) => <option key={c.id} value={c.id}>{[c.name, c.class_label].filter(Boolean).join(" · ")}</option>)}</SearchSelect></Lbl>
+              <Lbl label="Child name"><SearchSelect className={field} value={f.student_id || child?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{me.children.map((c) => <option key={c.id} value={c.id}>{[c.name, c.class_label].filter(Boolean).join(" · ")}</option>)}</SearchSelect></Lbl>
               <Lbl label="Type"><SearchSelect className={field} value={f.type || names[0]} onChange={(e) => setF({ ...f, type: e.target.value })}>{names.map((t) => <option key={t}>{t}</option>)}</SearchSelect></Lbl>
               <Lbl label="Concession asked for"><SearchSelect className={field} value={f.percent} onChange={(e) => setF({ ...f, percent: e.target.value })}>{[5, 10, 15, 20, 25, 50, 75, 100].map((p) => <option key={p} value={p}>{p}%</option>)}</SearchSelect></Lbl>
               <Lbl label="Why you're asking" className="sm:col-span-3"><textarea required minLength={3} maxLength={180} placeholder="A few lines are enough" className={`${field} min-h-20`} value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Lbl>

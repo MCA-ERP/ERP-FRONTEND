@@ -12,6 +12,7 @@ import { Pills } from "@/components/admin/pills";
 import { DeliveryLog, Messaging, ServiceDetail } from "./service-detail";
 import { Badge, ErrorBanner, Field, Modal, PageHeader, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { Toast } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Tab = "apps" | "payments" | "messaging" | "api";
 
@@ -180,7 +181,7 @@ function KeysAndHooks({ onChange }: { onChange: () => void }) {
                 <td className="px-4 py-3">{k.status === "active" ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Revoked</Badge>}</td>
                 <td className="px-4 py-3 text-right">
                   {k.status === "active" && (
-                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm(`Revoke "${k.name}"? Apps using it will stop working immediately.`) && run(() => adminFetch(`/integrations/api-keys/${k.id}/revoke`, json("POST", {})))}>Revoke</button>
+                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm(`Revoke "${k.name}"? Apps using it will stop working immediately.`) && run(() => adminFetch(`/integrations/api-keys/${k.id}/revoke`, json("POST", {})))}>Revoke</button>
                   )}
                 </td>
               </tr>
@@ -211,11 +212,11 @@ function KeysAndHooks({ onChange }: { onChange: () => void }) {
                     <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => sendTest(h)}>Send test</button>
                     <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} onClick={() => setDeliveriesFor(h)}>Deliveries</button>
                     <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} onClick={() => { setFormError(""); setHookForm({ id: h.id, url: h.url, description: h.description ?? "", events: h.events }); }}>Edit</button>
-                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm("Create a new signing secret? The old one stops working immediately.") && run(async () => {
+                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm("Create a new signing secret? The old one stops working immediately.") && run(async () => {
                       const r = await adminFetch<{ secret: string }>(`/integrations/webhooks/${h.id}/rotate-secret`, json("POST", {}));
                       setSecret({ title: "New signing secret", value: r.secret, note: "Update the receiver now: deliveries signed with the old secret will fail verification." });
                     })}>Rotate secret</button>
-                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm("Delete this webhook and its delivery history?") && run(() => adminFetch(`/integrations/webhooks/${h.id}`, { method: "DELETE" }))}>Delete</button>
+                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm("Delete this webhook and its delivery history?") && run(() => adminFetch(`/integrations/webhooks/${h.id}`, { method: "DELETE" }))}>Delete</button>
                   </div>
                 </td>
               </tr>

@@ -9,9 +9,10 @@ import { schoolFetch } from "@/lib/school-api";
 import { useSchool } from "../context";
 import { Head } from "../../teacher/t/head";
 import { downloadCsv } from "@/components/admin/csv";
-import { Panel, useAction } from "@/components/admin/dash";
+import { BulkUpload, inBatches, isoDate, type BulkField, type BulkLine, type BulkRow } from "@/components/admin/bulk-upload";
+import { useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
-import { ErrorBanner, Modal, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
+import { ErrorBanner, Modal, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { Foot, FormFoot, okBox, primaryCls } from "./fee-pages";
@@ -33,17 +34,18 @@ const Creds = ({ list, close }: { list: Cred[]; close: () => void }) => (
 );
 
 // ═════════════ registration ═════════════
-function parseCsv(text: string) {
-  const out: { name: string; emp_code: string; designation: string; department: string; joined_on: string; mobile: string; email: string }[] = [];
-  for (const line of text.split(/\r?\n/)) {
-    const c = (line.match(/("([^"]*)"|[^,]*)(,|$)/g) ?? []).map((x) => x.replace(/,$/, "").replace(/^"|"$/g, "").trim());
-    if (!c[0] || /^name$/i.test(c[0])) continue;
-    const d = c[4]?.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/) ?? c[4]?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    const iso = d ? (d[1].length === 4 ? `${d[1]}-${d[2]}-${d[3]}` : `${d[3]}-${d[2].padStart(2, "0")}-${d[1].padStart(2, "0")}`) : "";
-    out.push({ name: c[0], emp_code: c[1] ?? "", designation: c[2] ?? "", department: c[3] ?? "", joined_on: iso, mobile: c[5] ?? "", email: c[6] ?? "" });
-  }
-  return out;
-}
+const STAFF_FIELDS: BulkField[] = [
+  { key: "name", label: "Name", required: true, format: "Full name", example: "Sunitha Rao" },
+  { key: "emp_code", label: "Staff ID", required: false, format: "Must not be in use. Empty gets one automatically", example: "EMP-1210" },
+  { key: "designation", label: "Designation", required: false, format: "For example PRT, TGT, Accountant", example: "TGT" },
+  { key: "department", label: "Department", required: false, format: "A department of the school", example: "Science" },
+  { key: "joined_on", label: "Joining date", required: false, date: true, format: "DD/MM/YYYY, or an Excel date", example: "01/12/2026" },
+  { key: "mobile", label: "Mobile", required: false, format: "Phone number", example: "+91 97010 22114" },
+  { key: "email", label: "Email", required: true, format: "Their login. Must not already have an account", example: "sunitha.rao@school.example" },
+];
+type StaffReply = { valid: number; invalid: number; rows: (Cred & { row: number; ok: boolean; error?: string })[] };
+const staffRows = (rows: BulkRow[]) => rows.map((x) => ({ name: x.name, emp_code: x.emp_code || undefined, designation: x.designation || undefined, department: x.department || undefined, joined_on: isoDate(x.joined_on ?? "") || undefined, mobile: x.mobile || undefined, email: x.email }));
+
 export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk-import" }) {
   const lists = useLoad(() => schoolFetch<{ departments: string[]; designations: string[]; roles: string[] }>(`${H}/registration`), []);
   const act = useAction(() => undefined);
@@ -52,8 +54,6 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
   const [creds, setCreds] = useState<Cred[]>([]);
   const isHr = useSchool().user.role === "HR"; // HR's logins get their role from the type and designation
   const [msg, setMsg] = useFlash("");
-  const [rows, setRows] = useState<ReturnType<typeof parseCsv>>([]);
-  const [res, setRes] = useState<{ valid: number; invalid: number; rows: { row: number; ok: boolean; error?: string }[] } | null>(null);
   const err = lists.error || act.error;
   if (tab === "add-employee") {
     const save = async (e: FormEvent) => { e.preventDefault(); setMsg(""); let c: Cred | null = null; if (await act.run(async () => { c = await schoolFetch<Cred>(`${H}/employees`, json("POST", { name: f.name, email: f.email, mobile: f.mobile || undefined, department: f.department || undefined, designation: f.designation || undefined, staff_type: f.staff_type, role: f.role || undefined, joined_on: f.joined_on || null, gender: f.gender, date_of_birth: f.date_of_birth || null, monthly_salary: f.monthly_salary ? Number(f.monthly_salary) : null, qualification: f.qualification || undefined, pan: f.pan || undefined })); })) { setCreds(c ? [c] : []); setF(blank); setMsg("Staff member added."); } };
@@ -71,35 +71,45 @@ export function EmployeeRegistrationPages({ tab }: { tab: "add-employee" | "bulk
           <Field label="Email"><input type="email" required className={inputCls} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
           <Field label="Monthly salary (₹)"><input type="number" min={0} className={inputCls} value={f.monthly_salary} onChange={(e) => setF({ ...f, monthly_salary: e.target.value })} /></Field>
           <Field label="Qualification"><input className={inputCls} maxLength={120} value={f.qualification} onChange={(e) => setF({ ...f, qualification: e.target.value })} /></Field>
-          <Field label="PAN"><input className={`${inputCls} ${f.pan ? HIDDEN : ""}`} maxLength={10} autoComplete="off" spellCheck={false} placeholder="ABCDE1234F" value={f.pan} onChange={(e) => setF({ ...f, pan: e.target.value.toUpperCase() })} /></Field>
+          <Field label="PAN"><input className={`${inputCls} ${f.pan ? HIDDEN : ""}`} maxLength={10} pattern="[A-Z]{5}[0-9]{4}[A-Z]" title="PAN looks like ABCDE1234F: 5 letters, 4 digits, 1 letter" autoComplete="off" spellCheck={false} placeholder="ABCDE1234F" value={f.pan} onChange={(e) => setF({ ...f, pan: e.target.value.toUpperCase() })} /></Field>
           {!isHr && <Field label="Login role"><SearchSelect className={inputCls} value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="">Automatic</option>{[...new Set(lists.data?.roles ?? [])].map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>}
         </FormCard>
         <Creds list={creds} close={() => setCreds([])} />
       </div>
     );
   }
-  const template = () => downloadCsv("staff-import-template.csv", ["Name", "Staff ID", "Designation", "Department", "Joining date", "Mobile", "Email"], [["Sunitha Rao", "EMP-1210", "TGT", "Science", "01/12/2026", "+91 97010 22114", "sunitha.rao@school.example"]]);
-  const pick = async (file?: File) => { if (!file) return; setRows(parseCsv(await file.text())); setRes(null); setMsg(""); };
-  const run = async (dry: boolean) => {
-    if (!rows.length) return setMsg("Choose a file first.");
-    let r: { valid: number; invalid: number; rows: (Cred & { row: number; ok: boolean; error?: string })[] } | null = null;
-    if (await act.run(async () => { r = await schoolFetch(`${H}/employees/bulk`, json("POST", { dry, rows: rows.map((x) => ({ name: x.name, emp_code: x.emp_code || undefined, designation: x.designation || undefined, department: x.department || undefined, joined_on: x.joined_on || undefined, mobile: x.mobile || undefined, email: x.email })) })); }) && r) {
-      const x = r as { valid: number; invalid: number; rows: (Cred & { row: number; ok: boolean; error?: string })[] };
-      setRes(x);
-      if (!dry) { setCreds(x.rows.filter((y) => y.ok)); setMsg(`${x.valid} staff imported${x.invalid ? `, ${x.invalid} skipped` : ""}.`); setRows([]); }
-    }
+  const send = (dry: boolean, rows: BulkRow[]) => schoolFetch<StaffReply>(`${H}/employees/bulk`, json("POST", { dry, rows: staffRows(rows) }));
+  // a trial run on the server finds used emails and staff IDs before anything is saved
+  const check = async (rows: BulkRow[]) => {
+    const replies = await inBatches(rows, 200, (part) => send(true, part));
+    const seen = new Set<string>();
+    return rows.map((x, i) => {
+      const r = replies[Math.floor(i / 200)];
+      if (x.joined_on && !isoDate(x.joined_on)) return "Check joining date";
+      const bad = r.rows.find((y) => y.row === (i % 200) + 2 && !y.ok)?.error;
+      if (bad) return bad;
+      const keys = [`e:${x.email.toLowerCase()}`, x.mobile.replace(/\D/g, "").length >= 10 ? `m:${x.mobile.replace(/\D/g, "").slice(-10)}` : "", x.emp_code ? `c:${x.emp_code.toLowerCase()}` : ""].filter(Boolean);
+      const hit = keys.find((k) => seen.has(k));
+      if (hit) return `Duplicate: ${hit.startsWith("e:") ? "email" : hit.startsWith("m:") ? "mobile" : "staff ID"} is the same as an earlier row`;
+      keys.forEach((k) => seen.add(k));
+      return "";
+    });
+  };
+  const upload = async (lines: BulkLine[], progress: (n: number) => void, stopped: () => boolean) => {
+    let done = 0; const failed: { line: number; message: string }[] = []; const made: Cred[] = [];
+    await inBatches(lines, 200, async (part, from) => {
+      if (stopped()) return;
+      const r = await send(false, part.map((l) => l.values));
+      done += r.valid; made.push(...r.rows.filter((y) => y.ok));
+      failed.push(...r.rows.filter((y) => !y.ok).map((y) => ({ line: part[y.row - 2]?.line ?? y.row, message: y.error ?? "Invalid row." })));
+      progress(from + part.length);
+    });
+    setCreds(made);
+    return { done, failed };
   };
   return (
-    <div className="space-y-5"><ErrorBanner message={err} />{okBox(msg)}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">1</span>1. Download the template</p><p className="mt-1 text-[12px] text-slate-500">A CSV with the right columns and an example row.</p><div className="mt-6 border-t border-slate-100 pt-3"><button type="button" className={small} onClick={template}>Download template</button></div></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">2</span>2. Fill it in</p><p className="mt-1 text-[12px] text-slate-500">One row per staff member. Dates as DD/MM/YYYY. Each person needs an email for their login.</p><p className="mt-6 border-t border-slate-100 pt-3 text-[12px] text-slate-500">7 columns</p></div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5"><p className="text-[14px] font-semibold text-slate-900"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#dceff9] text-[#026f9b]">3</span>3. Upload</p><p className="mt-1 text-[12px] text-slate-500">We check every row before uploading.</p><div className="mt-3 space-y-3 border-t border-slate-100 pt-3"><input type="file" accept=".csv,text/csv" aria-label="Staff file" onChange={(e) => void pick(e.target.files?.[0])} /><button type="button" className={`${primaryCls} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !rows.length} onClick={() => void run(true)}>Check file</button></div></div>
-      </div>
-      <Panel title="Preview" sub={rows.length ? `${rows.length} rows in the file` : "Sample check of an uploaded file"} right={<button type="button" className={`${btnPrimary} !px-3 !py-1 text-xs`} disabled={act.busy || !res || res.valid === 0} onClick={() => void run(false)}>Upload valid rows</button>}>
-        <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-[13px]"><thead><tr className="bg-[#f3f9fd] text-left text-[11px] uppercase tracking-wide text-slate-500"><th className="px-5 py-2.5 font-medium">Row</th><th className="px-3 py-2.5 font-medium">Name</th><th className="px-3 py-2.5 font-medium">Staff ID</th><th className="px-3 py-2.5 font-medium">Designation</th><th className="px-3 py-2.5 font-medium">Department</th><th className="px-3 py-2.5 font-medium">Joining date</th><th className="px-3 py-2.5 font-medium">Mobile</th><th className="px-3 py-2.5 font-medium">Check</th></tr></thead>
-          <tbody>{rows.map((r, i) => { const c = res?.rows.find((x) => x.row === i + 2); return <tr key={i} className="border-t border-slate-100"><td className="px-5 py-2.5">{i + 2}</td><td className="px-3 py-2.5">{r.name}</td><td className="px-3 py-2.5">{r.emp_code || "—"}</td><td className="px-3 py-2.5">{r.designation}</td><td className="px-3 py-2.5">{r.department}</td><td className="px-3 py-2.5">{r.joined_on ? day(r.joined_on) : "—"}</td><td className="px-3 py-2.5">{r.mobile}</td><td className="px-3 py-2.5">{c ? <Chip tone={c.ok ? "good" : "bad"}>{c.ok ? "Verified" : c.error ?? "Invalid"}</Chip> : "—"}</td></tr>; })}{!rows.length && <tr><td colSpan={8} className="p-6 text-center text-slate-400">Choose a file to preview it here.</td></tr>}</tbody></table></div>
-      </Panel>
+    <div className="space-y-5"><ErrorBanner message={err} />
+      <BulkUpload noun="staff" templateName="staff-upload-template" openHref="/school/hr/employee-directory" openLabel="Open staff directory" fields={STAFF_FIELDS} check={check} upload={upload} />
       <Creds list={creds} close={() => setCreds([])} />
     </div>
   );
@@ -163,8 +173,8 @@ export function ProfilePages({ tab }: { tab: "personal" | "contact" | "qualifica
         <Field label="Date of birth"><WheelDatePicker className={inputCls} value={v("dob", x.date_of_birth)} onChange={(e) => setD({ ...d, dob: e.target.value })} /></Field>
         <Field label="Blood group"><SearchSelect className={inputCls} value={v("blood", x.blood_group)} onChange={(e) => setD({ ...d, blood: e.target.value })}><option value="">—</option>{["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((g) => <option key={g}>{g}</option>)}</SearchSelect></Field>
         <Field label="Marital status"><SearchSelect className={inputCls} value={v("marital", x.marital_status)} onChange={(e) => setD({ ...d, marital: e.target.value })}><option value="">—</option>{["Single", "Married", "Other"].map((g) => <option key={g}>{g}</option>)}</SearchSelect></Field>
-        <Field label="PAN"><input className={`${inputCls} ${d.pan ? HIDDEN : ""}`} maxLength={10} autoComplete="off" spellCheck={false} placeholder="ABCDE1234F" value={d.pan ?? x.pan ?? ""} onFocus={(e) => e.target.select()} onChange={(e) => setD({ ...d, pan: e.target.value.toUpperCase() })} /></Field>
-        <Field label="Aadhaar"><input className={`${inputCls} ${d.aadhaar ? HIDDEN : ""}`} maxLength={14} autoComplete="off" inputMode="numeric" placeholder="12 digits" value={d.aadhaar ?? x.aadhaar} onFocus={(e) => e.target.select()} onChange={(e) => setD({ ...d, aadhaar: e.target.value })} /></Field>
+        <Field label="PAN"><input className={`${inputCls} ${d.pan ? HIDDEN : ""}`} maxLength={14} pattern="[A-Z]{5}[0-9]{4}[A-Z]|•{6}[A-Z0-9]{4}" title="PAN looks like ABCDE1234F: 5 letters, 4 digits, 1 letter" autoComplete="off" spellCheck={false} placeholder="ABCDE1234F" value={d.pan ?? x.pan ?? ""} onFocus={(e) => e.target.select()} onChange={(e) => setD({ ...d, pan: e.target.value.toUpperCase() })} /></Field>
+        <Field label="Aadhaar"><input className={`${inputCls} ${d.aadhaar ? HIDDEN : ""}`} maxLength={14} pattern="[0-9]{4} ?[0-9]{4} ?[0-9]{4}|XXXX XXXX [0-9]{4}" title="Aadhaar has exactly 12 digits" autoComplete="off" inputMode="numeric" placeholder="12 digits" value={d.aadhaar ?? x.aadhaar} onFocus={(e) => e.target.select()} onChange={(e) => setD({ ...d, aadhaar: e.target.value.replace(/[^0-9X ]/g, "") })} /></Field>
       </FormCard>
       </fieldset>
     </div>
@@ -207,6 +217,7 @@ export function DepartmentPages({ tab }: { tab: "department-list" | "add-departm
   const act = useAction(() => l.reload());
   const [search, setSearch] = useState(""); const [msg, setMsg] = useFlash("");
   const [view, setView] = useState<{ id: string; name: string; head: string; campus: string; staff: number; status: string } | null>(null);
+  const [rename, setRename] = useState("");
   const [f, setF] = useState({ name: "", head_id: "", campus_id: "" });
   const x = l.data; const all = x?.items ?? []; const rows = all.filter((i) => has(i, search)); const a = all.filter((i) => i.status === "Active").length;
   if (tab === "add-department") {
@@ -221,8 +232,8 @@ export function DepartmentPages({ tab }: { tab: "department-list" | "add-departm
       <ListPanel title="Departments" noun="departments" search={search} onSearch={setSearch} exportName="departments" head={["Department", "Head", "Staff", "Campus", "Status"]} exportRows={rows.map((i) => [i.name, i.head, i.staff, i.campus, i.status])}
         extra={!all.length ? <button type="button" className={`${primaryCls} !px-3`} disabled={act.busy} onClick={() => void act.run(async () => { const r = await schoolFetch<{ added: number }>(`${H}/departments/from-staff`, json("POST", {})); setMsg(`${r.added} departments added from the staff records.`); })}>Add from staff records</button> : null}
         tableHead={["Department", "Head", "Staff", "Campus", "Status", ""]} empty={l.loading ? "Loading…" : "No departments yet."}
-        rows={rows.map((i) => [<b key="n" className="font-semibold text-slate-900">{i.name}</b>, i.head || "—", <span key="s" className="block text-right">{i.staff}</span>, i.campus, <Chip key="t" tone={i.status === "Active" ? "good" : "mute"}>{i.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(i)}>View details</button>])} />
-      <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Head" v={view.head || "—"} /><Row k="Staff" v={view.staff} /><Row k="Campus" v={view.campus} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${H}/departments/${view.id}`, json("PATCH", { status: view.status === "Active" ? "Inactive" : "Active" }))).then((ok) => ok && setView(null))}>{view.status === "Active" ? "Make inactive" : "Make active"}</button>} /></>}</Modal>
+        rows={rows.map((i) => [<b key="n" className="font-semibold text-slate-900">{i.name}</b>, i.head || "—", <span key="s" className="block text-right">{i.staff}</span>, i.campus, <Chip key="t" tone={i.status === "Active" ? "good" : "mute"}>{i.status}</Chip>, <button key="v" type="button" className={small} onClick={() => { setRename(i.name); setView(i); }}>View details</button>])} />
+      <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><form className="mb-4 flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); void act.run(() => schoolFetch(`${H}/departments/${view.id}`, json("PATCH", { name: rename }))).then((ok) => { if (ok) { setView(null); setMsg("Renamed. Staff in it now show the new name."); } }); }}><div className="flex-1"><Field label="Department name"><input className={inputCls} required minLength={2} maxLength={60} value={rename} onChange={(e) => setRename(e.target.value)} /></Field></div><button type="submit" className={`${small} !py-2`} disabled={act.busy || rename.trim() === view.name}>Rename</button></form><ErrorBanner message={act.error} /><dl><Row k="Head" v={view.head || "—"} /><Row k="Staff" v={view.staff} /><Row k="Campus" v={view.campus} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={<button type="button" className={small} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`${H}/departments/${view.id}`, json("PATCH", { status: view.status === "Active" ? "Inactive" : "Active" }))).then((ok) => ok && setView(null))}>{view.status === "Active" ? "Make inactive" : "Make active"}</button>} /></>}</Modal>
     </div>
   );
 }

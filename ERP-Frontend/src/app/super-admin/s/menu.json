@@ -62,7 +62,17 @@
      {
       "key": "inactive",
       "title": "Inactive Schools",
-      "description": "Schools that are pending, overdue, suspended or expired."
+      "description": "Schools that are overdue, expired or switched off."
+     },
+     {
+      "key": "suspended",
+      "title": "Suspended Schools",
+      "description": "Schools turned off by the platform team. Reactivate them here."
+     },
+     {
+      "key": "trial",
+      "title": "Trial Schools",
+      "description": "Schools on a free trial. Activate or suspend them here."
      }
     ]
    },
@@ -78,12 +88,17 @@
      {
       "key": "admins",
       "title": "Admins",
-      "description": "Platform team members and school administrators."
+      "description": "School Admins, Principals and the platform team."
      },
      {
       "key": "teachers",
-      "title": "Teachers",
-      "description": "Teacher accounts by school, with activity."
+      "title": "Teaching",
+      "description": "Teachers, class teachers and heads of department, by school."
+     },
+     {
+      "key": "nonteaching",
+      "title": "Non-Teaching",
+      "description": "Accountants, librarians, front office and other staff who do not teach."
      },
      {
       "key": "students",
@@ -107,9 +122,9 @@
       "description": "Paid subscriptions in force."
      },
      {
-      "key": "expired",
-      "title": "Expired",
-      "description": "Subscriptions that ended or lapsed."
+      "key": "renewal",
+      "title": "Renewal Due",
+      "description": "Subscriptions renewing soon."
      },
      {
       "key": "trial",
@@ -117,9 +132,9 @@
       "description": "Schools on a free trial."
      },
      {
-      "key": "renewal",
-      "title": "Renewal Due",
-      "description": "Subscriptions renewing soon."
+      "key": "suspended",
+      "title": "Suspended",
+      "description": "Schools suspended by the platform team."
      }
     ]
    },
@@ -179,6 +194,11 @@
       "key": "add",
       "title": "Add School",
       "description": "Register a new school in seven steps, from details to activation."
+     },
+     {
+      "key": "bulk",
+      "title": "Bulk Upload",
+      "description": "Register many schools at once from an Excel or CSV file."
      },
      {
       "key": "application",
@@ -373,6 +393,45 @@
       "key": "audit",
       "title": "Audit Trail",
       "description": "Every change to this school's records, with old and new values."
+     }
+    ]
+   }
+  ]
+ },
+ "bulk": {
+  "label": "Bulk Uploads",
+  "area": "schools",
+  "sections": [
+   {
+    "key": "schools",
+    "label": "School Upload",
+    "pages": [
+     {
+      "key": "schools",
+      "title": "Bulk Upload Schools",
+      "description": "Register many schools from one Excel or CSV file."
+     }
+    ]
+   },
+   {
+    "key": "students",
+    "label": "Student Upload",
+    "pages": [
+     {
+      "key": "students",
+      "title": "Bulk Upload Students",
+      "description": "Add many students to a school from one Excel or CSV file."
+     }
+    ]
+   },
+   {
+    "key": "staff",
+    "label": "Staff Upload",
+    "pages": [
+     {
+      "key": "staff",
+      "title": "Bulk Upload Staff",
+      "description": "Add many staff members to a school from one Excel or CSV file."
      }
     ]
    }

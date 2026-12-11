@@ -118,8 +118,8 @@ function PayList({ title, only }: { title: string; only?: string }) {
   const rows = (p.data?.items ?? []).filter((x) => (!only || x.paid_on === only) && has(x, search));
   return (
     <div><ErrorBanner message={p.error} />
-      <ListPanel title={title} noun="payments" search={search} onSearch={setSearch} exportName={title.toLowerCase().replace(/\W+/g, "-")} head={["Receipt", "Student", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status"]} exportRows={rows.map((x) => [x.receipt_no, x.student, x.class_label, x.fee, x.total, x.mode, x.collected_at, day(x.paid_on), x.status])}
-        tableHead={["Receipt", "Student", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status", ""]} empty={p.loading ? "Loading…" : "No payments."}
+      <ListPanel title={title} noun="payments" search={search} onSearch={setSearch} exportName={title.toLowerCase().replace(/\W+/g, "-")} head={["Receipt", "Student name", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status"]} exportRows={rows.map((x) => [x.receipt_no, x.student, x.class_label, x.fee, x.total, x.mode, x.collected_at, day(x.paid_on), x.status])}
+        tableHead={["Receipt", "Student name", "Class", "Fee", "Amount", "Mode", "Collected at", "Date", "Status", ""]} empty={p.loading ? "Loading…" : "No payments."}
         rows={rows.map((x) => [x.receipt_no, <b key="n" className="font-semibold text-[#026f9b]">{x.student}</b>, x.class_label, x.fee, <span key="a" className="block text-right">{inr(x.total)}</span>, x.mode, x.collected_at, day(x.paid_on), <Chip key="s" tone={tone(x.status)}>{x.status}</Chip>, <button key="v" type="button" className={small} onClick={() => void schoolFetch<Rcpt>(`${F}/receipt/${x.id}`).then((r) => printReceipt(r))}>View details</button>])} />
     </div>
   );
@@ -206,7 +206,7 @@ export function CanteenPages() {
           <tbody>{x.daily.map((d) => <tr key={d.date} className="border-t border-slate-100"><td className="px-5 py-3">{day(d.date)}</td><td className="px-3 py-3">{inr(d.topups)}</td><td className="px-3 py-3">{inr(d.purchases)}</td><td className="px-3 py-3">{d.journal}</td></tr>)}{!x.daily.length && <tr><td colSpan={4} className="p-6 text-center text-slate-400">No wallet activity yet.</td></tr>}</tbody></table></div>
       </Panel>
       <Modal open={adding} title="Add a wallet transaction" onClose={() => setAdding(false)}><form onSubmit={save} className="space-y-3">
-        <Field label="Student"><SearchSelect className={inputCls} value={sel} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label} · {inr(s.balance)}</option>)}</SearchSelect></Field>
+        <Field label="Student name"><SearchSelect className={inputCls} value={sel} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{x.students.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label} · {inr(s.balance)}</option>)}</SearchSelect></Field>
         <div className="grid grid-cols-2 gap-3"><Field label="Type"><select className={inputCls} value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}><option>Top-up</option><option>Purchase</option></select></Field><Field label="Amount (₹)"><input type="number" min={1} required className={inputCls} value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field></div>
         <FormFoot close={() => setAdding(false)} busy={act.busy} /></form></Modal>
     </div>
@@ -296,9 +296,9 @@ function Queue() {
   const rows = (q.data?.items ?? []).filter((x) => has(x, search));
   return (
     <div data-report><ErrorBanner message={q.error || act.error} />{okBox(msg)}
-      <ListPanel title="Today's queue" noun="reminders" search={search} onSearch={setSearch} exportName="reminder-queue" head={["Student", "Class", "Parent", "Step", "Channel", "Amount", "Message"]} exportRows={rows.map((x) => [x.student, x.class_label, x.father, x.step, x.channel, x.amount, x.message])}
+      <ListPanel title="Today's queue" noun="reminders" search={search} onSearch={setSearch} exportName="reminder-queue" head={["Student name", "Class", "Parent", "Step", "Channel", "Amount", "Message"]} exportRows={rows.map((x) => [x.student, x.class_label, x.father, x.step, x.channel, x.amount, x.message])}
         extra={<button type="button" className={`${primaryCls} !px-3`} disabled={act.busy || !rows.some((x) => x.app)} onClick={() => void act.run(async () => { const r = await schoolFetch<{ sent: number; left: number }>(`${F}/reminder-queue/run`, json("POST", {})); setMsg(`${r.sent} sent in the parent app.${r.left ? ` ${r.left} use a channel that is not connected yet, or were already reminded today.` : ""}`); })}>Send parent app reminders</button>}
-        tableHead={["Student", "Class", "Parent", "Step", "Channel", "Amount", "Message"]} empty={q.loading ? "Loading…" : "No reminders are due today."}
+        tableHead={["Student name", "Class", "Parent", "Step", "Channel", "Amount", "Message"]} empty={q.loading ? "Loading…" : "No reminders are due today."}
         rows={rows.map((x) => [<b key="n" className="font-semibold text-[#026f9b]">{x.student}</b>, x.class_label, x.father || "—", x.step, x.channel, inr(x.amount), <span key="m" className="line-clamp-2 max-w-sm text-[12px] text-slate-600">{x.message}</span>])} />
     </div>
   );
@@ -307,7 +307,7 @@ function Log() {
   const q = useLoad(() => schoolFetch<{ items: { id: string; sent_on: string; student: string; class_label: string; amount: number; channel: string }[] }>(`${F}/reminder-log`), []);
   const [search, setSearch] = useState("");
   const rows = (q.data?.items ?? []).filter((x) => has(x, search));
-  return <div data-report><ErrorBanner message={q.error} /><ListPanel title="Reminder log" noun="reminders" search={search} onSearch={setSearch} exportName="reminder-log" head={["Date", "Student", "Class", "Amount", "Channel"]} exportRows={rows.map((x) => [day(x.sent_on), x.student, x.class_label, x.amount, x.channel])} tableHead={["Date", "Student", "Class", "Amount", "Channel"]} empty={q.loading ? "Loading…" : "No reminders sent yet."} rows={rows.map((x) => [day(x.sent_on), <b key="n" className="font-semibold text-[#026f9b]">{x.student}</b>, x.class_label, inr(x.amount), x.channel])} /></div>;
+  return <div data-report><ErrorBanner message={q.error} /><ListPanel title="Reminder log" noun="reminders" search={search} onSearch={setSearch} exportName="reminder-log" head={["Date", "Student name", "Class", "Amount", "Channel"]} exportRows={rows.map((x) => [day(x.sent_on), x.student, x.class_label, x.amount, x.channel])} tableHead={["Date", "Student name", "Class", "Amount", "Channel"]} empty={q.loading ? "Loading…" : "No reminders sent yet."} rows={rows.map((x) => [day(x.sent_on), <b key="n" className="font-semibold text-[#026f9b]">{x.student}</b>, x.class_label, inr(x.amount), x.channel])} /></div>;
 }
 function Results() {
   const q = useLoad(() => schoolFetch<{ sent: number; families: number; paid_after: number; still_due: number }>(`${F}/reminder-results`), []);

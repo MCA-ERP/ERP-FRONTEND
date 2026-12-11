@@ -8,6 +8,7 @@ import { PlanTag, StatusPill } from "@/components/admin/dash";
 import { ErrorBanner, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast } from "@/components/admin/toast";
+import { FieldLabel } from "@/components/admin/required-fields";
 
 export const small = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-800 hover:border-slate-400 disabled:opacity-50";
 export const smallPrimary = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
@@ -82,10 +83,10 @@ export function ToggleRow({ label, hint, checked, onChange, disabled }: { label:
 }
 
 /** Small labelled input used on the forms. */
-export function Labelled({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Labelled({ label, hint, field, children }: { label: string; hint?: string; /** names the field for the Customize switch */ field?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[12.5px] font-medium text-slate-900">{label}</span>
+      <FieldLabel field={field} label={label} />
       {children}
       {hint && <span className="mt-1 block text-[11.5px] text-slate-500">{hint}</span>}
     </label>

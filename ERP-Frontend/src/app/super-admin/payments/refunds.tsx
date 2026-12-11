@@ -4,6 +4,7 @@ import { useState } from "react";
 import { adminFetch, json, qs, type Paged, type RefundRow } from "@/lib/admin-api";
 import { Panel, TabBar, inr2, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Pagination, Th, btnPrimary, fmtDate, useLoad } from "@/components/admin/ui";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 interface Req {
   id: string; amount_paise: number; reason: string; status: "pending" | "approved" | "rejected"; requester_name: string | null; decider_name: string | null;
@@ -21,12 +22,12 @@ export function Refunds({ onChange }: { onChange: () => void }) {
   const pendingCount = useLoad(() => adminFetch<{ pending: number }>("/payments/refund-requests?pageSize=1&status=pending"), []);
   const act = useAction(() => { reqs.reload(); pendingCount.reload(); onChange(); });
 
-  const decide = (r: Req, approve: boolean) => {
+  const decide = async (r: Req, approve: boolean) => {
     let note: string | undefined;
     if (approve) {
-      if (!window.confirm(`Pay back ${inr2(r.amount_paise)} to ${r.institutions?.name}?${r.payments?.gateway === "razorpay" ? " It goes back through Razorpay and cannot be undone." : ""}`)) return;
+      if (!await askConfirm(`Pay back ${inr2(r.amount_paise)} to ${r.institutions?.name}?${r.payments?.gateway === "razorpay" ? " It goes back through Razorpay and cannot be undone." : ""}`)) return;
     } else {
-      const why = window.prompt("Why is this request turned down? The requester will see it.");
+      const why = await askText("Why is this request turned down? The requester will see it.");
       if (!why?.trim()) return;
       note = why.trim();
     }

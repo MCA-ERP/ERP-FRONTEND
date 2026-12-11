@@ -40,10 +40,11 @@ function choicesOf(children: ReactNode, out: Choice[] = []): Choice[] {
 }
 const sorted = (list: string[]) => [...new Set(list.filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
-export function SearchSelect({ children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+/** `searchable` keeps the search box even for a short list. */
+export function SearchSelect({ children, searchable, ...props }: SelectHTMLAttributes<HTMLSelectElement> & { searchable?: boolean }) {
   const choices = useMemo(() => choicesOf(children), [children]);
   const record = RECORD.test(props["aria-label"] ?? "") || choices.some((c) => c.status);
-  if (choices.length <= SEARCH_FROM && !record) return <select {...props}>{children}</select>;
+  if (choices.length <= SEARCH_FROM && !record && !searchable) return <select {...props}>{children}</select>;
   return <Searchable {...props} choices={choices} />;
 }
 

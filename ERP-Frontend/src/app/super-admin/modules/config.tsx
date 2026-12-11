@@ -7,6 +7,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, Switch, small } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 export function Configuration() {
   const [part, setPart] = useState<"settings" | "deps" | "flags">("settings");
@@ -117,7 +118,7 @@ function Flags() {
               </td>
               <td className="px-4 py-3 tabular-nums text-slate-600">{fl.schools_reached} of {fl.live_schools} schools</td>
               <td className="px-4 py-3"><Switch label={`${fl.name} on`} checked={fl.enabled} disabled={act.busy} onChange={(v) => act.run(() => adminFetch(`/module-config/flags/${fl.id}`, json("PATCH", { enabled: v })))} /></td>
-              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Delete ${fl.name}?`) && act.run(() => adminFetch(`/module-config/flags/${fl.id}`, { method: "DELETE" }))}>Delete</button></td>
+              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Delete ${fl.name}?`) && act.run(() => adminFetch(`/module-config/flags/${fl.id}`, { method: "DELETE" }))}>Delete</button></td>
             </tr>
           ))}
         </tbody>

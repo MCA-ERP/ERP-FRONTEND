@@ -7,6 +7,7 @@ import { Badge, ErrorBanner, Th, btnPrimary, inputCls, useDebounced, useLoad } f
 import { Empty, type RoleRow } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface U { id: string; email: string; first_name: string; last_name: string; status: string; institutions: { name: string } | null; roles: { name: string; display_name: string } | null }
 
@@ -83,7 +84,7 @@ function Reassign({ roles, done }: { roles: RoleRow[]; done: () => void }) {
   const toRole = roles.find((r) => r.id === to);
 
   const go = async () => {
-    if (!window.confirm(`Move all ${people.data?.users.length ?? 0} ${fromRole?.display_name} users to ${toRole?.display_name}? Their access changes within a minute.`)) return;
+    if (!await askConfirm(`Move all ${people.data?.users.length ?? 0} ${fromRole?.display_name} users to ${toRole?.display_name}? Their access changes within a minute.`)) return;
     setMsg("");
     await act.run(async () => {
       const r = await adminFetch<{ moved: number }>(`/role-config/roles/${from}/reassign`, json("POST", { to_role_id: to }));

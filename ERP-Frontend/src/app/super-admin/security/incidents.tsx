@@ -8,6 +8,7 @@ import { Pills } from "@/components/admin/pills";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { small } from "../users/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Severity = "Low" | "Medium" | "High";
 type Status = "Open" | "Investigating" | "Mitigated" | "Resolved";
@@ -106,7 +107,7 @@ function Alerts({ onReport }: { onReport: (a: Alert) => void }) {
               <p className="mt-0.5 text-xs text-slate-400">{fmtDate(a.when)}</p>
             </div>
             <div className="flex gap-2">
-              {a.ip && !a.blocked && <button type="button" className={small} disabled={busy} onClick={() => window.confirm(`Block ${a.ip}?`) && run(() => adminFetch("/ip-blocklist", json("POST", { cidr: a.ip, reason: a.title })))}>Block IP</button>}
+              {a.ip && !a.blocked && <button type="button" className={small} disabled={busy} onClick={async () => await askConfirm(`Block ${a.ip}?`) && run(() => adminFetch("/ip-blocklist", json("POST", { cidr: a.ip, reason: a.title })))}>Block IP</button>}
               {a.ip && a.blocked && <Badge tone="gray">Blocked</Badge>}
               <button type="button" className={small} onClick={() => onReport(a)}>Report incident</button>
             </div>

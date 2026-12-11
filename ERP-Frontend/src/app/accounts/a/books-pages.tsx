@@ -100,7 +100,7 @@ export function Vendors() {
             <label className="text-[12px] text-slate-700">Name<input className={`${inputCls} mt-1`} required minLength={2} maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
             <label className="text-[12px] text-slate-700">Supplies<input className={`${inputCls} mt-1`} maxLength={120} value={f.supplies} onChange={(e) => setF({ ...f, supplies: e.target.value })} /></label>
             <label className="text-[12px] text-slate-700">Usual head<SearchSelect className={`${inputCls} mt-1`} value={f.category_id} onChange={(e) => setF({ ...f, category_id: e.target.value })}><option value="">—</option>{r.data?.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</SearchSelect></label>
-            <label className="text-[12px] text-slate-700">GSTIN<input className={`${inputCls} mt-1`} maxLength={15} placeholder="Optional" value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value })} /></label>
+            <label className="text-[12px] text-slate-700">GSTIN<input className={`${inputCls} mt-1`} maxLength={15} pattern="[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]" title="GSTIN has 15 characters, like 36ABCDE1234F1Z5" placeholder="Optional" value={f.gstin} onChange={(e) => setF({ ...f, gstin: e.target.value })} /></label>
           </div>
           <div className="flex justify-end border-t border-slate-100 p-4"><button type="submit" className={blueBtn} disabled={act.busy}>Add vendor</button></div>
         </form>
@@ -121,7 +121,7 @@ export function StudentLedger() {
       <Head title="Student Ledger" subtitle="The student's fee account: every demand, late fee and payment, with a running balance." />
       <ErrorBanner message={list.error || l.error} />
       <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-2.5">
-        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student<SearchSelect aria-label="Student" value={pick} onChange={(e) => setSid(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect></label>
+        <label className="flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student name<SearchSelect aria-label="Student name" value={pick} onChange={(e) => setSid(e.target.value)} className="cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">{list.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {s.class_label}</option>)}</SearchSelect></label>
         {x && <span className="ml-auto text-[12px] text-slate-500">Balance due: {inr(x.balance)}</span>}
       </div>
       <ListPanel title={`Fee ledger · ${x?.student.name ?? ""}`} noun="entries" search={q} onSearch={setQ} exportName="student-ledger" head={["Date", "Particulars", "Debit", "Credit", "Balance"]}

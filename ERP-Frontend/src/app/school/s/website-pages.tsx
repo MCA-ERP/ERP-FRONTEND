@@ -12,6 +12,7 @@ import { useSchool } from "../context";
 import { day, small } from "./dash-pages";
 import { okBox, primaryCls } from "./fee-pages";
 import { useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface Data { school: SiteSchool; site: { saved: boolean; slug: string; template: SiteTemplate; content: SiteContent; published_at: string | null; unpublished_changes: boolean } }
 
@@ -46,7 +47,7 @@ function Editor({ data, reload }: { data: Data; reload: () => void }) {
   const run = async (fn: () => Promise<unknown>, done: string) => { setMsg(""); if (await act.run(fn)) setMsg(done); };
   const save = (e: FormEvent) => { e.preventDefault(); void run(store, "Saved. Publish when you are ready."); };
   const publish = () => void run(async () => { await store(); await schoolFetch("/school/website/publish", { method: "POST" }); }, "Your website is published.");
-  const unpublish = () => { if (window.confirm("Take your website offline?")) void run(() => schoolFetch("/school/website/unpublish", { method: "POST" }), "Your website is offline."); };
+  const unpublish = async () => { if (await askConfirm("Take your website offline?")) void run(() => schoolFetch("/school/website/unpublish", { method: "POST" }), "Your website is offline."); };
 
   return (
     <>

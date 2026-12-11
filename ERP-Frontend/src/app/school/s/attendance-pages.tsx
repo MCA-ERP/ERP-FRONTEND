@@ -127,7 +127,7 @@ export function AttendanceEntryPages({ tab }: { tab: EntryTab }) {
         <button type="button" className="ml-auto rounded-full border border-slate-200 bg-white px-4 py-2 text-[13px] text-slate-900 hover:border-slate-400" onClick={everyone}>{ENTRY[tab].all}</button>
       </SectionBar>
       <Panel title={sh?.label ?? "Class"} sub={`${sh?.students.length ?? 0} students${sh && !sh.marked ? " · not marked yet" : ""}`} right={<span className="flex items-center gap-3 text-xs text-slate-500"><span>P {count("P")} · A {count("A")} · L {count("L")} · H {count("H")} · V {count("V")}</span><button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !sh?.students.length} onClick={() => void save()}>{act.busy ? "Saving…" : "Save attendance"}</button></span>}>
-        <SimpleTable head={["Roll", "Student", "Present", "Absent", "Late", "Half day", "Leave"].map((h) => ({ h }))} empty={sheet.loading ? "Loading…" : "No students in this section."}
+        <SimpleTable head={["Roll", "Student name", "Present", "Absent", "Late", "Half day", "Leave"].map((h) => ({ h }))} empty={sheet.loading ? "Loading…" : "No students in this section."}
           rows={(sh?.students ?? []).map((s) => [s.roll_no || "—", <b key="n" className="font-semibold text-slate-900">{s.name}</b>, ...(["P", "A", "L", "H", "V"] as St[]).map((st) => <button key={st} type="button" aria-label={`${s.name} ${st}`} aria-pressed={cur(s.id, s.status) === st} onClick={() => set(s.id, st)} className={`h-7 w-7 rounded-md border text-[12px] font-semibold ${cur(s.id, s.status) === st ? BTN[st] : "border-slate-200 bg-white text-slate-500 hover:border-slate-400"}`}>{st}</button>)])} />
       </Panel>
     </div>
@@ -162,9 +162,9 @@ export function CorrectionPages({ tab }: { tab: CorrTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || roster.error || act.error} />
       <Tiles items={tiles} />
-      <ListPanel title="Attendance corrections" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Student", "Class", "Date", "Marked", "Should be", "Requested by", "Reason", "Status"]} exportRows={rows.map((c) => [c.code, c.student, c.class_label, day(c.att_date), c.marked, c.should_be, c.requested_by, c.reason, c.status])}
+      <ListPanel title="Attendance corrections" noun="requests" search={search} onSearch={setSearch} exportName={tab} head={["Request no.", "Student name", "Class", "Date", "Marked", "Should be", "Requested by", "Reason", "Status"]} exportRows={rows.map((c) => [c.code, c.student, c.class_label, day(c.att_date), c.marked, c.should_be, c.requested_by, c.reason, c.status])}
         extra={tab === "correction-request" ? <button type="button" className={small} onClick={() => setAdding(true)}>+ New request</button> : null}
-        tableHead={["Request no.", "Student", "Class", "Date", "Marked", "Should be", "Requested by", "Reason", "Status", ""]} empty={loading ? "Loading…" : "No correction requests."}
+        tableHead={["Request no.", "Student name", "Class", "Date", "Marked", "Should be", "Requested by", "Reason", "Status", ""]} empty={loading ? "Loading…" : "No correction requests."}
         rows={rows.map((c) => [c.code, <b key="n" className="font-semibold text-[#026f9b]">{c.student}</b>, c.class_label, day(c.att_date), c.marked, c.should_be, c.requested_by || "—", c.reason, <Chip key="s" tone={tone(c.status)}>{c.status}</Chip>,
           <span key="a" className="flex gap-1.5">{tab === "approvals" && <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(c, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(c, "Approved")}>Approve</button></>}<button type="button" className={small} onClick={() => setView(c)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.student}` : ""} onClose={() => setView(null)}>{view && <>
@@ -172,7 +172,7 @@ export function CorrectionPages({ tab }: { tab: CorrTab }) {
         <Foot close={() => setView(null)} left={view.status === "Pending" ? <><button type="button" className={quietCls} disabled={act.busy} onClick={() => void decide(view, "Rejected")}>Reject</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void decide(view, "Approved")}>Approve</button></> : undefined} /></>}</Modal>
       <Modal open={adding} title="New correction request" onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id} data-status={k.status}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student name"><SearchSelect className={inputCls} required value={f.student_id || kids[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{kids.map((k) => <option key={k.id} value={k.id} data-status={k.status}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.att_date} onChange={(e) => setF({ ...f, att_date: e.target.value })} /></Field>
             <Field label="Should be"><SearchSelect className={inputCls} value={f.should_be} onChange={(e) => setF({ ...f, should_be: e.target.value })}>{STATUS_LABEL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</SearchSelect></Field>

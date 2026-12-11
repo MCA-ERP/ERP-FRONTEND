@@ -7,6 +7,7 @@ import { Panel } from "@/components/admin/dash";
 import { ErrorBanner, useLoad } from "@/components/admin/ui";
 import { useCan } from "./form";
 import { AMBER, BLUE, BarRows, BranchBar, Empty, GREEN, Grid, Loading, Note, Page, Pair, Status, Table, Tile, blueBtn, cell, dmy, money, num, pc, pillBtn } from "./ui";
+import { showAlert } from "@/components/admin/dialog";
 
 const NO_HR = <Empty title="No school here has HR & Payroll" note="These figures come from each school's HR portal." />;
 
@@ -91,7 +92,7 @@ function FileNow({ id, onDone }: { id: string; onDone: () => void }) {
   const file = async () => {
     setBusy(true);
     try { await schoolFetch(`/management/compliance/${id}/filed`, json("POST", { proof })); onDone(); }
-    catch (e) { window.alert(e instanceof Error ? e.message : "That did not work."); setBusy(false); }
+    catch (e) { await showAlert(e instanceof Error ? e.message : "That did not work."); setBusy(false); }
   };
   return (
     <span className="flex justify-end gap-2">

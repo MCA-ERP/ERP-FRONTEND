@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { armPrint, downloadCsv } from "@/components/admin/csv";
 import { SearchSelect } from "@/components/ui/search-select";
+import { showAlert } from "@/components/admin/dialog";
 
 export interface YearOpt { id: string; name: string }
 
@@ -40,7 +41,7 @@ export function PageBar({ years, year, onYear, name, label = "Print" }: { years:
 }
 
 /** Prints every table inside the element as one report: the Export / Print window shows a preview first. */
-export function printScope(el: HTMLElement | null, name: string) {
+export async function printScope(el: HTMLElement | null, name: string) {
   const tables = Array.from(el?.querySelectorAll("table") ?? []);
   const cells = (t: Element) => Array.from(t.querySelectorAll("tr")).filter((r) => !(r as HTMLElement).hidden)
     .map((row) => Array.from(row.querySelectorAll("th,td")).filter((c) => !c.querySelector("button, a[href]") || (c.textContent ?? "").trim().length > 12).map((c) => (c.textContent ?? "").split(/\s+/).join(" ").trim())).filter((r) => r.length);
@@ -54,7 +55,7 @@ export function printScope(el: HTMLElement | null, name: string) {
     if (title && tables.length > 1) rows.push([title]);
     if (!header.length) { header.push(...all[0]); rows.push(...all.slice(1)); } else rows.push(...all);
   });
-  if (!rows.length) { window.alert("There is no table on this page to print."); return; }
+  if (!rows.length) { await showAlert("There is no table on this page to print."); return; }
   armPrint();
   downloadCsv(name, header, rows);
 }

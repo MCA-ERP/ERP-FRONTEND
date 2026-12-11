@@ -137,7 +137,7 @@ function OfficeForm({ kind, title, to, subtitle, fields, children }: { kind: str
         <Panel title={title[0] + title.slice(1).toLowerCase()} sub={`Goes to ${to}`}>
           <ErrorBanner message={act.error} />
           <div className="grid gap-3.5 p-4 sm:grid-cols-3 lg:grid-cols-5">
-            <Lbl label="Child"><SearchSelect className={field} value={who || child?.id || ""} onChange={(e) => setWho(e.target.value)}>{me.children.map((c) => <option key={c.id} value={c.id}>{[c.name, c.class_label].filter(Boolean).join(" · ")}</option>)}</SearchSelect></Lbl>
+            <Lbl label="Child name"><SearchSelect className={field} value={who || child?.id || ""} onChange={(e) => setWho(e.target.value)}>{me.children.map((c) => <option key={c.id} value={c.id}>{[c.name, c.class_label].filter(Boolean).join(" · ")}</option>)}</SearchSelect></Lbl>
             {fields.map((f) => <Lbl key={f.k} label={f.label}>{
               f.type === "select" ? <SearchSelect className={field} value={String(v[f.k] ?? "")} onChange={(e) => set(f.k, e.target.value)}>{f.options?.map((o) => <option key={o}>{o}</option>)}</SearchSelect>
               : f.type === "date" ? <WheelDatePicker required={!f.optional} min={todayIso()} className={field} value={String(v[f.k] ?? "")} onChange={(e) => set(f.k, e.target.value)} />
@@ -201,7 +201,7 @@ export function MyOfficeRequests() {
     <>
       <Head title="My Requests" subtitle="Everything you've asked for and the school's reply." />
       <Loaded r={r}>{(d) => (!d.items.length ? <Note>Nothing sent yet.</Note> : (
-        <DataTable title="My requests" sub={`${d.items.length} requests`} name="my-requests" search head={[{ h: "Number" }, { h: "Request" }, { h: "Child" }, { h: "Details" }, { h: "Sent" }, { h: "Status" }]}
+        <DataTable title="My requests" sub={`${d.items.length} requests`} name="my-requests" search head={[{ h: "Number" }, { h: "Request" }, { h: "Child name" }, { h: "Details" }, { h: "Sent" }, { h: "Status" }]}
           rows={d.items.map((x) => row([x.code, x.type, x.child, x.details, x.date, x.status], [bold(x.code), x.type, x.child || "—", x.details, dmy(x.date), <Status key="s" value={x.status} />]))} />
       ))}</Loaded>
     </>
@@ -224,7 +224,7 @@ export function GatePasses() {
       <ErrorBanner message={act.error} />
       {done && <Toast>{done}</Toast>}
       <Loaded r={r}>{(d) => (!d.items.length ? <Note>No gate passes yet.</Note> : (
-        <DataTable title="Gate passes" sub={`${d.items.length} passes`} name="gate-passes" head={[{ h: "Number" }, { h: "Child" }, { h: "Type" }, { h: "Date" }, { h: "Out" }, { h: "Back by" }, { h: "Reason" }, { h: "Status" }]}
+        <DataTable title="Gate passes" sub={`${d.items.length} passes`} name="gate-passes" head={[{ h: "Number" }, { h: "Child name" }, { h: "Type" }, { h: "Date" }, { h: "Out" }, { h: "Back by" }, { h: "Reason" }, { h: "Status" }]}
           rows={d.items.map((x) => row([x.code, x.child, x.kind, x.date, x.out_time, x.in_time || "—", x.reason, x.status], [bold(x.code), x.child, x.kind, dmy(x.date), x.out_time || "—", x.in_time || "—", x.reason, x.status === "Waiting for you" ? (
             <span key="a" className="flex items-center gap-1.5"><button type="button" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50" disabled={act.busy} onClick={() => void decide(x.id, "reject")}>Reject</button><button type="button" className={bluePill} disabled={act.busy} onClick={() => void decide(x.id, "approve")}>Approve</button></span>
           ) : <Status key="s" value={x.status} />]))} />

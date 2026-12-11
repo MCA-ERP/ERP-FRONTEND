@@ -9,6 +9,7 @@ import { ErrorBanner, Modal, Pagination, btnPrimary, inputCls, useDebounced, use
 import { small } from "../schools/pages/shared";
 import { deviceName, reasonLabel } from "../users/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -36,7 +37,7 @@ export function LoginSecurity({ tab }: { tab: LoginTab }) {
   const who = (e: Ev) => (e.user_profiles ? `${e.user_profiles.first_name} ${e.user_profiles.last_name}` : e.email);
   const role = (e: Ev) => e.user_profiles?.roles?.display_name ?? "—";
   const result = (e: Ev): [string, "good" | "bad" | "warn"] => (e.success ? ["Success", "good"] : e.reason === "locked" ? ["Locked", "bad"] : e.reason === "bad_password" ? ["Failed", "bad"] : ["Blocked", "bad"]);
-  const block = (e: Ev) => e.ip_address && window.confirm(`Block ${e.ip_address}? Nobody can sign in from it until you unblock it.`) && act.run(() => adminFetch("/ip-blocklist", json("POST", { cidr: e.ip_address, reason: "Blocked from failed sign-ins" })));
+  const block = async (e: Ev) => e.ip_address && await askConfirm(`Block ${e.ip_address}? Nobody can sign in from it until you unblock it.`) && act.run(() => adminFetch("/ip-blocklist", json("POST", { cidr: e.ip_address, reason: "Blocked from failed sign-ins" })));
   return (
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />

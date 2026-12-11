@@ -9,6 +9,7 @@ import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, ToggleRow, small, smallPrimary } from "../schools/pages/shared";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -141,7 +142,7 @@ function Keys() {
         <Search v={search} set={setSearch} label="Search api keys" ><ExportPrint name="api-keys" head={["Name", "Key", "Scope", "Last used", "Status"]} rows={rows.map((k) => [k.name, masked(k), k.scopes.join(", "), k.last_used_at?.slice(0, 10), k.status])} /></Search>
         <SimpleTable head={[{ h: "Name" }, { h: "Key" }, { h: "Scope" }, { h: "Last used" }, { h: "Status" }, { h: "" }]} empty={keys.loading ? "Loading…" : "No API keys yet."}
           rows={rows.map((k) => [<b key="n" className="font-semibold text-slate-900">{k.name}</b>, <span key="k" className="font-mono text-xs">{masked(k)}</span>, k.scopes.join(", "), when(k.last_used_at), <Chip key="s" tone={k.status === "active" ? "good" : "mute"}>{k.status === "active" ? "Active" : "Revoked"}</Chip>,
-            <span key="a" className="flex gap-1.5">{k.status === "active" && <button type="button" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400" disabled={act.busy} onClick={() => window.confirm(`Revoke "${k.name}"? Apps using it stop working.`) && act.run(() => adminFetch(`/integrations/api-keys/${k.id}/revoke`, json("POST", {})))}>Revoke</button>}<button type="button" className={small} onClick={() => setView(k)}>View details</button></span>])} />
+            <span key="a" className="flex gap-1.5">{k.status === "active" && <button type="button" className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400" disabled={act.busy} onClick={async () => await askConfirm(`Revoke "${k.name}"? Apps using it stop working.`) && act.run(() => adminFetch(`/integrations/api-keys/${k.id}/revoke`, json("POST", {})))}>Revoke</button>}<button type="button" className={small} onClick={() => setView(k)}>View details</button></span>])} />
       </Panel>
       <Modal open={open} title="Generate API key" onClose={() => setOpen(false)}>
         {made ? (
@@ -190,7 +191,7 @@ function Hooks() {
           </form>
         )}
       </Modal>
-      <Modal open={!!view} title={view?.url ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Events" v={view.events.join(", ")} /><Row k="Active" v={<Toggle checked={view.active} disabled={act.busy} label="Active" onChange={(v) => act.run(async () => { await adminFetch(`/integrations/webhooks/${view.id}`, json("PATCH", { active: v })); setView({ ...view, active: v }); })} />} /></dl><div className="mt-3 flex gap-2"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("Delete this webhook and its history?") && act.run(async () => { await adminFetch(`/integrations/webhooks/${view.id}`, { method: "DELETE" }); setView(null); })}>Delete</button></div><Footer on={() => setView(null)} /></>}</Modal>
+      <Modal open={!!view} title={view?.url ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Events" v={view.events.join(", ")} /><Row k="Active" v={<Toggle checked={view.active} disabled={act.busy} label="Active" onChange={(v) => act.run(async () => { await adminFetch(`/integrations/webhooks/${view.id}`, json("PATCH", { active: v })); setView({ ...view, active: v }); })} />} /></dl><div className="mt-3 flex gap-2"><button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("Delete this webhook and its history?") && act.run(async () => { await adminFetch(`/integrations/webhooks/${view.id}`, { method: "DELETE" }); setView(null); })}>Delete</button></div><Footer on={() => setView(null)} /></>}</Modal>
     </div>
   );
 }

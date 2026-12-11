@@ -6,15 +6,15 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { json } from "@/lib/admin-api";
 import { schoolFetch } from "@/lib/school-api";
-import { downloadCsv } from "@/components/admin/csv";
-import { Panel, SimpleTable, useAction } from "@/components/admin/dash";
+
+import { BulkUpload, inBatches, type BulkField, type BulkLine, type BulkRow } from "@/components/admin/bulk-upload";
+import { useAction } from "@/components/admin/dash";
 import { Chip, Tiles } from "@/components/admin/dash-ui";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Field, FormCard, ListPanel, has, pct } from "./fo-pages";
 import { Row, day, small } from "./dash-pages";
 import { useRoster } from "./student-pages2";
-import { parseCsv } from "./student-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
 
@@ -53,9 +53,9 @@ export function ParentDirectoryPages({ tab, heading }: { tab: DirTab; heading?: 
   return (
     <div data-report>
       <ErrorBanner message={error} />
-      <ListPanel title={title} noun="parents" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Other parent", "Student", "Mobile", "Parent app", "Login"]}
+      <ListPanel title={title} noun="parents" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Other parent", "Student name", "Mobile", "Parent app", "Login"]}
         exportRows={rows.map((p) => [p.name, p.spouse?.name ?? "", p.students.map((k) => `${k.name} ${k.class_label}`).join("; "), p.mobile, p.app, loginLabel(p)])}
-        tableHead={["Parent", "Student", "Mobile", "Parent app", "Login", ""]} empty={loading ? "Loading…" : "No parents yet."}
+        tableHead={["Parent", "Student name", "Mobile", "Parent app", "Login", ""]} empty={loading ? "Loading…" : "No parents yet."}
         rows={rows.map((p) => [<NameCell key="n" p={p} />, kidLinks(p.students), p.mobile || "—", <Chip key="a" tone={tone(p.app)}>{p.app}</Chip>, <Chip key="l" tone={tone(p.login)}>{loginLabel(p)}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(p)}>View details</button>])} />
       <ParentModal p={view} close={() => setView(null)} />
     </div>
@@ -95,56 +95,54 @@ function AddParent() {
   );
 }
 
-const COLS = ["Parent", "Relation", "Mobile", "Email", "Student admission no."];
-interface Line { row: number; name: string; relation: string; mobile: string; email: string; adm: string; student: string; cls: string; problem: string }
 function BulkParents() {
   const roster = useRoster();
-  const act = useAction(() => undefined);
-  const [lines, setLines] = useState<Line[]>([]);
-  const [fileError, setFileError] = useState("");
-  const [result, setResult] = useFlash("");
-  const by = new Map((roster.data?.items ?? []).map((r) => [r.registration_no.toLowerCase(), r]));
-  const check = (cells: string[], row: number): Line => {
-    const [name = "", relation = "", mobile = "", email = "", adm = ""] = cells.map((c) => c.trim());
-    const s = by.get(adm.toLowerCase());
-    const problems: string[] = [];
-    if (name.length < 2) problems.push("name");
-    if (mobile.length < 8) problems.push("mobile");
-    if (!s) problems.push("student admission no.");
-    return { row, name, relation, mobile, email, adm, student: s?.name ?? "", cls: s?.class_label ?? "", problem: problems.join(", ") };
-  };
-  const onFile = async (file: File | undefined) => {
-    setResult(""); setFileError("");
-    if (!file) return;
-    if (file.size > 500_000) { setFileError("Keep the file under 500 KB."); return; }
-    const rows = parseCsv(await file.text());
-    if (rows.length < 2) { setFileError("The file has no parent rows."); return; }
-    setLines(rows.slice(1, 501).map((r, i) => check(r, i + 2)));
-  };
-  const valid = lines.filter((l) => !l.problem);
-  const doImport = async () => {
-    const ok = await act.run(async () => {
-      const r = await schoolFetch<{ added: number; problems: { row: number; message: string }[] }>(`${PM}/bulk`, json("POST", { rows: valid.map((l) => ({ full_name: l.name, relation: l.relation, phone: l.mobile, email: l.email, student_admission_no: l.adm })) }));
-      setResult(`${r.added} parents uploaded.${r.problems.length ? ` ${r.problems.length} failed: ${r.problems.slice(0, 3).map((p) => `row ${p.row} ${p.message}`).join(" · ")}` : ""}`);
+  const first = roster.data?.items[0]?.registration_no ?? "ADM001";
+  const fields: BulkField[] = [
+    { key: "name", label: "Parent", required: true, format: "Parent's full name", example: "Kiran Shah" },
+    { key: "relation", label: "Relation", required: false, format: "Father, Mother or Guardian", example: "Father" },
+    { key: "mobile", label: "Mobile", required: true, format: "At least 8 characters", example: "+91 98480 12311" },
+    { key: "email", label: "Email", required: false, format: "An email address", example: "kiran@example.com" },
+    { key: "adm", label: "Student admission no.", required: true, format: "Must match a student of the school", example: first },
+  ];
+  const check = (rows: BulkRow[]) => {
+    const known = new Set((roster.data?.items ?? []).map((r) => r.registration_no.toLowerCase()));
+    const seen = new Set<string>();
+    return rows.map((r) => {
+      const problems: string[] = [];
+      if (r.name.length < 2) problems.push("name");
+      if (/e\+/i.test(r.mobile) || r.mobile.length < 8) problems.push("mobile");
+      if (!known.has(r.adm.toLowerCase())) problems.push("student admission no.");
+      if (problems.length) return `Check ${problems.join(", ")}`;
+      const key = `${r.adm}|${r.mobile.replace(/\D/g, "").slice(-10)}`.toLowerCase();
+      const mail = r.email ? `${r.adm}|${r.email}`.toLowerCase() : "";
+      if (seen.has(key) || (mail && seen.has(mail))) return "Duplicate: same mobile or email for this student as an earlier row";
+      seen.add(key); if (mail) seen.add(mail);
+      return "";
     });
-    if (ok) setLines(lines.filter((l) => l.problem));
   };
-  const box = "flex min-h-[8.5rem] flex-col gap-2 rounded-2xl border border-slate-200 bg-white p-4";
+  const upload = async (lines: BulkLine[], progress: (n: number) => void, stopped: () => boolean) => {
+    let added = 0; const problems: { line: number; message: string }[] = [];
+    await inBatches(lines, 500, async (part, from) => {
+      if (stopped()) return;
+      const r = await bulkOf(part);
+      added += r.added; problems.push(...r.problems.map((p) => ({ line: part[p.row - 2]?.line ?? p.row, message: p.message })));
+      progress(from + part.length);
+    });
+    return { done: added, failed: problems };
+  };
+  const bulkOf = async (lines: BulkLine[]) => {
+    const r = await schoolFetch<{ added: number; problems: { row: number; message: string }[] }>(`${PM}/bulk`, json("POST", { rows: lines.map((l) => ({ full_name: l.values.name, relation: l.values.relation, phone: l.values.mobile, email: l.values.email, student_admission_no: l.values.adm })) }));
+    return r;
+  };
   return (
     <div className="space-y-5">
-      <ErrorBanner message={fileError || roster.error || act.error} />
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className={box}><b className="text-[14px] text-slate-900">1. Download the template</b><p className="text-xs text-slate-500">A CSV with the right columns and an example row</p><button type="button" className={`${small} mt-auto w-fit`} onClick={() => downloadCsv("parent-import-template", COLS, [["Mr. Kiran Shah", "Father", "+91 98480 12311", "kiran@example.com", roster.data?.items[0]?.registration_no ?? ""]])}>Download template</button></div>
-        <div className={box}><b className="text-[14px] text-slate-900">2. Fill it in</b><p className="text-xs text-slate-500">One row per parent. Relation is Father, Mother or Guardian.</p><p className="mt-auto text-xs text-slate-500">{COLS.length} columns</p></div>
-        <div className={box}><b className="text-[14px] text-slate-900">3. Upload</b><p className="text-xs text-slate-500">We check every row before uploading</p><input type="file" accept=".csv,text/csv" aria-label="Choose a CSV file" onChange={(e) => void onFile(e.target.files?.[0])} className="text-sm" /></div>
-      </div>
-      {result && <Toast>{result}</Toast>}
-      <Panel title="Preview" sub={lines.length ? `${valid.length} of ${lines.length} rows are ready` : "Upload a file to see its rows checked"} right={<button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !valid.length} onClick={() => void doImport()}>{act.busy ? "Uploading…" : "Upload valid rows"}</button>}>
-        <SimpleTable head={["Row", "Parent", "Relation", "Mobile", "Email", "Student", "Class", "Check"].map((h) => ({ h }))} empty="No file checked yet." rows={lines.map((l) => [l.row, l.name, l.relation, l.mobile, l.email, l.student, l.cls, l.problem ? <span key="c" className="flex items-center gap-1.5"><Chip tone="bad">Missing</Chip><span className="text-xs text-slate-600">{l.problem}</span></span> : <Chip key="c" tone="good">Verified</Chip>])} />
-      </Panel>
+      <ErrorBanner message={roster.error} />
+      <BulkUpload noun="parents" templateName="parent-upload-template" openHref="/school/students/parent-guardian" openLabel="Open parents" fields={fields} ready={!!roster.data} check={check} upload={upload} />
     </div>
   );
 }
+
 export function ParentRegistrationPages({ tab }: { tab: "add-parent" | "bulk-import" }) { return tab === "add-parent" ? <AddParent /> : <BulkParents />; }
 
 // ═════════════ profile ═════════════
@@ -270,7 +268,7 @@ export function FamilyMappingPages({ tab }: { tab: FamTab }) {
         <ParentModal p={view} close={() => setView(null)} />
         <Modal open={!!link} title={`Link a student to ${link?.name ?? ""}`} onClose={() => setLink(null)}>
           <form onSubmit={save} className="space-y-3">
-            <Field label="Student"><SearchSelect className={inputCls} required value={lf.student_id || kids[0]?.id || ""} onChange={(e) => setLf({ ...lf, student_id: e.target.value })}>{kids.map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+            <Field label="Student name"><SearchSelect className={inputCls} required value={lf.student_id || kids[0]?.id || ""} onChange={(e) => setLf({ ...lf, student_id: e.target.value })}>{kids.map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
             <Field label="Relation"><SearchSelect className={inputCls} value={lf.relation} onChange={(e) => setLf({ ...lf, relation: e.target.value })}>{RELATIONS.map((r) => <option key={r}>{r}</option>)}</SearchSelect></Field>
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setLink(null)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Link</button></div>
           </form>
@@ -292,10 +290,10 @@ export function FamilyMappingPages({ tab }: { tab: FamTab }) {
   const rows = (fam.data?.guardians ?? []).filter((x) => has(x, search));
   return (
     <div data-report>{err}
-      <ListPanel title="Guardians" noun="students" search={search} onSearch={setSearch} exportName="guardians" head={["Student", "Guardian", "Relation", "Can pick up"]} exportRows={rows.map((x) => [x.student, x.guardian, x.relation, x.can_pick_up ? "Approved" : "Not approved"])}
-        tableHead={["Student", "Guardian", "Relation", "Can pick up", ""]} empty={fam.loading ? "Loading…" : "No guardians apart from parents."}
+      <ListPanel title="Guardians" noun="students" search={search} onSearch={setSearch} exportName="guardians" head={["Student name", "Guardian", "Relation", "Can pick up"]} exportRows={rows.map((x) => [x.student, x.guardian, x.relation, x.can_pick_up ? "Approved" : "Not approved"])}
+        tableHead={["Student name", "Guardian", "Relation", "Can pick up", ""]} empty={fam.loading ? "Loading…" : "No guardians apart from parents."}
         rows={rows.map((x) => [<span key="n" className="font-semibold text-[#026f9b]">{x.student}</span>, x.guardian, x.relation, <Chip key="p" tone={x.can_pick_up ? "good" : "mute"}>{x.can_pick_up ? "Approved" : "Not approved"}</Chip>, <button key="v" type="button" className={small} onClick={() => setVg(x)}>View details</button>])} />
-      <Modal open={!!vg} title={vg?.guardian ?? ""} onClose={() => setVg(null)}>{vg && <><dl><Row k="Student" v={vg.student} /><Row k="Relation" v={vg.relation} /><Row k="Can pick up" v={vg.can_pick_up ? "Approved" : "Not approved"} /></dl><Foot close={() => setVg(null)} /></>}</Modal>
+      <Modal open={!!vg} title={vg?.guardian ?? ""} onClose={() => setVg(null)}>{vg && <><dl><Row k="Student name" v={vg.student} /><Row k="Relation" v={vg.relation} /><Row k="Can pick up" v={vg.can_pick_up ? "Approved" : "Not approved"} /></dl><Foot close={() => setVg(null)} /></>}</Modal>
     </div>
   );
 }
@@ -316,8 +314,8 @@ export function ParentAccessPages({ tab }: { tab: AccessTab }) {
     <div data-report>
       <ErrorBanner message={error || act.error} />
       {msg && <Toast>{msg}</Toast>}
-      <ListPanel title={title} noun="parents" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Student", "Mobile", "Login"]} exportRows={rows.map((p) => [p.name, p.students.map((k) => k.name).join("; "), p.mobile, loginLabel(p)])}
-        tableHead={["Parent", "Student", "Mobile", "Login", ""]} empty={loading ? "Loading…" : tab === "create-login" ? "Every parent already has a login." : "No parents yet."}
+      <ListPanel title={title} noun="parents" search={search} onSearch={setSearch} exportName={tab} head={["Parent", "Student name", "Mobile", "Login"]} exportRows={rows.map((p) => [p.name, p.students.map((k) => k.name).join("; "), p.mobile, loginLabel(p)])}
+        tableHead={["Parent", "Student name", "Mobile", "Login", ""]} empty={loading ? "Loading…" : tab === "create-login" ? "Every parent already has a login." : "No parents yet."}
         rows={rows.map((p) => [<b key="n" className="font-semibold text-slate-900">{p.name}</b>, kidLinks(p.students.slice(0, 1)), p.mobile || "—", <Chip key="l" tone={tone(p.login)}>{p.login === "Not installed" && tab !== "create-login" ? "Not installed" : p.login}</Chip>,
           tab === "create-login" ? <button key="a" type="button" className={primaryCls} disabled={act.busy} onClick={() => void go(p, "create", `Login created for ${p.name}.`)}>Create login</button>
             : tab === "reset-password" ? <button key="a" type="button" className={small} disabled={act.busy || p.login === "Not installed"} onClick={() => void go(p, "reset", `New one-time password requested for ${p.name}. It goes out when SMS is connected.`)}>Send OTP</button>
@@ -355,17 +353,17 @@ export function ParentCommunicationPages({ tab }: { tab: CommTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || parents.error || act.error} />
       <Tiles items={tiles} />
-      <ListPanel title="Parent messages" noun="messages" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Parent", "Student", "Type", "Subject", "Date", "Status"]} exportRows={rows.map((m) => [m.code, m.parent, m.student, KIND_LABEL[tab], m.subject, day(m.sent_on), m.status])}
+      <ListPanel title="Parent messages" noun="messages" search={search} onSearch={setSearch} exportName={tab} head={["Ref.", "Parent", "Student name", "Type", "Subject", "Date", "Status"]} exportRows={rows.map((m) => [m.code, m.parent, m.student, KIND_LABEL[tab], m.subject, day(m.sent_on), m.status])}
         extra={<button type="button" className={small} onClick={() => setAdding(true)}>+ New {kind === "meeting" ? "meeting" : kind}</button>}
-        tableHead={["Ref.", "Parent", "Student", "Type", "Subject", "Date", "Status", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
+        tableHead={["Ref.", "Parent", "Student name", "Type", "Subject", "Date", "Status", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
         rows={rows.map((m) => [m.code, m.parent, <span key="s" className="font-semibold text-[#026f9b]">{m.student || "—"}</span>, KIND_LABEL[tab], m.subject, day(m.sent_on), <Chip key="t" tone={m.status === "Delivered" || m.status === "Read" || m.status === "Held" ? "good" : m.status === "Cancelled" ? "bad" : "mute"}>{m.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(m)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.subject}` : ""} onClose={() => setView(null)}>{view && <>
-        <dl><Row k="Parent" v={view.parent} /><Row k="Student" v={view.student || "—"} /><Row k="Date" v={day(view.sent_on)} /><Row k="Status" v={view.status} />{view.body && <Row k="Message" v={view.body} />}</dl>
+        <dl><Row k="Parent" v={view.parent} /><Row k="Student name" v={view.student || "—"} /><Row k="Date" v={day(view.sent_on)} /><Row k="Status" v={view.status} />{view.body && <Row k="Message" v={view.body} />}</dl>
         <Foot close={() => setView(null)} left={<>{(NEXT[view.status] ?? []).filter(([, s]) => (data?.statuses ?? []).includes(s)).map(([label, s]) => <button key={s} type="button" className={s === "Cancelled" ? quietCls : primaryCls} disabled={act.busy} onClick={() => void set(view, s)}>{label}</button>)}</>} /></>}</Modal>
       <Modal open={adding} title={`New ${kind === "meeting" ? "meeting" : kind}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
           <Field label="Parent"><SearchSelect className={inputCls} required value={gid} onChange={(e) => setF({ ...f, guardian_id: e.target.value, student_id: "" })}>{ps.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</SearchSelect></Field>
-          <Field label="Student"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student name"><SearchSelect className={inputCls} value={f.student_id || chosen?.students[0]?.id || ""} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(chosen?.students ?? []).map((k) => <option key={k.id} value={k.id}>{k.name} · {k.class_label}</option>)}</SearchSelect></Field>
           <Field label="Subject"><input className={inputCls} required minLength={2} maxLength={200} value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} /></Field>
           <Field label="Date"><WheelDatePicker className={inputCls} required value={f.sent_on} onChange={(e) => setF({ ...f, sent_on: e.target.value })} /></Field>
           <Field label="Details"><textarea className={`${inputCls} min-h-20`} maxLength={2000} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} /></Field>

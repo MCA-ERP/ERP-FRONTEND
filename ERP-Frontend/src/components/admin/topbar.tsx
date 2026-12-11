@@ -99,7 +99,7 @@ export function NotificationBell() {
 
   const load = () => adminFetch<{ alerts: Alert[]; total: number }>("/notifications").then(setData, () => undefined);
   useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  usePoll(load, 60_000);
+  usePoll(load, 120_000);
 
   const { shown, open: seeAlert } = useSeenAlerts("super-admin", data?.alerts ?? []);
   const total = shown.length;

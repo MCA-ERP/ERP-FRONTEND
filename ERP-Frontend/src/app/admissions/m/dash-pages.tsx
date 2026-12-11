@@ -75,10 +75,10 @@ export function Pipeline() {
     <div>
       <Head title="Pipeline" subtitle="Every family in the process. Open a name for the full record, or jump to the step it's waiting at." />
       <ErrorBanner message={r.error} />
-      <DataTable title={r.data?.year ? `Admission pipeline · ${yearLabel(r.data.year)}` : "Admission pipeline"} noun="families" search={search} onSearch={setSearch} exportName="admission-pipeline" exportHead={["Child", "Class", "Code", "Parent", "Mobile", "Source", "Step", "Status", "Counsellor"]}
+      <DataTable title={r.data?.year ? `Admission pipeline · ${yearLabel(r.data.year)}` : "Admission pipeline"} noun="families" search={search} onSearch={setSearch} exportName="admission-pipeline" exportHead={["Child name", "Class", "Code", "Parent", "Mobile", "Source", "Step", "Status", "Counsellor"]}
         exportRows={rows.map((f) => [f.child, f.class_sought, f.code, f.parent_name, f.mobile, f.source, `${f.step}/11 ${f.step_label}`, f.status, f.counsellor])}
         filter={<SearchSelect aria-label="Filter by step" className={`${inputCls} max-w-[11rem]`} value={step} onChange={(e) => setStep(e.target.value)}><option value="">All steps</option>{STEP_LINKS.map((s, i) => <option key={s.label} value={i + 1}>{i + 1}. {s.label}</option>)}</SearchSelect>}
-        head={["Child", "Parent", "Source", "Step", "Status", "Counsellor", ""]} empty={r.loading ? "Loading…" : "No families yet. Record an enquiry to begin."}
+        head={["Child name", "Parent", "Source", "Step", "Status", "Counsellor", ""]} empty={r.loading ? "Loading…" : "No families yet. Record an enquiry to begin."}
         rows={rows.map((f) => [<ChildCell key="c" name={f.child} sub={`${f.class_sought} · ${f.code}`} onClick={() => setView(f)} />, <span key="p">{f.parent_name}</span>, <Chip key="s" tone="info">{f.source}</Chip>, <span key="t">{f.step}/11 {f.step_label}</span>, <Chip key="u" tone={STATUS_TONE[f.status]}>{f.status}</Chip>, f.counsellor, f.status === "Admitted" ? "" : <button key="o" type="button" className={pillBtn} onClick={() => open(f)}>Open step</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={phone(view.mobile)} /><Row k="Source" v={view.source} /><Row k="Counsellor" v={view.counsellor} /><Row k="Step" v={`${view.step}/11 ${view.step_label}`} /><Row k="Status" v={view.status} /></dl>

@@ -50,7 +50,7 @@ function AssignStudents({ find, student }: { find?: string; student?: string }) 
       <Loading on={loading && !x} />
       {x && <div className="space-y-4">
         <Bar><PillSelect label="Show" value={show} onChange={setShow}><option value="all">All students</option><option value="on">On transport</option><option value="off">Not on transport</option>{routes.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</PillSelect></Bar>
-        <Filtered title="Students" noun="students" initial={find ?? ""} exportName="transport-students" empty="No students." head={["Student", "Route", "Stop", "Pickup", "Drop", ""]}
+        <Filtered title="Students" noun="students" initial={find ?? ""} exportName="transport-students" empty="No students." head={["Student name", "Route", "Stop", "Pickup", "Drop", ""]}
           rows={rows.map((s) => ({ key: s.id, find: `${s.name} ${klass(s)} ${s.route} ${s.stop}`, out: [`${s.name} (${klass(s)})`, s.route || "Not on transport", s.stop, s.pickup, s.drop], cells: [
             name(s.name, klass(s)), s.route || <span key="r" className="text-slate-500">Not on transport</span>, s.stop || "—", s.pickup || "—", s.drop || "—",
             <button key="b" type="button" className={s.route ? pill : solid} onClick={() => open(s)}>{s.route ? "Change" : "Assign"}</button>,
@@ -90,7 +90,7 @@ function Requests() {
       <StepStrip active="allocation" />
       <ErrorBanner message={error || (choose ? "" : act.error)} />
       <Loading on={loading && !x} />
-      {x && <Filtered title="Requests from parents" noun="requests" exportName="transport-requests" empty="No requests from parents." head={["Request", "Student", "Type", "Now", "Asked for", "Received", "Status", ""]}
+      {x && <Filtered title="Requests from parents" noun="requests" exportName="transport-requests" empty="No requests from parents." head={["Request", "Student name", "Type", "Now", "Asked for", "Received", "Status", ""]}
         rows={x.items.map((r) => ({ key: `${r.source}:${r.id}`, find: `${r.code} ${r.student} ${r.type} ${r.now} ${r.asked} ${r.status}`, out: [r.code, r.student, r.type, r.now, r.asked, day(r.received), r.status], cells: [
           r.code, name(r.student, klass(r)), r.type, r.now || "—", <b key="a" className="block min-w-[11rem] max-w-[18rem] whitespace-normal font-semibold text-slate-900">{r.asked || "—"}</b>, day(r.received), <Chip key="s" tone={docTone(r.status === "Approved" ? "Valid" : r.status === "Rejected" ? "Expired" : "Expiring")}>{r.status}</Chip>,
           r.status === "Pending" ? <span key="b" className="flex gap-1.5"><button type="button" className={solid} disabled={act.busy} onClick={() => approve(r)}>Approve</button>{r.source !== "admission" && <button type="button" className={pill} disabled={act.busy} onClick={() => void decide(r, "Rejected")}>Reject</button>}</span> : null,
@@ -118,7 +118,7 @@ function AppRequests() {
       <Head title="Parent App Requests" subtitle="Requests sent from the parent and student apps. Your reply goes straight back to them." />
       <ErrorBanner message={error || act.error} />
       <Loading on={loading && !x} />
-      {x && (x.items.length ? <Filtered title="Transport requests from the parent app" noun="requests" exportName="transport-app-requests" empty="No requests." head={["Request", "Child", "Details", "Sent", "Status", ""]}
+      {x && (x.items.length ? <Filtered title="Transport requests from the parent app" noun="requests" exportName="transport-app-requests" empty="No requests." head={["Request", "Child name", "Details", "Sent", "Status", ""]}
         rows={x.items.map((r) => { const child = [r.student, r.class_label.replace(/^Class /, "")].filter(Boolean).join(" · "); return { key: r.id, find: `${r.code} ${r.student} ${r.parent} ${r.details} ${r.status}`, out: [r.code, child, r.details, day(r.raised_on), r.status], cells: [
           r.code, <span key="c"><b className="font-semibold text-slate-900">{child || "—"}</b><span className="block text-[11px] text-slate-500">{r.parent}</span></span>, <span key="d" className="block max-w-[26rem] whitespace-normal">{r.details}</span>, day(r.raised_on), <Chip key="s" tone={r.status === "Declined" ? "bad" : "good"}>{r.status}</Chip>,
           r.status === "Sent" ? <span key="a" className="flex gap-1.5"><button type="button" className={solid} disabled={act.busy} onClick={() => decide(r.id, "Approved")}>Approve</button><button type="button" className={pill} disabled={act.busy} onClick={() => decide(r.id, "Declined")}>Decline</button></span> : null,

@@ -9,6 +9,7 @@ import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/c
 import { small } from "../schools/pages/shared";
 import { deviceName } from "../users/shared";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const when = (iso: string | null | undefined) => {
@@ -38,7 +39,7 @@ function Sessions() {
   const [search, setSearch] = useState("");
   const [view, setView] = useState<Sess | null>(null);
   useEffect(() => {
-    const h = (e: Event) => { if ((e as CustomEvent).detail === "security/access") { if (window.confirm("End every open session except yours? Everyone else will be signed out.")) void act.run(() => adminFetch("/login-activity/sessions/end-others", json("POST", {}))); } };
+    const h = async (e: Event) => { if ((e as CustomEvent).detail === "security/access") { if (await askConfirm("End every open session except yours? Everyone else will be signed out.")) void act.run(() => adminFetch("/login-activity/sessions/end-others", json("POST", {}))); } };
     window.addEventListener("mca-cta", h);
     return () => window.removeEventListener("mca-cta", h);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -54,7 +55,7 @@ function Sessions() {
         <Search v={search} set={setSearch} label="Search sessions" ><ExportPrint name="sessions" head={["User", "Device", "IP address", "Started", "State"]} rows={rows.map((s) => [name(s), deviceName(s.user_agent), s.ip_address, when(s.created_at), state(s)[0]])} /></Search>
         <SimpleTable head={[{ h: "User" }, { h: "Device" }, { h: "Location" }, { h: "IP address" }, { h: "Started" }, { h: "State" }, { h: "" }]} empty={loading ? "Loading…" : "No tracked sessions."}
           rows={rows.map((s) => [<div key="u"><p className="font-semibold text-slate-900">{name(s)}</p><p className="text-xs text-slate-400">{s.user_profiles?.roles?.display_name}{s.user_profiles?.institutions ? ` · ${s.user_profiles.institutions.name}` : ""}</p></div>, deviceName(s.user_agent), "—", s.ip_address ?? "—", when(s.created_at), <Chip key="c" tone={state(s)[1]}>{state(s)[0]}</Chip>,
-            <span key="a" className="flex gap-1.5">{!s.is_current && <button type="button" className={danger} disabled={act.busy} onClick={() => window.confirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End</button>}<button type="button" className={small} onClick={() => setView(s)}>View details</button></span>])} />
+            <span key="a" className="flex gap-1.5">{!s.is_current && <button type="button" className={danger} disabled={act.busy} onClick={async () => await askConfirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End</button>}<button type="button" className={small} onClick={() => setView(s)}>View details</button></span>])} />
       </Panel>
       <p className="text-xs text-slate-500">Sessions idle for more than {timeout} minutes end by themselves.</p>
       <Modal open={!!view} title={view ? name(view) : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Device" v={deviceName(view.user_agent)} /><Row k="IP address" v={view.ip_address ?? "—"} /><Row k="Started" v={when(view.created_at)} /><Row k="Last active" v={when(view.last_seen_at)} /></dl><Footer on={() => setView(null)} /></>}</Modal>
@@ -76,7 +77,7 @@ function Devices() {
         <Search v={search} set={setSearch} label="Search devices" ><ExportPrint name="devices" head={["Person", "Device", "Trust", "Last used"]} rows={rows.map((d) => [name(d), d.label, d.is_new ? "New" : "Trusted", when(d.last_used_at ?? d.created_at)])} /></Search>
         <SimpleTable head={[{ h: "Person" }, { h: "Device" }, { h: "Location" }, { h: "Trust" }, { h: "Last used" }, { h: "" }]} empty={loading ? "Loading…" : "No remembered devices."}
           rows={rows.map((d) => [<b key="p" className="font-semibold text-slate-900">{name(d)}</b>, d.label ?? "—", "—", <Chip key="t" tone={d.is_new ? "warn" : "good"}>{d.is_new ? "New" : "Trusted"}</Chip>, when(d.last_used_at ?? d.created_at),
-            <span key="a" className="flex gap-1.5"><button type="button" className={danger} disabled={act.busy} onClick={() => window.confirm("Remove this device? The person will be asked for a code next time.") && act.run(() => adminFetch(`/security/devices/${d.id}`, { method: "DELETE" }))}>Remove</button><button type="button" className={small} onClick={() => setView(d)}>View details</button></span>])} />
+            <span key="a" className="flex gap-1.5"><button type="button" className={danger} disabled={act.busy} onClick={async () => await askConfirm("Remove this device? The person will be asked for a code next time.") && act.run(() => adminFetch(`/security/devices/${d.id}`, { method: "DELETE" }))}>Remove</button><button type="button" className={small} onClick={() => setView(d)}>View details</button></span>])} />
       </Panel>
       <Modal open={!!view} title={view ? name(view) : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Email" v={view.user_profiles?.email ?? "—"} /><Row k="Device" v={view.label ?? "—"} /><Row k="Added" v={when(view.created_at)} /><Row k="Last used" v={when(view.last_used_at)} /></dl><Footer on={() => setView(null)} /></>}</Modal>
     </div>

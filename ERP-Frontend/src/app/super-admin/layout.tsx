@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { CloudUpload, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import {
   BarChart3, Building2, ChevronDown, Clock, FileBarChart, Headphones, HelpCircle, KeyRound, LayoutDashboard, LayoutTemplate, Landmark, Lock, Menu,
   MessageSquare, Plug, Puzzle, Repeat, ShieldCheck, SlidersHorizontal, User as UserIcon, Users, X,
@@ -45,6 +45,7 @@ const ALERTS_HREF = sectionHref("dashboard", "alerts");
 const NAV: Item[] = [
   { group: "Overview", href: "/super-admin", label: "Dashboard", icon: LayoutDashboard, area: "dashboard", children: kids("dashboard", { overview: { href: "/super-admin" }, revenue: { area: "payments" } }) },
   { group: "Schools & Subscriptions", href: sectionHref("schools", "registration"), label: "School Management", icon: Building2, area: "schools", badge: "schools", children: kids("schools") },
+  { href: sectionHref("bulk", "schools"), label: "Bulk Uploads", icon: CloudUpload, area: "schools", children: kids("bulk") },
   { href: sectionHref("subscriptions", "plans"), label: "Subscription Management", icon: Repeat, area: "subscriptions", children: kids("subscriptions") },
   { group: "People & Access", href: sectionHref("users", "platform"), label: "User Management", icon: Users, area: "users", children: kids("users") },
   { href: sectionHref("roles", "catalogue"), label: "Role & Permissions", icon: ShieldCheck, area: "roles", children: kids("roles").flatMap((c) => (c.href === sectionHref("roles", "audit") ? [{ href: "/super-admin/platform-access", label: "Platform Access" }, c] : [c])) },
@@ -148,7 +149,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     void loadBadges();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
-  usePoll(loadBadges, 60_000, !!user);
+  usePoll(loadBadges, 120_000, !!user);
 
   // close the mobile menu when moving around
   useEffect(() => { setNavOpen(false); }, [pathname]);

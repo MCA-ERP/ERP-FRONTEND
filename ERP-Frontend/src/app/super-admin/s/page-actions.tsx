@@ -7,6 +7,7 @@ import type { RefObject } from "react";
 import { CalendarDays, Search } from "lucide-react";
 import { PRESETS, useRangeControl, type Preset } from "@/components/admin/range";
 import { SearchSelect } from "@/components/ui/search-select";
+import { showAlert } from "@/components/admin/dialog";
 
 /**
  * The bar above a Dashboard page: search this page, export what is on screen as a spreadsheet, and print or save the page as a report.
@@ -24,7 +25,7 @@ export function PageActions({ target, name }: { target: RefObject<HTMLElement | 
     });
   };
 
-  const exportCsv = () => {
+  const exportCsv = async () => {
     const tables = Array.from(target.current?.querySelectorAll("table") ?? []);
     const rowsOf = (t: Element) => Array.from(t.querySelectorAll("tr")).filter((r) => !(r as HTMLElement).hidden).map((row) => Array.from(row.querySelectorAll("th,td")).filter((c) => !c.querySelector("button, a[href]") || (c.textContent ?? "").trim().length > 12).map((c) => (c.textContent ?? "").replace(/s+/g, " ").trim())).filter((r) => r.length);
     const header: string[] = [];
@@ -37,7 +38,7 @@ export function PageActions({ target, name }: { target: RefObject<HTMLElement | 
       if (title && tables.length > 1) rows.push([title]);
       if (!header.length) { header.push(...all[0]); rows.push(...all.slice(1)); } else rows.push(...all);
     });
-    if (!rows.length) { window.alert("There is no table on this page to download."); return; }
+    if (!rows.length) { await showAlert("There is no table on this page to download."); return; }
     downloadCsv(name, header, rows);
   };
 

@@ -11,6 +11,7 @@ import { FormCard, Labelled, ToggleRow, small } from "../schools/pages/shared";
 import { deviceName, reasonLabel } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const hm = (d: Date) => d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false });
 const dayWord = (iso: string) => { const d = new Date(iso); const y = new Date(Date.now() - 86_400_000); return d.toDateString() === new Date().toDateString() ? "Today" : d.toDateString() === y.toDateString() ? "Yesterday" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }); };
@@ -34,8 +35,8 @@ async function sendDetails(profileId: string): Promise<string> {
 
 /** Turns one sign-in off or back on. */
 function LoginSwitch({ id, name, active, busy, run }: { id: string; name: string; active: boolean; busy: boolean; run: (fn: () => Promise<unknown>) => Promise<unknown> }) {
-  const go = () => {
-    if (active && !window.confirm(`Deactivate ${name}'s sign-in? They will be signed out.`)) return;
+  const go = async () => {
+    if (active && !await askConfirm(`Deactivate ${name}'s sign-in? They will be signed out.`)) return;
     void run(() => adminFetch(`/user-directory/${id}/state`, json("POST", { state: active ? "disable" : "enable" })));
   };
   return <button type="button" className={small} disabled={busy} onClick={go}>{active ? "Deactivate" : "Activate"}</button>;
@@ -77,8 +78,8 @@ export function StudentLogins() {
         <div className="flex flex-wrap gap-2.5 border-b border-slate-100 p-4">
           <input className={`${inputCls} max-w-xs`} placeholder="Search student accounts" aria-label="Search student accounts" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           <select className={`${inputCls} max-w-[10rem]`} aria-label="Status" value={state} onChange={(e) => setState(e.target.value)}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="nologin">No login</option></select>
-        <ExportPrint name="student-accounts" head={["Student", "School", "Admission no.", "Login ID", "Status", "Last sign-in"]} rows={items.map((s) => [`${s.first_name} ${s.last_name}`, s.institutions?.name, s.registration_no, s.user_profiles?.email.split("@")[0] ?? "", status(s)[0], when(s.user_profiles?.last_login_at, "Never")])} /></div>
-        <SimpleTable head={[{ h: "Student" }, { h: "School" }, { h: "Admission no." }, { h: "Login ID" }, { h: "Status" }, { h: "Last sign-in" }, { h: "" }]} empty={loading ? "Loading…" : "No students found."}
+        <ExportPrint name="student-accounts" head={["Student name", "School", "Admission no.", "Login ID", "Status", "Last sign-in"]} rows={items.map((s) => [`${s.first_name} ${s.last_name}`, s.institutions?.name, s.registration_no, s.user_profiles?.email.split("@")[0] ?? "", status(s)[0], when(s.user_profiles?.last_login_at, "Never")])} /></div>
+        <SimpleTable head={[{ h: "Student name" }, { h: "School" }, { h: "Admission no." }, { h: "Login ID" }, { h: "Status" }, { h: "Last sign-in" }, { h: "" }]} empty={loading ? "Loading…" : "No students found."}
           rows={items.map((s) => [
             <div key="n"><p className="font-semibold text-slate-900">{s.first_name} {s.last_name}</p><p className="text-xs text-slate-400">{className(s) || "—"}</p></div>,
             s.institutions?.name ?? "—", s.registration_no, s.user_profiles?.email.split("@")[0] ?? "—",
@@ -283,7 +284,7 @@ function DisableAccounts() {
             <div key="n"><p className="font-semibold text-slate-900">{u.first_name} {u.last_name}</p><p className="text-xs text-slate-400">{u.email}</p></div>,
             <Tag key="t">{typeOfUser(u)}</Tag>, u.institutions?.name ?? "Platform team", when(u.last_login_at),
             <span key="a" className="flex items-center gap-1.5">
-              {u.roles?.name === "SuperAdmin" ? <span className="px-2 text-xs text-slate-500">Protected</span> : <button type="button" className="rounded-full border border-[#f2b8b6] bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:bg-[#fce0df]" disabled={act.busy} onClick={() => window.confirm(`Turn off ${u.first_name}'s account? They will be signed out.`) && act.run(() => adminFetch(`/user-directory/${u.id}/state`, json("POST", { state: "disable" })))}>Disable</button>}
+              {u.roles?.name === "SuperAdmin" ? <span className="px-2 text-xs text-slate-500">Protected</span> : <button type="button" className="rounded-full border border-[#f2b8b6] bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:bg-[#fce0df]" disabled={act.busy} onClick={async () => await askConfirm(`Turn off ${u.first_name}'s account? They will be signed out.`) && act.run(() => adminFetch(`/user-directory/${u.id}/state`, json("POST", { state: "disable" })))}>Disable</button>}
               <button type="button" className={small} onClick={() => setView(u)}>View details</button>
             </span>,
           ])} />
@@ -355,13 +356,13 @@ function SessionsPage() {
     <div className="space-y-5">
       <ErrorBanner message={error || act.error} />
       <Panel title="Open sessions" sub={`${data?.total ?? 0} sessions`}
-        right={<span className="flex gap-2"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End every open session except yours? Everyone else will be signed out.") && act.run(() => adminFetch("/login-activity/sessions/end-others", json("POST", {})))}>End all other sessions</button></span>}>
+        right={<span className="flex gap-2"><button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("End every open session except yours? Everyone else will be signed out.") && act.run(() => adminFetch("/login-activity/sessions/end-others", json("POST", {})))}>End all other sessions</button></span>}>
         <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4"><input className={`${inputCls} max-w-xs`} placeholder="Search open sessions" aria-label="Search open sessions" value={search} onChange={(e) => setSearch(e.target.value)} /><ExportPrint name="open-sessions" head={["User", "Device", "IP address", "Started", "State"]} rows={items.map((s) => [`${s.user_profiles?.first_name} ${s.user_profiles?.last_name}`, deviceName(s.user_agent), s.ip_address, when(s.created_at), s.is_current ? "This device" : "Active"])} /></div>
         <SimpleTable head={[{ h: "User" }, { h: "Device" }, { h: "Location" }, { h: "IP address" }, { h: "Started" }, { h: "State" }, { h: "" }]} empty={loading ? "Loading…" : "No tracked sessions. People appear here when they sign in through the portal."}
           rows={items.map((s) => [
             <div key="u"><p className="font-semibold text-slate-900">{s.user_profiles?.first_name} {s.user_profiles?.last_name}</p><p className="text-xs text-slate-400">{s.user_profiles?.roles?.display_name}{s.user_profiles?.institutions ? ` · ${s.user_profiles.institutions.name}` : ""}</p></div>,
             deviceName(s.user_agent), "—", s.ip_address ?? "—", when(s.created_at), s.is_current ? <Chip key="c" tone="info">This device</Chip> : <Chip key="c" tone="good">Active</Chip>,
-            <span key="a" className="flex gap-1.5">{!s.is_current && <button type="button" className="rounded-full border border-[#f2b8b6] bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:bg-[#fce0df]" disabled={act.busy} onClick={() => window.confirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End session</button>}</span>,
+            <span key="a" className="flex gap-1.5">{!s.is_current && <button type="button" className="rounded-full border border-[#f2b8b6] bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:bg-[#fce0df]" disabled={act.busy} onClick={async () => await askConfirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End session</button>}</span>,
           ])} />
         {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onChange={setPage} />}
       </Panel>

@@ -8,6 +8,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { Toggle } from "@/components/admin/toggle";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, ToggleRow, small, smallPrimary } from "../schools/pages/shared";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Chan = "email" | "sms" | "whatsapp";
 const NAME: Record<Chan, string> = { email: "Email", sms: "SMS", whatsapp: "WhatsApp" };
@@ -181,7 +182,7 @@ function InApp() {
         <Search v={search} set={setSearch} label="Search in-app alerts" ><ExportPrint name="in-app-alerts" head={["Alert", "Type", "Shown to", "When", "Status"]} rows={rows.map((a) => [a.title, TYPE[a.kind], aud(a), span(a), live(a) ? "Active" : a.ended_at ? "Ended" : a.status])} /></Search>
         <SimpleTable head={[{ h: "Alert" }, { h: "Type" }, { h: "Shown to" }, { h: "When" }, { h: "Status" }, { h: "" }]} empty={loading ? "Loading…" : "No in-app alerts yet."}
           rows={rows.map((a) => [<b key="t" className="font-semibold text-slate-900">{a.title}</b>, <Tag key="k">{TYPE[a.kind]}</Tag>, aud(a), span(a), <Chip key="s" tone={live(a) ? "good" : "mute"}>{live(a) ? "Active" : a.ended_at ? "Ended" : a.status === "draft" ? "Draft" : "Scheduled"}</Chip>,
-            <span key="b" className="flex gap-1.5">{live(a) && <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End this now? Schools will stop seeing it.") && act.run(() => adminFetch(`/communication/announcements/${a.id}/end`, json("POST", {})))}>End now</button>}<button type="button" className={small} onClick={() => setView(a)}>View details</button></span>])} />
+            <span key="b" className="flex gap-1.5">{live(a) && <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("End this now? Schools will stop seeing it.") && act.run(() => adminFetch(`/communication/announcements/${a.id}/end`, json("POST", {})))}>End now</button>}<button type="button" className={small} onClick={() => setView(a)}>View details</button></span>])} />
       </Panel>
       <Modal open={!!view} title={view?.title ?? ""} onClose={() => setView(null)}>{view && <><p className="whitespace-pre-wrap text-sm text-slate-800">{view.body}</p><Footer on={() => setView(null)} /></>}</Modal>
     </div>

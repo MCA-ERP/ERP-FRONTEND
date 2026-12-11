@@ -54,7 +54,7 @@ export function MarkAttendance() {
           </div>
           {s && (
             <Panel title={s.label} sub={`${s.students.length} students`}>
-              <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Roll</th><th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Student</th>{STATUS.map(([, n]) => <th key={n} className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{n}</th>)}</tr></thead>
+              <div className="overflow-x-auto"><table className="w-full text-sm"><thead className="bg-slate-50"><tr><th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Roll</th><th className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Student name</th>{STATUS.map(([, n]) => <th key={n} className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{n}</th>)}</tr></thead>
                 <tbody className="divide-y divide-slate-100">
                   {!s.students.length && <tr><td colSpan={7} className="px-4 py-8 text-center text-slate-400">There are no students in this section.</td></tr>}
                   {s.students.map((x) => <tr key={x.id} className="hover:bg-slate-50"><td className="px-4 py-2.5 text-slate-600">{x.roll_no}</td><td className="whitespace-nowrap px-4 py-2.5 font-semibold text-slate-900">{x.name}</td>
@@ -104,7 +104,7 @@ export function EditRequest() {
               {act.error && <ErrorBanner message={act.error} />}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <L label="Date"><WheelDatePicker className={inputCls} required max={todayIso()} value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></L>
-                <L label="Student"><SearchSelect className={inputCls} value={stu} onChange={(e) => setF({ ...f, student: e.target.value })}>{sheet.data?.students.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</SearchSelect></L>
+                <L label="Student name"><SearchSelect className={inputCls} value={stu} onChange={(e) => setF({ ...f, student: e.target.value })}>{sheet.data?.students.map((s) => <option key={s.id} value={s.id}>{s.roll_no}. {s.name}</option>)}</SearchSelect></L>
                 <L label="Marked as"><input className={inputCls} readOnly disabled value={marked.data?.marked ?? "—"} /></L>
                 <L label="Should be"><SearchSelect className={inputCls} value={f.should} onChange={(e) => setF({ ...f, should: e.target.value })}>{STATUS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</SearchSelect></L>
               </div>
@@ -114,8 +114,8 @@ export function EditRequest() {
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="button" className={`${btnGhost} !rounded-full !px-4 !py-1.5 text-[13px]`} onClick={() => { setF({ ...f, reason: "" }); setDone(""); }}>Discard</button><button type="submit" disabled={act.busy || !stu} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send request</button></div>
           </form>
           <Panel title="My edit requests" sub={`${reqs.data?.items.length ?? 0} requests`}>
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my edit requests" /><ExportPrint name="my-edit-requests" head={["Request no.", "Date", "Class", "Student", "Marked", "Should be", "Reason", "Status"]} rows={items.map((r) => [r.code, r.date, r.class_label, r.student, r.marked, r.should_be, r.reason, r.status])} /></div>
-            <SimpleTable head={[{ h: "Request no." }, { h: "Date" }, { h: "Class" }, { h: "Student" }, { h: "Marked" }, { h: "Should be" }, { h: "Reason" }, { h: "Status" }, { h: "" }]} empty="You have not sent an edit request yet." rows={items.map((r) => [r.code, day(r.date), r.class_label, r.student, r.marked, r.should_be, <span key="r" className="whitespace-normal">{r.reason}</span>, <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(r)}>View details</button>])} />
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search my edit requests" /><ExportPrint name="my-edit-requests" head={["Request no.", "Date", "Class", "Student name", "Marked", "Should be", "Reason", "Status"]} rows={items.map((r) => [r.code, r.date, r.class_label, r.student, r.marked, r.should_be, r.reason, r.status])} /></div>
+            <SimpleTable head={[{ h: "Request no." }, { h: "Date" }, { h: "Class" }, { h: "Student name" }, { h: "Marked" }, { h: "Should be" }, { h: "Reason" }, { h: "Status" }, { h: "" }]} empty="You have not sent an edit request yet." rows={items.map((r) => [r.code, day(r.date), r.class_label, r.student, r.marked, r.should_be, <span key="r" className="whitespace-normal">{r.reason}</span>, <Chip key="s" tone={tone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={smallBtn} onClick={() => setView(r)}>View details</button>])} />
           </Panel>
         </div>
       )}
@@ -244,8 +244,8 @@ export function LeaveRequests() {
         <div className="space-y-5">
           <Tiles items={[{ label: "Waiting", value: data.waiting, sub: "Need your decision" }, { label: "This month", value: data.this_month, sub: "Requests from parents" }]} />
           <Panel title={`Leave requests · ${data.class_label}`} sub={`${waiting.length} requests`}>
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search leave requests · ${data.class_label.toLowerCase()}`} /><ExportPrint name="student-leave-requests" head={["Ref.", "Student", "Parent", "Dates", "Days", "Reason", "Applied"]} rows={waiting.map((l) => [l.ref, l.student, l.parent, span(l), l.days, l.reason, l.applied_on])} /></div>
-            <SimpleTable head={[{ h: "Ref." }, { h: "Student" }, { h: "Parent" }, { h: "Dates" }, { h: "Days" }, { h: "Reason" }, { h: "Applied" }, { h: "" }]} empty="No leave requests are waiting for you." rows={waiting.map((l) => [l.ref, <span key="s"><b className="font-semibold text-slate-900">{l.student}</b> <span className="text-slate-500">· roll {l.roll_no}</span></span>, l.parent || "—", span(l), l.days, l.reason, day(l.applied_on), <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy} className={blueBtn} onClick={() => decide(l.id, "Approved")}>Approve</button><button type="button" disabled={act.busy} className={smallBtn} onClick={() => decide(l.id, "Rejected")}>Decline</button></span>])} />
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search leave requests · ${data.class_label.toLowerCase()}`} /><ExportPrint name="student-leave-requests" head={["Ref.", "Student name", "Parent", "Dates", "Days", "Reason", "Applied"]} rows={waiting.map((l) => [l.ref, l.student, l.parent, span(l), l.days, l.reason, l.applied_on])} /></div>
+            <SimpleTable head={[{ h: "Ref." }, { h: "Student name" }, { h: "Parent" }, { h: "Dates" }, { h: "Days" }, { h: "Reason" }, { h: "Applied" }, { h: "" }]} empty="No leave requests are waiting for you." rows={waiting.map((l) => [l.ref, <span key="s"><b className="font-semibold text-slate-900">{l.student}</b> <span className="text-slate-500">· roll {l.roll_no}</span></span>, l.parent || "—", span(l), l.days, l.reason, day(l.applied_on), <span key="a" className="flex gap-1.5"><button type="button" disabled={act.busy} className={blueBtn} onClick={() => decide(l.id, "Approved")}>Approve</button><button type="button" disabled={act.busy} className={smallBtn} onClick={() => decide(l.id, "Rejected")}>Decline</button></span>])} />
           </Panel>
         </div>
       )}
@@ -265,8 +265,8 @@ export function LeaveHistory() {
       {data && !data.is_class_teacher && <Panel title="Student leave"><Empty text="Parents' leave requests go to the class teacher. You are not a class teacher this year." /></Panel>}
       {data && data.is_class_teacher && (
         <Panel title={`Student leave · ${data.class_label}`} sub={`${data.items.length} requests`}>
-          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search student leave · ${data.class_label.toLowerCase()}`} /><ExportPrint name="student-leave-history" head={["Ref.", "Student", "Dates", "Days", "Reason", "Status"]} rows={items.map((l) => [l.ref, l.student, span(l), l.days, l.reason, l.status])} /></div>
-          <SimpleTable head={[{ h: "Ref." }, { h: "Student" }, { h: "Dates" }, { h: "Days" }, { h: "Reason" }, { h: "Status" }]} empty="No leave requests yet." rows={items.map((l) => [l.ref, <b key="s" className="font-semibold text-slate-900">{l.student}</b>, span(l), l.days, l.reason, <Chip key="st" tone={tone(l.status)}>{l.status}</Chip>])} />
+          <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label={`Search student leave · ${data.class_label.toLowerCase()}`} /><ExportPrint name="student-leave-history" head={["Ref.", "Student name", "Dates", "Days", "Reason", "Status"]} rows={items.map((l) => [l.ref, l.student, span(l), l.days, l.reason, l.status])} /></div>
+          <SimpleTable head={[{ h: "Ref." }, { h: "Student name" }, { h: "Dates" }, { h: "Days" }, { h: "Reason" }, { h: "Status" }]} empty="No leave requests yet." rows={items.map((l) => [l.ref, <b key="s" className="font-semibold text-slate-900">{l.student}</b>, span(l), l.days, l.reason, <Chip key="st" tone={tone(l.status)}>{l.status}</Chip>])} />
         </Panel>
       )}
     </div>

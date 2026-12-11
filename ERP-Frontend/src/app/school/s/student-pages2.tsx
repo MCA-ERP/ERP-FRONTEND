@@ -57,8 +57,8 @@ export function Picker({ roster, value, onChange, choose = false }: { roster: Ro
         aria-label="Search student"
         className={`${inputCls} max-w-[16rem] !py-1.5 text-[13px]`}
       />
-      <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student
-        <SearchSelect aria-label="Student" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
+      <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Student name
+        <SearchSelect aria-label="Student name" value={cur?.id ?? ""} onChange={(e) => onChange(e.target.value)} className="max-w-[20rem] cursor-pointer bg-transparent py-1.5 font-semibold text-slate-900 outline-none">
           {choose ? <option value="">{filtered.length ? "Select a student" : "No matching students"}</option> : !filtered.length && <option value="">No matching students</option>}
           {options.map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} ({r.registration_no}) · {r.class_label || "—"}</option>)}
         </SearchSelect>
@@ -73,10 +73,10 @@ export function Picker({ roster, value, onChange, choose = false }: { roster: Ro
 const PICKED = "mca.student";
 /** Every page about one student, in order: step through them without choosing again. */
 const CHAIN: [string, string][] = [["Personal", "student-profile?tab=personal-details"], ["Academic", "student-profile?tab=academic-details"], ["Contact", "student-profile?tab=contact-details"], ["Parents", "parent-guardian?tab=father-details"], ["Documents", "student-documents?tab=birth-certificate"], ["Student ID", "student-id?tab=generate-id"], ["Behaviour", "student-behaviour?tab=behaviour-records"], ["Health", "student-health?tab=medical-information"], ["Achievements", "student-achievements?tab=academic"], ["Certificates", "student-certificates?tab=bonafide"]];
-function StudentChain({ id }: { id: string }) {
+export function StudentChain({ id, current }: { id: string; current?: string }) {
   return (
     <nav aria-label="All details of this student" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-      {CHAIN.map(([label, to], i) => <span key={to} className="flex items-center gap-1.5">{i > 0 && <span className="text-slate-300">→</span>}<Link href={`/school/students/${to}&studentId=${id}`} className="rounded-full border border-slate-200 bg-white px-3 py-1 font-semibold text-slate-700 hover:border-[#0294ce] hover:text-[#026f9b]">{label}</Link></span>)}
+      {CHAIN.map(([label, to], i) => <span key={to} className="flex items-center gap-1.5">{i > 0 && <span className="text-slate-300">→</span>}<Link href={`/school/students/${to}&studentId=${id}`} aria-current={current === to.split("?")[0] ? "page" : undefined} className={`rounded-full border px-3 py-1 font-semibold hover:border-[#0294ce] hover:text-[#026f9b] ${current === to.split("?")[0] ? "border-[#026f9b] bg-[#dceff9] text-[#026f9b]" : "border-slate-200 bg-white text-slate-700"}`}>{label}</Link></span>)}
     </nav>
   );
 }
@@ -132,7 +132,7 @@ export function StudentProfilePages({ tab }: { tab: ProfileTab }) {
     <div data-report>
       <ErrorBanner message={p.roster.error || st.error} />
       <Picker choose roster={p.items} value={p.id} onChange={p.setPick} />
-      {s && <><StudentChain id={s.id} /><StudentStatus key={`${s.id}-${s.status}`} s={s} reload={() => { st.reload(); p.roster.reload(); }} /></>}
+      {s && <><StudentChain id={s.id} current="student-profile" /><StudentStatus key={`${s.id}-${s.status}`} s={s} reload={() => { st.reload(); p.roster.reload(); }} /></>}
       {s ? <ProfileForm key={`${s.id}-${tab}`} s={s} tab={tab} reload={st.reload} /> : <p className="py-8 text-center text-sm text-slate-400">{p.roster.loading || (p.id && st.loading) ? "Loading…" : p.items.length ? "Select a student to see their profile." : "No students yet."}</p>}
     </div>
   );
@@ -239,6 +239,8 @@ export function StudentDocumentPages({ tab }: { tab: DocTab }) {
   const [view, setView] = useState<SDoc | null>(null);
   const [adding, setAdding] = useState(false);
   const [f, setF] = useState({ student_id: "", file_name: "" });
+  const admNo = new Map((roster.data?.items ?? []).map((x) => [x.id, x.registration_no]));
+  const adm = (id: string) => admNo.get(id) ?? "—";
   const all = data?.items ?? [];
   const rows = all.filter((r) => has(r, search));
   const n = (s: SDoc["status"]) => all.filter((r) => r.status === s).length;
@@ -249,16 +251,16 @@ export function StudentDocumentPages({ tab }: { tab: DocTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || roster.error || act.error} />
       <Tiles items={[{ label: "Student documents", value: all.length, sub: "All records" }, ...kinds.map((s) => ({ label: s, value: n(s), sub: pct(n(s), all.length) }))]} />
-      <ListPanel title="Student documents" noun="documents" search={search} onSearch={setSearch} exportName={tab} head={["Student", "Class", "Document", "File", "Uploaded", "Status"]}
+      <ListPanel title="Student documents" noun="documents" search={search} onSearch={setSearch} exportName={tab} head={["Student name", "Admission no.", "Class", "Document", "File", "Uploaded", "Status"]}
         extra={<button type="button" className={small} onClick={() => { setF({ student_id: roster.data?.items[0]?.id ?? "", file_name: "" }); setAdding(true); }}>+ Add document</button>}
-        exportRows={rows.map((r) => [r.name, r.class_label, r.doc_type, r.file_name, day(r.created_at), r.status])}
-        tableHead={["Student", "Class", "Document", "File", "Uploaded", "Status", ""]} empty={loading ? "Loading…" : "No documents of this kind yet."}
-        rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.class_label || "—", r.doc_type, r.file_name ?? "—", day(r.created_at), <Chip key="s" tone={docTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
-      <Modal open={!!view} title={view ? `${type} · ${view.name}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Student" v={view.name} /><Row k="Class" v={view.class_label || "—"} /><Row k="File" v={view.file_name ?? "—"} /><Row k="Uploaded" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl>
+        exportRows={rows.map((r) => [r.name, adm(r.student_id), r.class_label, r.doc_type, r.file_name, day(r.created_at), r.status])}
+        tableHead={["Student name", "Admission no.", "Class", "Document", "File", "Uploaded", "Status", ""]} empty={loading ? "Loading…" : "No documents of this kind yet."}
+        rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, adm(r.student_id), r.class_label || "—", r.doc_type, r.file_name ?? "—", day(r.created_at), <Chip key="s" tone={docTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
+      <Modal open={!!view} title={view ? `${type} · ${view.name}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Student name" v={view.name} /><Row k="Class" v={view.class_label || "—"} /><Row k="File" v={view.file_name ?? "—"} /><Row k="Uploaded" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl>
         <Foot close={() => setView(null)} left={<>{view.status !== "Verified" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Verified")}>Verify</button>}{view.status !== "Expired" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Expired")}>Mark expired</button>}{view.status !== "Missing" && <button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Missing")}>Mark missing</button>}</>} /></>}</Modal>
       <Modal open={adding} title={`Add ${type.toLowerCase()}`} onClose={() => setAdding(false)}>
         <form onSubmit={save} className="space-y-3">
-          <Field label="Student"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
+          <Field label="Student name"><SearchSelect className={inputCls} required value={f.student_id} onChange={(e) => setF({ ...f, student_id: e.target.value })}>{(roster.data?.items ?? []).map((r) => <option key={r.id} value={r.id} data-status={r.status}>{r.name} · {r.class_label}</option>)}</SearchSelect></Field>
           <Field label="File name (note only; uploading is not available yet)"><input className={inputCls} maxLength={150} value={f.file_name} onChange={(e) => setF({ ...f, file_name: e.target.value })} /></Field>
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3"><button type="button" className={btnGhost} onClick={() => setAdding(false)}>Cancel</button><button type="submit" className={btnPrimary} disabled={act.busy}>Save</button></div>
         </form>
@@ -327,8 +329,8 @@ function IdGenerate() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <div className="flex flex-wrap justify-end gap-2.5"><button type="button" className={`${btnGhost} !px-4 !py-2 text-[13px]`} disabled={act.busy || !made.length} onClick={() => void printMade()}>Print generated cards</button><button type="button" onClick={() => void gen({ all: true })} disabled={act.busy} className="rounded-full bg-[#e53a35] px-6 py-2.5 text-[15px] font-bold text-white hover:bg-[#ac2c28] disabled:opacity-60">Generate all</button></div>
-      <ListPanel title="Students" noun="students" search={search} onSearch={setSearch} exportName="id-cards" head={["Student", "Class", "Admission no.", "Photo", "ID card"]} exportRows={rows.map((r) => [r.name, r.class_label, r.registration_no, r.photo, r.card])}
-        tableHead={["Student", "Class", "Admission no.", "Photo", "ID card", ""]} empty={loading ? "Loading…" : "No students yet."}
+      <ListPanel title="Students" noun="students" search={search} onSearch={setSearch} exportName="id-cards" head={["Student name", "Class", "Admission no.", "Photo", "ID card"]} exportRows={rows.map((r) => [r.name, r.class_label, r.registration_no, r.photo, r.card])}
+        tableHead={["Student name", "Class", "Admission no.", "Photo", "ID card", ""]} empty={loading ? "Loading…" : "No students yet."}
         rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.class_label, r.registration_no, <Chip key="p" tone={r.photo === "Verified" ? "good" : r.photo === "Pending" ? "warn" : "bad"}>{r.photo}</Chip>, <Chip key="c" tone={r.card === "Generated" ? "info" : "warn"}>{r.card}</Chip>, <span key="g" className="flex flex-wrap gap-1.5"><button type="button" className={small} onClick={() => setPhotoFor(r)}>{r.photo === "Missing" ? "Upload photo" : "Change photo"}</button><button type="button" className={small} disabled={act.busy} onClick={() => void gen({ ids: [r.id] })}>Generate</button></span>] as ReactNode[])} />
       {photoFor && <PhotoEditor name={photoFor.name} path={`${SM}/${photoFor.id}/photo`} onClose={() => setPhotoFor(null)} onSaved={reload} />}
     </div>
@@ -370,8 +372,8 @@ export function StudentAssignPages({ tab }: { tab: AssignTab }) {
   return (
     <div data-report>
       <ErrorBanner message={roster.error || grades.error || sections.error || act.error} />
-      <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={tab} head={["Student", "Admission no.", "Class", "Section", "Roll no."]} exportRows={items.map((r) => [r.name, r.registration_no, r.class_name, r.section, r.roll_no])}
-        tableHead={["Student", "Admission no.", "Class", "Section", "Roll no.", ""]} empty={roster.loading ? "Loading…" : "No students yet."}
+      <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={tab} head={["Student name", "Admission no.", "Class", "Section", "Roll no."]} exportRows={items.map((r) => [r.name, r.registration_no, r.class_name, r.section, r.roll_no])}
+        tableHead={["Student name", "Admission no.", "Class", "Section", "Roll no.", ""]} empty={roster.loading ? "Loading…" : "No students yet."}
         rows={items.map((r) => { const v = val(r); return [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.registration_no,
           <SearchSelect key="g" aria-label="Class" className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.g} onChange={(e) => upd(r.id, "g", e.target.value)}>{G.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</SearchSelect>,
           <SearchSelect key="s" aria-label="Section" className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-sm" value={v.s} onChange={(e) => upd(r.id, "s", e.target.value)}>{!v.secs.length && <option value="">None</option>}{v.secs.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</SearchSelect>,
@@ -418,7 +420,7 @@ export function PromotionPages({ tab }: { tab: PromoTab }) {
           <label className="inline-flex items-center gap-2 rounded-full border border-[#c0e4f3] bg-[#f3f9fd] py-0.5 pl-3.5 pr-2 text-[13px] text-[#026f9b]">Into<SearchSelect aria-label="Next academic year" className="bg-transparent py-1.5 font-semibold text-slate-900 outline-none" value={targetId} onChange={(e) => setTarget(e.target.value)}>{next.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</SearchSelect></label>
         </div>
         <Panel title={`${g?.name ?? "Class"} → ${list[0]?.next_class ?? "next class"}`} sub={`${list.length} students`}>
-          <SimpleTable head={["", "Roll", "Student", "Result", "Attendance", "Promote to"].map((h) => ({ h }))} empty={loading ? "Loading…" : "Nobody in this class is waiting to be promoted."}
+          <SimpleTable head={["", "Roll", "Student name", "Result", "Attendance", "Promote to"].map((h) => ({ h }))} empty={loading ? "Loading…" : "Nobody in this class is waiting to be promoted."}
             rows={list.map((r) => [<input key="c" type="checkbox" aria-label={`Select ${r.name}`} className="size-4 accent-[#026f9b]" checked={!!chosen[r.id]} onChange={(e) => setChosen({ ...chosen, [r.id]: e.target.checked })} />, r.roll_no || "—", r.name, "—", "—", r.next_class ? `${r.next_class}${r.section ? ` ${r.section}` : ""}` : "No next class"])} />
           <div className="flex items-center justify-end gap-2 border-t border-slate-100 px-5 py-3"><span className="mr-auto text-xs text-slate-500">{sel2.length} selected. Results and attendance are not recorded yet.</span>
             <button type="button" className={`${btnGhost} !px-4 !py-1.5 text-[13px]`} disabled={act.busy || !sel2.length || !targetId} onClick={() => void run(sel2.map((r) => r.id), true)}>Hold back</button>
@@ -433,8 +435,8 @@ export function PromotionPages({ tab }: { tab: PromoTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />{tab === "promotion-list" && note}
       <Tiles items={tab === "promotion-history" ? [{ label: "Promotions", value: base.length, sub: "All records" }, { label: "Promoted", value: base.length, sub: pct(base.length, base.length) }] : [{ label: "Promotions", value: base.length, sub: "All records" }, { label: "Ready", value: n("Ready"), sub: pct(n("Ready"), base.length) }, { label: "Promoted", value: n("Promoted"), sub: pct(n("Promoted"), base.length) }, { label: "Held for review", value: n("Held for review"), sub: pct(n("Held for review"), base.length) }]} />
-      <ListPanel title="Promotions" noun="students" search={search} onSearch={setSearch} exportName={tab} head={["Student", "Current class", "Result", "Attendance", "Next class", "Status"]} exportRows={rows.map((r) => [r.name, r.class_label, "—", "—", r.next_class, r.state])}
-        tableHead={["Student", "Current class", "Result", "Attendance", "Next class", "Status", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
+      <ListPanel title="Promotions" noun="students" search={search} onSearch={setSearch} exportName={tab} head={["Student name", "Current class", "Result", "Attendance", "Next class", "Status"]} exportRows={rows.map((r) => [r.name, r.class_label, "—", "—", r.next_class, r.state])}
+        tableHead={["Student name", "Current class", "Result", "Attendance", "Next class", "Status", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
         rows={rows.map((r) => [<b key="n" className="font-semibold text-[#026f9b]">{r.name}</b>, r.class_label, "—", "—", r.next_class ? "Promote to next class" : "No next class", <Chip key="s" tone={pTone(r.state)}>{r.state}</Chip>,
           <span key="a" className="flex gap-1.5">{tab === "promotion-list" && r.state === "Ready" && r.next_class && <button type="button" className={primaryCls} disabled={act.busy || !targetId} onClick={() => void run([r.id], false)}>Promote</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view?.name ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Admission no." v={view.registration_no} /><Row k="Current class" v={view.class_label} /><Row k="Next class" v={view.next_class ?? "—"} /><Row k="Status" v={view.state} />{view.decided_at && <Row k="Decided" v={day(view.decided_at)} />}</dl><Foot close={() => setView(null)} /></>}</Modal>

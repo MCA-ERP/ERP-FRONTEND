@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 type Tab = "announcements" | "email" | "sms" | "whatsapp" | "notifications" | "history";
 type Chan = "email" | "sms" | "whatsapp";
@@ -193,7 +194,7 @@ function Announcements({ alerts = false, view = "all" }: { alerts?: boolean; vie
   };
 
   const send = async (a: Announcement) => {
-    if (!window.confirm(`Send "${a.title}" now? This cannot be undone.`)) return;
+    if (!await askConfirm(`Send "${a.title}" now? This cannot be undone.`)) return;
     setNotice("");
     await run(async () => {
       const res = await adminFetch<{ delivered: number; email: number; sms: number; whatsapp?: number; skippedChannels: string[] }>(`/communication/announcements/${a.id}/send`, json("POST", {}));
@@ -240,7 +241,7 @@ function Announcements({ alerts = false, view = "all" }: { alerts?: boolean; vie
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{alerts ? (a.ended_at ? "Ended " + fmtDate(a.ended_at) : a.ends_at ? fmtDate(a.ends_at) : "No end date") : fmtDate(a.created_at)}</td>
               <td className="whitespace-nowrap px-4 py-3 text-right">
                 {a.status === "sent" && live(a) && a.kind !== "announcement" && (
-                  <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm("End this now? Schools will stop seeing it.") && run(() => adminFetch(`/communication/announcements/${a.id}/end`, json("POST", {})))}>End now</button>
+                  <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm("End this now? Schools will stop seeing it.") && run(() => adminFetch(`/communication/announcements/${a.id}/end`, json("POST", {})))}>End now</button>
                 )}
                 {a.status === "scheduled" && (
                   <div className="flex justify-end gap-2">
@@ -252,7 +253,7 @@ function Announcements({ alerts = false, view = "all" }: { alerts?: boolean; vie
                   <div className="flex justify-end gap-2">
                     <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} onClick={() => openForm(a)}>Edit</button>
                     <button type="button" className={`${btnPrimary} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => send(a)}>Send</button>
-                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm("Delete this draft?") && run(() => adminFetch(`/communication/announcements/${a.id}`, { method: "DELETE" }))}>Delete</button>
+                    <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm("Delete this draft?") && run(() => adminFetch(`/communication/announcements/${a.id}`, { method: "DELETE" }))}>Delete</button>
                   </div>
                 )}
               </td>
@@ -432,7 +433,7 @@ function Templates({ channel }: { channel: Chan }) {
               </td>
               <td className="whitespace-nowrap px-4 py-3 text-right">
                 <button type="button" className={`${btnGhost} mr-2 !px-2.5 !py-1 text-xs`} onClick={() => openForm(t)}>Edit</button>
-                <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy || !!t.key} title={t.key ? "System templates cannot be deleted" : undefined} onClick={() => window.confirm(`Delete "${t.name}"?`) && run(() => adminFetch(`/communication/templates/${t.id}`, { method: "DELETE" }))}>Delete</button>
+                <button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy || !!t.key} title={t.key ? "System templates cannot be deleted" : undefined} onClick={async () => await askConfirm(`Delete "${t.name}"?`) && run(() => adminFetch(`/communication/templates/${t.id}`, { method: "DELETE" }))}>Delete</button>
               </td>
             </tr>
           ))}
@@ -501,7 +502,7 @@ export function DeliveryLog({ channel: fixed, all = false }: { channel?: Chan; a
       right={
         <div className="flex items-center gap-2">
           <button type="button" className={btnGhost} onClick={reload}>Refresh</button>
-          <button type="button" className={btnGhost} disabled={busy || !stats?.queued} onClick={() => window.confirm("Cancel every message still waiting to be sent?") && run(async () => { const r = await adminFetch<{ cancelled: number }>("/communication/messages/cancel", json("POST", {})); setNote("Cancelled " + r.cancelled + " waiting message" + (r.cancelled === 1 ? "" : "s") + "."); })}>Cancel waiting</button>
+          <button type="button" className={btnGhost} disabled={busy || !stats?.queued} onClick={async () => await askConfirm("Cancel every message still waiting to be sent?") && run(async () => { const r = await adminFetch<{ cancelled: number }>("/communication/messages/cancel", json("POST", {})); setNote("Cancelled " + r.cancelled + " waiting message" + (r.cancelled === 1 ? "" : "s") + "."); })}>Cancel waiting</button>
           <button type="button" className={btnGhost} disabled={busy || !stats?.failed} onClick={retry}>Retry failed</button>
         </div>
       }

@@ -97,7 +97,7 @@ export function SchoolBell() {
   const ref = useDismiss(open, () => setOpen(false));
   const load = () => schoolFetch<{ alerts: Alert[]; total: number }>("/school/topbar/notifications").then(setData, () => undefined);
   useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  usePoll(load, 60_000);
+  usePoll(load, 120_000);
   const { shown, open: seeAlert } = useSeenAlerts("school", data?.alerts ?? []);
   const total = shown.length;
   return (

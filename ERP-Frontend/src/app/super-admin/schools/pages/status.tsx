@@ -7,6 +7,7 @@ import { Panel, PlanTag, SimpleTable, StatusPill, fmtDay, num, useAction } from 
 import { ViewButton } from "@/components/admin/dash-ui";
 import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { small, smallPrimary } from "./shared";
+import { askConfirm, askText, showAlert } from "@/components/admin/dialog";
 
 export type StatusTab = "activate" | "deactivate" | "suspend" | "reactivate";
 
@@ -30,11 +31,11 @@ export function SchoolStatus({ tab }: { tab: StatusTab }) {
   const apply = async (s: SchoolRow) => {
     let reason: string | undefined;
     if (def.ask) {
-      const answer = window.prompt(def.ask);
+      const answer = await askText(def.ask);
       if (answer === null) return;
       reason = answer.trim();
-      if (!reason) { window.alert("A reason is needed."); return; }
-    } else if (!window.confirm(`${def.button} ${s.name}?`)) return;
+      if (!reason) { await showAlert("A reason is needed."); return; }
+    } else if (!await askConfirm(`${def.button} ${s.name}?`)) return;
     await act.run(() => adminFetch(`/schools/${s.id}/status-action`, json("POST", { action: tab, reason })));
   };
 

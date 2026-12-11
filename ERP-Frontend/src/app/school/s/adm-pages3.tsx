@@ -61,9 +61,9 @@ export function ClassAllocationPages({ tab }: { tab: AllocTab }) {
   return (
     <div className="space-y-5" data-report>
       <ErrorBanner message={apps.error || years.error || grades.error || sections.error || act.error} />
-      <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={`class-allocation-${tab}`} head={["Child", "Admission no.", "Class", "Stage"]}
+      <ListPanel title={title} noun="students" search={search} onSearch={setSearch} exportName={`class-allocation-${tab}`} head={["Child name", "Admission no.", "Class", "Stage"]}
         exportRows={rows.map((a) => [a.child, a.admission_no, a.class_sought, a.status])}
-        tableHead={["Child", "Academic year", "Class", "Section", "Roll no.", "Stage", ""]} empty={apps.loading ? "Loading…" : "Nobody is waiting for a class yet. Children appear here once they have an admission number."}
+        tableHead={["Child name", "Academic year", "Class", "Section", "Roll no.", "Stage", ""]} empty={apps.loading ? "Loading…" : "Nobody is waiting for a class yet. Children appear here once they have an admission number."}
         rows={rows.map((a) => {
           const done = a.status === "Allocated";
           const v = val(a);
@@ -89,7 +89,7 @@ export function AutoRegistrationPage() {
       <ErrorBanner message={apps.error} />
       <Note><b>Automatic registration is off.</b> Today a person gives each paid application its admission number from Generate Admission Number, then places the child in Class Allocation. Switching it on needs the fee account and logins to be built.</Note>
       <Panel title="Registered so far" sub={`${done.length} students`}>
-        <SimpleTable head={[{ h: "Child" }, { h: "Class" }, { h: "Admission no." }, { h: "Stage" }]} empty={apps.loading ? "Loading…" : "Nobody registered yet."} rows={done.map((a) => [<b key="c" className="font-semibold text-slate-900">{a.child}</b>, a.class_sought, a.admission_no, <Chip key="s" tone={appTone(a.status)}>{a.status}</Chip>])} />
+        <SimpleTable head={[{ h: "Child name" }, { h: "Class" }, { h: "Admission no." }, { h: "Stage" }]} empty={apps.loading ? "Loading…" : "Nobody registered yet."} rows={done.map((a) => [<b key="c" className="font-semibold text-slate-900">{a.child}</b>, a.class_sought, a.admission_no, <Chip key="s" tone={appTone(a.status)}>{a.status}</Chip>])} />
       </Panel>
       <Panel title="What registration creates"><ul className="divide-y divide-dashed divide-slate-200 px-5 py-1 text-sm">{["Student record with the details from the application form", "Admission number", "Place in the class and section, with a roll number", "The parent as the student's guardian"].map((t) => <li key={t} className="py-2"><span className="mr-2 text-[#0a7f5b]">✓</span>{t}</li>)}</ul></Panel>
     </div>
@@ -103,7 +103,7 @@ export function AdmissionCommunicationPages({ tab }: { tab: CommTab }) {
   return (
     <div className="space-y-5" data-report>
       <Tiles items={[{ label: "Admission messages", value: 0, sub: "None recorded" }, { label: "Delivered", value: "—", sub: "—" }]} />
-      <Panel title="Admission messages" sub="0 messages"><SimpleTable head={["Ref.", "Type", "Child", "Parent", "Channel", "Sent", "Status"].map((h) => ({ h }))} empty={`No “${label}” messages yet. Admission messages are listed here once sending from the admission steps is connected.`} rows={[]} /></Panel>
+      <Panel title="Admission messages" sub="0 messages"><SimpleTable head={["Ref.", "Type", "Child name", "Parent", "Channel", "Sent", "Status"].map((h) => ({ h }))} empty={`No “${label}” messages yet. Admission messages are listed here once sending from the admission steps is connected.`} rows={[]} /></Panel>
     </div>
   );
 }
@@ -122,9 +122,9 @@ export function AdmissionReportPages({ tab }: { tab: ReportsTab }) {
   const ne = (s: string) => E.filter((r) => r.status === s).length;
   const na = (s: string) => A.filter((r) => r.status === s).length;
   const appTable = (list: App[], name: string) => (
-    <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={name} head={["Application", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+    <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={name} head={["Application", "Child name", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
       exportRows={list.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.applied_on), r.status])}
-      tableHead={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={apps.loading ? "Loading…" : "Nothing in this list yet."}
+      tableHead={["Application no.", "Child name", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={apps.loading ? "Loading…" : "Nothing in this list yet."}
       rows={list.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.applied_on), <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
   );
   const sources = [...new Set([...E.map((e) => e.source), ...A.map((a) => a.source)])];
@@ -133,9 +133,9 @@ export function AdmissionReportPages({ tab }: { tab: ReportsTab }) {
       <ErrorBanner message={enq.error || apps.error} />
       {tab === "enquiry-report" && <>
         <Tiles items={[{ label: "Admission enquiries", value: E.length, sub: "All records" }, { label: "New", value: ne("New"), sub: pct(ne("New"), E.length) }, { label: "Follow-up", value: ne("Follow-up"), sub: pct(ne("Follow-up"), E.length) }, { label: "Converted", value: ne("Converted"), sub: pct(ne("Converted"), E.length) }]} />
-        <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiry-report" head={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status"]}
+        <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiry-report" head={["Enquiry no.", "Child name", "Class", "Parent", "Mobile", "Source", "Date", "Status"]}
           exportRows={E.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.enquiry_date), r.status])}
-          tableHead={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status"]} empty={enq.loading ? "Loading…" : "No enquiries yet."}
+          tableHead={["Enquiry no.", "Child name", "Class", "Parent", "Mobile", "Source", "Date", "Status"]} empty={enq.loading ? "Loading…" : "No enquiries yet."}
           rows={E.filter((r) => has(r, search)).map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.enquiry_date), r.status])} />
       </>}
       {tab === "application-report" && <>

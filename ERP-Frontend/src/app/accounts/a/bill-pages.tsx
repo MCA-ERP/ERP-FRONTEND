@@ -51,9 +51,9 @@ export function DueList() {
         <Tile label="Outstanding" value={inr(x.tiles.outstanding)} sub={`${x.tiles.owing} students`} bg="bg-[#f8ecd6]" color="text-[#8a5a0b]" />
         <Tile label="Overdue" value={x.tiles.overdue} sub="Late fee applies" bg="bg-[#fce0df]" color="text-[#ac2c28]" />
       </Tiles4>
-      <div className="mt-5"><ListPanel title={`${name} dues`} noun="dues" search={q} onSearch={setQ} exportName="due-list" head={["Student", "Class", "Amount", "Late fee", "Due date", "Status"]}
+      <div className="mt-5"><ListPanel title={`${name} dues`} noun="dues" search={q} onSearch={setQ} exportName="due-list" head={["Student name", "Class", "Amount", "Late fee", "Due date", "Status"]}
         extra={<SearchSelect aria-label="Status" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Paid", "Unpaid", "Overdue"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
-        exportRows={rows.map((m) => [m.student, m.class_label, m.amount, m.late_fee, dmy(m.due_date), m.status])} tableHead={["Student", "Amount", "Late fee", "Due date", "Status", ""]}
+        exportRows={rows.map((m) => [m.student, m.class_label, m.amount, m.late_fee, dmy(m.due_date), m.status])} tableHead={["Student name", "Amount", "Late fee", "Due date", "Status", ""]}
         rows={rows.map((m) => [person(m.student, m.class_label), inr(m.amount), m.late_fee ? <span key="l" className="text-[#ac2c28]">{inr(m.late_fee)}</span> : "—", dmy(m.due_date), <Chip key="s" tone={tone(m.status)}>{m.status}</Chip>, m.status === "Paid" ? null : <Link key="c" href="/accounts/fee-collection/fee-collection" className={pillBtn}>Collect</Link>])} empty="No dues for this instalment." /></div>
     </div>
   );
@@ -81,12 +81,12 @@ export function Invoices() {
         <Tile label="Paid" value={inr(x.tiles.paid)} sub={`${x.tiles.paid_count} invoices`} bg="bg-[#d9efe8]" />
         <Tile label="Unpaid" value={inr(x.tiles.unpaid)} sub={`${x.tiles.overdue} overdue`} bg="bg-[#f8ecd6]" color="text-[#8a5a0b]" />
       </Tiles4>
-      <div className="mt-5"><ListPanel title={`${name} invoices`} noun="invoices" search={q} onSearch={setQ} exportName="invoices" head={["Invoice", "Student", "Class", "Date", "Due", "Amount", "Status", "Sent"]}
+      <div className="mt-5"><ListPanel title={`${name} invoices`} noun="invoices" search={q} onSearch={setQ} exportName="invoices" head={["Invoice", "Student name", "Class", "Date", "Due", "Amount", "Status", "Sent"]}
         extra={<SearchSelect aria-label="Status" value={f} onChange={(e) => setF(e.target.value)} className={`${inputCls} !w-auto`}>{["All", "Paid", "Unpaid", "Overdue"].map((o) => <option key={o}>{o}</option>)}</SearchSelect>}
-        exportRows={rows.map((m) => [m.number, m.student, m.class_label, dmy(m.date), dmy(m.due_date), m.amount, m.status, m.sent ? "Sent" : "Not sent"])} tableHead={["Invoice", "Student", "Date", "Due", "Amount", "Status", "Sent", ""]}
+        exportRows={rows.map((m) => [m.number, m.student, m.class_label, dmy(m.date), dmy(m.due_date), m.amount, m.status, m.sent ? "Sent" : "Not sent"])} tableHead={["Invoice", "Student name", "Date", "Due", "Amount", "Status", "Sent", ""]}
         rows={rows.map((m) => [m.number, person(m.student, m.class_label), dmy(m.date), dmy(m.due_date), inr(m.amount), <Chip key="s" tone={tone(m.status)}>{m.status}</Chip>, <Chip key="t" tone={m.sent ? "info" : "warn"}>{m.sent ? "Sent" : "Not sent"}</Chip>, <button key="v" type="button" className={pillBtn} onClick={() => setView(m)}>View</button>])} empty="No invoices for this instalment yet. Generate them from the next tab." /></div>
       <Modal open={!!view} title={view ? `Invoice ${view.number}` : ""} onClose={() => setView(null)}>
-        {view && <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-[13px]">{([["Student", `${view.student} · ${view.class_label}`], ["Instalment", name], ["Invoice date", dmy(view.date)], ["Due date", dmy(view.due_date)], ["Amount", inr(view.amount)], ["Paid so far", inr(view.paid)], ["Balance", inr(view.amount - view.paid)], ["Status", view.status], ["Sent to parent", view.sent_at ? new Date(view.sent_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "Not sent"]] as [string, string][]).map(([k, v]) => <div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>}
+        {view && <dl className="grid grid-cols-[8rem_1fr] gap-x-4 gap-y-2 text-[13px]">{([["Student name", `${view.student} · ${view.class_label}`], ["Instalment", name], ["Invoice date", dmy(view.date)], ["Due date", dmy(view.due_date)], ["Amount", inr(view.amount)], ["Paid so far", inr(view.paid)], ["Balance", inr(view.amount - view.paid)], ["Status", view.status], ["Sent to parent", view.sent_at ? new Date(view.sent_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) : "Not sent"]] as [string, string][]).map(([k, v]) => <div key={k} className="contents"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-slate-900">{v}</dd></div>)}</dl>}
       </Modal>
     </div>
   );
@@ -116,8 +116,8 @@ export function GenerateInvoices({ go }: { go: (tab: string) => void }) {
         </div>
         <div className="flex items-center justify-between border-t border-slate-100 px-5 py-4"><p className="text-[14px] text-slate-700">{x.items.length} invoices · <b className="text-slate-900">{inr(x.total)}</b> <span className="text-[12px] text-slate-500">Invoice date {dmy(x.today)}</span></p><button type="button" className={blueBtn} disabled={act.busy || !x.items.length} onClick={() => void run()}>Generate {x.items.length} invoices</button></div>
       </Panel>
-      <ListPanel title={`Waiting for ${name} invoice`} noun="students" search={q} onSearch={setQ} exportName="invoices-waiting" head={["Student", "Class", "Amount", "Concession"]}
-        exportRows={rows.map((m) => [m.student, m.class_label, m.amount, m.concession])} tableHead={["Student", "Amount", "Concession"]}
+      <ListPanel title={`Waiting for ${name} invoice`} noun="students" search={q} onSearch={setQ} exportName="invoices-waiting" head={["Student name", "Class", "Amount", "Concession"]}
+        exportRows={rows.map((m) => [m.student, m.class_label, m.amount, m.concession])} tableHead={["Student name", "Amount", "Concession"]}
         rows={rows.map((m) => [person(m.student, m.class_label), inr(m.amount), m.concession])} empty="Every student already has an invoice for this instalment." />
     </div>
   );

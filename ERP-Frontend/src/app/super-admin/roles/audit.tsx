@@ -7,6 +7,7 @@ import { Badge, ErrorBanner, Pagination, Th, fmtDate, inputCls, useLoad } from "
 import { Empty, small, type RoleRow } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface Change { id: string; role_id: string | null; role_name: string; change_type: string; summary: string; added: string[]; removed: string[]; actor_name: string | null; created_at: string; roles: { display_name: string } | null }
 interface Version { id: string; change_type: string; summary: string; added: string[]; removed: string[]; snapshot: { permissions: string[]; modules: string[]; denied_pages: string[]; data_scope: string }; actor_name: string | null; created_at: string }
@@ -73,8 +74,8 @@ function History() {
   const [msg, setMsg] = useFlash("");
   const role = roles.data?.roles.find((r) => r.id === roleId);
 
-  const restore = (v: Version, index: number) => {
-    if (!window.confirm(`Put ${role?.display_name} back to how it was on ${fmtDate(v.created_at)}? The current version stays in the history.`)) return;
+  const restore = async (v: Version, index: number) => {
+    if (!await askConfirm(`Put ${role?.display_name} back to how it was on ${fmtDate(v.created_at)}? The current version stays in the history.`)) return;
     setMsg("");
     void act.run(async () => {
       const r = await adminFetch<{ skipped: number }>(`/role-config/roles/${roleId}/restore`, json("POST", { change_id: v.id }));

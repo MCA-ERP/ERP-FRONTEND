@@ -9,6 +9,7 @@ import { ErrorBanner, inputCls, useLoad } from "@/components/admin/ui";
 import { FormCard, Labelled, SchoolBar, small, smallPrimary } from "../../schools/pages/shared";
 import { usePlans } from "./plans";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 export type ChangeTab = "change" | "upgrade" | "downgrade";
 interface Req {
@@ -38,7 +39,7 @@ function ChangePlan({ id, name, current, students }: { id: string; name: string;
         onDiscard={() => { setPlan(""); setReason(""); setDone(false); }}
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!to || !window.confirm(`Move ${name} to ${to.name}?`)) return;
+          if (!to || !await askConfirm(`Move ${name} to ${to.name}?`)) return;
           if (await act.run(() => adminFetch(`/subscriptions/schools/${id}/change-plan`, json("POST", { plan_code: to.code, reason: reason.trim() || undefined })))) setDone(true);
         }}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -63,10 +64,10 @@ function Requests({ kind }: { kind: "upgrade" | "downgrade" }) {
   const act = useAction(reload);
   const q = search.trim().toLowerCase();
   const items = (data?.items ?? []).filter((r) => !q || `${r.institutions?.name} ${r.note ?? ""}`.toLowerCase().includes(q));
-  const decide = (r: Req, approve: boolean) => {
+  const decide = async (r: Req, approve: boolean) => {
     let note: string | undefined;
-    if (!approve) { const why = window.prompt("Why is this request declined? The school will see it."); if (!why?.trim()) return; note = why.trim(); }
-    else if (!window.confirm(`Move ${r.institutions?.name} to ${r.to_plan?.name}?`)) return;
+    if (!approve) { const why = await askText("Why is this request declined? The school will see it."); if (!why?.trim()) return; note = why.trim(); }
+    else if (!await askConfirm(`Move ${r.institutions?.name} to ${r.to_plan?.name}?`)) return;
     void act.run(() => adminFetch(`/subscriptions/requests/${r.id}/decide`, json("POST", { approve, note })));
   };
   const word = kind === "upgrade" ? "Upgrade" : "Downgrade";

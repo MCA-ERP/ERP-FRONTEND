@@ -12,6 +12,7 @@ import { useBillingForm } from "../subscriptions/pages/billing";
 import { InvoicePanel, NewInvoice } from "./invoices";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 const has = (t: string, q: string) => !q.trim() || t.toLowerCase().includes(q.trim().toLowerCase());
 const cr = (p: number) => "₹" + (p / 100 / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " Cr";
@@ -68,10 +69,10 @@ export function RefundPages({ tab }: { tab: RefundTab }) {
   const act = useAction(reload);
   const items = (data?.items ?? []).filter((r) => has(`${r.institutions?.name} ${r.reason} ${r.payments?.code}`, search));
   const ref = (r: Req) => `RF-${r.id.slice(0, 4).toUpperCase()}`;
-  const decide = (r: Req, approve: boolean) => {
+  const decide = async (r: Req, approve: boolean) => {
     let note: string | undefined;
-    if (approve) { if (!window.confirm(`Pay back ${inr(r.amount_paise)} to ${r.institutions?.name}?${r.payments?.gateway === "razorpay" ? " It goes back through Razorpay and cannot be undone." : ""}`)) return; }
-    else { const why = window.prompt("Why is this request turned down? The requester will see it."); if (!why?.trim()) return; note = why.trim(); }
+    if (approve) { if (!await askConfirm(`Pay back ${inr(r.amount_paise)} to ${r.institutions?.name}?${r.payments?.gateway === "razorpay" ? " It goes back through Razorpay and cannot be undone." : ""}`)) return; }
+    else { const why = await askText("Why is this request turned down? The requester will see it."); if (!why?.trim()) return; note = why.trim(); }
     void act.run(() => adminFetch(`/payments/refund-requests/${r.id}/decide`, json("POST", { approve, note })));
   };
   const tone = { pending: ["Requested", "warn"], approved: ["Approved", "good"], rejected: ["Rejected", "bad"] } as const;

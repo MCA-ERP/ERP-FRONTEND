@@ -9,6 +9,7 @@ import { Badge, ErrorBanner, Field, Th, btnGhost, btnPrimary, fmtDate, inputCls,
 import { Sessions } from "../users/activity";
 import { deviceName, small } from "../users/shared";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 export function AccessControl() {
   const [view, setView] = useState<"sessions" | "devices" | "networks">("sessions");
@@ -28,7 +29,7 @@ function SessionsPart() {
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <button type="button" className={btnGhost} disabled={busy} onClick={() => window.confirm("Sign out everyone except you?") && run(async () => {
+        <button type="button" className={btnGhost} disabled={busy} onClick={async () => await askConfirm("Sign out everyone except you?") && run(async () => {
           const r = await adminFetch<{ ended: number }>("/security/sessions/end-others", json("POST", {}));
           setNote(`Ended ${r.ended} session${r.ended === 1 ? "" : "s"}. They have to sign in again; refresh the list.`);
         })}>End all other sessions</button>
@@ -62,7 +63,7 @@ function Devices() {
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(d.created_at)}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{d.last_used_at ? fmtDate(d.last_used_at) : "Not since"}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(d.expires_at)}</td>
-              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={busy} onClick={() => window.confirm("Remove this device?") && run(() => adminFetch(`/security/devices/${d.id}`, { method: "DELETE" }))}>Remove</button></td>
+              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={busy} onClick={async () => await askConfirm("Remove this device?") && run(() => adminFetch(`/security/devices/${d.id}`, { method: "DELETE" }))}>Remove</button></td>
             </tr>
           ))}
         </tbody>
@@ -107,7 +108,7 @@ function AllowedNetworks() {
               <td className="px-4 py-3 font-mono text-xs font-semibold">{e.cidr}</td>
               <td className="px-4 py-3 text-slate-600">{e.label || "—"}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(e.created_at)}</td>
-              <td className="px-4 py-3 text-right"><button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={() => window.confirm(`Remove ${e.cidr}?`) && run(() => adminFetch(`/ip-allowlist/${e.id}`, { method: "DELETE" }))}>Remove</button></td>
+              <td className="px-4 py-3 text-right"><button type="button" className={`${btnGhost} !px-2.5 !py-1 text-xs`} disabled={busy} onClick={async () => await askConfirm(`Remove ${e.cidr}?`) && run(() => adminFetch(`/ip-allowlist/${e.id}`, { method: "DELETE" }))}>Remove</button></td>
             </tr>
           ))}
         </tbody>

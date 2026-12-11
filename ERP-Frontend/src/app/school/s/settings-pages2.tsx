@@ -17,6 +17,7 @@ import { MENU } from "./menu-config";
 import { TemplateList } from "./comm-pages";
 import { SearchSelect } from "@/components/ui/search-select";
 import { useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const S = "/school";
 const KV = "/settings2/kv";
@@ -75,7 +76,7 @@ export function RolePages({ tab }: { tab: "role-setup" | "permission-assignment"
   if (tab === "role-setup") {
     const all = r.data?.items ?? [];
     const create = async (e: FormEvent) => { e.preventDefault(); setMsg(""); if (await act.run(() => schoolFetch(`${S}/settings2/roles`, json("POST", { display_name: nf.display_name, description: nf.description || undefined, copy_menus_from: nf.copy || undefined })))) { setAdding(false); setNf({ display_name: "", description: "", copy: "" }); setMsg("Role added. Set what it can open under Permission Assignment."); } };
-    const drop = async (id: string, name: string) => { if (window.confirm(`Delete the role ${name}?`)) { setMsg(""); if (await act.run(() => schoolFetch(`${S}/settings2/roles/${id}`, { method: "DELETE" }))) setMsg("Role deleted."); } };
+    const drop = async (id: string, name: string) => { if (await askConfirm(`Delete the role ${name}?`)) { setMsg(""); if (await act.run(() => schoolFetch(`${S}/settings2/roles/${id}`, { method: "DELETE" }))) setMsg("Role deleted."); } };
     return <div className="space-y-5">{okBox(msg)}<ErrorBanner message={r.error || act.error} />
       <Tbl title="Roles" noun="roles" head={["Role", "Can do", "Users", "Kind"]} empty={r.loading ? "Loading…" : "No roles."} nav={<button type="button" className={primaryCls} onClick={() => setAdding(true)}>+ Add role</button>}
         rows={all.map((x): R => ({ cells: [bold(x.display_name), dash(x.description), <span key="u" className="block text-right">{x.users}</span>, <span key="k" className="flex items-center gap-2"><span className="text-[12px] text-slate-500">{x.own ? "Added for this school" : x.custom ? "Added by the platform team" : "Built in"}</span>{x.own && <button key="d" type="button" className={small} disabled={act.busy || x.users > 0} title={x.users > 0 ? "Move its users to another role first" : "Delete this role"} onClick={() => void drop(x.id, x.display_name)}>Delete</button>}</span>], text: [x.display_name, x.description ?? "", x.users, x.own ? "Added for this school" : x.custom ? "Added by the platform team" : "Built in"] }))} />

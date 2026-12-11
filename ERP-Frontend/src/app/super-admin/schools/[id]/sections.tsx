@@ -8,6 +8,7 @@ import { Panel, TabBar, fmtDay, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, fmtDate, inputCls, useLoad } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 const small = `${btnGhost} !px-2.5 !py-1 text-xs`;
 const Empty = ({ cols, loading, text }: { cols: number; loading: boolean; text: string }) => (
@@ -153,7 +154,7 @@ function Contacts({ id, contacts, reload }: { id: string; contacts: Contact[]; r
                 <td className="px-4 py-3 font-semibold text-slate-900">{c.name}</td>
                 <td className="px-4 py-3 text-slate-600">{c.email || "—"}</td>
                 <td className="px-4 py-3 text-slate-600">{c.phone || "—"}</td>
-                <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Remove ${c.name}?`) && act.run(() => adminFetch(`/schools/${id}/contacts/${c.id}`, { method: "DELETE" }))}>Remove</button></td>
+                <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Remove ${c.name}?`) && act.run(() => adminFetch(`/schools/${id}/contacts/${c.id}`, { method: "DELETE" }))}>Remove</button></td>
               </tr>
             ))}
           </tbody>
@@ -434,7 +435,7 @@ function AdminList({ id }: { id: string }) {
                 <span className="flex justify-end gap-1.5">
                 <button type="button" className={small} onClick={() => setEditing({ id: a.id, first_name: a.first_name, last_name: a.last_name, phone: a.phone ?? "" })}>Edit</button>
                 <button type="button" className={`${small} disabled:opacity-40`} disabled={act.busy || a.id === data.primary_admin_id} title={a.id === data.primary_admin_id ? "Make another admin primary first" : undefined}
-                  onClick={() => { if (a.status === "active" && !window.confirm(`Deactivate ${a.first_name}'s account? They will be signed out.`)) return; void act.run(() => adminFetch(`/user-directory/${a.id}/state`, json("POST", { state: a.status === "active" ? "disable" : "enable" }))); }}>{a.status === "active" ? "Deactivate" : "Activate"}</button>
+                  onClick={async () => { if (a.status === "active" && !await askConfirm(`Deactivate ${a.first_name}'s account? They will be signed out.`)) return; void act.run(() => adminFetch(`/user-directory/${a.id}/state`, json("POST", { state: a.status === "active" ? "disable" : "enable" }))); }}>{a.status === "active" ? "Deactivate" : "Activate"}</button>
                 {a.id !== data.primary_admin_id && a.status === "active" && (
                   <button type="button" className={small} disabled={act.busy} onClick={() => act.run(() => adminFetch(`/schools/${id}/primary-admin`, json("POST", { admin_id: a.id })))}>Make primary</button>
                 )}
@@ -560,9 +561,9 @@ export function DocumentsSection({ id, onChanged }: { id: string; onChanged: () 
                 <td className="whitespace-nowrap px-4 py-3 text-right">
                   <div className="flex justify-end gap-2">
                     {d.status !== "verified" && <button type="button" className={`${btnPrimary} !px-2.5 !py-1 text-xs`} disabled={act.busy} onClick={() => review(d, "verified")}>Verify</button>}
-                    {d.status !== "rejected" && <button type="button" className={small} disabled={act.busy} onClick={() => { const why = window.prompt("Why is this document rejected?"); if (why?.trim()) void review(d, "rejected", why.trim()); }}>Reject</button>}
+                    {d.status !== "rejected" && <button type="button" className={small} disabled={act.busy} onClick={async () => { const why = await askText("Why is this document rejected?"); if (why?.trim()) void review(d, "rejected", why.trim()); }}>Reject</button>}
                     {d.status !== "pending" && <button type="button" className={small} disabled={act.busy} onClick={() => review(d, "pending")}>Reset</button>}
-                    <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("Remove this document?") && act.run(() => adminFetch(`/schools/${id}/documents/${d.id}`, { method: "DELETE" }))}>Remove</button>
+                    <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("Remove this document?") && act.run(() => adminFetch(`/schools/${id}/documents/${d.id}`, { method: "DELETE" }))}>Remove</button>
                   </div>
                 </td>
               </tr>

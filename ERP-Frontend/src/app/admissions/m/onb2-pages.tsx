@@ -31,9 +31,9 @@ export function AssignFees() {
       <PipelineStrip active={7} />
       <ErrorBanner message={r.error} />
       {r.data?.desk_collects === false && <p className="mb-5 rounded-2xl border border-[#f1d9a6] bg-[#fff8e6] px-4 py-3 text-[13px] text-slate-800">The accounts office collects the admission fee at this school. Register the child and allocate a class, then send the family to the accounts office.</p>}
-      <DataTable title="Fee assignment" noun="applicants" search={search} onSearch={setSearch} exportName="fee-assignment" exportHead={["Child", "Class", "Application no.", "Admission fee", "Caution deposit", "Amount due"]}
+      <DataTable title="Fee assignment" noun="applicants" search={search} onSearch={setSearch} exportName="fee-assignment" exportHead={["Child name", "Class", "Application no.", "Admission fee", "Caution deposit", "Amount due"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.admission_fee, x.caution, x.total])}
-        head={["Child", "Admission fee", "Caution deposit", "Amount due", "Status", ""]} empty={r.loading ? "Loading…" : "No approved applications are waiting for the fee."}
+        head={["Child name", "Admission fee", "Caution deposit", "Amount due", "Status", ""]} empty={r.loading ? "Loading…" : "No approved applications are waiting for the fee."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, inr(x.admission_fee), inr(x.caution), inr(x.total), <Chip key="s" tone="warn">Demand sent</Chip>, <button key="p" type="button" className={blueBtn} onClick={() => setPay({ application_id: x.application_id, child: x.child, total: x.total })}>Record payment</button>])} />
       {pay && <PayDialog row={pay} onClose={() => setPay(null)} onDone={() => { setPay(null); r.reload(); a.refreshBadges(); }} />}
     </div>
@@ -73,9 +73,9 @@ export function Register() {
       <Head title="Register" subtitle="Generate the admission number and student ID." />
       <PipelineStrip active={8} />
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="Ready to register" noun="students" search={search} onSearch={setSearch} exportName="ready-to-register" exportHead={["Child", "Class", "Application no.", "Fees paid"]}
+      <DataTable title="Ready to register" noun="students" search={search} onSearch={setSearch} exportName="ready-to-register" exportHead={["Child name", "Class", "Application no.", "Fees paid"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.paid])}
-        head={["Child", "Fees", "Admission no.", ""]} empty={r.loading ? "Loading…" : "Nobody has paid and is waiting to be registered."}
+        head={["Child name", "Fees", "Admission no.", ""]} empty={r.loading ? "Loading…" : "Nobody has paid and is waiting to be registered."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, <span key="f" className="flex items-center gap-1.5"><Chip tone="good">Paid</Chip>{inr(x.paid)}</span>, "Generated on register", <button key="b" type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/school/front-office/adm-applications/${x.application_id}/admission-number`, json("POST", {})))}>Register</button>])} />
     </div>
   );
@@ -94,9 +94,9 @@ export function Allocate() {
       <Head title="Allocate" subtitle="Assign academic year, section and roll number. The section with the most free seats is suggested." />
       <PipelineStrip active={9} />
       <ErrorBanner message={r.error} />
-      <DataTable title="To allocate" noun="students" search={search} onSearch={setSearch} exportName="to-allocate" exportHead={["Child", "Class", "Application no.", "Admission no.", "Suggested"]}
+      <DataTable title="To allocate" noun="students" search={search} onSearch={setSearch} exportName="to-allocate" exportHead={["Child name", "Class", "Application no.", "Admission no.", "Suggested"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.admission_no, x.suggested?.label])}
-        head={["Child", "Admission no.", "Suggested", ""]} empty={r.loading ? "Loading…" : "Nobody is waiting for a class."}
+        head={["Child name", "Admission no.", "Suggested", ""]} empty={r.loading ? "Loading…" : "Nobody is waiting for a class."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.admission_no ?? "—", x.suggested ? <span key="s">{x.suggested.label} <span className="text-slate-500">({x.suggested.students}/{x.suggested.capacity})</span></span> : "No section with a free seat", <button key="a" type="button" className={blueBtn} onClick={() => setRow(x)}>Allocate</button>])} />
       {row && r.data?.year && <AllocateDialog data={r.data} row={row} onClose={() => setRow(null)} onDone={() => { setRow(null); r.reload(); a.refreshBadges(); }} />}
       {row && !r.data?.year && <Modal open title="Allocate" onClose={() => setRow(null)}><p className="text-sm text-slate-700">The school has no academic year for the admissions yet. Create one in School Admin first.</p></Modal>}
@@ -152,10 +152,10 @@ export function Admitted() {
       <div className="mb-5 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
         <Tile label="Admitted" value={t?.admitted ?? 0} sub={x?.year ? yr(x.year) : ""} bg={BLUE} /><Tile label="Student profiles" value={t?.profiles ?? 0} sub="In Student Management" bg={BLUE} /><Tile label="Fee accounts" value={t?.fee_accounts ?? 0} sub={`${inr(t?.collected ?? 0)} collected incl. application fees`} bg={BLUE} /><Tile label="Portal logins" value={t?.logins ?? 0} sub="Student and parent" bg={BLUE} />
       </div>
-      <DataTable title={`Admitted${x?.year ? ` · ${yr(x.year)}` : ""}`} noun="students" search={search} onSearch={setSearch} exportName="admitted" exportHead={["Student", "Class", "Application no.", "Admission no.", "Class and roll", "Confirmed"]}
+      <DataTable title={`Admitted${x?.year ? ` · ${yr(x.year)}` : ""}`} noun="students" search={search} onSearch={setSearch} exportName="admitted" exportHead={["Student name", "Class", "Application no.", "Admission no.", "Class and roll", "Confirmed"]}
         exportRows={rows.map((i) => [i.child, i.class_sought, i.code, i.admission_no, i.class_label, dmy(i.confirmed_at)])}
-        head={["Student", "Admission no.", "Class", "Confirmed", "Created"]} empty={r.loading ? "Loading…" : "Nobody is admitted yet."}
-        rows={rows.map((i) => [<ChildCell key="c" name={i.child} sub={`${i.class_sought} · ${i.code}`} />, i.admission_no ?? "—", i.class_label, dmy(i.confirmed_at), <span key="m" className="flex flex-wrap gap-1">{([["Student", i.student], ["Parent", i.parent], ["Fees", i.fees], ["Class", i.klass], ["Login", i.login]] as [string, boolean][]).map(([l, ok]) => <Chip key={l} tone={ok ? "good" : "mute"}>{l}</Chip>)}</span>])} />
+        head={["Student name", "Admission no.", "Class", "Confirmed", "Created"]} empty={r.loading ? "Loading…" : "Nobody is admitted yet."}
+        rows={rows.map((i) => [<ChildCell key="c" name={i.child} sub={`${i.class_sought} · ${i.code}`} />, i.admission_no ?? "—", i.class_label, dmy(i.confirmed_at), <span key="m" className="flex flex-wrap gap-1">{([["Student name", i.student], ["Parent", i.parent], ["Fees", i.fees], ["Class", i.klass], ["Login", i.login]] as [string, boolean][]).map(([l, ok]) => <Chip key={l} tone={ok ? "good" : "mute"}>{l}</Chip>)}</span>])} />
     </div>
   );
 }
@@ -179,10 +179,10 @@ export function AdmissionReports({ tab }: { tab: ReportTab }) {
         <div className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-3"><Tile label="Collected" value={inr(x.fees.collected)} sub={`${x.fees.families} families`} bg={GREEN} /><Tile label="Pending" value={inr(x.fees.pending)} sub={`${x.fees.pending_families} families`} bg={AMBER} tone="text-[#8a5a0b]" /><Tile label="Waived" value={x.fees.waived} sub="families" bg={BLUE} /></div>
           <div className="grid gap-5 lg:grid-cols-2"><Panel title="Collected by class group"><BarRows rows={x.fees.by_group.map((g) => ({ label: g.label, value: g.total, max: Math.max(1, ...x.fees.by_group.map((y) => y.total)), text: inr(g.total) }))} /></Panel><Panel title="Collected by source"><BarRows rows={x.fees.by_source.map((g) => ({ label: g.label, value: g.total, max: Math.max(1, ...x.fees.by_source.map((y) => y.total)), text: inr(g.total) }))} /></Panel></div>
-          <DataTable title="Application fee register" noun="families" search={search} onSearch={setSearch} exportName="application-fee-register" exportHead={["Child", "Class", "Application no.", "Status", "Amount", "Paid on", "Mode or reason"]}
+          <DataTable title="Application fee register" noun="families" search={search} onSearch={setSearch} exportName="application-fee-register" exportHead={["Child name", "Class", "Application no.", "Status", "Amount", "Paid on", "Mode or reason"]}
             filter={<SearchSelect aria-label="Filter by status" className={`${inputCls} max-w-[8rem]`} value={state} onChange={(e) => setState(e.target.value)}><option value="">All</option>{["Paid", "Pending", "Waived"].map((s) => <option key={s}>{s}</option>)}</SearchSelect>}
             exportRows={x.fees.register.filter((i) => has(i, search) && (!state || i.status === state)).map((i) => [i.child, i.class_sought, i.code, i.status, i.amount, dmy(i.paid_on), i.how])}
-            head={["Child", "Status", "Amount", "Paid on", "Mode / reason"]} empty="No applications yet."
+            head={["Child name", "Status", "Amount", "Paid on", "Mode / reason"]} empty="No applications yet."
             rows={x.fees.register.filter((i) => has(i, search) && (!state || i.status === state)).map((i) => [<ChildCell key="c" name={i.child} sub={`${i.class_sought} · ${i.code}`} />, <Chip key="s" tone={i.status === "Paid" ? "good" : i.status === "Waived" ? "info" : "warn"}>{i.status}</Chip>, inr(i.amount), dmy(i.paid_on), i.how || "—"])} />
         </div>
       ) : tab === "source-wise" ? (

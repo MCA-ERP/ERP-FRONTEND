@@ -12,6 +12,7 @@ import { Field, FormCard, ListPanel, has, mask, pct, todayIso, useRegister } fro
 import { Row, day, small } from "./dash-pages";
 import { useGoTab } from "./tab-context";
 import { SearchSelect } from "@/components/ui/search-select";
+import { showAlert } from "@/components/admin/dialog";
 
 const CLASSES = ["Nursery", "LKG", "UKG", ...Array.from({ length: 12 }, (_, i) => `Class ${i + 1}`)];
 const SOURCES = ["Website", "Walk-in", "Social media", "Other"];
@@ -35,7 +36,7 @@ function NewAdmEnquiry() {
   const submit = async (e: FormEvent) => { e.preventDefault(); if (await act.run(() => schoolFetch("/school/front-office/adm-enquiries", json("POST", { ...f, source: f.source === "Other" ? otherSource.trim() : f.source })))) { setF(blank); setOtherSource(""); go("enquiry-list"); } };
   return (
     <FormCard title="New Enquiry" onSubmit={submit} onDiscard={() => setF(blank)} busy={act.busy} error={act.error}>
-      <Field label="Child"><input className={inputCls} required maxLength={150} value={f.child} onChange={(e) => setF({ ...f, child: e.target.value })} /></Field>
+      <Field label="Child name"><input className={inputCls} required maxLength={150} value={f.child} onChange={(e) => setF({ ...f, child: e.target.value })} /></Field>
       <Field label="Class"><SearchSelect className={inputCls} value={f.class_sought} onChange={(e) => setF({ ...f, class_sought: e.target.value })}>{CLASSES.map((x) => <option key={x}>{x}</option>)}</SearchSelect></Field>
       <Field label="Parent"><input className={inputCls} required maxLength={150} value={f.parent_name} onChange={(e) => setF({ ...f, parent_name: e.target.value })} /></Field>
       <Field label="Mobile"><input className={inputCls} maxLength={30} inputMode="tel" value={f.mobile} onChange={(e) => setF({ ...f, mobile: e.target.value })} /></Field>
@@ -56,7 +57,7 @@ function AdmEnquiryList({ followOnly }: { followOnly: boolean }) {
   const rows = base.filter((r) => has(r, search));
   const n = (s: AEnquiry["status"]) => base.filter((r) => r.status === s).length;
   const canConvert = (r: AEnquiry) => r.status === "New" || r.status === "Follow-up";
-  const convert = async (r: AEnquiry) => { if (await act.run(() => schoolFetch(`/school/front-office/adm-enquiries/${r.id}/convert`, json("POST", {})))) { setView(null); window.alert(`${r.child} is now an application. Open Admission Application → Application List to see it.`); } };
+  const convert = async (r: AEnquiry) => { if (await act.run(() => schoolFetch(`/school/front-office/adm-enquiries/${r.id}/convert`, json("POST", {})))) { setView(null); await showAlert(`${r.child} is now an application. Open Admission Application → Application List to see it.`); } };
   const set = async (r: AEnquiry, status: AEnquiry["status"]) => { if (await act.run(() => schoolFetch(`/school/front-office/adm-enquiries/${r.id}`, json("PATCH", { status })))) setView(null); };
   void go;
   return (
@@ -64,9 +65,9 @@ function AdmEnquiryList({ followOnly }: { followOnly: boolean }) {
       <ErrorBanner message={error || act.error} />
       <Tiles items={followOnly ? [{ label: "Admission enquiries", value: base.length, sub: "All records" }, { label: "Follow-up", value: n("Follow-up"), sub: pct(n("Follow-up"), base.length) }]
         : [{ label: "Admission enquiries", value: base.length, sub: "All records" }, { label: "New", value: n("New"), sub: pct(n("New"), base.length) }, { label: "Follow-up", value: n("Follow-up"), sub: pct(n("Follow-up"), base.length) }, { label: "Converted", value: n("Converted"), sub: pct(n("Converted"), base.length) }]} />
-      <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiries" head={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status"]}
+      <ListPanel title="Admission enquiries" noun="enquiries" search={search} onSearch={setSearch} exportName="admission-enquiries" head={["Enquiry no.", "Child name", "Class", "Parent", "Mobile", "Source", "Date", "Status"]}
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.enquiry_date), r.status])}
-        tableHead={["Enquiry no.", "Child", "Class", "Parent", "Mobile", "Source", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission enquiries yet."}
+        tableHead={["Enquiry no.", "Child name", "Class", "Parent", "Mobile", "Source", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission enquiries yet."}
         rows={rows.map((r) => [r.code, <b key="c" className="font-semibold text-[#026f9b]">{r.child}</b>, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.enquiry_date), <Chip key="s" tone={aeTone(r.status)}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{canConvert(r) && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void convert(r)}>Convert to application</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <>
@@ -230,9 +231,9 @@ export function ApplicationList({ online }: { online: boolean }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <Tiles items={online ? [{ label: "Applications", value: all.length, sub: "All records" }] : [{ label: "Applications", value: all.length, sub: "All records" }, { label: "Allocated", value: n("Allocated"), sub: pct(n("Allocated"), all.length) }, { label: "Under review", value: n("Under review"), sub: pct(n("Under review"), all.length) }, { label: "Approved", value: n("Approved"), sub: pct(n("Approved"), all.length) }]} />
-      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={online ? "online-applications" : "applications"} head={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={online ? "online-applications" : "applications"} head={["Application no.", "Child name", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.applied_on), r.status])}
-        tableHead={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : "Nothing in this list yet."}
+        tableHead={["Application no.", "Child name", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : "Nothing in this list yet."}
         rows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.applied_on), <Chip key="s" tone={apTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <>
         <dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} />

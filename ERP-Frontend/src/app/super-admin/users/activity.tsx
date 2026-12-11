@@ -6,6 +6,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Pagination, Th, fmtDate, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { deviceName, reasonLabel, small } from "./shared";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 interface Ev {
   id: string; email: string; success: boolean; reason: string; ip_address: string | null; user_agent: string | null; created_at: string;
@@ -81,7 +82,7 @@ export function Events({ failed, blockable = false }: { failed: boolean; blockab
                   {blockable && (
                     <td className="px-4 py-3 text-right">
                       {!e.success && e.ip_address && (
-                        <button type="button" className={small} disabled={act.busy} onClick={() => window.confirm(`Block ${e.ip_address}? Nobody can sign in from it until you unblock it.`) && act.run(async () => { await adminFetch("/ip-blocklist", json("POST", { cidr: e.ip_address, reason: `Failed sign-ins for ${e.email}` })); setBlockNote(`${e.ip_address} is now blocked.`); })}>Block IP</button>
+                        <button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm(`Block ${e.ip_address}? Nobody can sign in from it until you unblock it.`) && act.run(async () => { await adminFetch("/ip-blocklist", json("POST", { cidr: e.ip_address, reason: `Failed sign-ins for ${e.email}` })); setBlockNote(`${e.ip_address} is now blocked.`); })}>Block IP</button>
                       )}
                     </td>
                   )}
@@ -114,7 +115,7 @@ export function Sessions() {
               <td className="px-4 py-3 text-xs text-slate-600">{deviceName(s.user_agent)}<br />{s.ip_address ?? ""}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(s.created_at)}</td>
               <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-500">{fmtDate(s.last_seen_at)}</td>
-              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={act.busy} onClick={() => window.confirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End session</button></td>
+              <td className="px-4 py-3 text-right"><button type="button" className={small} disabled={act.busy} onClick={async () => await askConfirm("End this session? They will be signed out.") && act.run(() => adminFetch(`/login-activity/sessions/${s.session_id}/end`, json("POST", {})))}>End session</button></td>
             </tr>
           ))}
         </tbody>

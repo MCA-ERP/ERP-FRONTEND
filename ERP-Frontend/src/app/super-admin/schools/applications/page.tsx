@@ -10,6 +10,7 @@ import { Chip, Tag, Tiles } from "@/components/admin/dash-ui";
 import { ErrorBanner, Field, Modal, btnGhost, btnPrimary, inputCls, useDebounced, useLoad } from "@/components/admin/ui";
 import { small, smallPrimary } from "../pages/shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm, askText } from "@/components/admin/dialog";
 
 type Status = "new" | "in_review" | "documents_pending" | "converted" | "rejected";
 interface App {
@@ -41,19 +42,19 @@ export default function ApplicationsPage() {
     e.preventDefault();
     if (await act.run(() => adminFetch("/applications", json("POST", f)))) { setAdding(false); setF(blank); }
   };
-  const requestDocs = (a: App) => {
-    const note = window.prompt(`Which documents does ${a.school_name} need to send?`, a.notes ?? "");
+  const requestDocs = async (a: App) => {
+    const note = await askText(`Which documents does ${a.school_name} need to send?`, a.notes ?? "");
     if (note === null) return;
     void act.run(() => adminFetch(`/applications/${a.id}`, json("PATCH", { status: "documents_pending", notes: note.trim() || null })));
     setReview(null);
   };
-  const convert = (a: App) => {
-    if (!window.confirm(`Create ${a.school_name} as a school waiting for approval?`)) return;
+  const convert = async (a: App) => {
+    if (!await askConfirm(`Create ${a.school_name} as a school waiting for approval?`)) return;
     void act.run(() => adminFetch(`/applications/${a.id}/convert`, json("POST", { plan_code: a.plan_interest || undefined })));
     setReview(null);
   };
-  const reject = (a: App) => {
-    const why = window.prompt(`Why is ${a.school_name} being turned down?`);
+  const reject = async (a: App) => {
+    const why = await askText(`Why is ${a.school_name} being turned down?`);
     if (!why?.trim()) return;
     void act.run(() => adminFetch(`/applications/${a.id}`, json("PATCH", { status: "rejected", notes: why.trim() })));
     setReview(null);

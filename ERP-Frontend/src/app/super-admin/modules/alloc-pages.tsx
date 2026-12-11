@@ -10,6 +10,7 @@ import { ExportPrint } from "@/components/admin/export-print";
 import { ErrorBanner, Modal, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Labelled, SchoolBar, small, smallPrimary } from "../schools/pages/shared";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 // ═════════════ School module allocation ═════════════
 export type AllocTab = "enable" | "disable" | "assign";
@@ -199,7 +200,7 @@ export function ModulePricing({ tab }: { tab: PricingTab }) {
             <div className="flex justify-between border-t border-slate-100 pt-3">
               <span className="flex gap-2">
                 <button type="button" className={small} disabled={act.busy} onClick={async () => { if (await act.run(() => adminFetch(`/module-config/bundles/${view.id}`, json("PATCH", { is_active: !view.is_active })))) setView({ ...view, is_active: !view.is_active }); }}>{view.is_active ? "Switch off" : "Switch on"}</button>
-                <button type="button" className={small} disabled={act.busy} onClick={async () => { if (window.confirm(`Delete ${view.name}?`) && (await act.run(() => adminFetch(`/module-config/bundles/${view.id}`, { method: "DELETE" })))) setView(null); }}>Delete</button>
+                <button type="button" className={small} disabled={act.busy} onClick={async () => { if (await askConfirm(`Delete ${view.name}?`) && (await act.run(() => adminFetch(`/module-config/bundles/${view.id}`, { method: "DELETE" })))) setView(null); }}>Delete</button>
               </span>
               <button type="button" className={`${btnPrimary} !px-4 !py-1.5 text-[13px]`} onClick={() => setView(null)}>Close</button>
             </div>

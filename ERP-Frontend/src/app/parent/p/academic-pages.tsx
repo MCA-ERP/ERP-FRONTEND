@@ -46,7 +46,7 @@ export function ReportCards() {
             <div className="p-4"><div className="mx-auto max-w-xl rounded-xl border border-slate-200 p-4">
               <h3 className="text-center text-base font-bold text-slate-900">{card.school}</h3>
               <p className="border-b border-slate-400 pb-3 text-center text-[11px] text-slate-500">Report card · {card.exam} · {card.year}</p>
-              <div className="my-4"><Pairs rows={[["Student", card.name], ["Class", [card.class_label, card.roll_no ? `roll ${card.roll_no}` : ""].filter(Boolean).join(" · ")], ["Admission no.", card.registration_no]]} /></div>
+              <div className="my-4"><Pairs rows={[["Student name", card.name], ["Class", [card.class_label, card.roll_no ? `roll ${card.roll_no}` : ""].filter(Boolean).join(" · ")], ["Admission no.", card.registration_no]]} /></div>
               <table className="w-full text-[12px]">
                 <thead className="bg-[#f3f9fd] text-[10.5px] uppercase text-slate-500"><tr>{["Subject", "Marks", "Out of", "%", "Grade"].map((h) => <th key={h} className="px-2 py-1.5 text-left font-medium">{h}</th>)}</tr></thead>
                 <tbody className="divide-y divide-slate-100">{card.subjects.map((s) => <tr key={s.name}><td className="px-2 py-1.5">{s.name}</td><td className="px-2">{s.marks ?? "—"}</td><td className="px-2">{card.max}</td><td className="px-2">{s.pct === null ? "—" : `${s.pct}%`}</td><td className="px-2">{s.grade}</td></tr>)}

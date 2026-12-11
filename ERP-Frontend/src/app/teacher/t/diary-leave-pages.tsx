@@ -84,12 +84,12 @@ export function DiaryRemarks() {
         <div className="space-y-5">
           <form onSubmit={submit} className="rounded-2xl border border-slate-200 bg-white">
             <div className="border-b border-slate-100 px-5 py-3.5"><h2 className="text-base text-slate-900">New remark</h2></div>
-            <div className="space-y-4 p-5"><L label="Student"><SearchSelect className={inputCls} value={id} onChange={(e) => setStu(e.target.value)}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L><L label="Remark"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></L></div>
+            <div className="space-y-4 p-5"><L label="Student name"><SearchSelect className={inputCls} value={id} onChange={(e) => setStu(e.target.value)}>{data.students.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</SearchSelect></L><L label="Remark"><textarea className={`${inputCls} min-h-[5rem]`} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} /></L></div>
             <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 px-5 py-3">{done && <Toast>{done}</Toast>}<button type="submit" disabled={act.busy || !id} className={`${btnPrimary} !rounded-full !px-4 !py-1.5 text-[13px]`}>Send to parent</button></div>
           </form>
           <Panel title="Remarks" sub={`${data.items.length} remarks`}>
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search remarks" /><ExportPrint name="remarks" head={["Date", "Student", "Class", "Remark"]} rows={items.map((r) => [r.date, r.student, r.class_label, r.entry])} /></div>
-            <SimpleTable head={[{ h: "Date" }, { h: "Student" }, { h: "Class" }, { h: "Remark" }]} empty="You have not written a remark yet." rows={items.map((r) => [day(r.date), <b key="s" className="font-semibold text-slate-900">{r.student}</b>, r.class_label, <span key="e" className="whitespace-normal">{r.entry}</span>])} />
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3"><SearchBox q={q} onQ={setQ} label="Search remarks" /><ExportPrint name="remarks" head={["Date", "Student name", "Class", "Remark"]} rows={items.map((r) => [r.date, r.student, r.class_label, r.entry])} /></div>
+            <SimpleTable head={[{ h: "Date" }, { h: "Student name" }, { h: "Class" }, { h: "Remark" }]} empty="You have not written a remark yet." rows={items.map((r) => [day(r.date), <b key="s" className="font-semibold text-slate-900">{r.student}</b>, r.class_label, <span key="e" className="whitespace-normal">{r.entry}</span>])} />
           </Panel>
         </div>
       )}

@@ -1,6 +1,5 @@
 "use client";
 
-import { BulkSchools } from "./bulk-schools";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -14,6 +13,7 @@ import {
   btnGhost, btnPrimary, fmtDate, inputCls, useDebounced, useLoad,
 } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askText } from "@/components/admin/dialog";
 
 type Tab = "all" | "pending" | "active" | "inactive" | "suspended";
 type Dialog =
@@ -126,7 +126,7 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
   const changeStatus = async (s: SchoolRow, action: "suspend" | "deactivate" | "reactivate" | "activate", ask?: string) => {
     let reason: string | undefined;
     if (ask) {
-      const answer = window.prompt(ask);
+      const answer = await askText(ask);
       if (answer === null) return;
       reason = answer.trim();
       if (!reason) { setActionError("A reason is needed."); return; }
@@ -148,7 +148,7 @@ export default function SchoolsPage({ initialTab, embedded }: { initialTab?: Tab
       <PageHeader
         title="Schools"
         subtitle="Register schools, approve sign-ups and manage their plans."
-        action={<div className="flex gap-2"><BulkSchools onDone={reload} /><button type="button" className={btnPrimary} onClick={openCreate}>+ Add school</button></div>}
+        action={<div className="flex gap-2"><Link href="/super-admin/schools/registration?tab=bulk" className={btnGhost}>Bulk upload</Link><button type="button" className={btnPrimary} onClick={openCreate}>+ Add school</button></div>}
       />
       <ErrorBanner message={error || actionError} />
       {embedded && tab === "all" && counts && (

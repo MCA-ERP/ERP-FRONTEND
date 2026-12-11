@@ -147,7 +147,7 @@ export function HousesPage() {
                   ))}
                 </Grid>
               ) : <Empty title="No house yet" note="Houses are added in Activities in the School Admin portal." />}
-              <div className="mt-5"><Table title="Recent awards" noun="awards" search={false} tools="export" head={["Date", "Student", "House", "Points", "For", "By"]}
+              <div className="mt-5"><Table title="Recent awards" noun="awards" search={false} tools="export" head={["Date", "Student name", "House", "Points", "For", "By"]}
                 rows={d.recent.map((r) => [cell(r.date, dmy(r.date)), cell(r.student, <b>{r.student}</b>), cell(r.school ? `${r.house} · ${r.school}` : r.house), cell(r.points, <b>+{r.points}</b>), cell(r.reason), cell(r.by)])} empty="No points awarded this year." /></div>
             </>
           )}

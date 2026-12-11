@@ -243,7 +243,7 @@ export function HousePoints() {
               <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))" }}>{d.standings.map((h, i) => <div key={h.id} className="rounded-xl border border-slate-200 bg-white px-3.5 py-3" style={{ borderTop: `3px solid ${BAR[i % BAR.length]}` }}><p className="text-[11px] text-slate-500">{place(i + 1)}</p><p className="text-base font-bold text-slate-900">{h.name}</p><p className="text-[12px] text-slate-600">{h.points.toLocaleString("en-IN")} points</p></div>)}</div>
             )}
             {d.child.house ? <Note>{d.child.first_name} is in <b>{d.child.house}</b> house and has earned {d.child.points} points this year.</Note> : <Note>{d.child.first_name} is not in a house yet.</Note>}
-            <DataTable title="Recent awards" sub={`${d.recent.length} award${d.recent.length === 1 ? "" : "s"}`} name="house-awards" head={[{ h: "Date" }, { h: "Student" }, { h: "House" }, { h: "Points" }, { h: "For" }, { h: "By" }]} empty="No points have been awarded yet."
+            <DataTable title="Recent awards" sub={`${d.recent.length} award${d.recent.length === 1 ? "" : "s"}`} name="house-awards" head={[{ h: "Date" }, { h: "Student name" }, { h: "House" }, { h: "Points" }, { h: "For" }, { h: "By" }]} empty="No points have been awarded yet."
               rows={d.recent.map((a) => row([a.date, a.student, a.house, a.points, a.reason, a.by], [dmy(a.date), bold(a.student), a.house, bold(`+${a.points}`), a.reason, a.by]))} />
           </>
         )}</Loaded>

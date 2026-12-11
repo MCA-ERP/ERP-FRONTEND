@@ -43,9 +43,9 @@ export function ApplicationsTab() {
         <Tile label="Collected this season" value={inr(t?.collected ?? 0)} sub={`${t?.families ?? 0} families`} bg={GREEN} />
         <Tile label="Waived" value={t?.waived ?? 0} sub="Staff wards, siblings" bg={BLUE} />
       </Tiles3>
-      <DataTable title="Applications" noun="applications" search={search} onSearch={setSearch} exportName="applications" exportHead={["Child", "Class", "Application no.", "Parent", "Mobile", "Form", "Fee status", "Fee", "Documents"]}
+      <DataTable title="Applications" noun="applications" search={search} onSearch={setSearch} exportName="applications" exportHead={["Child name", "Class", "Application no.", "Parent", "Mobile", "Form", "Fee status", "Fee", "Documents"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.parent_name, x.mobile, x.form, x.fee_status, x.fee, `${x.docs}/${x.docs_of}`])}
-        head={["Child", "Parent", "Form", "Application fee", "Docs", ""]} empty={r.loading ? "Loading…" : "No application forms are waiting. Send an application from Leads & Follow-up."}
+        head={["Child name", "Parent", "Form", "Application fee", "Docs", ""]} empty={r.loading ? "Loading…" : "No application forms are waiting. Send an application from Leads & Follow-up."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.parent_name,
           <span key="f" className="block leading-tight"><Chip tone="warn">{x.form}</Chip>{x.reason && <span className="mt-0.5 block text-[11.5px] text-slate-500">{x.reason}</span>}</span>,
           <span key="p" className="flex items-center gap-1.5"><Chip tone={x.fee_status === "Paid" ? "good" : x.fee_status === "Waived" ? "info" : "warn"}>{x.fee_status}</Chip>{x.fee_status !== "Waived" && inr(x.fee)}</span>, `${x.docs}/${x.docs_of}`,
@@ -101,9 +101,9 @@ export function VerificationPending() {
       <Head title="Pending" subtitle={`Check each family's documents and eligibility. Age is checked automatically against 31 March ${ref}.`} />
       <PipelineStrip active={4} />
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="Waiting for verification" noun="applications" search={search} onSearch={setSearch} exportName="waiting-for-verification" exportHead={["Child", "Class", "Application no.", "Born", "Age on 31 Mar", "Eligibility", "Next"]}
+      <DataTable title="Waiting for verification" noun="applications" search={search} onSearch={setSearch} exportName="waiting-for-verification" exportHead={["Child name", "Class", "Application no.", "Born", "Age on 31 Mar", "Eligibility", "Next"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, dmy(x.dob), x.age, x.state, x.next])}
-        head={["Child", "Born", `Age on 31 Mar`, "Eligibility", "Next", ""]} empty={r.loading ? "Loading…" : "Nothing is waiting for verification."}
+        head={["Child name", "Born", `Age on 31 Mar`, "Eligibility", "Next", ""]} empty={r.loading ? "Loading…" : "Nothing is waiting for verification."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, dmy(x.dob), x.age ?? "—", <span key="e" className="flex items-center gap-1.5"><Chip tone={E_TONE[x.state]}>{x.state}</Chip>{x.min_age !== null && <span className="text-[11.5px] text-slate-500">needs {x.min_age}+</span>}</span>, x.next,
           <span key="a" className="flex gap-1.5"><button type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/admissions/verification/${x.id}/verify`, json("POST", {})))}>Verify</button><button type="button" className={pillBtn} onClick={() => setRet(x)}>Return</button></span>])} />
       {ret && <ReturnDialog row={ret} onClose={() => setRet(null)} onDone={() => { setRet(null); r.reload(); a.refreshBadges(); }} />}
@@ -125,9 +125,9 @@ export function VerificationReturned() {
       <Head title="Returned" subtitle="Applications sent back to parents for a correction. They come back to verification once fixed." />
       <PipelineStrip active={4} />
       <ErrorBanner message={r.error} />
-      <DataTable title="Returned to parents" noun="applications" search={search} onSearch={setSearch} exportName="returned-to-parents" exportHead={["Child", "Class", "Application no.", "Reason", "Parent", "Mobile"]}
+      <DataTable title="Returned to parents" noun="applications" search={search} onSearch={setSearch} exportName="returned-to-parents" exportHead={["Child name", "Class", "Application no.", "Reason", "Parent", "Mobile"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.reason, x.parent_name, x.mobile])}
-        head={["Child", "Reason", "Parent"]} empty={r.loading ? "Loading…" : "Nothing has been returned."}
+        head={["Child name", "Reason", "Parent"]} empty={r.loading ? "Loading…" : "Nothing has been returned."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.reason, <span key="p">{x.parent_name} · {phone(x.mobile)}</span>])} />
     </div>
   );
@@ -196,9 +196,9 @@ export function Schedule() {
       <Head title="Schedule" subtitle="Book a test or interaction slot for each child whose documents are verified." />
       <PipelineStrip active={5} />
       <ErrorBanner message={r.error} />
-      <DataTable title="To schedule" noun="applicants" search={search} onSearch={setSearch} exportName="to-schedule" exportHead={["Child", "Class", "Application no.", "Assessment", "Parent", "Mobile"]}
+      <DataTable title="To schedule" noun="applicants" search={search} onSearch={setSearch} exportName="to-schedule" exportHead={["Child name", "Class", "Application no.", "Assessment", "Parent", "Mobile"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.assessment, x.parent_name, x.mobile])}
-        head={["Child", "Assessment", "Parent", ""]} empty={r.loading ? "Loading…" : "Nobody is waiting for a slot."}
+        head={["Child name", "Assessment", "Parent", ""]} empty={r.loading ? "Loading…" : "Nobody is waiting for a slot."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, x.assessment, <ParentCell key="p" name={x.parent_name} mobile={x.mobile} />, <button key="s" type="button" className={blueBtn} onClick={() => setBook({ id: x.id, child: x.child })}>Schedule</button>])} />
       {book && <BookDialog row={book} onClose={() => setBook(null)} onDone={() => { setBook(null); r.reload(); a.refreshBadges(); }} />}
     </div>
@@ -227,9 +227,9 @@ export function ResultsEntry() {
       <Head title="Results Entry" subtitle="Enter the score and the panel's recommendation after each test or interaction." />
       <PipelineStrip active={5} />
       <ErrorBanner message={r.error} />
-      <DataTable title="Results to enter" noun="applicants" search={search} onSearch={setSearch} exportName="results-to-enter" exportHead={["Child", "Class", "Application no.", "When", "Panel", "Status"]}
+      <DataTable title="Results to enter" noun="applicants" search={search} onSearch={setSearch} exportName="results-to-enter" exportHead={["Child name", "Class", "Application no.", "When", "Panel", "Status"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, `${dmy(x.interview_date)} ${x.interview_time?.slice(0, 5) ?? ""}`, x.panel_name, x.status])}
-        head={["Child", "When", "Status", ""]} empty={r.loading ? "Loading…" : "No results are waiting to be entered."}
+        head={["Child name", "When", "Status", ""]} empty={r.loading ? "Loading…" : "No results are waiting to be entered."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, `${dmy(x.interview_date)} · ${x.interview_time?.slice(0, 5) ?? "—"}`, <Chip key="s" tone="warn">{x.status}</Chip>, <button key="e" type="button" className={blueBtn} onClick={() => setRow({ id: x.id, child: x.child })}>Enter result</button>])} />
       {row && <ResultDialog row={row} onClose={() => setRow(null)} onDone={() => { setRow(null); r.reload(); a.refreshBadges(); }} />}
     </div>
@@ -255,9 +255,9 @@ export function WaitlistedRejected() {
       <Head title="Waitlisted & Rejected" subtitle="Waitlisted and rejected applicants. Approve a waitlisted child when a seat frees up." />
       <PipelineStrip active={6} />
       <ErrorBanner message={r.error || act.error} />
-      <DataTable title="Waitlisted and rejected" noun="applicants" search={search} onSearch={setSearch} exportName="waitlisted-rejected" exportHead={["Child", "Class", "Application no.", "Decision"]}
+      <DataTable title="Waitlisted and rejected" noun="applicants" search={search} onSearch={setSearch} exportName="waitlisted-rejected" exportHead={["Child name", "Class", "Application no.", "Decision"]}
         exportRows={rows.map((x) => [x.child, x.class_sought, x.code, x.decision])}
-        head={["Child", "Decision", "Note", ""]} empty={r.loading ? "Loading…" : "Nobody is waitlisted or rejected."}
+        head={["Child name", "Decision", "Note", ""]} empty={r.loading ? "Loading…" : "Nobody is waitlisted or rejected."}
         rows={rows.map((x) => [<ChildCell key="c" name={x.child} sub={`${x.class_sought} · ${x.code}`} />, <Chip key="d" tone={x.decision === "Waitlisted" ? "warn" : "bad"}>{x.decision}</Chip>, "—", x.decision === "Waitlisted" ? <button key="a" type="button" className={blueBtn} disabled={act.busy} onClick={() => void act.run(() => schoolFetch(`/admissions/waitlisted-rejected/${x.id}/approve`, json("POST", {})))}>Approve now</button> : ""])} />
     </div>
   );

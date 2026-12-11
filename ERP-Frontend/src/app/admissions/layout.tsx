@@ -81,7 +81,7 @@ export default function AdmissionsLayout({ children }: { children: ReactNode }) 
     })();
     return () => { live = false; };
   }, [router, refreshBadges]);
-  usePoll(refreshBadges, 60_000);
+  usePoll(refreshBadges, 120_000);
   const [epoch, setEpoch] = useState(0); // the assistant changed data: the open page is drawn again so it reloads
   useEffect(() => { const again = () => { refreshBadges(); setEpoch((n) => n + 1); }; window.addEventListener("assist-changed", again); return () => window.removeEventListener("assist-changed", again); }, [refreshBadges]);
 

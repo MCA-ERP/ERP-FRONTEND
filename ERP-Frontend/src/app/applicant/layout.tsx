@@ -80,7 +80,7 @@ export default function ApplicantLayout({ children }: { children: ReactNode }) {
     })();
     return () => { live = false; };
   }, [router, reloadApps]);
-  usePoll(refreshBadges, 60_000);
+  usePoll(refreshBadges, 120_000);
 
   const active = apps.find((a) => a.id === activeId) ?? apps.find((a) => !a.draft) ?? apps[0] ?? null;
   const setActive = useCallback((id: string) => { setActiveId(id); try { localStorage.setItem("applicant-active", id); } catch { /* storage unavailable */ } }, []);

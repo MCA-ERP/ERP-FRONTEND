@@ -87,7 +87,7 @@ export function TransfersPage() {
     <Page<{ items: Transfer[] }> path="/management/transfers">
       {(d) => (
         <>
-          <Table title="Transfers between branches" noun="transfers" head={["Student", "From", "To", "Type", "Reason", "Requested", "Status"]}
+          <Table title="Transfers between branches" noun="transfers" head={["Student name", "From", "To", "Type", "Reason", "Requested", "Status"]}
             rows={d.items.map((x) => [cell(x.student, <span className="text-[#026f9b]">{x.student}</span>), cell(x.from), cell(x.to), cell("Campus transfer"), cell(x.reason), cell(x.requested, dmy(x.requested)), cell(x.status, <Status status={x.status} />)])}
             actions={d.items.map((x) => <button key={x.id} type="button" className={pillBtn} onClick={() => setView(x)}>View details</button>)}
             empty="No campus transfers yet. The School Admin records them under Students > Student Transfer." />

@@ -18,6 +18,7 @@ import { useGoTab } from "./tab-context";
 import { AutoRegistrationPage } from "./adm-pages3";
 import { SearchSelect } from "@/components/ui/search-select";
 import { Toast, useFlash } from "@/components/admin/toast";
+import { askConfirm } from "@/components/admin/dialog";
 
 const primaryCls = "rounded-full bg-[#026f9b] px-3 py-1 text-xs font-semibold text-white hover:bg-[#014a67] disabled:opacity-50";
 const rejectCls = "rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-[#ac2c28] hover:border-slate-400 disabled:opacity-50";
@@ -64,9 +65,9 @@ export function Documents({ type }: { type?: string } = {}) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || apps.error || act.error} />
       <Tiles items={[{ label: "Admission documents", value: all.length, sub: "All records" }, { label: "Pending review", value: pending, sub: pct(pending, all.length) }]} />
-      <ListPanel title="Admission documents" noun="documents" search={search} onSearch={setSearch} exportName="admission-documents" head={["Application", "Child", "Document", "File", "Uploaded", "Status"]}
+      <ListPanel title="Admission documents" noun="documents" search={search} onSearch={setSearch} exportName="admission-documents" head={["Application", "Child name", "Document", "File", "Uploaded", "Status"]}
         exportRows={rows.map((r) => [r.app?.code, r.app?.child, r.doc_type, r.file_name, day(r.created_at), r.status])}
-        tableHead={["Application no.", "Child", "Document", "File", "Uploaded", "Status", ""]} empty={loading ? "Loading…" : "No documents yet."}
+        tableHead={["Application no.", "Child name", "Document", "File", "Uploaded", "Status", ""]} empty={loading ? "Loading…" : "No documents yet."}
         rows={rows.map((r) => [r.app?.code ?? "—", <b key="c" className="font-semibold text-slate-900">{r.app?.child}</b>, r.doc_type, r.file_name ?? "—", day(r.created_at), <Chip key="s" tone={r.status === "Verified" ? "good" : r.status === "Returned" ? "mute" : "warn"}>{r.status}</Chip>,
           <span key="a" className="flex gap-1.5">{r.status === "Pending review" && <><button type="button" className={rejectCls} disabled={act.busy} onClick={() => void set(r, "Returned")}>Return</button><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(r, "Verified")}>Verify</button></>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.doc_type} · ${view.app?.child ?? ""}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Application" v={view.app?.code ?? "—"} /><Row k="Document" v={view.doc_type} /><Row k="File" v={view.file_name ?? "—"} /><Row k="Uploaded" v={day(view.created_at)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} left={view.file_name && <button type="button" className={small} disabled={act.busy} onClick={() => openFile(view)}>Open file</button>} /></>}</Modal>
@@ -112,9 +113,9 @@ function Eligibility() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error} />
       <Note>Rule: a child must be at least 6 on {when} for Class 1, and one year older for each class after that. Nursery from 3, LKG from 4, UKG from 5.</Note>
-      <ListPanel title="Eligibility" noun="applications" search={search} onSearch={setSearch} exportName="eligibility" head={["Application", "Child", "Class", `Age on ${ref.getDate()} Mar`, "Result"]}
+      <ListPanel title="Eligibility" noun="applications" search={search} onSearch={setSearch} exportName="eligibility" head={["Application", "Child name", "Class", `Age on ${ref.getDate()} Mar`, "Result"]}
         exportRows={list.map((r) => { const e = eligible(r); return [r.code, r.child, r.class_sought, e.age ? `${e.age.years} yrs ${e.age.months} m` : "—", e.result]; })}
-        tableHead={["Application", "Child", "Class", `Age on ${ref.getDate()} Mar`, "Result", ""]} empty={loading ? "Loading…" : "No applications yet."}
+        tableHead={["Application", "Child name", "Class", `Age on ${ref.getDate()} Mar`, "Result", ""]} empty={loading ? "Loading…" : "No applications yet."}
         rows={list.map((r) => { const e = eligible(r); return [r.code, <b key="c" className="font-semibold text-slate-900">{r.child}</b>, r.class_sought, e.age ? `${e.age.years} yrs ${e.age.months} m` : "—", <Chip key="s" tone={e.result === "Eligible" ? "good" : e.result === "Not eligible" ? "bad" : "mute"}>{e.result}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>]; })} />
       <Modal open={!!view} title={view?.child ?? ""} onClose={() => setView(null)}>{view && (() => { const e = eligible(view); return <><dl><Row k="Class" v={view.class_sought} /><Row k="Date of birth" v={view.details?.dob ? day(view.details.dob) : "—"} /><Row k={`Age on ${when}`} v={e.age ? `${e.age.years} yrs ${e.age.months} m` : "—"} /><Row k="Minimum age" v={e.min === null ? "—" : `${e.min} years`} /><Row k="Result" v={e.result} /></dl><Foot close={() => setView(null)} /></>; })()}</Modal>
     </div>
@@ -144,9 +145,9 @@ export function StatusBoard() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <ol className="flex flex-wrap gap-1.5">{STAGES.map((s, i) => <li key={s} className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-white py-0.5 pl-1 pr-2.5 text-xs"><b className="grid size-[18px] place-items-center rounded-full bg-[#dceff9] text-[11px] text-[#026f9b]">{i + 1}</b>{s}</li>)}</ol>
-      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName="application-status" head={["Application", "Child", "Class", "Parent", "Stage", "Step"]}
+      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName="application-status" head={["Application", "Child name", "Class", "Parent", "Stage", "Step"]}
         exportRows={list.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.status, STAGES[stageOf(r) - 1]])}
-        tableHead={["Application", "Child", "Stage", "Progress", ""]} empty={loading ? "Loading…" : "No applications yet."}
+        tableHead={["Application", "Child name", "Stage", "Progress", ""]} empty={loading ? "Loading…" : "No applications yet."}
         rows={list.map((r) => [r.code, <div key="c"><p className="font-semibold text-slate-900">{r.child}</p><p className="text-xs text-slate-400">{r.class_sought} · {r.parent_name}</p></div>, <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, dots(r),
           <span key="a" className="flex items-center gap-1.5">{r.status === "Returned" && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void correct(r)}>Mark corrected</button>}{r.status === "Allocated" && <span className="text-xs text-slate-500">Admitted</span>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Status" v={view.status} /><Row k="Step" v={`${stageOf(view)} · ${STAGES[stageOf(view) - 1]}`} /><Row k="Admission no." v={view.admission_no ?? "—"} /></dl><Foot close={() => setView(null)} /></>}</Modal>
@@ -250,7 +251,7 @@ function Marks({ readOnly }: { readOnly: boolean }) {
   };
   const template = () => {
     if (!s) return;
-    const text = [["Application", "Child", ...s.test.subject_list].join(","), ...s.rows.map((r) => [r.code, r.child.replace(/,/g, " "), ...s.test.subject_list.map((x) => r.marks[x] ?? "")].join(","))].join("\r\n");
+    const text = [["Application", "Child name", ...s.test.subject_list].join(","), ...s.rows.map((r) => [r.code, r.child.replace(/,/g, " "), ...s.test.subject_list.map((x) => r.marks[x] ?? "")].join(","))].join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
     a.download = "marks-sheet.csv";
@@ -277,7 +278,7 @@ function Marks({ readOnly }: { readOnly: boolean }) {
       <Panel title="Entrance test marks" sub={`${s?.rows.length ?? 0} applicants`}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50"><tr>{["Application", "Child", "Class", ...(s?.test.subject_list ?? []).map((x) => `${x} (${per})`), "Total", "Result"].map((h) => <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{h}</th>)}</tr></thead>
+            <thead className="bg-slate-50"><tr>{["Application", "Child name", "Class", ...(s?.test.subject_list ?? []).map((x) => `${x} (${per})`), "Total", "Result"].map((h) => <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-100">
               {!s?.rows.length && <tr><td colSpan={9} className="px-4 py-8 text-center text-slate-400">{sheet.loading ? "Loading…" : "No applicants for this test."}</td></tr>}
               {s?.rows.map((r) => { const t = total(r.id, r.marks); const entered = (s.test.subject_list.some((x) => val(r.id, x, r.marks[x]) !== "")); return (
@@ -325,9 +326,9 @@ function Interviews({ resultsOnly }: { resultsOnly: boolean }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       <Tiles items={resultsOnly ? [{ label: "Interviews", value: base.length, sub: "All records" }, { label: "Completed", value: n("Completed"), sub: pct(n("Completed"), base.length) }] : [{ label: "Interviews", value: base.length, sub: "All records" }, { label: "Scheduled", value: n("Scheduled"), sub: pct(n("Scheduled"), base.length) }, { label: "Completed", value: n("Completed"), sub: pct(n("Completed"), base.length) }, { label: "Rescheduled", value: n("Rescheduled"), sub: pct(n("Rescheduled"), base.length) }]} />
-      <ListPanel title="Interviews" noun="interviews" search={search} onSearch={setSearch} exportName={resultsOnly ? "interview-results" : "interviews"} head={["Application", "Child", "Class", "Parent", "Panel", "Date", "Time", "Status"]}
+      <ListPanel title="Interviews" noun="interviews" search={search} onSearch={setSearch} exportName={resultsOnly ? "interview-results" : "interviews"} head={["Application", "Child name", "Class", "Parent", "Panel", "Date", "Time", "Status"]}
         exportRows={rows.map((r) => [r.app?.code, r.app?.child, r.app?.class_sought, r.app?.parent_name, r.panel_name, day(r.interview_date), hm(r.interview_time), r.status])}
-        tableHead={["Application no.", "Child", "Class", "Parent", "Panel", "Date", "Time", "Status", ""]} empty={loading ? "Loading…" : "No interviews yet."}
+        tableHead={["Application no.", "Child name", "Class", "Parent", "Panel", "Date", "Time", "Status", ""]} empty={loading ? "Loading…" : "No interviews yet."}
         rows={rows.map((r) => [r.app?.code ?? "—", <b key="c" className="font-semibold text-[#026f9b]">{r.app?.child}</b>, r.app?.class_sought ?? "—", r.app?.parent_name ?? "—", r.panel_name, day(r.interview_date), hm(r.interview_time), <Chip key="s" tone={ivTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view?.app?.child ?? ""} onClose={() => setView(null)}>{view && <><dl><Row k="Application" v={view.app?.code ?? "—"} /><Row k="Panel" v={view.panel_name} /><Row k="Date" v={day(view.interview_date)} /><Row k="Time" v={hm(view.interview_time)} /><Row k="Status" v={view.status} /></dl>
         <Foot close={() => setView(null)} left={view.status !== "Completed" && <><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void set(view, "Completed")}>Mark completed</button><button type="button" className={small} disabled={act.busy} onClick={() => void set(view, "Rescheduled")}>Reschedule</button></>} /></>}</Modal>
@@ -435,12 +436,12 @@ function Chain() {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || levels.error || act.error} />
       <Tiles items={[...tiles, { label: "Done today", value: rows.filter((r) => ["Approved", "Returned", "Rejected", "Waitlisted"].includes(r.status) && r.level_since.slice(0, 10) === todayIso()).length, sub: "approved or sent back" }]} />
-      <ListPanel title="Approval chain" noun="applications" search={search} onSearch={setSearch} exportName="approval-chain" head={["Application", "Child", "Class", "With", "Waiting (h)", "Status"]}
+      <ListPanel title="Approval chain" noun="applications" search={search} onSearch={setSearch} exportName="approval-chain" head={["Application", "Child name", "Class", "With", "Waiting (h)", "Status"]}
         exportRows={list.map((r) => [r.code, r.child, r.class_sought, L.find((x) => x.level === r.level)?.role, Math.round(waited(r)), over(r) ? "Overdue" : "On time"])}
-        tableHead={["Application", "Child", "Class", "With", "Waiting", "Status", ""]} empty={loading ? "Loading…" : "Nothing is waiting for approval."}
+        tableHead={["Application", "Child name", "Class", "With", "Waiting", "Status", ""]} empty={loading ? "Loading…" : "Nothing is waiting for approval."}
         rows={list.map((r) => { const l = L.find((x) => x.level === r.level); return [r.code, <b key="c" className="font-semibold text-slate-900">{r.child}</b>, r.class_sought, <div key="w"><p>{l?.role}</p><p className="text-xs text-slate-400">{l?.person}</p></div>,
           <span key="h" className={over(r) ? "text-[#ac2c28]" : ""}>{Math.round(waited(r))} h</span>, over(r) ? <Chip key="s" tone="bad">Overdue · escalated to {l?.escalate_to}</Chip> : <Chip key="s" tone="info">With {l?.role.toLowerCase()}</Chip>,
-          <span key="a" className="flex gap-1.5"><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void doIt(r, "approve")}>{r.level >= 3 ? "Approve and offer" : "Approve"}</button><button type="button" className={small} disabled={act.busy} onClick={() => void doIt(r, "send-back")}>Send back</button><button type="button" className={small} disabled={act.busy} onClick={() => void doIt(r, "waitlist")}>Waitlist</button><button type="button" className={rejectCls} disabled={act.busy} onClick={() => window.confirm(`Reject ${r.child}'s application?`) && void doIt(r, "reject")}>Reject</button></span>]; })} />
+          <span key="a" className="flex gap-1.5"><button type="button" className={primaryCls} disabled={act.busy} onClick={() => void doIt(r, "approve")}>{r.level >= 3 ? "Approve and offer" : "Approve"}</button><button type="button" className={small} disabled={act.busy} onClick={() => void doIt(r, "send-back")}>Send back</button><button type="button" className={small} disabled={act.busy} onClick={() => void doIt(r, "waitlist")}>Waitlist</button><button type="button" className={rejectCls} disabled={act.busy} onClick={async () => await askConfirm(`Reject ${r.child}'s application?`) && void doIt(r, "reject")}>Reject</button></span>]; })} />
     </div>
   );
 }
@@ -455,9 +456,9 @@ function ByStatus({ status }: { status: "Approved" | "Rejected" | "Waitlisted" }
     <div className="space-y-5" data-report>
       <ErrorBanner message={error} />
       <Tiles items={[{ label: "Applications", value: base.length, sub: "All records" }, { label: status, value: base.length, sub: pct(base.length, base.length) }]} />
-      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={status.toLowerCase()} head={["Application", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
+      <ListPanel title="Applications" noun="applications" search={search} onSearch={setSearch} exportName={status.toLowerCase()} head={["Application", "Child name", "Class", "Parent", "Mobile", "Source", "Applied on", "Status"]}
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, r.mobile, r.source, day(r.applied_on), r.status])}
-        tableHead={["Application no.", "Child", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : `No ${status.toLowerCase()} applications.`}
+        tableHead={["Application no.", "Child name", "Class", "Parent", "Mobile", "Source", "Applied on", "Status", ""]} empty={loading ? "Loading…" : `No ${status.toLowerCase()} applications.`}
         rows={rows.map((r) => [r.code, r.child, r.class_sought, r.parent_name, mask(r.mobile), r.source, day(r.applied_on), <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Mobile" v={view.mobile ?? "—"} /><Row k="Source" v={view.source} /><Row k="Applied on" v={day(view.applied_on)} /><Row k="Status" v={view.status} /></dl><Foot close={() => setView(null)} /></>}</Modal>
     </div>
@@ -532,10 +533,10 @@ function Payments({ tab }: { tab: FeeTab }) {
       <ErrorBanner message={error || apps.error || act.error} />
       {!mayCollect && <Note>The accounts office collects the admission fee at this school. Change this in Admission Fee Setup.</Note>}
       <Tiles items={[{ label: "Admission fees", value: all.length, sub: "All records" }, { label: "Paid", value: all.length, sub: pct(all.length, all.length) }]} />
-      <ListPanel title="Admission fees" noun="payments" search={search} onSearch={setSearch} exportName={tab} head={["Receipt", "Child", "Class", "Admission fee", "Caution deposit", "Paid by", "Date", "Status"]}
+      <ListPanel title="Admission fees" noun="payments" search={search} onSearch={setSearch} exportName={tab} head={["Receipt", "Child name", "Class", "Admission fee", "Caution deposit", "Paid by", "Date", "Status"]}
         extra={tab === "fee-collection" && mayCollect ? <button type="button" className={small} onClick={() => { setF({ application_id: due[0]?.id ?? "", mode: "UPI" }); setAdding(true); }}>+ Collect fee</button> : null}
         exportRows={rows.map((r) => [r.code, r.app?.child, r.app?.class_sought, r.admission_fee, r.caution, r.mode, day(r.paid_on), r.status])}
-        tableHead={["Receipt", "Child", "Class", "Admission fee", "Caution deposit", "Paid by", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission fees collected yet."}
+        tableHead={["Receipt", "Child name", "Class", "Admission fee", "Caution deposit", "Paid by", "Date", "Status", ""]} empty={loading ? "Loading…" : "No admission fees collected yet."}
         rows={rows.map((r) => [r.code, r.app?.child ?? "—", r.app?.class_sought ?? "—", inr(r.admission_fee), inr(r.caution), r.mode, day(r.paid_on), <Chip key="s" tone="good">{r.status}</Chip>, <button key="v" type="button" className={small} onClick={() => setView(r)}>View details</button>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.app?.child ?? ""}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Application" v={view.app?.code ?? "—"} /><Row k="Admission fee" v={inr(view.admission_fee)} /><Row k="Caution deposit" v={inr(view.caution)} /><Row k="Paid by" v={view.mode} /><Row k="Date" v={day(view.paid_on)} /></dl><Foot close={() => setView(null)} /></>}</Modal>
       <Modal open={adding} title="Collect admission fee" onClose={() => setAdding(false)}>
@@ -569,9 +570,9 @@ export function RegistrationPages({ tab }: { tab: RegistrationTab }) {
     <div className="space-y-5" data-report>
       <ErrorBanner message={error || act.error} />
       {tab === "registration" && <Tiles items={[{ label: "Applications", value: base.length, sub: "All records" }, { label: "Allocated", value: n("Allocated"), sub: pct(n("Allocated"), base.length) }, { label: "Registered", value: n("Registered"), sub: pct(n("Registered"), base.length) }]} />}
-      <ListPanel title={tab === "generate-admission-number" ? "Approved applications" : tab === "student-id" ? "Student IDs" : "Applications"} noun="applications" search={search} onSearch={setSearch} exportName={tab} head={["Application", "Child", "Class", "Stage", "Admission no."]}
+      <ListPanel title={tab === "generate-admission-number" ? "Approved applications" : tab === "student-id" ? "Student IDs" : "Applications"} noun="applications" search={search} onSearch={setSearch} exportName={tab} head={["Application", "Child name", "Class", "Stage", "Admission no."]}
         exportRows={rows.map((r) => [r.code, r.child, r.class_sought, r.status, r.admission_no])}
-        tableHead={["Application", "Child", "Class", "Stage", "Admission no.", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
+        tableHead={["Application", "Child name", "Class", "Stage", "Admission no.", ""]} empty={loading ? "Loading…" : "Nothing here yet."}
         rows={rows.map((r) => [r.code, <b key="c" className="font-semibold text-slate-900">{r.child}</b>, r.class_sought, <Chip key="s" tone={appTone(r.status)}>{r.status}</Chip>, r.admission_no ?? "Not yet",
           <span key="a" className="flex gap-1.5">{tab === "generate-admission-number" && (r.status === "Approved" || r.status === "Fee paid") && !r.admission_no && <button type="button" className={primaryCls} disabled={act.busy} onClick={() => void gen(r)}>Generate number</button>}<button type="button" className={small} onClick={() => setView(r)}>View details</button></span>])} />
       <Modal open={!!view} title={view ? `${view.code} · ${view.child}` : ""} onClose={() => setView(null)}>{view && <><dl><Row k="Class" v={view.class_sought} /><Row k="Parent" v={view.parent_name} /><Row k="Stage" v={view.status} /><Row k="Admission no." v={view.admission_no ?? "Not yet"} /></dl><Foot close={() => setView(null)} /></>}</Modal>

@@ -7,6 +7,7 @@ import { schoolFetch } from "@/lib/school-api";
 import { ErrorBanner, Field, Modal, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
 import { SearchSelect } from "@/components/ui/search-select";
 import { useManagement } from "../context";
+import { askConfirm } from "@/components/admin/dialog";
 
 /** Whether this login may make a change. Changes about the whole group need a login that sees the whole group. */
 export function useCan() {
@@ -56,7 +57,7 @@ export function FormDialog({ title, inputs, start, path, extra, deletePath, subm
           ))}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-          {deletePath ? <button type="button" disabled={busy} className={`${btnGhost} text-[#ac2c28]`} onClick={() => window.confirm("Remove this record?") && void send(() => schoolFetch(deletePath, { method: "DELETE" }))}>Remove</button> : <span />}
+          {deletePath ? <button type="button" disabled={busy} className={`${btnGhost} text-[#ac2c28]`} onClick={async () => await askConfirm("Remove this record?") && void send(() => schoolFetch(deletePath, { method: "DELETE" }))}>Remove</button> : <span />}
           <button type="submit" disabled={busy} className={btnPrimary}>{busy ? "Saving…" : submit}</button>
         </div>
       </form>

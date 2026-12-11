@@ -7,6 +7,7 @@ import { Panel, TabBar, useAction } from "@/components/admin/dash";
 import { Badge, ErrorBanner, Field, Modal, Th, btnGhost, btnPrimary, inputCls, useLoad } from "@/components/admin/ui";
 import { Empty, small, type RoleRow } from "./shared";
 import { SearchSelect } from "@/components/ui/search-select";
+import { askConfirm } from "@/components/admin/dialog";
 
 export function Catalogue({ onOpenPermissions }: { onOpenPermissions: () => void }) {
   const [part, setPart] = useState<"default" | "custom">("default");
@@ -64,7 +65,7 @@ export function Catalogue({ onOpenPermissions }: { onOpenPermissions: () => void
                       <button type="button" className={small} onClick={onOpenPermissions}>Permissions</button>
                       {r.name !== "SuperAdmin" && <button type="button" className={small} onClick={() => openEdit(r)}>Edit</button>}
                       {r.name !== "SuperAdmin" && <button type="button" className={small} onClick={() => openCopy(r)}>Copy</button>}
-                      {!r.is_system_default && <button type="button" className={small} disabled={act.busy || r.user_count > 0} title={r.user_count ? "Move its users first" : undefined} onClick={() => window.confirm(`Delete ${r.display_name}?`) && act.run(() => adminFetch(`/role-config/roles/${r.id}`, { method: "DELETE" }))}>Delete</button>}
+                      {!r.is_system_default && <button type="button" className={small} disabled={act.busy || r.user_count > 0} title={r.user_count ? "Move its users first" : undefined} onClick={async () => await askConfirm(`Delete ${r.display_name}?`) && act.run(() => adminFetch(`/role-config/roles/${r.id}`, { method: "DELETE" }))}>Delete</button>}
                     </div>
                   </td>
                 </tr>
